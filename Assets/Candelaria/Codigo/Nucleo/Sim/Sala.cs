@@ -18,6 +18,9 @@ namespace Cande
         /// <summary>Premios del final: "slot|título|detalle".</summary>
         public readonly List<string> Premios = new List<string>();
         public string Titular = "";
+        /// <summary>Lo que eligió el anfitrión en el VIP (ModuloHub.Claves). Se conserva de una run a otra.</summary>
+        public readonly Dictionary<string, float> Opciones = new Dictionary<string, float>();
+        public float Opcion(string clave, float def) { float v; return Opciones.TryGetValue(clave, out v) ? v : def; }
     }
 
     /// <summary>
@@ -52,6 +55,12 @@ namespace Cande
         public event Action<string, Entidad, string> AlAviso;
         /// <summary>Decide si la run terminó. Lo pone el módulo de la reja; por defecto, cuando nadie queda en la calle.</summary>
         public Func<bool> Termino;
+        /// <summary>La run se acaba en este tick; Fase todavía es Run. Para repartir finales y premios.</summary>
+        public event Action AlAcabar;
+        /// <summary>Alguien tiene cortesía para eso: "uber", "reja", "pacos" o "tienda:lugar". Lo pone ModuloFinales (los recuerdos).</summary>
+        public Func<Monito, string, bool> Cortesia;
+        /// <summary>true = esta vez le sale gratis. Si era de un uso, ya se gastó: preguntar solo cuando se va a cobrar.</summary>
+        public bool Gratis(Monito m, string que) { return Cortesia != null && m != null && Cortesia(m, que); }
         public float DuracionIntro = 9f, DuracionFinal = 45f;
 
         public Sala(IMundo mundo, Catalogo fichas, int semilla)
@@ -70,7 +79,7 @@ namespace Cande
                 {
                     nombre = (nombre ?? "").Trim(); if (nombre.Length == 0) nombre = "Curado " + (i + 1); if (nombre.Length > 16) nombre = nombre.Substring(0, 16);
                     Asientos[i] = new Asiento { Slot = i, Nombre = nombre, EsBot = bot, Ficha = FichaLibre(null) };
-                    if (Fase == Fase.Run && !bot) TomarNpc(Asientos[i]);  // entró tarde: maneja a un amigo que iba solo
+                    if (Fase == Fase.Run && !bot && !TomarNpc(Asientos[i])) EntrarDeFantasma(Asientos[i]);          // entró tarde: maneja a un amigo que iba solo; si no queda ninguno, mira de fantasma
                     return i;
                 }
             if (!bot) for (int i = Asientos.Length - 1; i >= 0; i--) if (Asientos[i].EsBot) { Salir(i); return Entrar(nombre); }   // un bot de relleno le deja el puesto
@@ -110,7 +119,8 @@ namespace Cande
                 case "chat": { string t = m.Txt.Trim(); if (t.Length > 120) t = t.Substring(0, 120); if (t.Length > 0) Emitir(new Evento { Tipo = TipoEvento.Chat, A = slot, Txt = t, Para = -1 }); break; }
                 case "casilla": { Monito x = MonitoDe(slot); if (x != null) x.Casilla = Mate.Limitar(m.A, 0, Reglas.Casillas - 1); break; }
             }
-            if (AlMensaje != null) AlMensaje(slot, m);
+            if (Fase == Fase.Lobby) foreach (Modulo x in modulos) x.MensajeLobby(slot, m);
+            if (AlMensaje != null && (Fase != Fase.Lobby || DeMenu(m.Tipo))) AlMensaje(slot, m);
         }
         /// <summary>frase(A cuál de las suyas) y baile(A cuál): lo ven los que estén cerca. Bailar dura hasta que se mueva, y no da sueño.</summary>
         void Gesto(Monito m, MensajeCliente x)
@@ -119,6 +129,9 @@ namespace Cande
             if (x.Tipo == "frase") { if (f.Count > 0) Decir(m, f[(x.A & 0xFFFF) % f.Count]); return; }
             if (m.Mov.Estado != Estado.DePie && m.Mov.Estado != Estado.Bailando || m.Mini != "" || m.Cargando != 0) return; m.Mov.Estado = Estado.Bailando; m.Mov.T = 0f; Emitir(new Evento { Tipo = TipoEvento.Baile, A = m.Id, N = x.A & 7, Pos = m.Pos, Para = -1, Radio = 60 });
         }
+        /// <summary>Mensajes de menú: en el lobby son los únicos que escuchan los demás módulos.</summary>
+        public static bool DeMenu(string tipo) { return Array.IndexOf(Menu, tipo) >= 0; }
+        static readonly string[] Menu = { "elegir", "listo", "empezar", "lobby", "chat", "bot", "opcion", "recuerdo", "perfil", "bolsillos" };
         public int Anfitrion() { for (int i = 0; i < Asientos.Length; i++) if (Asientos[i] != null && !Asientos[i].EsBot) return i; return -1; }
         /// <summary>Desde este número hacia abajo, un "slot" es un amigo de la IA. Así manda mensajes (mini, tienda, baile) como cualquier jugador y MonitoDe lo encuentra.</summary>
         public const int SlotIA = -1000;
@@ -130,7 +143,7 @@ namespace Cande
         public int Jugadores { get { int n = 0; foreach (Asiento a in Asientos) if (a != null) n++; return n; } }
 
         // ---------- fases ----------
-        void AlLobby() { LimpiarRun(); Cambiar(Fase.Lobby); }
+        void AlLobby() { int sigue = sigId; LimpiarRun(); sigId = sigue; Cambiar(Fase.Lobby); }          // los números siguen: Run.Numero no cambia y el cliente no puede confundir a los de la disco con los de la noche
         void Cambiar(Fase f) { Fase = f; TFase = 0f; Emitir(new Evento { Tipo = TipoEvento.Fase, N = (int)f, Para = -1 }); }
         void LimpiarRun()
         {
@@ -157,7 +170,7 @@ namespace Cande
             Azar.Barajar(resto);
             List<Monito> grupo = new List<Monito>();
             foreach (Asiento a in Asientos) if (a != null) { if (Fichas.Jugable(a.Ficha) == null) a.Ficha = FichaLibre(null); Monito m = NuevoMonito(Fichas.Jugable(a.Ficha)); m.Jugador = a.EsBot ? -1 : a.Slot; a.MonitoId = m.Id; grupo.Add(m); }
-            int solos = Math.Min(Reglas.MaxGrupo - grupo.Count, Math.Min(resto.Count, Azar.Entre(2, 5)));
+            int quiere = Azar.Entre(2, 5), pide = (int)Run.Opcion("amigos", -1f); int solos = Math.Max(0, Math.Min(Reglas.MaxGrupo - grupo.Count, Math.Min(resto.Count, pide >= 0 ? pide : quiere)));
             for (int i = 0; i < solos; i++) grupo.Add(NuevoMonito(resto[i]));
             int muertos = Math.Min(resto.Count - solos, Azar.Entre(3, 7)); List<string> cs = new List<string>(Causas); Azar.Barajar(cs);
             for (int i = 0; i < muertos; i++) Run.Caidos.Add(resto[solos + i].Id + "|" + cs[i % cs.Count]);
@@ -174,6 +187,8 @@ namespace Cande
             m.VidaMax = Reglas.VidaMax * FichaJugable.Mult(f.Aguante, 0.06f); m.Vida = m.VidaMax; m.Curadera = Mate.Limitar(Azar.Entre(45f, 78f) * FichaJugable.Mult(f.Higado, -0.07f), 35f, 80f); m.Bateria = Azar.Entre(35f, 95f);
             RepartirCosas(m); m.Sueno = Azar.Entre(0f, 14f); Registrar(m); Monitos.Add(m); return m;
         }
+        /// <summary>Lo saca del mundo (en la disco: se cambió de amigo o se fue).</summary>
+        public void QuitarMonito(Monito m) { Soltar(m); porId.Remove(m.Id); Monitos.Remove(m); }
         /// <summary>Un jugador sin cuerpo pasa a manejar a un amigo de la IA.</summary>
         public bool TomarNpc(Asiento a)
         {
@@ -210,7 +225,7 @@ namespace Cande
         public void Toast(int slot, string txt, int tono = 0) { Emitir(new Evento { Tipo = TipoEvento.Toast, Txt = txt, N = tono, Para = slot }); }
         public void Toast(Monito m, string txt, int tono = 0) { if (m.Jugador >= 0) Toast(m.Jugador, txt, tono); }
         public void Visual(string clave, V3 pos, float n = 0f, int a = 0) { Emitir(new Evento { Tipo = TipoEvento.Efecto, Txt = clave, Pos = pos, N = n, A = a, Para = -1, Radio = Reglas.RangoRelevante }); }
-        public void Aviso(string clave, Entidad quien, string txt = "") { if (AlAviso != null) AlAviso(clave, quien, txt); }
+        public void Aviso(string clave, Entidad quien, string txt = "") { if (Fase == Fase.Lobby) { foreach (Modulo x in modulos) x.AvisoLobby(clave, quien, txt); return; } if (AlAviso != null) AlAviso(clave, quien, txt); }
         public Monito MonitoCerca(V3 p, float radio, Func<Monito, bool> si = null) { Monito r = null; float md = radio; foreach (Monito m in Monitos) if (m.EnPie && m.Mov.Estado != Estado.Adentro && (si == null || si(m))) { float d = V3.Dist(m.Pos, p); if (d < md) { md = d; r = m; } } return r; }
         public Npc NpcCerca(V3 p, float radio, Func<Npc, bool> si = null) { Npc r = null; float md = radio; foreach (Npc m in Npcs) if (!m.Borrar && (si == null || si(m))) { float d = V3.Dist(m.Pos, p); if (d < md) { md = d; r = m; } } return r; }
         /// <summary>Paga con lo que lleva encima. Sin billetera ni lucas sueltas no puede.</summary>
@@ -240,7 +255,7 @@ namespace Cande
             m.Items[0] = Cosas.Billetera + de; m.Items[1] = Cosas.Llaves + de; m.Items[Reglas.ManoIzq] = Cosas.Celular + de; m.Cantidad[0] = m.Cantidad[1] = m.Cantidad[Reglas.ManoIzq] = 1;
         }
         /// <summary>Se le cae lo que lleva en las manos, cada una con esa probabilidad. Queda en el suelo para quien lo pille.</summary>
-        public void Soltarse(Monito m, float prob) { for (int i = Reglas.Bolsillos; i < m.Items.Length; i++) if (!string.IsNullOrEmpty(m.Items[i]) && Azar.Prob(prob)) AlSuelo(m, i); }
+        public void Soltarse(Monito m, float prob) { if (Fase == Fase.Lobby) return; for (int i = Reglas.Bolsillos; i < m.Items.Length; i++) if (!string.IsNullOrEmpty(m.Items[i]) && Azar.Prob(prob)) AlSuelo(m, i); }
         public Objeto AlSuelo(Monito m, int casilla)
         {
             string c = m.Items[casilla]; if (string.IsNullOrEmpty(c)) return null; V2 d = Mate.Dir(Azar.Entre(0f, Mate.DosPI)) * Azar.Entre(0.6f, 1.5f); V2 p = Mundo.Caminable(m.Mov.Pos.XZ + d);
@@ -279,7 +294,7 @@ namespace Cande
 
         public void Danar(Cuerpo v, Entidad quien, float dano, string causa)
         {
-            if (dano <= 0f || v.Borrar || v.Tiene("escudo")) return;
+            if (dano <= 0f || v.Borrar || v.Tiene("escudo") || Fase == Fase.Lobby) return;          // en la disco nadie pierde nada
             Monito m = v as Monito; if (m != null && (!m.Vivo || m.Mov.Estado == Estado.Durmiendo || m.Llego || m.SinDano > 0f || m.Mov.Estado == Estado.Adentro)) return;
             if (m != null) dano *= Copete.Dolor(m.Curadera); foreach (Modulo x in modulos) dano = x.AlDanar(v, quien, dano, causa);
             if (dano <= 0f) return;
@@ -402,12 +417,22 @@ namespace Cande
             if (m.Llego) return; Soltar(m); m.Llego = true; m.Donde = donde ?? ""; m.Aviso = ""; m.AvisoId = 0; Emitir(new Evento { Tipo = TipoEvento.Dormido, A = m.Id, Txt = m.Donde, N = 2, Pos = m.Pos, Para = -1 });
             if (AlTerminar != null) AlTerminar(m); if (m.Jugador >= 0 && Asientos[m.Jugador] != null) HacerFantasma(Asientos[m.Jugador]);
         }
-        public void Preso(Monito m) { if (m.Llego) return; Soltar(m); m.Mov.Estado = Estado.Adentro; Toast(-1, m.Ficha.Nombre + " se fue en cana", 2); Sonido("sirena", m.Pos); Terminar(m, "preso"); }
+        public void Preso(Monito m) { if (m.Llego) return; if (Gratis(m, "pacos")) { Toast(m, "Les convidaste las donuts del turno. Circule, joven", 1); return; } Soltar(m); m.Mov.Estado = Estado.Adentro; Toast(-1, m.Ficha.Nombre + " se fue en cana", 2); Sonido("sirena", m.Pos); Terminar(m, "preso"); }
         /// <summary>El jugador sigue dando vueltas como fantasma; su cuerpo queda donde se durmió (se puede cargar).</summary>
         void HacerFantasma(Asiento a)
         {
             Monito c = MonitoDe(a.Slot); if (c == null) return; c.Jugador = -1; c.SlotDueno = a.Slot; c.Ent = new Entrada { Rumbo = c.Rumbo };
-            Monito f = new Monito { Ficha = c.Ficha, Jugador = a.Slot, SlotDueno = -1, Llego = true, Curadera = c.Curadera, Bateria = 0f }; f.Mov.Estado = Estado.Muerto; f.Mov.Pila = Reglas.PilaMax; f.Poner(c.Pos + new V3(0, 1.4f, 0)); f.Marcar(Marca.Fantasma, true); Registrar(f); Monitos.Add(f); a.MonitoId = f.Id;
+            NuevoFantasma(a, c.Ficha, c.Curadera, c.Pos);
+        }
+        void NuevoFantasma(Asiento a, FichaJugable ficha, float curadera, V3 p)
+        {
+            Monito f = new Monito { Ficha = ficha, Jugador = a.Slot, SlotDueno = -1, Llego = true, Curadera = curadera, Bateria = 0f }; f.Mov.Estado = Estado.Muerto; f.Mov.Pila = Reglas.PilaMax; f.Poner(p + new V3(0, 1.4f, 0)); f.Marcar(Marca.Fantasma, true); Registrar(f); Monitos.Add(f); a.MonitoId = f.Id;
+        }
+        /// <summary>Entró tarde y ya no quedan amigos libres: da vueltas de fantasma al lado de alguien que siga en pie. Su noche no cuenta.</summary>
+        void EntrarDeFantasma(Asiento a)
+        {
+            FichaJugable f = Fichas.Jugable(a.Ficha); if (f == null || MonitoDe(a.Slot) != null) return; Monito cerca = null; foreach (Monito m in Monitos) if (!m.Fantasma && (cerca == null || m.EnPie && !cerca.EnPie)) cerca = m;
+            Lugar c = Mundo.BuscarLugar("candelaria"); V2 p = c != null ? c.Entrada : new V2(0, 0); NuevoFantasma(a, f, 30f, cerca != null ? cerca.Pos : p.Con(Mundo.Suelo(p.X, p.Z, 2f))); Toast(a.Slot, "Llegaste tarde: ya no quedan amigos libres. Mira y molesta", 0);
         }
         void VolverAlCuerpo(Monito c)
         {
@@ -421,7 +446,7 @@ namespace Cande
             LeerEntradas();
             switch (Fase)
             {
-                case Fase.Lobby: return;
+                case Fase.Lobby: TickLobby(); return;
                 case Fase.Intro: if (TFase >= DuracionIntro) Cambiar(Fase.Run); Fotografiar(); return;
                 case Fase.Final: if (TFase >= DuracionFinal) AlLobby(); return;
             }
@@ -431,13 +456,34 @@ namespace Cande
             for (int i = 0; i < Monitos.Count; i++) TickMonito(Monitos[i], dt);
             for (int i = 0; i < Npcs.Count; i++) TickEfectos(Npcs[i], dt);
             foreach (Modulo m in modulos) m.Despues(dt);
+            Barrer(dt);
+            int total = 0; for (int i = 0; i < Monitos.Count; i++) total += Monitos[i].Plata; Run.Vaca = total;
+            Fotografiar();
+            if (Termino != null ? Termino() : NadieEnLaCalle()) Terminar();
+        }
+        /// <summary>Saca lo que se borró o caducó.</summary>
+        void Barrer(float dt)
+        {
             for (int i = Npcs.Count - 1; i >= 0; i--) { Npc n = Npcs[i]; if (n.Caduca >= 0f) { n.Caduca -= dt; if (n.Caduca <= 0f) n.Borrar = true; } if (n.Borrar) { porId.Remove(n.Id); Npcs.RemoveAt(i); } }
             for (int i = Objetos.Count - 1; i >= 0; i--) { Objeto o = Objetos[i]; o.T += dt; if (o.Queda >= 0f) { o.Queda -= dt; if (o.Queda <= 0f) o.Borrar = true; } if (o.Borrar) { porId.Remove(o.Id); Objetos.RemoveAt(i); } }
             for (int i = Autos.Count - 1; i >= 0; i--) if (Autos[i].Borrar) { porId.Remove(Autos[i].Id); Autos.RemoveAt(i); }
             for (int i = Interactuables.Count - 1; i >= 0; i--) if (Interactuables[i].Borrar) Interactuables.RemoveAt(i);
-            int total = 0; for (int i = 0; i < Monitos.Count; i++) total += Monitos[i].Plata; Run.Vaca = total;
-            Fotografiar();
-            if (Termino != null ? Termino() : NadieEnLaCalle()) Terminar();
+        }
+        /// <summary>La disco: se camina, se baila, se toma y se empuja, pero no corre el sueño, la batería ni la noche, y no se pierde nada. Todo lo demás lo pone ModuloHub.</summary>
+        void TickLobby()
+        {
+            const float dt = Reglas.Dt; foreach (Modulo m in modulos) m.TickLobby(dt); if (Fase != Fase.Lobby) { Fotografiar(); return; }          // salieron en este tick
+            for (int i = 0; i < Monitos.Count; i++) TickEnDisco(Monitos[i], dt); for (int i = 0; i < Npcs.Count; i++) TickEfectos(Npcs[i], dt);
+            foreach (Modulo m in modulos) m.DespuesLobby(dt); Barrer(dt); Fotografiar();
+        }
+        void TickEnDisco(Monito m, float dt)
+        {
+            TickEfectos(m, dt); if (m.EsperaGolpe > 0f) m.EsperaGolpe -= dt; if (m.SinDano > 0f) m.SinDano -= dt;
+            m.Waja = m.Curadera > Reglas.CuraderaWaja ? m.Waja + dt / Reglas.WajaAguante * (1f + (m.Curadera - Reglas.CuraderaWaja) / 7f) : Math.Max(0f, m.Waja - dt * 0.2f); if (m.Waja >= 1f && m.EnPie && m.Mov.EnSuelo) IrseDeWaja(m);
+            m.Extra = (byte)Mate.Limitar((int)m.Curadera, 0, 100); m.Marcar(Marca.ConLlaves, m.ConLlaves); m.Marcar(Marca.Agachado, m.Ent.Tiene(Boton.Agachar));
+            ParamMov p = Param(m); Movimiento.Paso(ref m.Mov, m.Ent, p, Mundo); m.Pos = m.Mov.Pos; if (!m.EnPie) { m.Aviso = ""; m.AvisoId = 0; return; }
+            Usar(m, dt); if (p.Quieto && m.Mini != "" || m.Mov.Estado != Estado.DePie && m.Mov.Estado != Estado.Aire) return;
+            if (m.Apreto(Boton.Golpe) && m.EsperaGolpe <= 0f) Golpear(m);
         }
         /// <summary>Ya no queda en pie ningún jugador (o nadie, si solo juega la máquina).</summary>
         public bool NadieEnLaCalle()
@@ -445,7 +491,7 @@ namespace Cande
             bool hayGente = false; foreach (Asiento a in Asientos) if (a != null && !a.EsBot) hayGente = true;
             foreach (Monito m in Monitos) if (!m.Fantasma && m.Vivo && !m.Llego && (!hayGente || m.Jugador >= 0)) return false; return true;
         }
-        public void Terminar() { if (Fase == Fase.Run) Cambiar(Fase.Final); }
+        public void Terminar() { if (Fase != Fase.Run) return; if (AlAcabar != null) AlAcabar(); Cambiar(Fase.Final); }
         void Fotografiar() { foreach (Monito m in Monitos) m.SincPos(); foreach (Npc n in Npcs) n.SincPos(); }
         void LeerEntradas()
         {
@@ -454,7 +500,7 @@ namespace Cande
                 if (a == null) continue; Monito m = MonitoDe(a.Slot);
                 if (a.Entradas.Count > 6) while (a.Entradas.Count > 3) a.Entradas.Dequeue();        // iba atrasado: se pone al día
                 if (a.Entradas.Count > 0) { a.Ultima = a.Entradas.Dequeue(); a.UltimaSeq = a.Ultima.Seq; }
-                if (m != null && Fase == Fase.Run) { m.EntAntes = m.Ent; m.Ent = a.Ultima; m.Casilla = Mate.Limitar(a.Ultima.Casilla, 0, Reglas.Casillas - 1); }
+                if (m != null && (Fase == Fase.Run || Fase == Fase.Lobby)) { m.EntAntes = m.Ent; m.Ent = a.Ultima; m.Casilla = Mate.Limitar(a.Ultima.Casilla, 0, Reglas.Casillas - 1); }
             }
         }
         void TickEfectos(Cuerpo c, float dt)
@@ -529,7 +575,7 @@ namespace Cande
             return mejor;
         }
         /// <summary>Avisa a todos (AlGolpear) que m le pegó a ese. El módulo que hace el empujón a su manera (Modulo.Golpe) lo llama por cada alcanzado.</summary>
-        public void Conecto(Monito m, Cuerpo a) { if (AlGolpear != null) AlGolpear(m, a); }
+        public void Conecto(Monito m, Cuerpo a) { if (AlGolpear != null && Fase == Fase.Run) AlGolpear(m, a); }
         void Usar(Monito m, float dt)
         {
             // revivir y levantar amigos tiene prioridad sobre todo lo demás

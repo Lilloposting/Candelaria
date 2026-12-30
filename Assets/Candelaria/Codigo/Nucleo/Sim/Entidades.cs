@@ -64,6 +64,8 @@ namespace Cande
         public float Quieto; public int Despertadas, Dolares;      // Quieto: segundos sin moverse. Dolares: solo sirven en el casino del celular
         public int SlotDueno = -1;                                 // jugador dueño de este cuerpo aunque ande de fantasma
         public string Causa = "";                                  // de qué murió
+        public string Final = "";                                  // id de la tabla Finales; lo pone ModuloFinales cuando termina su noche
+        public readonly List<string> Contactos = new List<string>(); // ids de las minas que le dieron su Instagram en la disco
         public float TCaido, Reviviendo;                           // segundos que le quedan caído; progreso de quien lo revive
         public int Cargando, CargadoPor, CargadoPor2;               // ids de monito (0 = nadie). Dormidos y noqueados se llevan entre dos
         public int Usando; public float TUsando;                   // interactuable que mantiene apretado y cuánto lleva

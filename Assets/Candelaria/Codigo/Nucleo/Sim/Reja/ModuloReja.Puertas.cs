@@ -59,7 +59,8 @@ namespace Cande
 
         // ---------- minijuego ----------
         float CalcularDif(Puerta p) { return MiniReja.Dificultad(p.ConLlaves, p.Quien.Curadera, p.Quien.Ficha.Suerte, p.Sostienen, JefaCerca(p, 10f), (S.Run.Mods & Modificador.Lluvia) != 0, p.YaCedio); }
-        static int Faltan(Puerta p) { return Math.Max(1, MiniReja.Rondas(p.Dif) - p.Avance); }
+        int Rondas(Puerta p) { return MiniReja.Rondas(p.Dif) - (S.Gratis(p.Quien, "reja") ? 1 : 0); }
+        int Faltan(Puerta p) { return Math.Max(1, Rondas(p) - p.Avance); }
         /// <summary>Abre el minijuego o, si ya esta abierto, le pone al dia la dificultad y las rondas.</summary>
         void MandarMini(Puerta p)
         {
@@ -93,7 +94,7 @@ namespace Cande
         void Acierto(Puerta p)
         {
             Monito m = p.Quien; p.Ganadas++; p.Avance++; p.TEspera = 0f; S.Sonido("reja_acierto", p.Pos);
-            if (p.Avance >= MiniReja.Rondas(p.Dif)) Abrir(p, m);
+            if (p.Avance >= Rondas(p)) Abrir(p, m);
         }
         void Fallo(Puerta p)
         {

@@ -124,6 +124,7 @@ namespace Cande
             precio = CatalogoItems.PrecioPara(precio, m.Curadera); bool mitad = descuento && precio > 1; if (mitad) precio = (precio + 1) / 2;
             if (item == "cura_peste") { if (m.Peste == "") { S.Toast(m, "No tienes nada. Todavía", 0); return; } }
             else if (!m.Cabe(item)) { S.Toast(m, "Tienes las manos llenas", 2); return; }
+            if (precio > 0 && S.Gratis(m, "tienda:" + v.Id)) precio = 0;
             if (!S.Pagar(m, precio)) { S.Toast(m, m.TieneBilletera ? "No alcanza: vale " + precio + " y tienes " + m.Plata : "Sin billetera no puedes pagar", 2); S.Sonido("reja_falla", v.I.Pos, 0.4f, 10f); return; }
             if (mitad) descuento = false; m.Compras++; S.Sonido("compra", v.I.Pos, 0.8f, 20f); ItemInfo i = CatalogoItems.Buscar(item);
             if (item == "cura_peste") { S.Parlante(v.I.Pos, "¡" + ModuloPestes.Nombre(m.Peste).ToUpperInvariant() + ", NÚMERO " + S.Azar.Entre(12, 90) + "!", 40f); S.Aviso("ruido", m, "40"); S.Aviso("curar_peste", m); }

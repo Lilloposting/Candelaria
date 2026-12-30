@@ -51,7 +51,7 @@ namespace Cande
         {
             Olvidar(); humanos = S.Jugadores;                      // un bot de relleno cuenta como jugador
             Lugar c = S.Mundo.BuscarLugar("candelaria"); V2 ini = c != null ? c.Entrada : new V2(0, 0); meta = Rumbo(ini);
-            if (Fijos.HasValue) S.Run.Mods = Fijos.Value; else ElegirMods(); if (Mod(Modificador.PuenteCortado)) CortarUno(ini);
+            int pide = (int)S.Run.Opcion("mods", -1f); if (Fijos.HasValue) S.Run.Mods = Fijos.Value; else if (pide >= 0) S.Run.Mods = (Modificador)pide; else ElegirMods(); if (Mod(Modificador.PuenteCortado)) CortarUno(ini);
             if (!S.Mundo.Ruta(ini, meta, camino, ModoRuta.Calle)) { camino.Clear(); camino.Add(meta); } camino.Insert(0, ini);
             Suelta("quiltro", 0.5f, 2, 0f, 55f); Suelta("choma_hackeado", 0.7f, 1, 45f, 90f); Suelta("la_cobra", 0.9f, 1, 50f, 80f); Suelta("la_ex", 0.9f, 1, 80f, 90f); Suelta("la_del_after", 0.8f, 1, 180f, 150f); Suelta("viejo_120", 1.1f, 1, 60f, 75f); Suelta("ninja_pudahuel", 1.5f, 1, 40f, 55f); Suelta("el_monje", 0.6f, 1, 25f, 75f);
             float pr = 0f, ph = 0f; foreach (FichaNpc f in S.Fichas.Npcs)
@@ -156,7 +156,7 @@ namespace Cande
             if (reintento <= 0f && !sol && !(pico && perseguidores == 0) && S.TFase > 18f && !(jefa != 0 && humanos < 5)) { reintento = 0.5f; Invocar(); }
         }
         /// <summary>Presupuesto por segundo.</summary>
-        float Ritmo() { return 0.085f * (1f + S.TFase / 60f * 0.16f + Avance * 0.9f + Mate.Uno(calma / 45f)) * (0.6f + 0.13f * Math.Min(7, humanos)); }
+        float Ritmo() { return (0.6f + 0.4f * S.Run.Opcion("bravura", 1f)) * 0.085f * (1f + S.TFase / 60f * 0.16f + Avance * 0.9f + Mate.Uno(calma / 45f)) * (0.6f + 0.13f * Math.Min(7, humanos)); }
         /// <summary>Cuantos sueltos a la vez.</summary>
         int Tope() { return Math.Min(10, 2 + (humanos + 1) / 2 + (int)(S.TFase / 150f)); }
 

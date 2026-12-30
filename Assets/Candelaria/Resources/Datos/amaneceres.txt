@@ -1,0 +1,947 @@
+# AMANECERES: una maqueta por casa (id = id de la ficha) y una por cada final sin casa (id = id del final).
+# [id]            abre una maqueta.
+# titulo / bajada texto de la pantalla. visita: título | bajada cuando el dueño no durmió ahí. hora: la del cartel (si falta, una cualquiera de la mañana).
+#                 placa: lo que dice el bronce de la base.
+# sitio:          donde duerme cada uno, en orden: pose x@altura z giro [manta=color] [cama=ancho] [zzz=texto] [ko].
+#                 poses: cama lado piso guata estrella sentado sofa mesa tina saco abrazo reposera
+# extras x= z= y= giro= paso=   dónde se acuesta en fila la gente que sobra (lo que estorba no se dibuja).
+# relleno n=      cuantos sitios se llenan siempre, aunque no hayan llegado (con otros amigos).
+# piso / muro     material y c=color (c2 = muro del fondo). tamano x= z= alto=  camara giro= picado= dist= mira=
+# ventana         izq|fondo a=centro y= w= h= panos= filas= reja marco=   sol giro= alto= fuerza= c=   luz k= cielo= rebote=   aire = sin muros
+# objeto x@altura z giro opciones   giro 0 mira al frente, 90 a la derecha. x crece a la derecha, z hacia el fondo. En el muro del fondo z=4.4; en el izquierdo x=0 y giro 90.
+
+[amigos]
+palacios pelo=bowl c=FFE066 cosa=plumon
+abdo pelo=aplastado c=2A2038
+risv pelo=remolino c=5A1018
+pablo pelo=corto c=4A3322 cosa=mechon cc=7CFF3A
+prato pelo=parado c=8C5A3C ancho=1.28
+maluk pelo=jockey c=22242A cc=1E8F86 cosa=antenita
+beals pelo=aplastado c=6B4A2A
+tala pelo=antenas c=2B211B cosa=audifonos cc=2B2B33 ancho=1.15
+jadre pelo=atras c=2A2430 cosa=bufanda cc=D93A3F
+tfer pelo=ordenado c=6B4527
+lillo pelo=corto c=6B4527
+kevin pelo=mullet c=8A5A2A ropa=C8414E
+tuto pelo=chascon c=4A3A22 cosa=audifonos cc=5A5448 ancho=1.15
+ian pelo=ordenado c=6B4527 cosa=antifaz cc=1E2A5A orejas=1.7 ropa=1E2A5A
+valde pelo=remolino c=1A1A22 ancho=1.15
+vicho pelo=ordenado c=2A1A16
+facuse pelo=parado c=16121A
+ilabaca pelo=gorro c=2A2622 cc=E2DAC8 ropa=E2DAC8
+pascal pelo=chascon c=6B4527 ancho=1.25
+oriol pelo=atras c=7A5030 cosa=pinganillo ropa=B8792E sinmangas
+pepo pelo=jockey c=2A2018 cc=D8322E
+pedro pelo=aplastado c=22242C cosa=audifonos,micro cc=22242C
+camilo pelo=corto c=C9A262 cosa=cabezal cc=B3261E
+cleme pelo=chascon c=E8D8A8
+
+# ---------------------------------------------------------------- casas
+
+[palacios]
+titulo: Habló hasta dormido
+bajada: Cinco mensajes seguidos en sueños. El quinto era la risa del primero.
+visita: Nadie pudo dormir | Se quedó donde Palacios. Le contaron la noche completa, dos veces, con risas.
+hora: 9:00 AM
+placa: PLAZA DEL CORRAL
+piso: tablas c=C99A6A
+muro: rayas c=F6C9D6 c2=F9E3B8
+sitio: cama 1.1@0.44 3.15 0 manta=F27CA6 cama=1.15 zzz=JA
+cama 1.1 3.3 0 c=F6F1E6
+velador 2.05 4.1 0 c=F6F1E6
+megafono 2.05@0.52 4.05 -48 esc=0.85
+letras 3.0@1.72 4.4 0 t=JAJAJA alto=0.36 c=E8486A
+pizarra 3.3@1.18 4.4 0 w=1.5 h=0.72 t="/VOTE KICK RISV / 3 DE 5" alto=0.13 c2=C8352E
+afiche 0@1.95 0.75 90 w=1.1 h=0.46 d=patente c=FDFBF2
+calendario 0@1.25 0.75 90 t=AGENDA n=9 pie="9:00 GRITAR"
+escritorio 3.35 4.0 0 w=1.5
+notebook 3.15@0.735 3.98 0 p=FFFDF4 t="NO ME RIO / MAS" ct=E8486A alto=0.045
+botella 3.75@0.735 3.95 0 n=2 c=22232A c2=22232A ce=FFFFFF t=TINTA r=0.04 h=0.2
+silla 3.2 3.15 170 c2=F27CA6
+microfono 2.35 1.05 -30 h=1.15 t=YAP
+parlante 0.42 0.62 70 h=0.7 w=0.4 late
+alfombra 2.6 1.9 0 w=1.7 d=1.1 c=F27CA6 c2=FFE066 t=ESCUCHEN
+olla 3.75 1.6 20 r=0.2 h=0.22 t=PELUQUERIA
+papeles 3.2 1.15 20 n=5 w=0.9 d=0.6
+
+[abdo]
+titulo: Casabdo, lleno total
+bajada: Cordialmente invitados a dormir donde quepan. Falta uno. Está en la tina.
+visita: Todos donde Abdo | Cordialmente invitado a dormir donde quepa. Quedaba un hoyo del minigolf.
+hora: 1:15 PM
+placa: CASABDO
+tamano: x=4.8 z=4.6
+piso: tablas c=B98552
+muro: liso c=CDB9E8 c2=D9CBEF
+relleno: n=7
+extras: x=3.0 z=0.7 y=0.02
+sitio: cama 1.1@0.44 3.35 0 manta=6A4C9C cama=1.15
+sitio: tina 4.05@0.24 3.35 0
+sitio: sofa 0.52@0.43 1.0 90
+sitio: guata 2.45@0.07 1.0 95
+sitio: saco 2.75 2.35 28 manta=F4A62E
+sitio: lado 3.95 1.55 -62
+sitio: estrella 1.75 2.15 -18
+cama 1.1 3.5 0
+suelo 4.05 3.55 0 w=1.5 d=2.1 h=0.02 baldosa c=DDEBF0
+tina 4.05 3.4 0
+toalla 4.55@1.35 4.6 0 c=F4D58D c2=6A4C9C
+sillon 0.45 1.0 90 w=1.5 c=C98A4A
+tele 2.55@1.42 4.6 0 pared w=1.15 d=carrera
+minigolf 2.5 1.0 90 w=0.62 d=2.0 t=5
+control 1.85 4.3 -8 parado e=1.7 c=2A2438
+cuadro 3.45@1.55 4.6 0 w=0.36 h=0.48 d=helado
+letrero 0@1.75 0.78 90 t="NO ECHAMOS / A NADIE / A NINGUNA HORA" alto=0.12 c=F4D58D c2=4A2F7A borde
+papas 3.05 1.75 0
+completo 3.3 0.55 40 servilleta
+lata 1.5 0.35 0 n=5 sep=0.12 caidas
+
+[risv]
+titulo: Propuso cerro hasta dormido
+bajada: Soñó que en Londres también cerraba a las cuatro. Compró dólares en el sueño.
+visita: Alojado en Londres | O algo así. Le dejaron la cama, un soldadito y tres planes para el cerro.
+placa: PASEO DE ALCALA
+piso: tablas c=A8703F
+muro: liso c=F0D9C4 c2=E9B9A8
+sitio: cama 1.1@0.44 3.15 0 manta=B3202C cama=1.15
+cama 1.1 3.3 0 c=4A2C1A
+velador 2.0 4.12 0 c=4A2C1A
+soldadito 2.0@0.52 4.05 20 e=0.95
+cabina 4.0 4.02 0
+reloj 2.55@1.98 4.4 0 r=0.15 hora=7.2 t=CANDE
+reloj 3.2@1.98 4.4 0 r=0.15 hora=11.2 t=LONDRES
+pizarra 2.88@1.28 4.4 0 w=1.15 h=0.68 d=sube cd=2FA45A
+afiche 0@1.55 0.9 90 w=1.25 h=0.6 c=FFFDF4 t="PATENTE / EN TRAMITE" alto=0.17 ty=-0.13
+autito 2.35 0.55 90 n=4 esc=1.6
+globo 3.05 3.95 0 r=0.2
+maleta 3.3 2.75 -35 c=B3202C t="CANDE HD?"
+alfombra 2.35 1.95 0 w=1.6 d=1.0 c=2F4F7A c2=F5F1E8
+billetes 3.55 1.35 20 n=3 t=US$
+
+[pablo]
+titulo: Amaneció aliñado
+bajada: Con oliva, ajo y orégano. La cuenta de la cama viene por separado, al peso.
+visita: Alojamiento aliñado | Cama, desayuno y planilla. Debe 4.312 por la almohada.
+placa: CAMINO EL PEUMO
+piso: baldosa c=E6D8B8
+muro: liso c=DDE0A8 c2=EDE6C4
+sitio: cama 1.05@0.44 3.15 0 manta=A9B44A cama=1.15
+cama 1.05 3.3 0
+meson 3.15 4.08 0 w=2.3 llave
+botella 2.25@0.88 4.05 0 n=3 sep=0.17 r=0.065 h=0.46 c=7E9A24 c2=2A2A1E ce=F6EBC8 t=OLIVA
+molinillo 2.78@0.88 3.95 0 t=PIMIENTA h=0.46
+molinillo 3.52@0.88 3.95 0 t=SAL h=0.42 c=F6F1E6
+oregano 3.88@0.88 4.0 0 t=OREGANO esc=1.35
+ajo 4.15@0.88 3.9 0 n=2
+ajo 2.1@2.15 4.4 0 trenza
+ajo 4.2@2.15 4.4 0 trenza
+repisa 3.15@1.62 4.4 0 w=1.7
+botella 3.15@1.62 4.28 0 n=8 sep=0.2 r=0.055 h=0.34 c=A9B42E c2=5B3A29 ce=F6EBC8
+pizarra 0@1.62 0.75 90 w=1.15 h=0.8 t="ASADO / LILLO  4.312 / RISV  4.313 / PABLO  0" alto=0.095
+mayo 0.45 0.95 90 n=1 esc=1.9
+mancuerna 2.35 0.65 10 n=5 c=5B3A29
+billetes 3.55 1.25 -15 n=9 t=US$
+jockey 2.05 2.45 40 c=3E5A2A
+charco 2.85 1.95 0 w=1.5 d=0.85 c=D8C83A
+
+[prato]
+titulo: Sí logró. Dormirse.
+bajada: Preguntó si había cama, si tenía estacionamiento y si no habría otra más cerca.
+visita: Prato sí tenía cama | Lo dejaron entrar. Quedaba al lado del metro y tenía estacionamiento.
+placa: AL LADO DEL PORTAL
+piso: alfombra c=5F9A55
+muro: liso c=C7DDE8 c2=E4EDF0
+sitio: abrazo 1.15@0.44 3.2 0
+cama 1.1 3.3 0 w=1.3 c=5A3420 sabana=EDE8DC
+pelota 1.62@0.44 3.35 20 rugby r=0.15
+lockers 3.45 4.15 0 n=3 c=3A7A9A
+prenda 2.35@1.95 4.36 0 q=camiseta c=8C5A3C c2=EDE8DC t=8
+trofeo 2.4 4.1 0 h=0.42 t=PISCO
+botella 3.1 3.75 0 n=2 c=E9F0E4 c2=C8352E ce=C8352E t=PISCO h=0.36
+postes_rugby 0.45 0.85 65 h=1.45
+lomo 2.7 1.75 0 w=1.7 d=0.5 h=0.12
+calendario 0@1.5 0.95 90 c=8C5A3C t="VOY A IR" n=26 pie="NO LOGRO ALFINAL"
+letrero 0@2.12 0.95 90 t="800 MENCIONES" alto=0.10 c=8C5A3C c2=FFF6E0
+zapatillas 3.0 0.75 25 n=2 talla=1.5 c=2A2A33 tiradas
+cono 3.85 2.65 0 n=2 sep=0.42 h=0.42
+pelota 2.05 0.8 50 rugby r=0.12
+banca 3.95 1.3 95 w=1.0
+
+[maluk]
+titulo: En mantención programada
+bajada: El servidor vuelve a las 12. Si algo falló, cree un ticket. Uno. Por una vez.
+visita: Invitado con permisos de lectura | Durmió con el ventilador de los servidores. Ya lo sapearon en el grupo.
+placa: DEL CORRALERO
+piso: alfombra c=3E4654
+muro: liso c=5E7480 c2=4C6470
+sitio: cama 1.05@0.44 3.15 0 manta=2E6A70 cama=1.15
+cama 1.05 3.3 0 c=2A2C34
+rack 2.2 4.02 0 w=0.66 h=1.85 n=10
+escritorio 3.45 3.98 0 w=1.6 c=4A505C
+monitor 2.98@0.735 4.05 14 w=0.56 d=codigo
+monitor 3.6@0.735 4.08 0 w=0.56 t="MANTENCION / 12:00" alto=0.06 ct=36E0D0
+monitor 4.12@0.735 3.92 -26 w=0.46 d=cara cd=FFD84A p=22262E
+teclado 3.55@0.735 3.78 0 luz
+silla_oficina 3.35 3.1 160 c=2A2C34 c2=36E0D0
+letrero 3.42@1.92 4.4 0 t="CREE UN TICKET" alto=0.14 c=1B1C22 c2=36E0D0 luz borde
+antena 0.55 0.65 40 r=0.4
+cables 2.35 1.85 10 w=2.2 d=1.2
+barritas 3.55 1.75 25 n=9
+gabinete 0.42 1.35 90
+mochila 2.75 0.85 -20 c=3A3D46 cables
+notas 0@1.75 0.75 90 n=10 t="SETUP/SETUP/SAPO/SETUP/12:00"
+celular 1.75@0.53 4.1 0 esc=1.2 t=SAPO p=2A2C34
+
+[beals]
+titulo: Ni un solo ruido
+bajada: Durmió como los dioses y el balde está intacto. Nadie sabe qué pasó con la planta.
+visita: Pasó al VIP | Durmió con cordón rojo y olor a empanada. No tocar la planta.
+placa: VIP
+piso: tablas c=9B6B3E
+muro: liso c=DCE8C8 c2=CFE4D2
+sitio: lado 1.1@0.44 3.15 0
+cama 1.1 3.3 0 sabana=F2C46B
+cordon 2.0 2.95 75 w=1.15 n=3
+puerta 3.75 4.4 0 t=BAGNO ct=3E7F63 c=E9DFC8
+meson 2.75 4.1 0 w=1.1 c=B98A5A
+horno 2.62@0.88 4.08 0
+empanada 3.08@0.88 3.98 0 n=2 fila=2 esc=0.8
+empanada 2.75 1.6 12 n=12 fila=4 bandeja esc=1.15
+balde 1.95 2.15 0 c=3A8AD0 t=NEIN
+planta 0.5 0.85 0 e=1.5 c2=B0A83A n=11
+botella 0.55 1.55 90 n=2 c=8FD0A8 c2=E8A02E ce=FFE066 t=GIN h=0.34
+robot 3.75 2.35 -30 esc=1.35 t="SI WN"
+letrero 0@1.75 0.75 90 t="RESPECT" alto=0.19 c=F2C46B c2=3E5A3A borde
+empanada 0.95@0.46 2.35 30
+completo 3.65 1.0 -20 n=2 servilleta
+pizza 3.0 0.62 20 caja falta=6
+
+[tala]
+titulo: Amaneció enmayonesado
+bajada: No abras el refri. Bueno, ya lo abriste. Tampoco abras la cocina.
+visita: La casa de la mayonesa | No abras el refri. Bueno, ya lo abriste. Tampoco abras la cocina.
+hora: 2:44 PM
+placa: QUEBRADA HONDA
+piso: tablas c=C08A56
+muro: liso c=F2DFA8 c2=F0D28A
+sitio: cama 1.1@0.44 3.15 0 manta=C08A1C cama=1.15
+cama 1.1 3.3 0
+refri 2.95 4.0 0 abierto dentro=mayo
+cocina 3.98 4.08 0
+mayo 3.98@0.92 4.05 0 n=4 fila=2 sep=0.24 esc=0.95
+mayo_gigante 0.55 0.75 60 h=0.95
+mayo 1.9 2.2 0 n=5 fila=3 sep=0.2
+mayo 3.55 1.85 30 n=6 fila=3 sep=0.19 pisos=2
+peluche 0.62@0.62 3.95 25 abeja
+afiche 3.92@1.75 4.4 0 w=0.8 h=0.62 c=FFF6DA t="44 MENSAJES / 0 RESPUESTAS" alto=0.085 ty=-0.08 c2=7A4A10
+cartas 2.75 1.05 0 n=11 w=1.0 d=0.6
+papeles 2.05 0.6 20 torre n=14 t=ABEJAS
+letrero 0@1.78 0.85 90 t="TALA CORRETE / NO" alto=0.13 c=2B211B c2=F7C52E
+charco 3.0 2.75 0 w=0.85 d=0.5 c=FFF1C4 s=2
+
+[jadre]
+titulo: Dormir, any percent
+bajada: Récord mundial: de la reja a la cama en nueve segundos. No alcanzó a frenar.
+visita: Alojado any percent | Lo dejaron quedarse si traía hielo. Trajo hielo. No quedaba cama.
+placa: LA BULLA
+piso: tablas c=A8703F
+muro: liso c=C9D8F2 c2=B9CCEC
+sitio: guata 1.2@0.44 3.15 -14
+cama 1.1 3.3 0 sabana=2B5FC4 almo=D93A3F
+bandera 1.0@1.75 4.4 0 w=1.35 h=0.75 c=2B5FC4 c2=D93A3F n=4 t="LA BULLA"
+telon 3.25@1.35 4.4 0 w=1.85 h=1.1 d=cancha
+mesa 3.1 1.9 0 w=0.6 d=0.42 h=0.42
+proyector 3.1@0.42 1.95 180
+hielo 0.5 1.25 80 n=3
+hielera 0.55 0.5 75 c=D93A3F t=HIELO
+letrero 0@1.85 0.75 90 t="PARIS ANY % / 00:09:00" alto=0.13 c=101318 c2=7CFF6A luz borde
+torre 2.25 4.05 0 h=0.85
+boleta 2.25 2.35 -15 l=1.7
+calamar 3.95 3.85 -20 esc=0.95
+zapatillas 1.75 1.0 60 n=1 talla=1.4 c=D93A3F tiradas
+celular 3.45@0.42 1.8 -20 d=cara cd=FFD84A
+charco 0.95 1.75 0 w=0.8 d=0.45 s=3
+lomo 3.35 0.65 90 w=0.8 d=0.4
+
+[tfer]
+titulo: Cama usada, conversable
+bajada: Durmió regio. Ofrece el sueño en 43, llévelo hoy, con despacho y demostración.
+visita: Había cupo | Para uno, y era él. Le ofrecieron la cama en 43, conversable.
+placa: SE VENDE
+piso: tablas c=C99A62
+muro: liso c=F2E6C8 c2=EAD9B0
+sitio: cama 1.1@0.44 3.15 0 manta=8A4B2A cama=1.15
+cama 1.1 3.3 0
+letrero 1.1@1.35 4.4 0 t="CAMA SE VENDE" alto=0.12 c=FFD84A c2=C8352E
+meson 3.1 4.08 0 w=1.9
+freidora 2.75@0.88 4.0 0 t="CALAMAR"
+olla 3.6@0.88 4.05 0 humo c2=E8B02E
+calendario 3.95@1.72 4.4 0 c=E8A02E t=ACEITE n=16 pie="MIERCOLES SI"
+utensilios 2.8@2.0 4.4 0 w=1.15 n=5
+mesa 2.75 1.75 0 redonda w=0.85 h=0.62
+plato 2.75@0.62 1.75 0 calamar esc=1.35
+silla 3.45 1.75 -90
+letrero 2.62@0.62 1.52 20 pie t="CUPO: 1" alto=0.09 c=FFFDF4 c2=2A2A33
+trofeo 0.45 1.2 75 puno h=0.62 t=INVICTO
+auto 0.95 0.55 90 e=0.30 c=B9BEC6
+letrero 0@1.65 0.8 90 t="AUTO 43 / O ESCUCHO" alto=0.13 c=FFD84A c2=C8352E borde
+botella 3.75 0.95 0 n=4 fila=2 c=E8C46A c2=5A3420 ce=F6EBC8 t=PIPEÑO h=0.42 r=0.075 sep=0.2
+velador 2.05 4.1 0
+
+[lillo]
+titulo: Zapatos en la entrada
+bajada: Cama hecha con alguien adentro. A las 12 se cierra. ¿Quién movió la espátula?
+visita: Todos en Playa de Aro | Los zapatos en la entrada, porfa. A las 12 se cierra. Que no se pierda la espátula.
+hora: 8:00 AM
+placa: PLAYA DE ARO
+piso: tablas c=D9AE78
+muro: liso c=F4EFE0 c2=E4EEE4
+sol: fuerza=4.6
+sitio: cama 1.1@0.44 3.15 0 manta=3E7F63 cama=1.15
+cama 1.1 3.3 0 c=E9DFC8
+velador 2.02 4.12 0 c=E9DFC8
+reloj 1.1@1.95 4.4 0 r=0.17 hora=12 t="SE CIERRA A LAS 12" alto=0.07
+meson 3.35 4.08 0 w=1.9 c=F6F1E6 llave
+utensilios 3.35@1.98 4.4 0 w=1.8 n=8 t=LILLO
+toalla 4.15@0.80 3.77 0 c=F6F1E6 c2=3E7F63 w=0.26 h=0.42
+frasco 2.65@0.88 4.05 0 r=0.08 h=0.24 c=F6F1E6 c2=3E7F63 t=LILLO
+frasco 2.87@0.88 4.05 0 r=0.08 h=0.24 c=E8D2A0 c2=3E7F63 t=LILLO
+taza 3.95@0.88 3.95 20 c=3E7F63 t=LILLO esc=1.4
+felpudo 3.55 0.42 0 w=0.95 d=0.5 t="SIN ZAPATOS" c=3E7F63 c2=FFF6E0
+crocs 2.55 0.42 0 n=1 talla=1.5 c=3E7F63 derechas
+zapatillas 1.35 0.42 0 n=3 talla=1.05
+pizarra 0@1.6 0.8 90 w=1.0 h=0.7 t="SOMOS 4 / FALTA 1" alto=0.16 c2=C8352E
+escoba 0.18 1.42 90 cae=6
+mesa 2.6 2.1 0 redonda w=0.95 h=0.6
+taza 2.4@0.6 2.2 0 c=3E7F63 esc=1.3
+plato 2.72@0.6 2.02 0
+silla 2.6 2.85 0 c2=3E7F63
+silla 3.45 2.1 -90 c2=3E7F63
+silla 1.8 2.1 90 c2=3E7F63
+
+[kevin]
+titulo: Womp womp, son las 6 allá
+bajada: Se despertó en el huso horario equivocado. Citación a las 10, hora de USA.
+visita: Durmió en la sucursal | Lo recibieron con una caja de USA. Traía barritas y otra caja.
+hora: 6:12 AM, HORA DE ALLÁ
+placa: SUCURSAL USA
+piso: alfombra c=B9A27A
+muro: liso c=CFE2F4 c2=DCE9F2
+sitio: cama 1.1@0.44 3.15 0 manta=C8414E cama=1.15
+cama 1.1 3.3 0 c=F6F1E6
+reloj 2.4@1.95 4.4 0 r=0.17 hora=7.2 t=CHILE
+reloj 3.05@1.95 4.4 0 r=0.17 hora=6.2 t=ALLA
+banderin 1.0@1.75 4.4 0 t="CITACION" c=C8414E w=1.25
+caja 3.75 3.85 -8 w=0.75 h=0.55 d=0.6 t="DE: KEV"
+caja 3.7@0.55 3.9 10 w=0.55 h=0.4 d=0.45 t="CON TODO"
+caja 2.65 1.45 25 w=0.7 h=0.42 d=0.5 abierta
+barritas 2.65@0.38 1.45 40 n=6
+lapiz 0.45 1.25 90 l=1.5
+sacapuntas 0.6 0.55 70 esc=1.5
+letrero 0@1.72 0.78 90 t="RECORD / SACAR PUNTA" alto=0.10 c=F7C52E c2=2A2A33
+perchero 2.75 4.15 0 w=0.95
+prenda 2.5@1.48 4.15 0 q=terno c=27304A c2=C8414E
+prenda 3.0@1.48 4.15 0 q=poleron c=C8414E t=USA
+mochila 1.95 2.3 30 c=2F4F7A parches
+notebook 3.75 2.3 -40 t=CITACION? alto=0.05 p=2F4F7A
+celular 3.5 1.0 -20 t=LAG p=C8414E esc=1.2
+
+[tuto]
+titulo: Primero toca, después cae
+bajada: Definitivo: se quedó dormido en la mitad del solo. Dame brev.
+visita: Alojado entre platillos | Le prometieron tocata y después cama. Primero fue la tocata.
+placa: CAMINO DEL YUNQUE
+piso: tablas c=8A5A36
+muro: ladrillo c=C98A6A c2=B9785A
+sitio: guata 1.15@0.44 3.15 0
+cama 1.1 3.3 0 sabana=7A9E6B
+bateria 3.2 3.4 -12 t="BOT PEO" c=7A9E6B
+amplificador 0.45 1.05 80 t=BANDA
+guitarra 0.5 0.5 60 c=E8A02E
+guitarra 2.15@1.95 4.4 0 pared c=C2553A
+afiche 3.2@1.92 4.4 0 w=1.3 h=0.62 c=F2E3C6 t="TOCATA HOY / ME VEN Y LE CAEMOS" alto=0.13 ty=-0.10 c2=3E5A2E
+microfono 2.35 1.7 -25 h=1.2
+tostador 3.7 1.35 28 t="8 RAM" esc=1.25
+teclado 3.45 0.85 -20
+alfombra 2.7 1.7 0 redonda w=1.9 c=7A3A4A c2=F2E3C6
+frasco 1.95@0 2.35 0 r=0.09 h=0.17 c=F7B52E c2=F7B52E t=CHEDDAR
+letrero 0@1.85 0.8 90 t="ANIMO / MI PERRO" alto=0.14 c=3E5A2E c2=FFF6E0 borde
+quiltro 1.75 0.75 -20
+papeles 2.9 2.35 10 n=4 w=0.8 d=0.3
+vela 0.45@0.52 1.2 0
+
+[ian]
+titulo: Falta uno. Durmió igual.
+bajada: Calculó la ruta más corta a la cama y se fue de waja a las 8:31.
+visita: Durmió en la quesería | Los ratones lo votaron huésped del mes. Falta uno para el lol.
+placa: EL REY DEL QUESO
+piso: tablas c=B9783E
+muro: puntos c=F7DC8A c2=F9E6A8
+sitio: cama 1.1@0.44 3.15 0 manta=1E2A5A cama=1.15
+cama 1.1 3.3 0 c=8A5A2A
+velador 2.05 4.08 0
+queso 2.05@0.52 4.05 30 r=0.19 h=0.12
+corona 0.62@0.50 3.98 15 e=0.8
+queso 3.3 1.55 20 r=0.44 h=0.24 n=2
+queso 2.05 1.9 -20 cuna esc=1.5
+queso 3.75 2.55 60 cuna esc=1.7
+estante 3.95 4.2 0 w=0.8 h=1.75 n=4
+queso 3.8@0.09 4.12 0 r=0.17 h=0.12 n=2
+queso 4.05@0.51 4.12 0 cuna esc=0.8
+queso 3.9@0.93 4.12 40 r=0.2 h=0.13 n=2
+queso 3.9@1.35 4.12 0 cuna esc=1.0
+pizarra 2.75@1.6 4.4 0 w=1.2 h=0.85 d=grafo
+letrero 2.75@0.98 4.4 0 t="SIN LOMOS DE TORO" alto=0.07 c=F7C52E c2=2A2A33
+botellon 0.55 1.35 80 h=0.85 t="1.5 L"
+ratonera 0 0.82 90 esc=1.5
+letrero 0@1.75 0.75 90 t="¿SU LOL?" alto=0.20 c=1E2A5A c2=F7C52E borde
+notebook 2.55 0.85 25 d=laser p=120A22
+zapatillas 1.65 0.7 20 n=1 talla=1.2 c=1E2A5A
+
+[valde]
+titulo: Todo devuelto. Casi.
+bajada: Durmió junto a las brasas para no perder la señal. La señal la perdió igual.
+visita: Pasó la noche en la parrilla | Le prestaron un colchón. Se lo pidieron de vuelta a las ocho.
+placa: CAMINO DEL CORRAL
+piso: concreto c=B8AFA0
+muro: ladrillo c=C2785A c2=B86E52
+ventana: izq a=2.6 y=1.45 w=1.4 h=1.2
+sitio: estrella 1.25@0.20 3.2 0
+cama 1.2 3.3 0 piso w=1.3 sabana=1B3F8B almo=D9A441
+parrilla 3.25 4.0 0 w=1.35
+tenazas 3.75@0.9 3.75 40
+lena 2.2 4.1 0 n=4
+antena 4.0 2.85 -35 plana
+auto 2.65 1.25 82 e=0.46 c=1B3F8B
+cables 1.55 1.75 25 puente w=1.1 d=0.4
+pizarra 0@1.72 0.92 90 w=1.25 h=0.85 c=E9D2A8 t="SE BUSCA: / ESCALERA, HORNO / MALETA, HIELERA / (LOS DEVUELVO)" alto=0.095 c2=3A2A1A
+escalera 0.22 1.55 90 h=1.9 cae=6
+hielera 0.55 0.75 80 c=2FA08A t="ES DE JADRE"
+senal 3.2 4.32 0 h=2.25 rombo t="NO MAS / LOMOS" alto=0.08 ty=-0.07
+herramientas 3.75 0.55 -20
+maleta 0.5 0.3 70 c=E8A02E h=0.4
+cono 4.05 1.65 0 h=0.42
+
+[vicho]
+titulo: Apañó hasta la cama
+bajada: Dijo que sí antes de saber dónde quedaba. Queda en Chicureo. La cagó a tope.
+visita: Llegó hasta Chicureo | Y alguien apañó. Había sillón, pero eligió la cama. Clásico.
+placa: CHICUREO
+piso: tablas c=C2925E
+muro: liso c=F2D0C8 c2=F4E4D4
+sitio: estrella 1.15@0.44 3.15 6
+cama 1.1 3.3 0 sabana=C8324B almo=F5F0E6
+notebook 2.55@0.55 2.85 -10 fuego t="DESPEGUE / 3 2 1" alto=0.05 p=2A1A3A esc=1.35
+prenda 1.1@2.05 4.36 0 q=camiseta c=C8324B c2=F5F0E6 t=10
+letrero 3.35@2.05 4.4 0 t="YO APAÑO" alto=0.20 c=C8324B c2=FFF6E0 borde
+sillon 3.55 3.95 0 w=1.5 c=5A7AA0
+letrero 3.55@0.72 3.62 0 t="ALOJAMIENTO" alto=0.08 carton c2=2A2A33
+encuesta 0@1.6 0.85 90 w=1.25 h=0.85 t="QUIEN VA" op="YO APAÑO:9/PEPO:12/VALDE:0"
+zapatillas 0.55 0.95 70 n=1 talla=1.7 c=F6F1E6
+letrero 0.95 0.55 55 pie t="¿ERA FORMAL?" alto=0.09 c=FFFDF4 c2=C8324B
+pelota 2.05 1.35 0 r=0.15
+pelota 3.6 1.35 40 r=0.13 c=C8324B
+reloj 3.95@1.45 4.4 0 r=0.17 hora=11.33 t="NO ERA A LAS 12" alto=0.055
+maniqui 2.4 4.08 0 q=terno c=2A2A33 c2=C8324B
+toalla 0@1.05 1.45 90 c=C8324B c2=F5F0E6 w=0.3 h=0.45
+alfombra 2.75 1.6 0 w=1.7 d=1.0 c=5F9A55 c2=FFFFFF
+
+[facuse]
+titulo: Se levanta la sesión
+bajada: Se deja constancia de que el presidente durmió. Moción de despertarlo: nel.
+visita: Convocado a la reu | Asistió dormido. Consta en acta. ¿Es crossplay? Nel.
+placa: SALA DE REU
+piso: alfombra c=5A5F78
+muro: liso c=E6D2EA c2=D9EBC8
+sitio: mesa 2.55@0.46 2.92 0
+mesa 2.6 2.15 0 w=2.0 d=0.95 h=0.74 c=8A5A8A
+silla_oficina 2.55 2.98 180 c=D6459B
+silla_oficina 1.25 2.2 90 c=3A3D46
+silla_oficina 3.95 2.15 -90 c=3A3D46
+silla_oficina 2.2 1.15 175 c=3A3D46
+papeles 2.05@0.74 2.05 0 n=4 w=0.6 d=0.35
+taza 3.15@0.74 2.3 0 c=9BE564 t=REU esc=1.3
+notebook 3.05@0.74 1.95 200 t="SIN CHROME" p=2450C8
+pizarra 3.1@1.5 4.4 0 w=1.95 h=1.05 t="ACTA / 1. JUGAR / 2. ¿ES CROSSPLAY? / 3. NEL" alto=0.13 c2=6A2A8A
+gabinete 1.35 4.05 0
+monitor 0.95@0 4.05 0 w=0.6 d=error te="NI CHROME"
+mano 0.5 1.15 70 h=0.95 t=TUF
+corbata 0@1.85 0.35 90 esc=1.4
+corbata 0@1.85 0.6 90 c=9BE564 esc=1.4
+credencial 0@1.95 1.0 90 t=REU esc=1.5
+bola_disco 1.0@2.45 3.7 0 r=0.2 cuerda=0.12
+reloj 1.2@1.85 4.4 0 r=0.19 hora=10 t="REU A LAS 10" alto=0.08
+lata 1.85@0.74 2.35 0 n=2 c=9BE564 c2=22232A
+
+[ilabaca]
+titulo: Según él, no durmió
+bajada: Según la foto, sí. Según él, la foto está fuera de contexto.
+visita: Según él, sobraba cama | Era un sillón. Según él, es lo mismo.
+placa: FUENTE OFICIAL
+piso: tablas c=9B7048
+muro: liso c=D6DAE0 c2=E4E2D8
+sitio: sofa 1.15@0.43 3.62 0
+sillon 1.15 3.8 0 w=1.9 c=6A7078
+tele 3.35 3.95 -18 w=1.35 d=jugada nd=6
+mesa 3.35 4.02 -18 w=1.4 d=0.45 h=0.02
+cuadro 2.4@2.02 4.4 0 w=0.62 h=0.62 d=camiseta cd=C8352E cd2=FFF6E0
+letrero 2.4@1.61 4.4 0 t="1 EN LIKES" alto=0.075 c=E2B04A c2=3A2412
+acuario 0.42 1.3 90 w=0.95 h=0.55 caballito n=3
+mesa 0.42 1.3 90 w=1.0 d=0.4 h=0.02
+letrero 0@1.72 0.85 90 t="SEGUN YO: / FUENTE: YO" alto=0.13 c=FFFDF4 c2=2F4F7A borde
+celular 2.35 2.35 -10 d=cara cd=8E9299 t=PRUEBA ty=-0.13 alto=0.03 esc=1.7
+hielera 2.3 1.2 15 c=D8A02E t=COMUNITARIAS
+alfombra 2.45 2.2 0 w=2.0 d=1.2 c=8E9299 c2=F0EADC
+papas 3.35 1.6 0 plato
+perchero 2.35 4.12 0 w=0.8
+letrero 1.15@1.75 4.4 0 t="JAJJAJAJA" alto=0.10 c=E2DAC8 c2=4A4E58
+prenda 2.15@1.48 4.12 0 q=poleron c=F0EADC
+prenda 2.5@1.48 4.12 0 q=poleron c=B9B2A4
+hamburguesa 3.75 1.0 20 n=2
+
+[pascal]
+titulo: El último. Como siempre.
+bajada: La cama estaba lista. Llegó al felpudo, grabó un audio de 14 minutos y ahí quedó.
+visita: Más tarde que Pascal, imposible | Le abrieron a las nueve y media. La cama seguía sin usar.
+hora: 9:30 AM
+placa: ABRIR XFA
+piso: tablas c=8A5A36
+muro: liso c=E4CFA0 c2=D8BE8A
+sitio: guata 3.1@0.03 2.35 52
+cama 1.1 3.3 0 sabana=F6F1E6
+felpudo 3.55 2.55 52 w=1.1 d=0.7 t="RECIEN LLEGA" c=6A3F22 c2=F2D27A
+puerta 3.55 4.4 0 t="¿DOBDE TAN?" c=8A4A2A
+barra 2.15 3.95 0 w=1.05
+vaso 2.0@1.03 3.85 0 n=3 sep=0.17 esc=1.3
+botella 2.45@1.03 3.98 0 c=8A4A1E c2=22232A ce=F6EBC8 t=PISCO h=0.42
+reloj 2.35@1.95 4.4 0 r=0.17 hora=9.5
+pizarra 0@1.65 0.9 90 w=1.35 h=0.62 c=1F3A34 d=onda cd=7CFFB0 t="AUDIO 14:32" ty=-0.27 alto=0.075 c2=FFFFFF
+celular 2.35 1.75 -30 d=onda cd=FF5A5A p=101318 esc=1.3
+vaso 3.55 1.35 0 esc=1.9
+pelota 1.75 1.15 30 rugby r=0.17
+zapatillas 3.95 3.65 60 n=1 talla=1.6 c=E9C46A tiradas
+ropa 2.55 2.75 0 n=2 w=0.5 d=0.3
+lata 0.6 1.25 40 n=4 caidas
+letrero 1.1@1.0 4.33 0 t="SIN USAR" alto=0.09 c=FFFDF4 c2=C8352E
+
+[oriol]
+titulo: Última hora: se durmió
+bajada: Me informan por el pinganillo que está uriundo. Seguimos en directo.
+visita: En directo desde el set | Durmió bajo tres focos. Le hicieron una nota antes del desayuno.
+placa: LAS HUALTATAS
+piso: alfombra c=3A4A6A
+muro: liso c=F6C39A c2=2F4F7A
+sitio: mesa 2.75@0.46 3.42 0
+mesa 2.75 2.75 0 w=1.9 d=0.7 h=0.74 c=E4572E
+letrero 2.75@0.40 2.38 0 t="ULTIMA HORA" alto=0.20 w=1.75 c=C8201E c2=FFFFFF luz
+silla_oficina 2.75 3.48 180 c=2A2C34
+letrero 2.75@1.95 4.4 0 t="CANDE EN DIRECTO" alto=0.17 c=1B2A44 c2=FFD166 luz borde
+cuadro 2.75@1.42 4.4 0 w=1.5 h=0.55 d=cerros marco=1B2A44
+camara 2.2 0.85 175 t="EN VIVO"
+foco_set 0.65 0.75 140
+foco_set 4.05 3.75 -15
+microfono 3.35@0.74 2.75 20 h=0.2
+jamon 0.55 3.55 80 esc=1.1
+mesa 0.55 3.55 80 w=0.9 d=0.45 h=0.02
+maniqui 1.05 4.05 10 q=chaleco c=B8792E c2=FFD166 luz
+zapatillas 3.35 1.05 15 n=1 talla=2.1 c=2A2A33
+letrero 3.45 0.62 20 pie t="TALLA 45" alto=0.11 c=FFFDF4 c2=C8352E
+maleta 1.35 2.35 35 c=FFD166 t="YA VUELVO"
+letrero 0@1.7 0.85 90 t="VUELO 2230 / CANCELADO / BUENO, PERO FIESTA" alto=0.10 c=101318 c2=FFC83A luz borde
+
+[pepo]
+titulo: Llegó. Hay testigos.
+bajada: Su vieja lo esperó con desayuno servido y la chancla cargada. Fact.
+visita: Donde el Pepo | Dijo que no podía y pudo. La vieja lo retó igual, pero le sirvió huevos.
+placa: LA CASA DEL PEPO
+piso: tablas c=C2925E
+muro: puntos c=BFE0D8 c2=CDE8DE
+sitio: cama 1.1@0.44 3.15 0 manta=2A9D8F cama=1.15
+cama 1.1 3.3 0 c=F6F1E6 almo=F4A261
+vieja 2.55 2.55 38 mira=8
+mesa 2.35 3.72 0 w=0.8 d=0.5 h=0.62 c=F6F1E6
+desayuno 2.35@0.62 3.7 0 ct=6EC5E9 esc=1.15
+encuesta 3.55@1.62 4.4 0 w=1.35 h=0.85 t="¿JUEVES?" op="SI:3/NO:1/PEPO:12"
+estante 4.0 4.2 0 w=0.8 h=1.05 n=2
+libros 4.0@0.07 4.15 0 parados n=8 g=0.09 c=7A2A2A t="EXCUSAS 1/EXCUSAS 2/EXCUSAS 3/EXCUSAS 4/EXCUSAS 5"
+libros 4.0@0.55 4.15 0 parados n=8 g=0.09 c=2A5A7A t="VOL 6/VOL 7/VOL 8/VOL 9/VOL 10"
+torta 4.0@1.05 4.15 40 pie
+maleta 3.55 1.75 -25 c=2A9D8F t=PANAMA
+palmera 0.45 0.4 0 h=1.15
+jockey 0.05@2.12 1.05 90 c=D8322E
+letrero 0@1.72 1.05 90 t="LLEGO EN 5" alto=0.15 c=F4A261 c2=7A2C1E borde
+jockey 2.05 1.45 50 c=D8322E esc=1.35
+crocs 1.9 0.95 20 c=F4A261
+gato 3.3 0.8 -30 sentado c=8A8F98
+
+[pedro]
+titulo: Zi. Durmió.
+bajada: Los peces están vivos, el generador también. No explicó de dónde lo sacó.
+visita: Alguien le consiguió cama | No preguntó cómo. La cama está en la ventana. Dormir ahí, zi.
+placa: MUTEADO
+piso: tablas c=7A6A5A
+muro: liso c=8FA8B8 c2=7E98AC
+ventana: izq a=2.9 y=1.35 w=1.6 h=1.6 panos=1 filas=1
+sitio: saco 2.35 2.35 -30 manta=46536B zzz=ZI
+cama 0.45@0.62 2.9 90 w=1.05 cab=-24
+acuario 3.5@0.36 4.1 0 w=1.45 h=0.72 n=6 s=5
+comoda 3.5 4.12 0 w=1.55 n=1 c=4A505C
+acuario 3.5@1.45 4.2 0 w=1.45 h=0.46 d=0.32 n=6 s=3
+repisa 3.5@1.45 4.4 0 w=1.65
+generador 0.65 1.05 60 t="ANTI / APAGON" cx=0.9 cz=0.35
+tragamonedas 2.2 4.05 12 t=777 esc=0.95
+pizarra 0@1.75 0.75 90 w=1.05 h=0.7 t="CONTACTOS / 1. EL DEL AUTO / 2. EL DEL DISCO / 3. NO PREGUNTE" alto=0.075
+frasco 1.6 0.6 0 r=0.08 h=0.2 c=C8352E c2=B0B4BA t=POROTO
+frasco 1.85 0.7 0 r=0.08 h=0.2 c=E8A02E c2=B0B4BA t=CHOCLO
+frasco 1.7@0.21 0.65 10 r=0.08 h=0.2 c=7FB45A c2=B0B4BA t=ARVEJA
+botellon 2.15 0.65 0 h=0.55 t=AGUA
+hamburguesa 3.0 1.35 20 esc=1.4
+letrero 3.45 1.05 30 pie t="UNA. MIA." alto=0.10 c=FFFDF4 c2=2A2A33
+
+[camilo]
+titulo: Buenos días, máquina
+bajada: En su cuerpo son las once y ya entrenó dormido. Muchas grasas.
+visita: Despertó en el gimnasio | Le dijeron máquina, le pasaron una toalla y le prendieron la música.
+placa: MUCHAS GRASAS
+piso: alfombra c=5A5F6E
+muro: ladrillo c=E0B06A c2=D8A45C
+sitio: cama 1.1@0.44 3.15 0 manta=B3261E cama=1.15
+cama 1.1 3.3 0 c=2A2C34
+saco 2.45 4.0 0 pie t=MAQUINA
+pesas 3.7 3.45 90 c=B3261E
+cuadro 3.45@1.62 4.4 0 w=1.45 h=0.85 d=mapa marco=B3261E
+guantes 1.1@2.15 4.4 0 colgados esc=1.15
+neon 0@1.65 1.05 90 t=GRASAS alto=0.24 c=FFB02E
+maleta 0.6 1.15 65 c=2F6BC0 parches h=0.62
+mochila 0.55 0.5 60 c=3A6A4A parches
+mancuerna 2.35 1.75 15 n=6 c=2A2C34
+vaso 3.0 0.95 0 n=12 fila=6 sep=0.17 r=0.055 h=0.16
+letrero 2.9 0.45 20 pie t="JESUS SOLO TENIA 12" alto=0.10 carton c2=2A2A33
+globo 2.05 0.75 0 r=0.17
+botella 4.0 1.35 0 n=1 c=8A4A1E ce=F6EBC8 c2=22232A t=PISCO h=0.4
+letrero 4.0 0.95 35 pie t=REBAJADO alto=0.09 c=FFD84A c2=C8352E
+toalla 2.02@0.95 4.36 0 c=F2C14E c2=B3261E
+celular 3.55 1.9 -30 t=CHINA p=C8201E esc=1.2
+
+[cleme]
+titulo: Con la media caña, noma
+bajada: La cama está ahí, caballeros. Prefirió la reposera, que igual termina temprano.
+visita: Caballeros, hay cama | Él se quedó con la reposera, así que la cama estaba libre. Papas mayo incluidas.
+placa: LINEA DE 8
+piso: tablas c=D8B078
+muro: liso c=D9ECF4 c2=F6EFD8
+sitio: reposera 2.45@0.30 2.35 -8
+reposera 2.45 2.35 -8 c=5AB4D8 c2=F8F4E3
+cama 0.95 3.35 0 c=E9DFC8 sabana=F8F4E3
+parasol 3.25 3.05 0 c=E4573D cae=-6
+tele 3.3 4.05 -8 w=1.1 d=jugada linea nd=8
+comoda 3.3 4.12 -8 w=1.3 n=0
+letrero 3.3@1.72 4.4 0 t="1 - 0 / MIN 2 / METAN LINEA DE 8" alto=0.12 c=C8201E c2=FFFFFF luz borde
+papas 3.35 1.75 0 plato mayo esc=1.5
+flamenco 0.75 0.85 35
+ventilador 0.45 1.65 70 h=0.95
+vaso 1.75 1.75 0 c2=C98A4A esc=1.7
+revista 1.65 1.25 30 t="CRUCIGRAMA"
+letrero 0@1.8 0.8 90 t="EVACUADOS / A LAS 4 AM" alto=0.12 c=F7C52E c2=2A2A33 borde
+crocs 3.05 0.95 -20 c=5AB4D8
+toalla 1.95@1.55 4.4 0 c=5AB4D8 c2=F8F4E3 w=0.4 h=0.7
+pelota 2.35 0.65 0 r=0.14
+suelo 2.5 2.2 0 w=2.3 d=2.6 h=0.012 tierra c=EED9A6
+
+# ---------------------------------------------------------------- finales sin casa
+
+[donde_una_mina]
+titulo: ¿Dónde dormiste?
+bajada: En su casa. En el sillón. Con el gato encima. Pero en su casa.
+hora: 11:20 AM
+placa: NO ES TU CASA
+piso: tablas c=D8AE84
+muro: liso c=F6D3D8 c2=F8E4DC
+sitio: sofa 1.35@0.43 3.6 0
+sillon 1.3 3.8 0 w=2.0 c=E8A0B0
+gato 1.38@0.62 3.24 -10 c=E8923A
+cojin 2.02@0.45 3.5 12 corazon c=D6336C
+guirnalda 2.4@2.25 4.4 0 w=3.4 n=15
+espejo 3.4@1.45 4.4 0 luces
+comoda 3.4 4.12 0 w=1.1 c=F6F1E6
+cepillos 3.05@0.88 4.02 0 n=2 esc=1.3
+letrero 3.42@0.88 3.95 6 pie t="EL AZUL ES TUYO" alto=0.055 c=FFE27A c2=2A2A33
+cactus 3.8@0.88 4.08 0
+planta 0.45 1.2 0 e=1.35
+planta 4.05 3.0 0 e=1.1 s=8
+tacos 2.95 2.45 -20
+peluche 0.62@0.62 3.75 15 mono
+mesa 2.55 2.4 0 redonda w=0.75 h=0.4 c=F6F1E6
+desayuno 2.55@0.4 2.4 0 ct=F57AA8 esc=1.05
+cuadro 0@1.6 0.85 90 w=0.6 h=0.75 d=cerros
+alfombra 2.5 1.75 0 redonda w=2.2 c=F2B8C6 c2=FFF6E6
+letrero 3.45 0.95 35 pie t="CIERRA AL SALIR / BUENO, LLAMA" alto=0.10 c=FFFDF4 c2=D6336C
+zapatillas 1.55 1.25 40 n=1 talla=1.3 c=2F6BC0 tiradas
+
+[after]
+titulo: Una más y nos vamos
+bajada: Eran las cuatro. Después eran las siete. El dueño de casa todavía no aparece.
+hora: 7:03 AM
+placa: EL AFTER
+piso: tablas c=6A4A3A
+muro: liso c=4A3A6A c2=3A2E5A
+luz: k=0.58
+sitio: guata 2.65 1.15 70
+sitio: sofa 0.55@0.43 1.1 90
+sitio: estrella 1.55 2.45 15
+sitio: mesa 3.3@0.46 3.05 160
+relleno: n=3
+tornamesa 1.35 3.95 0 t="1 MAS" c=2A1F4A
+parlante 0.38 3.95 0 h=1.35 w=0.5 late
+parlante 2.35 3.95 0 h=1.35 w=0.5 late
+bola_disco 2.3@2.45 2.8 0 r=0.26 cuerda=0.25
+destellos 2.2@1.4 4.4 0 w=4.0 h=1.8 n=30
+destellos 0@1.4 2.2 90 w=4.0 h=1.8 n=24 s=9
+sillon 0.45 1.1 90 w=1.6 c=B3426A
+mesa_beer 3.55 2.55 0
+silla 3.3 3.35 160
+vasos_rojos 2.6 1.9 0 n=10 w=2.6 d=1.6
+neon 3.35@1.95 4.4 0 t="AFTER" alto=0.34 c=FF5FA2
+hielo 3.95 0.85 10
+pizza 1.6 0.7 25 caja falta=13
+lata 2.95 0.45 0 n=6 caidas
+guirnalda 2.2@2.35 4.4 0 w=4.2 n=17 colores
+
+[copec]
+titulo: Amanecí en la Copec
+bajada: Al lado de la caja, calentito. Le preguntaron si con todo. Dijo que sí a todo.
+hora: 6:58 AM
+placa: ABIERTO 24 HORAS
+piso: baldosa c=EDEFF0
+muro: liso c=F6F1E6 c2=E9F0F4 zocalo=C8201E
+ventana: izq a=2.4 y=1.3 w=2.3 h=1.75 panos=3 filas=1 marco=C8CDD4
+sitio: sentado 2.55@0.02 1.95 -10
+meson 2.55 3.05 0 w=2.3 d=0.6 c=C8201E c2=F6F1E6
+registradora 2.0@0.88 3.05 0 t="6:58 AM / TOTAL: 0" alto=0.045 ct=8AFF9A p=15241A
+completera 2.95@0.88 3.05 0
+letrero 2.3@2.05 4.4 0 t="COPEC" alto=0.28 c=C8201E c2=FFFFFF luz w=1.9
+estante 1.1 4.2 0 w=1.0 h=1.45 n=3 c=C8CDD4
+papas 0.8@0.09 4.1 0 n=5
+lata 1.1@0.53 4.1 0 n=8 c=D8322E
+botella 1.1@0.98 4.1 0 n=6 c=8FD0E8 c2=2F6BC0 h=0.3 sep=0.14
+bebidas 3.85 4.05 0
+completo 2.05 1.75 30 servilleta esc=1.3
+taza 3.05 1.75 0 humo c=C8201E esc=1.4
+bomba 0.55 0.55 60 t="0 LUCAS"
+letrero 0@1.75 0.45 90 t="NO DORMIR / SI, A TI" alto=0.12 c=FFD84A c2=2A2A33 borde
+quiltro 3.55 1.35 -25 sentado mira=30
+revista 3.95@0.02 2.35 20 t=AUTOS c=2F6BC0
+cono 1.35 1.0 0 h=0.45
+charco 1.9 1.2 0 w=0.8 d=0.45
+
+[mcdo]
+titulo: Cierren con él adentro
+bajada: Pidió la piscina de cheddar. Ya no existe. Se quedó a esperarla igual.
+hora: 7:30 AM
+placa: MESA DEL FONDO
+piso: baldosa c=E8D8C4
+muro: liso c=C8453A c2=F2C14E zocalo=5A2A1E
+ventana: izq a=2.3 y=1.35 w=2.4 h=1.6 panos=3 filas=1 marco=3A3436
+sitio: mesa 1.7@0.46 3.3 0
+mesa 1.75 2.6 0 w=1.3 d=0.75 h=0.74 c=F6E9D2
+silla 1.7 3.4 0 c=3A3436 c2=C8453A
+silla 1.45 1.85 175 c=3A3436 c2=C8453A
+papas 2.15@0.74 2.75 0 n=1 esc=1.35
+hamburguesa 2.05@0.74 2.4 0 esc=1.25
+vaso 1.25@0.74 2.45 0 c=F6F1E6 c2=5A2A1E r=0.055 h=0.2
+cajera 3.65 2.35 25 mira=-25
+letrero 3.35@1.98 4.4 0 t="PEDIDO 88 / LISTO: 12" alto=0.13 c=101318 c2=FFC83A luz borde
+meson 3.35 4.05 0 w=1.8 h=1.0 c=C8453A c2=3A3436 liso
+registradora 3.05@1.0 4.05 0 t="CERRADO" alto=0.06 p=3A1414
+frasco 3.8@1.0 3.95 0 r=0.13 h=0.30 c=F7B52E c2=C8453A t=CHEDDAR
+cono 2.45 0.85 0 h=0.5
+charco 2.75 1.35 0 w=1.4 d=0.7
+balde 3.2 2.75 0 c=F2C43A
+letrero 1.5@1.95 4.4 0 t="ME ENCANTA / DORMIR ACA" alto=0.13 c=5A2A1E c2=F2C14E
+peluche 0.55 0.8 60 e=1.5 c=F2C14E
+
+[banca]
+titulo: Skip cutscene
+bajada: Se sentó cinco minutos. Las palomas ya lo votaron presidente de la plaza.
+hora: 8:15 AM
+placa: CAMINO DEL YUNQUE CON HUINGANAL
+aire: si
+piso: concreto c=5A5C62
+extras: x=2.9 z=1.55 y=0.03
+sitio: lado 2.05@0.46 2.75 88
+banca 2.2 2.8 0 w=1.9 t="PROPIEDAD DE ABDO"
+suelo 2.2 1.55 0 w=4.4 d=1.25 h=0.02 c=C9B99A pastelones
+suelo 2.2 0.45 0 w=4.4 d=0.9 h=0.01 asfalto c=5A5C62 linea
+solera 2.2 0.92 0 h=0.07
+suelo 2.2 3.28 0 w=4.4 d=2.24 h=0.02 pasto c=6FA054
+arbol 0.75 3.65 0 h=2.5
+arbol 3.9 3.95 0 h=1.9 c=7FAE4A
+farol 3.75 2.35 0 h=2.3 on
+paloma 1.55@0.88 3.12 0 n=2 sep=0.7 s=1
+paloma 1.7 1.75 30 n=4 sep=0.42
+paloma 2.55@0.72 2.7 60 s=2
+control 3.05 1.75 -35 e=1.1
+basurero 0.65 2.15 0
+zapatillas 1.35 2.35 20 n=1 talla=1.2 c=6A4C9C tiradas
+senal 0.5 1.15 25 h=1.75 t="HUINGANAL / YUNQUE" alto=0.085
+papas 2.95@0.46 2.75 0
+piedras 3.4 3.4 0 n=6 w=1.4 d=0.8
+
+[calle]
+titulo: En la vía pública
+bajada: El bandejón central: vista a la calle por los dos lados y brisa de micro.
+hora: 7:41 AM
+placa: BANDEJON CENTRAL
+aire: si
+piso: concreto c=55575E
+extras: x=3.1 z=2.05 y=0.13 paso=0.62
+sitio: estrella 2.25@0.13 2.3 80
+suelo 2.2 2.3 0 w=4.4 d=1.7 h=0.12 pasto c=6FA054
+solera 2.2 1.42 0 h=0.14 amarilla
+solera 2.2 3.18 0 h=0.14 amarilla
+suelo 2.2 0.6 0 w=4.4 d=1.2 h=0.006 asfalto c=4E5058 linea
+suelo 2.2 3.85 0 w=4.4 d=1.1 h=0.006 asfalto c=4E5058
+micro 2.1 3.95 0 l=3.4 t="TU CASA NO"
+cono 3.25@0.12 2.35 0 h=0.5
+cono 1.15@0.12 2.85 0 h=0.42
+senal 0.55@0.12 2.55 20 h=1.7 rombo t="CURAO / EN LA VIA" alto=0.075 ty=-0.06
+arbol 3.85@0.12 2.75 0 h=1.55
+semaforo 0.4@0.12 1.75 25 h=1.6 on=0
+quiltro 3.05@0.12 1.85 25
+completo 1.65@0.12 1.7 20 servilleta esc=1.2
+lomo 3.35 0.62 90 w=1.1 d=0.42 h=0.09
+auto 1.1 0.55 90 e=0.42 c=E8A02E luces
+zapatillas 2.6 1.05 40 n=1 talla=1.3 c=D8322E tiradas
+
+[vieja]
+titulo: Con desayuno y todo
+bajada: La Tía Pocha no preguntó nada. Sirvió té, puso la radio y le dijo mijito.
+hora: 9:00 AM
+placa: DONDE LA TIA POCHA
+piso: alfombra c=B0526A
+muro: puntos c=F0B8B0 c2=EFC59A
+luz: k=0.56 cielo=C8A8D0
+sitio: sofa 1.25@0.43 3.6 0
+sillon 1.2 3.8 0 w=2.0 c=D88A5A puntos
+pocha 2.75 3.35 22 mira=12
+mesa 1.75 2.35 0 w=0.95 d=0.55 h=0.42 c=6A3A24
+desayuno 1.75@0.42 2.35 0 ct=C9628F esc=1.25
+lampara 0.35 4.05 0 h=1.5 on c=F29AC0
+gato 2.3 1.6 30 sentado c=2A2430 mira=-20
+cuadro 2.05@1.75 4.4 0 w=0.42 h=0.52 d=helado
+cuadro 1.0@1.85 4.4 0 w=0.7 h=0.5 d=cara cd=D6336C
+neon 3.4@1.9 4.4 0 t="PASE NOMAS" alto=0.165 c=FF5FA2
+comoda 3.75 4.12 0 w=1.0 c=6A3A24 abierta
+tacos 3.55@0.88 4.05 0
+vela 3.95@0.88 4.05 0
+termo 4.05@0.88 4.1 0 t=MALICIA h=0.42
+prenda 0@2.05 0.95 90 q=bata c=E8B45A c2=5A3018
+revista 3.35 1.55 -20 t=MIJITO
+alfombra 2.0 2.0 0 redonda w=2.5 c=8A2A4A c2=E8A860
+crocs 1.05 1.35 40 c=2F6BC0
+corbata 0@1.9 0.4 90 c=2F6BC0
+
+[preso]
+titulo: En cana
+bajada: La caja tenía cámara. El turno tenía donuts. Él no tenía ni las lucas ni la razón.
+hora: 8:00 AM
+placa: CALABOZO 2
+piso: concreto c=9A9C98
+muro: concreto c=B0B4A8 c2=A6AC9E zocalo=6A7A6A
+ventana: izq a=2.55 y=1.75 w=1.0 h=0.75 panos=6 filas=1 reja
+sol: fuerza=5
+extras: x=1.95 z=2.95 y=0.02 giro=20 paso=0.45
+sitio: lado 1.0@0.57 3.2 0
+litera 1.0 3.3 0
+barrotes 1.35 1.95 0 w=2.7 h=1.95 puerta
+barrotes 2.7 3.17 90 w=2.44 h=1.95
+paco 3.55 2.35 35 cara=0 lleva=taza
+donuts 3.5@0.66 1.15 25
+mesa 3.5 1.1 30 w=0.95 d=0.6 h=0.66 c=5A7A5A
+wc 2.2 4.0 0
+rayas_dias 1.55@1.75 4.4 0 n=7
+letrero 3.55@1.75 4.4 0 t="PIENSE / EN LO QUE HIZO" alto=0.10 c=E9E4D4 c2=3A4A3A borde
+letrero 0@1.75 0.8 90 t="UNA LLAMADA. / A PEPO NO." alto=0.12 c=3E6A3E c2=FFFFFF borde
+extintor 0.2@0.55 1.45 90
+completo 3.15@0.66 0.98 20
+libros 3.82@0.66 0.95 20 n=3 t="PARTES"
+zapatillas 1.75 2.3 20 n=1 c=F6F1E6 tiradas
+
+[noqueado]
+titulo: Buenas noches
+bajada: Discutió con alguien que sí sabía pelear. Los pajaritos dicen que perdió.
+hora: ¿QUÉ HORA ES?
+placa: K.O. EN EL PRIMERO
+aire: si
+piso: concreto c=55575E
+extras: x=3.2 z=1.95 y=0.10 paso=0.7
+sitio: estrella 2.35@0.10 2.2 25 ko
+suelo 2.2 2.3 0 w=4.4 d=1.75 h=0.09 c=C4BEB0 pastelones
+solera 2.2 1.4 0 h=0.11
+suelo 2.2 0.68 0 w=4.4 d=1.35 h=0.006 asfalto c=55575E linea lz=-0.2
+suelo 2.2 3.8 0 w=4.4 d=1.2 h=0.10 pasto c=6FA054
+pajaritos 2.62@0.98 2.78 0 n=6
+poste 0.6@0.09 2.95 0 h=2.6 aviso="SE PERDIO / PELEA" nido
+grifo 3.75@0.09 1.85 -20
+guantes 3.05@0.09 1.75 40
+letrero 3.6@1.0 3.35 -8 t="COBS 1 / EL 0" alto=0.13 c=1E2A5A c2=FFD23A borde
+senal 3.6 3.42 -8 h=1.0 t=" "
+paloma 1.35@0.09 1.85 50 n=2
+arbol 2.1@0.1 3.95 0 h=2.1
+arbol 4.0@0.1 3.95 0 h=1.6 c=7FAE4A
+basurero 1.25@0.09 2.95 0
+completo 1.75@0.09 1.65 0
+zapatillas 1.65 0.85 30 n=1 talla=1.2 tiradas c=F6F1E6
+
+[mapocho]
+titulo: Se lo llevó el Mapocho
+bajada: El puente estaba a la derecha. A la derecha. Por lo menos amaneció bañado.
+hora: 7:26 AM
+placa: ORILLA SUR
+aire: si
+piso: tierra c=A8906A
+extras: x=3.2 z=1.2 y=0.02
+sitio: guata 1.95@0.10 1.75 -35
+suelo 2.2 3.33 0 w=4.4 d=2.14 h=0.05 agua c=5F8C8E
+piedras 2.2 2.25 0 n=20 w=4.2 d=0.45 r=0.18
+piedras 2.6 3.4 0 n=7 w=3.4 d=1.2 r=0.22 s=3
+puente 2.2 4.0 0 w=4.4 h=1.45 d=0.7
+carrito 3.45 2.95 40 cab=16 lad=-14
+pato 2.2@0.06 3.0 40 n=4
+pescado 2.65@0.02 1.35 30 esc=1.4
+senal 0.6 1.35 25 h=1.6 t="NO BAÑARSE / (TARDE)" alto=0.09 c=C8201E
+zapatillas 1.2 0.95 40 n=1 talla=1.2 c=2F6BC0 tiradas
+charco 2.35 1.05 0 w=1.7 d=0.85 c=6F9698
+celular 3.15 1.25 -30 acostado p=101318
+cono 0.85@0.02 2.55 0 h=0.42 lad=24
+piedras 3.8 1.35 0 n=8 w=1.1 d=1.6 s=6
+lata 3.45 0.65 30 n=3 caidas
+paloma 4.0@0.1 2.0 -30 n=1
+flamenco 0.75@0.0 3.1 30 esc=0.8
+
+[cana_mortal]
+titulo: Caña mortal
+bajada: Siete de la mañana. La ciudad se va a la pega y él recién se va a negro.
+hora: 7:00 AM EN PUNTO
+placa: PARADERO FINAL
+aire: si
+sol: alto=34 giro=118 fuerza=3.4 c=FFE3B0
+luz: k=0.8
+fondo: cerca=5A7A9A medio=A8C4D4 lejos=FFE6B8
+piso: concreto c=5A5C62
+extras: x=2.9 z=1.95 y=0.10 paso=0.7
+sitio: sentado 1.75@0.44 3.0 12 cosa=lentes
+suelo 2.2 2.6 0 w=4.4 d=2.0 h=0.09 c=CFC8B8 pastelones
+suelo 2.2 3.98 0 w=4.4 d=0.85 h=0.10 pasto c=6FA054
+solera 2.2 1.56 0 h=0.11
+suelo 2.2 0.75 0 w=4.4 d=1.5 h=0.006 asfalto c=5A5C62 linea
+paradero 2.05 2.95 0 w=2.3 t="ULTIMA MICRO: AYER" aviso="CAFE / YA"
+oficinista 3.55@0.09 2.45 -15 mira=30
+senora 0.55@0.09 2.45 15 mira=-25
+paloma 2.35@0.09 1.95 0 n=4 sep=0.34
+senal 3.95@0.09 2.05 -20 h=1.9 pare
+botella 2.25@0.09 2.6 0 c=8A4A1E c2=22232A ce=F6EBC8 t=PISCO h=0.36
+taza 1.35@0.09 2.45 0 humo c=C8352E esc=1.4
+auto 1.35 0.7 90 e=0.42 c=C8352E
+arbol 3.95@0.1 3.95 0 h=2.0
+arbol 0.5@0.1 3.95 0 h=1.8 c=7FAE4A

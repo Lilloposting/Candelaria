@@ -107,7 +107,7 @@ namespace Cande
             float ida = (ushort)((ushort)(int)(reloj * 1000f) - marca) - guardada; if (marca != 0 && ida >= 0f && ida < 5000f) PingMs = PingMs <= 0f ? ida : PingMs + (ida - PingMs) * 0.1f;
             Run.Hora = f.Hora; if (f.Fase == Run.Fase) Run.TFase = f.TFase;
             Yo.Vida = vida; Yo.Bateria = bateria; Yo.Recarga = recarga; Yo.TCaido = caido; Yo.Sueno = sueno; Yo.Progreso = progreso; Yo.Param = p; Yo.Curadera = p.Curadera; Yo.SeqConfirmada = seq;
-            bool otro = Yo.MonitoId != id; Yo.MonitoId = id; pasivo = id == 0 || enBrazos || f.Fase != Fase.Run || !SeMueve(m.Estado); Reconciliar(seq, m, otro);
+            bool otro = Yo.MonitoId != id; Yo.MonitoId = id; pasivo = id == 0 || enBrazos || f.Fase != Fase.Run && f.Fase != Fase.Lobby || !SeMueve(m.Estado); Reconciliar(seq, m, otro);
         }
         /// <summary>Cuánto se adelanta o atrasa cada foto dice qué tan pareja está la red: de ahí sale el colchón.</summary>
         void Llegada(Foto f, bool ultima)
@@ -165,7 +165,7 @@ namespace Cande
             int n = fotos.Count; if (n == 0) return; cuadro++;
             float quiere = Mate.Limitar(cada * 1.1f + desvioLlegada * 3.5f, ColchonMin, ColchonMax); colchon += (quiere - colchon) * Math.Min(1f, dt * (quiere > colchon ? 4f : 0.5f));
             float meta = reloj + desfase - colchon, falta = meta - ahora - dt; ahora = Math.Abs(falta) > 0.5f ? meta : ahora + dt + Mate.Limitar(falta * 3f, -0.15f, 0.6f) * dt;
-            int k = n - 1; while (k > 0 && fotos[k].Tiempo > ahora) k--; Foto a = fotos[k], b = k + 1 < n ? fotos[k + 1] : a; if (b.Run != a.Run || b.Fase == Fase.Lobby) b = a;
+            int k = n - 1; while (k > 0 && fotos[k].Tiempo > ahora) k--; Foto a = fotos[k], b = k + 1 < n ? fotos[k + 1] : a; if (b.Run != a.Run || b.Fase != a.Fase && (a.Fase == Fase.Lobby || b.Fase == Fase.Lobby)) b = a;
             if (b == a && k == n - 1 && k > 0 && fotos[k - 1].Run == a.Run) a = fotos[k - 1];                    // se acabaron las fotos: se adivina un poco para adelante
             if (a.Run != runVista) { runVista = a.Run; porId.Clear(); rastros.Clear(); lista.Clear(); }          // run nueva: los números se repiten
             float ancho = Math.Max(Reglas.Dt, b.Tiempo - a.Tiempo), t = a == b ? 0f : (ahora - a.Tiempo) / ancho; int i = 0, j = 0;

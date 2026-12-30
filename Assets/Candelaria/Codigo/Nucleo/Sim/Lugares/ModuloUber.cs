@@ -52,6 +52,7 @@ namespace Cande
             Viaje mio = null; foreach (Viaje v in viajes) if (v.Pidio == m.Id && v.En <= Etapa.Espera) mio = v; if (lugar == "cancelar") return Cancelar(m, mio);
             int sale = Tarifa(S.Run.Mods), andando = 0; foreach (Viaje v in viajes) if (v.En <= Etapa.Viaja) andando++;
             string no = !m.EnPie || m.Mov.Estado == Estado.EnAuto ? "Ahora no puedes" : mio != null ? "Ya viene uno en camino" : andando >= MaxAutos ? "No hay conductores cerca" : !m.TieneCelular ? "Sin celular no hay Uber" : m.Bateria < Bateria ? "Sin batería no hay Uber" : !m.TieneBilletera ? "Sin billetera no puedes pagar" : null;
+            bool gratis = no == null && S.Gratis(m, "uber"); if (gratis) sale = 0;
             if (no == null) { int hay = EntreTodos(m); if (hay < sale) no = "Sin plata no viene: sale " + sale + " y hay " + hay; } if (no != null) { S.Toast(m, no, 2); return false; }
             Pagar(m, sale); m.Bateria -= Bateria; float r; Viaje n = new Viaje { Pidio = m.Id, Costo = sale, Espera = S.Azar.Entre(15f, 40f) * (m.Ficha.Id == "ilabaca" ? 2f : 1f), Recogida = S.Mundo.PuntoAuto(m.Pos.XZ, out r), Cerrado = S.Azar.Prob(0.25f) };
             n.Pedido = Punto(S.Mundo, lugar ?? "", m.Ficha.Id, out n.Nombre, out n.Casa); viajes.Add(n); m.Poner("espera_uber", n.Espera + Paciencia + 6f); S.Telefono(m, "Uber", "Tu conductor va en camino", "A " + n.Nombre + ". Llega en " + (int)n.Espera + " s. −" + sale + " lucas"); return true;
@@ -149,7 +150,7 @@ namespace Cande
         float ChanceDeLlegar(Viaje v) { return v.Pesado ? LlegaPesado : Mate.Mezcla(Llega, LlegaAmable, Mate.Uno(v.Amable / 3f)); }
         void Decidir(Viaje v)
         {
-            v.Decidido = true; if (S.Azar.Prob(ChanceDeLlegar(v))) return; v.Como = (Final)(1 + S.Azar.Peso(Resto)); V2 aqui = v.A.Pos.XZ, p = v.Pedido;
+            v.Decidido = true; for (int i = 0; i < Cupos; i++) { Monito a = S.Buscar(v.A.Asientos[i]) as Monito; if (a != null && a.Tiene("uber_seguro")) return; } if (S.Azar.Prob(ChanceDeLlegar(v))) return; v.Como = (Final)(1 + S.Azar.Peso(Resto)); V2 aqui = v.A.Pos.XZ, p = v.Pedido;
             switch (v.Como)
             {
                 case Final.Copec: v.Copec = CopecDelCamino(aqui, p); if (v.Copec == null) { v.Como = Final.Llega; return; } p = v.Copec.Entrada; break;
