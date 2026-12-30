@@ -16,7 +16,7 @@ namespace Cande
     /// </summary>
     public sealed partial class ModuloExtras
     {
-        public const float RiegaVe = 14f, RiegaCerca = 1.8f, RiegaHabla = 10f, RiegaCada = 1.2f, RiegaLargo = 2.5f, RiegaEmocion = 4f, RiegaSemi = 0.65f, RiegaDura = 12f, RiegaRepite = 60f, RiegaTrote = 4.2f, RiegaVida = 45f, RiegaCorre = 3.4f; const int CharcosMax = 8;
+        public const float RiegaVe = 14f, RiegaCerca = 1.8f, RiegaHabla = 10f, RiegaCada = 1.2f, RiegaLargo = 2.5f, RiegaEmocion = 4f, RiegaSemi = 0.65f, RiegaDura = 12f, RiegaRepite = 80f, RiegaTrote = 4.2f, RiegaVida = 45f, RiegaCorre = 3.4f; const int CharcosMax = 8;
         readonly List<Regador> regadores = new List<Regador>(); readonly List<Objeto> charcos = new List<Objeto>();
         void LimpiarRegador() { regadores.Clear(); charcos.Clear(); }
 

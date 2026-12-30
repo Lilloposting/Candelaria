@@ -44,7 +44,7 @@ namespace Cande
         // ---------- mensajes ----------
         void AlMensaje(int slot, MensajeCliente x)
         {
-            if (S.Fase != Fase.Run) return;
+            if (S.Fase != Fase.Run || slot < 0 || slot >= Reglas.MaxJugadores) return;
             switch (x.Tipo)
             {
                 case "votar": Votar(slot, x.Txt); break;

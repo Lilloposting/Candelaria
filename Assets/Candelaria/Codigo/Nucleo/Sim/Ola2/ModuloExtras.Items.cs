@@ -29,7 +29,8 @@ namespace Cande
         internal Objeto Dejar(string item, V3 p, float dura, int cantidad = 0) { ItemOla2 i = ItemsOla2.Buscar(item); Objeto o = S.CrearObjeto(TipoObjeto.Item, p + new V3(0, 0.1f, 0), dura, 0, item); o.Cantidad = cantidad > 0 ? cantidad : i != null ? i.Usos : 1; return o; }
         static bool EnMano(Monito m, string tipo) { return Cosas.Tipo(m.Items[Reglas.ManoDer]) == tipo && m.Cantidad[Reglas.ManoDer] > 0 || Cosas.Tipo(m.Items[Reglas.ManoIzq]) == tipo && m.Cantidad[Reglas.ManoIzq] > 0; }
         internal bool ConParaguas(Monito m) { Puesto p; return puestos.TryGetValue(m.Id, out p) && p.Paraguas && EnMano(m, "paraguas"); }
-        bool Nada(Monito m, ref bool gasta, string porQue) { gasta = false; S.Toast(m, porQue, 2); return true; }
+        /// <summary>No hizo nada: dice por qué y no se gasta.</summary>
+        bool Nada(Monito m, ref bool gasta, string porQue) { gasta = false; S.Toast(m, porQue, 2); return false; }
         /// <summary>El cuerpo más cercano dentro de un cono al frente.</summary>
         Npc Frente(Monito m, float alcance, float semi, Func<Npc, bool> si) { V2 yo = m.Pos.XZ; Npc r = null; float md = alcance; foreach (Npc n in S.Npcs) { if (n.Borrar || !si(n)) continue; float d = V2.Dist(n.Pos.XZ, yo); if (d < md && (d < 1f || Math.Abs(Mate.DifAngulo(m.Ent.Rumbo, Mate.Rumbo(n.Pos.XZ - yo))) < semi)) { md = d; r = n; } } return r; }
         Monito AmigoAlFrente(Monito m, float alcance, float semi, bool dormidos) { V2 yo = m.Pos.XZ; Monito r = null; float md = alcance; foreach (Monito o in S.Monitos) { if (o == m || o.Fantasma || !(AyudaOla2.Afuera(o) || dormidos && AyudaOla2.Raja(o))) continue; float d = V2.Dist(o.Pos.XZ, yo); if (d < md && (d < 1f || Math.Abs(Mate.DifAngulo(m.Ent.Rumbo, Mate.Rumbo(o.Pos.XZ - yo))) < semi)) { md = d; r = o; } } return r; }

@@ -96,7 +96,7 @@ namespace Cande
         public override void Partir() { AyudaOla2.AlGrupo(S, partio.Ficha.Nombre, "/kick " + a.Ficha.Nombre); }
         void Resultado(int si, int son)
         {
-            if (Fin) return; resuelto = true; bool sale = si >= son / 2 + 1; Monito m = sale ? a : partio; a = m; vuelve = T + (sale ? Afuera15 : Rebota); if (!m.EnPie) return; m.Poner("invisible", vuelve - T); S.Emitir(new Evento { Tipo = TipoEvento.Efecto, Txt = "disfraz", A = m.Id, N = vuelve - T, Pos = m.Pos, Para = -1 });
+            if (Fin) return; resuelto = true; bool sale = si >= son / 2 + 1; Monito m = sale ? a : partio; a = m; vuelve = T + (sale ? Afuera15 : Rebota); if (!m.EnPie) return; m.Poner("invisible", vuelve - T); S.Emitir(new Evento { Tipo = TipoEvento.Efecto, Txt = "disfraz:nadie", A = m.Id, N = vuelve - T, Pos = m.Pos, Para = -1 });
             S.Toast(-1, sale ? "Echaron a " + m.Ficha.Nombre + " del grupo" : "No alcanzó. El echado es " + m.Ficha.Nombre + ", por partir la votación", 0); S.Toast(m, "Te echaron: por un rato nadie te reconoce, ellas tampoco", 1);
         }
         public override void Tick(float dt) { if (!resuelto) { if (T > Vota + 2f) Fin = true; return; } if (T < vuelve) return; if (a.EnPie) { S.Curar(a, 10f); S.Toast(-1, "Agregaron a " + a.Ficha.Nombre + " al grupo", 0); S.Decir(a, "¿Qué hice?"); } Fin = true; }
@@ -110,7 +110,7 @@ namespace Cande
         public override bool Puede() { int n = 0; foreach (Monito m in S.Monitos) if (AyudaOla2.Afuera(m)) n++; if (n < 2) return false; foreach (Npc e in S.Npcs) if (Comun(e) && e.Es(Marca.Persiguiendo)) return true; return S.TFase > 240f; }
         public override void Partir()
         {
-            AyudaOla2.AlGrupo(S, "Palacios", "1. Abdo 2. Abdo 3. Abdo 4. Abdo -1"); S.Toast(-1, "Esta noche todos son Abdo", 0); List<Monito> l = new List<Monito>(); foreach (Monito m in S.Monitos) if (m.EnPie && !m.Fantasma) { l.Add(m); S.Emitir(new Evento { Tipo = TipoEvento.Efecto, Txt = "disfraz", A = m.Id, N = Dura, Pos = m.Pos, Para = -1 }); if (m.Ficha.Id == "abdo") { m.Recarga = 0f; S.Toast(m, "Tú eres el de verdad: poder cargado", 1); } }
+            AyudaOla2.AlGrupo(S, "Palacios", "1. Abdo 2. Abdo 3. Abdo 4. Abdo -1"); S.Toast(-1, "Esta noche todos son Abdo", 0); List<Monito> l = new List<Monito>(); foreach (Monito m in S.Monitos) if (m.EnPie && !m.Fantasma) { l.Add(m); S.Emitir(new Evento { Tipo = TipoEvento.Efecto, Txt = "disfraz:abdo", A = m.Id, N = Dura, Pos = m.Pos, Para = -1 }); if (m.Ficha.Id == "abdo") { m.Recarga = 0f; S.Toast(m, "Tú eres el de verdad: poder cargado", 1); } }
             menosUno = S.Azar.Uno(l); menosUno.Poner("al_reves", AlReves); S.Toast(menosUno, "Eres Abdo −1: caminas al revés un ratito", 2);
             foreach (Npc n in S.Npcs) if (Comun(n)) { S.Aturdir(n, Piensan); n.Objetivo = S.Azar.Uno(l).Id; if (S.Azar.Prob(0.4f)) S.Decir(n, "¿Cuál era?"); }
         }
