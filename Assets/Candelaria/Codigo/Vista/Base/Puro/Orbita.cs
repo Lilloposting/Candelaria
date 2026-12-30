@@ -35,9 +35,10 @@ namespace Cande.Puro
                 {
                     case Estado.Trepando: e.Dist += 0.5f; break;
                     case Estado.Flop: case Estado.Aturdido: e.Alto = 0.85f; e.Dist = 3.7f; e.Hombro = 0.25f; e.CabMin = -25f; break;
-                    case Estado.Caido: e.Alto = 0.6f; e.Tope = 0.95f; e.Dist = 3.5f; e.Hombro = 0f; e.CabMin = 6f; break;
-                    case Estado.Durmiendo: e.Alto = 0.55f; e.Tope = 0.95f; e.Dist = 3.9f; e.Hombro = 0f; e.CabMin = 12f; e.Gira = 5f; break;
-                    case Estado.Muerto: e.Alto = 0.5f; e.Tope = 0.95f; e.Dist = 4.6f; e.Hombro = 0f; e.CabMin = 16f; e.Gira = 7f; break;
+                    // en el suelo se apunta más arriba del cuerpo: el cartel con la cuenta va al medio de la pantalla y él queda abajo, a la vista
+                    case Estado.Caido: e.Alto = 1.25f; e.Tope = 0.95f; e.Dist = 3.5f; e.Hombro = 0f; e.CabMin = 6f; break;
+                    case Estado.Durmiendo: e.Alto = 1.3f; e.Tope = 0.95f; e.Dist = 3.9f; e.Hombro = 0f; e.CabMin = 12f; e.Gira = 5f; break;
+                    case Estado.Muerto: e.Alto = 1f; e.Tope = 0.95f; e.Dist = 4.6f; e.Hombro = 0f; e.CabMin = 16f; e.Gira = 7f; break;
                     case Estado.Sentado: e.Alto = 1.05f; e.Dist = 3.1f; e.Hombro = 0.4f; break;
                     case Estado.EnAuto: e.Alto = 1.75f; e.Tope = 2f; e.Dist = 6.4f; e.Hombro = 0f; e.CabMin = -12f; e.CabMax = 60f; e.Detras = true; break;
                     case Estado.Cargado: e.Alto = 0.9f; e.Tope = 1.3f; e.Dist = 3.9f; e.Hombro = 0.2f; e.CabMin = 0f; break;

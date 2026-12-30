@@ -33,22 +33,22 @@ namespace Cande.Vista
         public bool ConMando { get; private set; }
         public int Casilla { get; private set; }
 
-        Trabas trabas; int ignorar; float tRueda, tSacando; ushort seq; readonly string[] tenia = new string[Reglas.Casillas], tiene = new string[Reglas.Casillas];
+        Trabas trabas; bool tomado; int ignorar; float tRueda, tSacando; ushort seq; readonly string[] tenia = new string[Reglas.Casillas], tiene = new string[Reglas.Casillas];
 
-        protected override void Crear() { Yo = this; Piloto = null; Casilla = Reglas.ManoDer; Soltar(); }
+        protected override void Crear() { Yo = this; Piloto = null; Casilla = Reglas.ManoDer; Raton(false); }
         public override void PartidaNueva(IPartida p) { Casilla = Reglas.ManoDer; tSacando = 0f; Array.Clear(tenia, 0, tenia.Length); J.Entrada = new Entrada { Casilla = (byte)Casilla }; }
-        public override void PartidaCerrada() { J.Entrada = new Entrada(); Soltar(); }
+        public override void PartidaCerrada() { J.Entrada = new Entrada(); Jugando = false; Raton(false); }
 
         bool Maneja()
         {
-            IPartida p = J.Partida; if (p == null || p.Run == null || J.Ocupado || J.EnPausa || !Application.isFocused) return false;
+            IPartida p = J.Partida; if (p == null || p.Run == null || J.Ocupado || J.EnPausa) return false;
             return p.Run.Fase == Fase.Run || p.Run.Fase == Fase.Intro || p.Run.Fase == Fase.Lobby && p.Yo != null && p.Yo.MonitoId != 0;       // en el lobby sin cuerpo se está eligiendo con el mouse
         }
 
         public override void Cuadro(float dt)
         {
             if (Piloto != null && J.Partida != null) { Pilotear(dt); return; }
-            Gamepad g = Gamepad.current; if (g != null) Pantallas(g); bool antes = Jugando; Jugando = Maneja(); if (Jugando) Tomar(!antes); else Soltar();
+            Gamepad g = Gamepad.current; if (g != null) Pantallas(g); Jugando = Maneja(); Raton(Jugando && Application.isFocused);
             SeguirCosas(dt); Apreton b = Apreton.Nada; float x = 0f, y = 0f;
             if (Jugando)
             {
@@ -66,8 +66,11 @@ namespace Cande.Vista
         }
 
         // ---------- el mouse, preso o suelto ----------
-        void Tomar(bool recien) { if (recien) ignorar = 2; if (Cursor.lockState != CursorLockMode.Locked) Cursor.lockState = CursorLockMode.Locked; if (Cursor.visible) Cursor.visible = false; }      // al tomarlo Unity manda un salto falso: se botan dos cuadros
-        static void Soltar() { if (Cursor.lockState != CursorLockMode.None) Cursor.lockState = CursorLockMode.None; if (!Cursor.visible) Cursor.visible = true; }
+        void Raton(bool preso)
+        {
+            if (preso != tomado) { tomado = preso; ignorar = 2; }        // al tomarlo Unity manda un salto falso: se botan dos cuadros
+            CursorLockMode l = preso ? CursorLockMode.Locked : CursorLockMode.None; if (Cursor.lockState != l) Cursor.lockState = l; if (Cursor.visible == preso) Cursor.visible = !preso;
+        }
 
         // ---------- aparatos ----------
         static bool Esta(Keyboard k, Key[] t) { for (int i = 0; i < t.Length; i++) { KeyControl c = k[t[i]]; if (c.isPressed || c.wasPressedThisFrame) return true; } return false; }
