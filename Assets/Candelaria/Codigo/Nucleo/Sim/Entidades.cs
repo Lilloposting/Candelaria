@@ -52,10 +52,13 @@ namespace Cande
         public float Curadera = 60f, Bateria = 80f, Recarga;       // Recarga: segundos que faltan para el poder
         public readonly string[] Items = new string[Reglas.Casillas]; public readonly int[] Cantidad = new int[Reglas.Casillas]; public int Casilla;
         public string Peste = ""; public float PesteT;
-        public bool ConLlaves, Llego, Linterna;
+        public bool Llego, Linterna;                                // Llego: su noche ya terminó (bien o mal)
+        public float Sueno; public string Donde = "";              // Donde: dónde se quedó dormido (ver Sala.Dormirse)
+        public readonly List<string> Paradas = new List<string>();
+        public int SlotDueno = -1;                                 // jugador dueño de este cuerpo aunque ande de fantasma
         public string Causa = "";                                  // de qué murió
         public float TCaido, Reviviendo;                           // segundos que le quedan caído; progreso de quien lo revive
-        public int Cargando, CargadoPor;                           // ids de monito (0 = nadie)
+        public int Cargando, CargadoPor, CargadoPor2;               // ids de monito (0 = nadie). Dormidos y noqueados se llevan entre dos
         public int Usando; public float TUsando;                   // interactuable que mantiene apretado y cuánto lleva
         public string Aviso = ""; public int AvisoId;              // texto que ve en pantalla
         public float EsperaGolpe, SinDano;                         // segundos de invulnerabilidad
@@ -65,10 +68,18 @@ namespace Cande
         public float Waja;                                         // 0..1: al llegar a 1 se va de waja
         public int Rescates, Botadas, Golpes, Compras, Muertes, Tragos, Wajas; public float Metros, TiempoCurado, DanoRecibido;
         public bool Vivo { get { return Mov.Estado != Estado.Muerto; } }
-        public bool EnPie { get { return Mov.Estado != Estado.Muerto && Mov.Estado != Estado.Caido && !Llego; } }
+        public bool EnPie { get { return Mov.Estado != Estado.Muerto && Mov.Estado != Estado.Caido && Mov.Estado != Estado.Durmiendo && !Llego; } }
         public bool Apreto(Boton b) { return Ent.Tiene(b) && !EntAntes.Tiene(b); }
         public string ItemActual { get { return Items[Casilla] ?? ""; } }
-        public bool TieneItem(string id) { for (int i = 0; i < Items.Length; i++) if (Items[i] == id && Cantidad[i] > 0) return true; return false; }
+        /// <summary>Tiene esa cosa exacta ("llaves:pepo") o cualquiera de ese tipo ("celular").</summary>
+        public bool TieneItem(string id) { return CasillaDe(id) >= 0; }
+        public int CasillaDe(string id) { for (int i = 0; i < Items.Length; i++) if (Cantidad[i] > 0 && Items[i] != null && (Items[i] == id || Cosas.Tipo(Items[i]) == id)) return i; return -1; }
+        public bool TieneCelular { get { return CasillaDe(Cosas.Celular) >= 0; } }
+        public bool TieneBilletera { get { return CasillaDe(Cosas.Billetera) >= 0; } }
+        public bool ConLlaves { get { return CasillaDe(Cosas.Llaves + ":" + Ficha.Id) >= 0; } }
+        /// <summary>Lucas que puede gastar: las de las billeteras que lleva más las sueltas.</summary>
+        public int Plata { get { int n = 0; for (int i = 0; i < Items.Length; i++) { string t = Cosas.Tipo(Items[i]); if (t == Cosas.Billetera) n += Cantidad[i] - 1; else if (t == Cosas.Lucas) n += Cantidad[i]; } return n; } }
+        public bool Fantasma { get { return Es(Marca.Fantasma); } }
     }
 
     /// <summary>Personaje del pueblo: enemigas, tiendas, pacos, choferes, aliados invocados.</summary>
