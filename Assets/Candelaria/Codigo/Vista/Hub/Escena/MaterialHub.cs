@@ -14,13 +14,17 @@ namespace Cande.Vista
             fijo = Resources.Load<Shader>("Shaders/CandeHub"); if (fijo == null) fijo = Shader.Find("Cande/Hub"); haz = Resources.Load<Shader>("Shaders/CandeHubHaz"); if (haz == null) haz = Shader.Find("Cande/HubHaz"); Propio = fijo != null && fijo.isSupported && SystemInfo.supports2DArrayTextures; if (haz != null && !haz.isSupported) haz = null;
             if (!Propio) { Debug.LogWarning("Cande/Hub no está soportado: la disco usa URP/Lit"); fijo = Shader.Find("Universal Render Pipeline/Lit"); if (fijo == null) fijo = Shader.Find("Universal Render Pipeline/Simple Lit"); if (fijo == null) fijo = Shader.Find("Standard"); }
         }
-        /// <summary>En el hilo principal, con los bytes que pintó el otro hilo.</summary>
-        public void Texturas(byte[][] detalle, byte[] atlas, int calidad)
+        readonly System.Collections.Generic.List<Material> conAtlas = new System.Collections.Generic.List<Material>();
+        /// <summary>En el hilo principal, con los bytes que pintó el otro hilo. Las fotos demoran más que lo demás: llegan aparte y se ponen en los materiales ya hechos.</summary>
+        public void Fotos(byte[] atlas, int calidad)
         {
-            int lado = Pv.TexturasHub.Lado; Atlas = new Texture2D(Pv.AtlasHub.Ancho, Pv.AtlasHub.Alto, TextureFormat.RGBA32, true, false) { name = "Fotos de la disco", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = calidad >= 2 ? 8 : calidad == 1 ? 4 : 1 }; Atlas.SetPixelData(atlas, 0); Atlas.Apply(true, true);
-            if (!Propio) return; capas = new Texture2DArray(lado, lado, detalle.Length, TextureFormat.RGBA32, true, true) { name = "Detalle de la disco", wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = calidad >= 2 ? 8 : calidad == 1 ? 4 : 1 }; for (int i = 0; i < detalle.Length; i++) capas.SetPixelData(detalle[i], 0, i); capas.Apply(true, true);
+            Atlas = new Texture2D(Pv.AtlasHub.Ancho, Pv.AtlasHub.Alto, TextureFormat.RGBA32, true, false) { name = "Fotos de la disco", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = calidad >= 2 ? 8 : calidad == 1 ? 4 : 1 }; Atlas.SetPixelData(atlas, 0); Atlas.Apply(true, true); foreach (Material m in conAtlas) if (m != null) m.SetTexture(PAtlas, Atlas);
         }
-        public Material Fijo(string nombre) { Material m = new Material(fijo) { name = nombre }; if (!Propio) { m.color = new Color(0.4f, 0.36f, 0.45f); return m; } m.SetTexture(PCapas, capas); m.SetTexture(PAtlas, Atlas); return m; }
+        public void Texturas(byte[][] detalle, int calidad)
+        {
+            int lado = Pv.TexturasHub.Lado; if (!Propio) return; capas = new Texture2DArray(lado, lado, detalle.Length, TextureFormat.RGBA32, true, true) { name = "Detalle de la disco", wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = calidad >= 2 ? 8 : calidad == 1 ? 4 : 1 }; for (int i = 0; i < detalle.Length; i++) capas.SetPixelData(detalle[i], 0, i); capas.Apply(true, true);
+        }
+        public Material Fijo(string nombre) { Material m = new Material(fijo) { name = nombre }; if (!Propio) { m.color = new Color(0.4f, 0.36f, 0.45f); return m; } m.SetTexture(PCapas, capas); if (Atlas != null) m.SetTexture(PAtlas, Atlas); conAtlas.Add(m); return m; }
         public Material Haz() { return haz != null ? new Material(haz) { name = "Haz", renderQueue = (int)RenderQueue.Transparent + 6 } : null; }
         public static void Cabezal(Material m, V3 lineal) { if (m != null) m.SetVector(PCab, new Vector4(lineal.X, lineal.Y, lineal.Z, 1f)); }
 

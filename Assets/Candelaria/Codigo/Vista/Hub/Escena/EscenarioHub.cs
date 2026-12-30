@@ -24,7 +24,7 @@ namespace Cande.Vista
         public float Tiempo { get { return t; } }
         public Transform Raiz { get { return raiz; } }
 
-        readonly Transform raiz; readonly MaterialHub mat; readonly int calidad; Task<bool> obra; Pv.DecoradoHub deco; byte[][] capas; byte[] atlas; string falla;
+        readonly Transform raiz; readonly MaterialHub mat; readonly int calidad; Task<bool> obra; Task<byte[]> revelado; Pv.DecoradoHub deco; byte[][] capas; string falla;
         Material fijo; Transform bola, saco, hojaO, hojaE; readonly Transform[] vinilos = new Transform[2], cabezales = new Transform[Pv.LucesHub.Movedizas], haces = new Transform[Pv.LucesHub.Movedizas]; readonly Material[] mCab = new Material[Pv.LucesHub.Movedizas], mHaz = new Material[Pv.LucesHub.Movedizas]; Mesh mCodigo, mFotos; GameObject corona; readonly Light[] luces = new Light[Pv.LucesHub.Total];
         string codigo = "?"; Func<string, bool> tiene; bool fotosPuestas, conCorona; float t, animo = 0.35f, puerta, golpeSaco; readonly Pv.LuzDisco[] l = new Pv.LuzDisco[Pv.LucesHub.Total]; readonly Vector4[] lp = new Vector4[Pv.LucesHub.Total], lc = new Vector4[Pv.LucesHub.Total], ld = new Vector4[Pv.LucesHub.Total], gente = new Vector4[24];
         static readonly int GP = Shader.PropertyToID("_HubLuzP"), GC = Shader.PropertyToID("_HubLuzC"), GD = Shader.PropertyToID("_HubLuzD"), GGente = Shader.PropertyToID("_HubGente"), GBola = Shader.PropertyToID("_HubBola"), GT = Shader.PropertyToID("_HubTiempo"), GG = Shader.PropertyToID("_HubGolpe"), GA = Shader.PropertyToID("_HubAnimo"), GPu = Shader.PropertyToID("_HubPuerta"), GO = Shader.PropertyToID("_HubOrigen"), GTele = Shader.PropertyToID("_HubTele");
@@ -32,13 +32,15 @@ namespace Cande.Vista
         public EscenarioHub(Transform padre, int calidad)
         {
             this.calidad = calidad; raiz = new GameObject("Candelaria por dentro").transform; raiz.SetParent(padre, false); raiz.gameObject.SetActive(false); mat = new MaterialHub();
-            obra = Task.Run(() => { try { deco = new Pv.DecoradoHub(); byte[][] c = new byte[Pv.CapaHub.Total][]; for (int i = 0; i < c.Length; i++) c[i] = Pv.TexturasHub.Capa(i); atlas = Pv.AtlasHub.Pintar(c); capas = c; return true; } catch (Exception e) { falla = e.ToString(); return false; } });
+            obra = Task.Run(() => { try { deco = new Pv.DecoradoHub(); byte[][] c = new byte[Pv.CapaHub.Total][]; for (int i = 0; i < c.Length; i++) c[i] = Pv.TexturasHub.Capa(i); capas = c; return true; } catch (Exception e) { falla = e.ToString(); return false; } });
+            revelado = obra.ContinueWith(x => { try { return x.Result ? Pv.AtlasHub.Pintar(capas) : null; } catch (Exception e) { falla = e.ToString(); return null; } }, TaskScheduler.Default);
         }
         /// <summary>Llamar en cada cuadro hasta que Listo sea true. Devuelve true justo cuando termina.</summary>
         public bool Revisar()
         {
+            if (Listo && revelado != null && revelado.IsCompleted) { byte[] f = revelado.Result; revelado = null; capas = null; if (f != null) mat.Fotos(f, calidad); else Debug.LogError("Las fotos del muro no salieron: " + falla); }
             if (Listo || obra == null || !obra.IsCompleted) return false; bool bien = obra.Result; obra = null; if (!bien) { Debug.LogError("La disco no se pudo armar: " + falla); return false; }
-            mat.Texturas(capas, atlas, calidad); capas = null; atlas = null; fijo = mat.Fijo("Disco"); MaterialHub.Poner(MaterialHub.Subir(deco.Fijo, "disco"), "Todo", raiz, fijo, Vector3.zero);
+            mat.Texturas(capas, calidad); fijo = mat.Fijo("Disco"); MaterialHub.Poner(MaterialHub.Subir(deco.Fijo, "disco"), "Todo", raiz, fijo, Vector3.zero);
             bola = MaterialHub.Poner(MaterialHub.Subir(deco.Bola, "bola"), "Bola disco", raiz, fijo, MedidasHub.Bola.U()).transform; Mesh v = MaterialHub.Subir(deco.Vinilo, "vinilo"), ca = MaterialHub.Subir(deco.Cabezal, "cabezal"), ha = MaterialHub.Subir(deco.Haz, "haz"), ho = MaterialHub.Subir(deco.Hoja, "hoja"); for (int i = 0; i < 2; i++) vinilos[i] = MaterialHub.Poner(v, "Vinilo", raiz, fijo, Pv.DecoradoHub.Vinilos[i].U()).transform;
             saco = MaterialHub.Poner(MaterialHub.Subir(deco.Saco, "saco"), "Saco de combos", raiz, fijo, Pv.DecoradoHub.SacoPos.U()).transform; hojaO = MaterialHub.Poner(ho, "Hoja oeste", raiz, fijo, Pv.DecoradoHub.HojaO.U()).transform; hojaE = MaterialHub.Poner(ho, "Hoja este", raiz, fijo, Pv.DecoradoHub.HojaE.U()).transform;
             for (int i = 0; i < cabezales.Length; i++) { mCab[i] = mat.Fijo("Cabezal " + i); cabezales[i] = MaterialHub.Poner(ca, "Cabezal", raiz, mCab[i], Pv.DecoradoHub.Cabezales[i].U()).transform; mHaz[i] = mat.Haz(); if (mHaz[i] != null) { haces[i] = MaterialHub.Poner(ha, "Haz", raiz, mHaz[i], Vector3.zero).transform; haces[i].localScale = new Vector3(1.35f, 1.35f, 5.2f); } }
