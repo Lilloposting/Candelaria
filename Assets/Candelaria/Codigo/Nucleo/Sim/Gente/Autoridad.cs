@@ -89,7 +89,7 @@ namespace Cande
     {
         const string Sena = "sena", Papel = "papel", Acude = "acude"; int sena; float bien, enfriar; V2 destino;
         protected override bool LeGusta(Objeto o) { return o.Tipo == TipoObjeto.Donuts; }
-        /// <summary>La Vieja en Bata reporto algo.</summary>
+        /// <summary>La Vieja del Pepo reporto algo.</summary>
         public void Acudir(V2 p) { destino = p; Di("Copiado, voy, voy"); Pasar(Acude); }
         public override void AlGolpe(Monito m) { N.Sacar("encantada"); Papelito(m); Di("¡Eso va en el informe!"); }
         protected override void Pensar()

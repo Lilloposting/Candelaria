@@ -48,11 +48,20 @@ namespace Cande.Pruebas
             Armar.Correr(s, 1.5f, () => s.Entrada(0, new Entrada { Rumbo = Mate.Rumbo(n.Pos.XZ - m.Pos.XZ), Botones = s.Tick % 6 == 0 ? Boton.Golpe : Boton.Nada })); Ver.Si(avisos == 1 && n.EstadoIA == Ia.Huye, "arranca, y paga una sola vez: " + avisos + n.EstadoIA);
             Objeto o = s.Objetos.Find(x => x.Item == Cosas.Lucas && x.Cantidad == 5); if (o != null) { s.Mandar(m, o.Pos.XZ); Armar.Correr(s, 1f); } Ver.Si(m.Plata >= 5, "cinco lucas que se recogen al pasar: " + m.Plata);
         }
-        [Prueba] static void LaViejaHospedaYDespiertaDeUnBeso()
+        [Prueba] static void LaPochaHospedaYDespiertaDeUnBeso()
         {
-            Sala s = Noche(2, 8); Monito m = s.MonitoDe(0), a = s.MonitoDe(1); V2 p = s.Mundo.PuntoCalle(s.Azar, s.Mundo.BuscarCasa("pepo").Acceso, 5f, 12f); Npc v = s.CrearNpc("vieja_en_bata", p); s.Mandar(m, v.Pos.XZ + new V2(0.8f, 0)); s.Mandar(a, v.Pos.XZ + new V2(1.6f, 0)); m.Sueno = 20f; Armar.Correr(s, 0.2f); Ver.Si(m.Aviso != "Aceptarle el sofá", "sin sueño no ofrece");
-            s.Matar(a, null, "x"); a.Curadera = 20f; Ver.Si(s.Cargar(m, a), "lo carga"); s.Entrada(0, new Entrada()); s.Avanzar(); s.Mandar(m, v.Pos.XZ + new V2(0.9f, 0)); Armar.Correr(s, 0.1f); Ver.Si(m.Aviso.Contains("beso"), "ofrece el beso: " + m.Aviso); Apretar(s, 0, 1.2f); Ver.Si(a.EnPie && a.Vida == a.VidaMax && a.Peste == "sifilis" && a.Jugador == 1, "despierta entero y apestado: " + a.Vida + a.Peste);
+            Sala s = Noche(2, 8); Monito m = s.MonitoDe(0), a = s.MonitoDe(1); V2 p = s.Mundo.PuntoCalle(s.Azar, s.Mundo.BuscarCasa("pepo").Acceso, 5f, 12f); Npc v = s.CrearNpc("tia_pocha", p); s.Mandar(m, v.Pos.XZ + new V2(0.8f, 0)); s.Mandar(a, v.Pos.XZ + new V2(1.6f, 0)); m.Sueno = 20f; Armar.Correr(s, 0.2f); Ver.Si(m.Aviso != "Aceptarle el sofá", "sin sueño no ofrece");
+            s.Matar(a, null, "x"); a.Curadera = 20f; Ver.Si(s.Cargar(m, a), "lo carga"); s.Entrada(0, new Entrada()); s.Avanzar(); s.Mandar(m, v.Pos.XZ + new V2(0.9f, 0)); Armar.Correr(s, 0.1f); Ver.Si(m.Aviso.Contains("beso"), "ofrece el beso: " + m.Aviso); Apretar(s, 0, 2.2f); Ver.Si(a.EnPie && a.Vida == a.VidaMax && a.Peste == "sifilis" && a.Jugador == 1, "despierta entero y apestado: " + a.Vida + a.Peste);
             s.Mandar(m, v.Pos.XZ + new V2(0.8f, 0)); s.Mandar(a, new V2(0, 0)); m.Sueno = 80f; Apretar(s, 0, 1.4f); Armar.Correr(s, 4f); Ver.Si(m.Llego && m.Donde == "vieja" && m.Peste == "sifilis", "amanece en el sofá: " + m.Donde + m.Aviso);
+        }
+        [Prueba] static void LaViejaDelPepoYaNoHospeda()
+        {
+            Sala s = Noche(1, 8); Monito m = s.MonitoDe(0); Npc v = s.CrearNpc("vieja_en_bata", s.Mundo.PuntoCalle(s.Azar, s.Mundo.BuscarCasa("pepo").Acceso, 5f, 12f)); s.Mandar(m, v.Pos.XZ + new V2(0.8f, 0)); m.Sueno = 80f; Armar.Correr(s, 0.3f); Ver.Si(!s.Interactuables.Exists(i => i.Tipo == "sofa" || i.Tipo == "beso"), "solo reparte chanclazos");
+        }
+        [Prueba] static void LosPoderesCalladosNoMetenRuido()
+        {
+            float[] oyo = new float[2]; for (int k = 0; k < 2; k++) { Sala s = Noche(1, 8); Monito m = s.MonitoDe(0); Npc v = s.CrearNpc("vieja_en_bata", m.Pos.XZ + new V2(0, 12f)); Armar.Correr(s, 4f, () => { m.Quieto = 0f; s.Entrada(0, new Entrada()); }); s.Aviso("poder", m, k == 0 ? "stealth_puke" : "aceite"); oyo[k] = v.EstadoIA == "duerme" ? 0f : 1f; }
+            Ver.Si(oyo[0] == 0f && oyo[1] == 1f, "la vieja despierta con el aceite y no con el vómito piola: " + oyo[0] + oyo[1]);
         }
         [Prueba] static void LaMotaEsCana()
         {
