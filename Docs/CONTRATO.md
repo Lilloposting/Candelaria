@@ -29,13 +29,18 @@ elegir(Txt ficha) · listo(A) · empezar(A semilla) · lobby · caer · votar(Tx
 Sonido: paso, tropiezo, golpe, caida, agua, bocina, frenazo, motor, reja_abre, reja_falla, reja_acierto, compra, plata, comer, tomar, eructo, vomito, perro, grito, risa, chancleta, celular, mensaje, sirena, silbato, trueno, magia, poder, jefa, victoria, muerte, cumbia, petardo, vidrio, uber_llega.
 Efecto: polvo, estrellas, corazones, onda, aceite, humo, chispas, teleport, pelos, notas, billetes, vapor, salpicon, confeti, grito, enojo, zzz, luz, explosion.
 Un módulo puede agregar claves nuevas si las anota aquí.
+De los poderes. Sonido: tuf, cachipun. Efecto: ja (letras sobre cada una que se aturde), escudo (domo, N = radio), manos (N = 0 piedra, 1 papel, 2 tijera), queso (cayó, N = metros a los que se huele), torta (el plato en la mano de A por N segundos).
+
+### Efectos de los poderes (`Cuerpo.Poner`)
+`encantada` con `De` = id de lo que sigue (monito, soldadito o queso): no persigue ni pega; su daño a los amigos vale 0. Con `De` = 0 es de otro módulo y los poderes no la tocan. · `harto`: ya picó en ese queso, no vuelve. · `aceitada`: se acaba de resbalar en el aceite (inmune mientras dure). · `duelo`: en pleno cachipún, no recibe daño. · `maquina`: Camilo no resbala ni tropieza. · Toda clave que parta con `lento` o `rapido` multiplica la velocidad (`Cuerpo.Rapidez()`), así cada módulo usa la suya sin pisar la de otro.
+El soldadito es un `Npc` de la ficha `maximini` (clase `aliado`, la agrega `Catalogo.AgregarInvocados`), con `Dueno`; aguanta 3 golpes sin importar el daño. El Impreza es un `Auto` con `EstadoAuto = "barre"`. El aceite y el queso los maneja solo ModuloPoderes. `Objeto.Extra`: Paquete = items que quedan, Queso = mordiscos (0 a 3).
 
 ## Quién hace cada cosa (nombres fijos: los demás los van a usar)
 | Módulo | Clases públicas | Carpeta |
 |---|---|---|
 | mapa | `MapaPueblo : IMundo` con `static MapaPueblo Leer(string json)` y `MapaDatos Datos` (calles, agua, cerros, edificios, props, ya en ejes de Unity). Además: `AlturaTerreno(x, z)` para hacer mallas, `Datos.Rampas` (bajadas al canal, las pone el cargador), `Datos.Bloques` (lo que choca de cada lugar: bencineras y domos no son un cajón), `PuenteCortado(i)`; `Puentes` cuenta solo los que se cortan. `Ruta` false = reja cerrada u otro corte, con los puntos hasta donde se llega | Nucleo/Mapa |
 | red | `ServidorPartida(Sala, ITransporteServidor)` con `Actualizar(float dt)`; `ClientePartida(ITransporteCliente, IMundo, Catalogo) : IPartida`; `PartidaLocal : IPartida` (sala + cliente en memoria, y opcionalmente un transporte para invitados); `TransporteMemoria` (latencia, pérdida, desorden simulados); en Vista/RedUnity `OnlineUnity : IOnline` | Nucleo/Red, Vista/RedUnity |
-| poderes | `ModuloPoderes : Modulo` (los 24, por `Ficha.PoderId`) | Nucleo/Sim/Poderes |
+| poderes | `ModuloPoderes : Modulo` (los 24, por `Ficha.PoderId`; `bool ConvieneUsar(Monito)` para la IA, que al apretar queda apuntada sola con `RumboPoder`) | Nucleo/Sim/Poderes |
 | amigos | `ModuloAmigos : Modulo` (IA de los amigos: escribe `Monito.Ent`) | Nucleo/Sim/Amigos |
 | gente | `ModuloGente : Modulo` (enemigas, minas, jefas, ambiente), `ModuloDirector : Modulo` (qué aparece, dónde y cuándo; modificadores) | Nucleo/Sim/Gente |
 | lugares | `ModuloLugares : Modulo` (tiendas, bancas, noche, farmacia, plata), `ModuloItems : Modulo`, `ModuloPestes : Modulo`, `ModuloUber : Modulo` | Nucleo/Sim/Lugares |

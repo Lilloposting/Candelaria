@@ -62,7 +62,17 @@ namespace Cande
                     Vision = x["vision"].F(16f), Dano = x["dano"].F(10f), Efecto = x["efecto"].S(), EfectoDuracion = x["efecto_duracion"].F(5f), Probabilidad = x["probabilidad"].F(0.5f), Da = Varios(x["da"]), Quita = Varios(x["quita"]),
                     ComoSeVence = x["como_se_vence"].S(), Frases = x["frases"].Textos(), FrasesAtaque = x["frases_ataque"].Textos(), FrasesDerrota = x["frases_derrota"].Textos(), Descripcion = x["descripcion"].S()
                 });
-            return c;
+            c.AgregarInvocados(); return c;
+        }
+        /// <summary>Personajes que solo existen por un poder. Van al final para no mover los índices, iguales en la sala y en el cliente.</summary>
+        public void AgregarInvocados()
+        {
+            if (Npc("maximini") != null) return;
+            Agregar(new FichaNpc
+            {
+                Id = "maximini", Nombre = "Maximini", Clase = "aliado", Titulo = "Soldadito italiano de 40 cm", ColorPelaje = "#3f6b46", ColorSecundario = "#e7d3a8", Accesorio = "casco y mostacho", VozTono = 1.4f, Vida = 3f, Velocidad = 3f, Vision = 25f, Dano = 5f, Probabilidad = 0f,
+                Frases = new List<string> { "Avanti!", "Attenti!", "Ma che fai?", "Uno, due, uno, due!" }, FrasesAtaque = new List<string> { "Prendi questo!", "In guardia!" }, FrasesDerrota = new List<string> { "Mamma mia...", "Arrivederci, soldato" }
+            });
         }
         static List<string> Varios(Json x) { if (x.EsLista) return x.Textos(); List<string> r = new List<string>(); if (x.Existe && x.S() != "") foreach (string p in x.S().Split(',')) r.Add(p.Trim()); return r; }
     }

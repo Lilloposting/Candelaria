@@ -440,7 +440,7 @@ namespace Cande
         public ParamMov Param(Monito m)
         {
             ParamMov p = ParamMov.Normal; p.Curadera = m.Curadera; p.Aguante = FichaJugable.Mult(m.Ficha.Aguante, -0.08f);
-            p.Velocidad = FichaJugable.Mult(m.Ficha.Velocidad, 0.045f) * Movimiento.Animo(m.Curadera) * m.Fuerza("copete", 1f) * (m.Tiene("palida") ? 0.25f : m.Tiene("volado") ? 0.92f : 1f) * m.Fuerza("rapido", 1f) * m.Fuerza("lento", 1f) * PesoCarga(m) * (m.Peste != "" ? 0.92f : 1f);
+            p.Velocidad = FichaJugable.Mult(m.Ficha.Velocidad, 0.045f) * Movimiento.Animo(m.Curadera) * m.Fuerza("copete", 1f) * (m.Tiene("palida") ? 0.25f : m.Tiene("volado") ? 0.92f : 1f) * m.Rapidez() * PesoCarga(m) * (m.Peste != "" ? 0.92f : 1f);
             if (m.Tiene("sin_frenos")) { p.SinFrenos = true; p.PilaInfinita = true; p.Velocidad *= m.Fuerza("sin_frenos", 1.9f); }
             if (m.Tiene("pila_infinita")) p.PilaInfinita = true; p.Resbala = m.Tiene("resbala"); p.Quieto = m.Tiene("quieto") || m.Mini != "" || m.TUsando > 0f && m.Usando != 0; return p;
         }
@@ -457,7 +457,7 @@ namespace Cande
             m.Extra = (byte)Mate.Limitar((int)m.Curadera, 0, 100); if (m.Linterna && !m.TieneCelular) m.Linterna = false; m.Marcar(Marca.Linterna, m.Linterna); m.Marcar(Marca.Peste, m.Peste != ""); m.Marcar(Marca.ConLlaves, m.ConLlaves); m.Marcar(Marca.Agachado, m.Ent.Tiene(Boton.Agachar)); m.Marcar(Marca.Cargando, m.Cargando != 0);
 
             if (m.Mov.Estado == Estado.Caido) { m.TCaido -= dt; if (m.Reviviendo > 0f && m.Reviviendo < Reglas.TiempoRevivir) m.Reviviendo = Math.Max(0f, m.Reviviendo - dt * 0.5f); if (m.TCaido <= 0f) { Matar(m, null, m.Causa); return; } }
-            else if (m.Mov.EnSuelo && m.Curadera > Reglas.CuraderaTropieza && m.Ent.Tiene(Boton.Correr) && m.Vel.XZ.Largo > 5f && Azar.Prob(0.045f * dt)) { Flop(m, new V3(m.Vel.X * 0.5f, 2.5f, m.Vel.Z * 0.5f), 1.1f, Reglas.SueltaTropiezo); Sonido("tropiezo", m.Pos); }
+            else if (m.Mov.EnSuelo && m.Curadera > Reglas.CuraderaTropieza && m.Ent.Tiene(Boton.Correr) && m.Vel.XZ.Largo > 5f && !m.Tiene("maquina") && Azar.Prob(0.045f * dt)) { Flop(m, new V3(m.Vel.X * 0.5f, 2.5f, m.Vel.Z * 0.5f), 1.1f, Reglas.SueltaTropiezo); Sonido("tropiezo", m.Pos); }
 
             if (m.CargadoPor != 0 && m.Mov.Estado != Estado.Cargado) return;
             if (m.CargadoPor != 0) { Monito q = Buscar(m.CargadoPor) as Monito; if (q == null || !q.EnPie) Soltar(m); else { m.Mov.Pos = q.Mov.Pos + new V3(0, 1.15f, 0); m.Mov.Rumbo = q.Mov.Rumbo; m.Mov.Vel = q.Mov.Vel; if (m.Mov.Estado == Estado.Cargado && m.Apreto(Boton.Saltar)) { Soltar(m); m.Mov.Vel = new V3(0, 4f, 0); } return; } }
@@ -472,7 +472,7 @@ namespace Cande
             if (m.Mov.Estado != Estado.DePie && m.Mov.Estado != Estado.Aire) return;
             if (m.Cargando != 0) { if (m.Apreto(Boton.Botar)) Soltar(m); return; }          // con las dos manos ocupadas no se hace nada más
             if (m.Apreto(Boton.Golpe) && m.EsperaGolpe <= 0f && m.Cargando == 0) Golpear(m);
-            if (m.Apreto(Boton.Poder)) { if (m.Recarga > 0f) Toast(m, "Te falta: " + (int)Math.Ceiling(m.Recarga) + " s", 2); else foreach (Modulo x in modulos) if (x.UsarPoder(m)) { if (m.Recarga <= 0f) m.Recarga = m.Ficha.PoderRecarga; DecirUna(m, m.Ficha.FrasesPoder); break; } }
+            if (m.Apreto(Boton.Poder)) { if (m.Recarga > 0f) Toast(m, "Te falta: " + (int)Math.Ceiling(m.Recarga) + " s", 2); else foreach (Modulo x in modulos) if (x.UsarPoder(m)) { if (m.Recarga <= 0f) { m.Recarga = m.Ficha.PoderRecarga; DecirUna(m, m.Ficha.FrasesPoder); } break; } }
             if (m.Apreto(Boton.Item) && m.ItemActual != "" && m.Casilla < Reglas.Bolsillos) { int b = m.Casilla; Sacar(m, b); }
             else if (m.Apreto(Boton.Item) && m.ItemActual != "") { string it = m.ItemActual; bool gasta = true; foreach (Modulo x in modulos) if (x.UsarItem(m, it, ref gasta)) { Emitir(new Evento { Tipo = TipoEvento.Item, A = m.Id, Txt = it, N = 2, Pos = m.Pos, Para = -1, Radio = 40 }); if (gasta) Quitar(m, it); break; } }
             if (m.Apreto(Boton.Botar) && m.ItemActual != "") AlSuelo(m, m.Casilla);
@@ -523,7 +523,7 @@ namespace Cande
         /// <summary>Mueve un npc hacia una dirección con choques y gravedad. Los módulos de IA lo llaman una vez por tick.</summary>
         public void MoverNpc(Npc n, V2 dir, float rapidez)
         {
-            Entrada e = new Entrada { Mover = dir, Rumbo = dir.Largo2 > 0.01f ? Mate.Rumbo(dir) : n.Mov.Rumbo }; ParamMov p = ParamMov.Normal; p.Velocidad = Math.Max(0.01f, rapidez * n.Fuerza("lento", 1f) * n.Fuerza("rapido", 1f) / Reglas.Caminar); p.PilaInfinita = true; p.Resbala = n.Tiene("resbala"); p.Quieto = n.Tiene("aturdido") || n.Tiene("quieto");
+            Entrada e = new Entrada { Mover = dir, Rumbo = dir.Largo2 > 0.01f ? Mate.Rumbo(dir) : n.Mov.Rumbo }; ParamMov p = ParamMov.Normal; p.Velocidad = Math.Max(0.01f, rapidez * n.Rapidez() / Reglas.Caminar); p.PilaInfinita = true; p.Resbala = n.Tiene("resbala"); p.Quieto = n.Tiene("aturdido") || n.Tiene("quieto");
             Movimiento.Paso(ref n.Mov, e, p, Mundo); n.SincPos();
         }
     }

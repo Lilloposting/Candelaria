@@ -19,7 +19,7 @@ namespace Cande
         public bool Es(Marca m) { return (Marcas & m) != 0; }
     }
 
-    /// <summary>Efecto con tiempo. Claves usadas: lento, rapido, invisible, escudo, encantada, marcada, aturdido, sin_frenos, pila_infinita, regenera, veneno, confuso, resbala, quieto, copete, volado, palida.</summary>
+    /// <summary>Efecto con tiempo. Claves usadas: lento, rapido, invisible, escudo, encantada, marcada, aturdido, sin_frenos, pila_infinita, regenera, veneno, confuso, resbala, quieto, copete, volado, palida; de los poderes: maquina (no tropieza), harto (ya picó en el queso), aceitada, duelo. "encantada" con De = id de lo que sigue (monito, soldadito o queso): no persigue ni pega. Toda clave que parta con "lento" o "rapido" multiplica la velocidad (Rapidez).</summary>
     public struct Efecto { public string Clave; public float Queda, Fuerza; public int De; }
 
     public abstract class Cuerpo : Entidad
@@ -31,6 +31,12 @@ namespace Cande
         public override Estado Pose { get { return Mov.Estado; } }
         public bool Tiene(string clave) { for (int i = 0; i < Efectos.Count; i++) if (Efectos[i].Clave == clave) return true; return false; }
         public float Fuerza(string clave, float def) { for (int i = 0; i < Efectos.Count; i++) if (Efectos[i].Clave == clave) return Efectos[i].Fuerza; return def; }
+        /// <summary>Producto de todos los efectos "lento..." y "rapido...": así un poder no pisa el efecto de otro.</summary>
+        public float Rapidez()
+        {
+            float k = 1f; for (int i = 0; i < Efectos.Count; i++) { string c = Efectos[i].Clave; if (c.StartsWith("lento", StringComparison.Ordinal) || c.StartsWith("rapido", StringComparison.Ordinal)) k *= Efectos[i].Fuerza; }
+            return k;
+        }
         /// <summary>Pone o renueva un efecto (se queda con el que dure más).</summary>
         public void Poner(string clave, float segundos, float fuerza = 1f, int de = 0)
         {
