@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <CandeObj Condition="'$(CANDE_OBJ)' != ''">$(CANDE_OBJ)</CandeObj><CandeObj Condition="'$(CandeObj)' == ''">$(MSBuildThisFileDirectory).obj</CandeObj>
+    <BaseIntermediateOutputPath>$(CandeObj)/$(MSBuildProjectName)/obj/</BaseIntermediateOutputPath><BaseOutputPath>$(CandeObj)/$(MSBuildProjectName)/bin/</BaseOutputPath>
+  </PropertyGroup>
+</Project>

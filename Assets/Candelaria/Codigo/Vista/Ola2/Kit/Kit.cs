@@ -26,13 +26,11 @@ namespace Cande.Vista.Ola2
         public Toca(string texto, Action hacer, string clases = "") : base(() => { Kit.Suena("clic"); if (hacer != null) hacer(); }) { RemoveFromClassList("unity-button"); AddToClassList("o2-t"); AddToClassList("o2-b"); Kit.Clases(this, clases); text = texto ?? ""; enableRichText = false; }
     }
 
-    /// <summary>Atajos para armar pantallas de la ola 2, y los enchufes con la interfaz: con ellos usa sus retratos, íconos, sonidos y letra; sin ellos dibuja los propios.</summary>
+    /// <summary>Atajos para armar pantallas de la ola 2, y los enchufes con la interfaz: con ellos usa sus retratos, sonidos y letra; sin ellos dibuja los propios.</summary>
     public static class Kit
     {
         /// <summary>Retrato de una ficha (jugable o npc) con ese tamaño. Sin enchufe se dibuja una cara simple.</summary>
         public static Func<string, float, VisualElement> CaraDe;
-        /// <summary>Ícono por clave. Si devuelve null se usa el propio.</summary>
-        public static Func<string, float, VisualElement> IconoDe;
         /// <summary>Sonido de interfaz: clic, abrir, cerrar, mensaje, acierto, fallo, gano, tic.</summary>
         public static Action<string> Sonar;
         public static void Suena(string clave) { if (Sonar != null) Sonar(clave); }
@@ -44,7 +42,7 @@ namespace Cande.Vista.Ola2
         public static VisualElement Panel(string clases, params VisualElement[] hijos) { VisualElement v = Caja(clases, hijos); v.pickingMode = PickingMode.Position; return v; }
         public static Label Texto(string s, string clases = "") { Label l = new Label(s ?? ""); l.enableRichText = false; l.pickingMode = PickingMode.Ignore; l.AddToClassList("o2-t"); Clases(l, clases); return l; }
         public static VisualElement Icono(string clave, float tam, Tono? c = null, string clases = "")
-        { VisualElement v = c == null && IconoDe != null ? IconoDe(clave, tam) : null; if (v == null) v = new Dibujo((p, w, h) => Dibujos.Pintar(p, clave, w * 0.5f, h * 0.5f, Mathf.Min(w, h), c)); Clases(v, clases); Cuadrado(v, tam); return v; }
+        { VisualElement v = new Dibujo((p, w, h) => Dibujos.Pintar(p, clave, w * 0.5f, h * 0.5f, Mathf.Min(w, h), c)); Clases(v, clases); Cuadrado(v, tam); return v; }
         public static VisualElement Cara(FichaJugable f, float tam, string clases = "")
         { VisualElement v = f != null && CaraDe != null ? CaraDe(f.Id, tam) : null; if (v == null) v = new Dibujo((p, w, h) => Dibujos.Cara(p, f != null ? Tono.Hex(f.ColorPelaje) : Tono.Crema, f != null ? Tono.Hex(f.ColorSecundario) : Tono.Crema, w * 0.5f, h * 0.54f, Mathf.Min(w, h) * 0.4f)); Clases(v, clases); Cuadrado(v, tam); return v; }
         static void Cuadrado(VisualElement v, float t) { v.style.width = t; v.style.height = t; v.style.flexShrink = 0f; }

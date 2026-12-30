@@ -65,7 +65,7 @@ namespace Cande.Vista.Ola2
         }
         VisualElement Foto(FichaJugable f, string id, string pie, int likes, int i)
         {
-            Tono a = Tono.Hex(f.ColorPelaje), b = Tono.Hex(f.ColorSecundario); bool ya = false; Dibujo cielo = new Dibujo((p, w, h) => { p.Rect(0f, 0f, w, h, i % 2 == 0 ? b.Oscuro(0.2f) : a.Oscuro(0.45f), i % 2 == 0 ? a.Oscuro(0.5f) : b.Oscuro(0.45f), 14f); p.Halo(w * (0.2f + i % 4 * 0.2f), h * 0.25f, 120f, 80f, new Tono(255, 240, 200, 70)); }, "o2-todo"), cora = new Dibujo((p, w, h) => Dibujos.Pintar(p, "corazon", w * 0.5f, h * 0.5f, 28f, ya ? new Tono(0xf2485c) : new Tono(253, 243, 214, 120)), "o2-todo"); Label n = Kit.Texto(likes + " likes", "o2-mi-l");
+            Tono a = Tono.Hex(f.ColorPelaje), b = Tono.Hex(f.ColorSecundario); bool ya = false; Dibujo cielo = new Dibujo((p, w, h) => { p.Rect(0f, 0f, w, h, i % 2 == 0 ? b.Oscuro(0.2f) : a.Oscuro(0.45f), i % 2 == 0 ? a.Oscuro(0.5f) : b.Oscuro(0.45f), 14f); p.Halo(w * (0.2f + i % 4 * 0.2f), h * 0.25f, 120f, 80f, new Tono(255, 240, 200, 70)); }, "o2-todo"), cora = new Dibujo((p, w, h) => Dibujos.Pintar(p, "corazon", w * 0.5f, h * 0.5f, 28f, ya ? new Tono(0xf2485c) : new Tono(0x75697e)), "o2-todo"); Label n = Kit.Texto(likes + " likes", "o2-mi-l");
             Toca t = new Toca("", null, "o2-mi-co"); t.Add(cora); t.clicked += () => { if (ya) return; ya = true; n.text = (likes + 1) + " likes"; cora.Repintar(); S.Mandar("like", 1, 0f, id); }; return Kit.Caja("o2-mi-fo", Kit.Texto(f.Nombre, "o2-ll-n1 tt"), Kit.Caja("o2-mi-fi", cielo, Kit.Cara(f, 176f)), Kit.Caja("o2-fila", t, n), Kit.Texto(pie, "o2-ll-n2"));
         }
 

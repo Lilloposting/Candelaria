@@ -15,7 +15,7 @@ namespace Cande
         {
             if (m.Tipo != "saltar" || S.Fase != Fase.Intro || S.Asientos[slot] == null || S.Asientos[slot].EsBot || apreto[slot]) return; apreto[slot] = true; int van = 0, son = 0;
             for (int i = 0; i < S.Asientos.Length; i++) { Asiento a = S.Asientos[i]; if (a == null || a.EsBot || !a.Conectado) continue; son++; if (apreto[i]) van++; }
-            S.Emitir(new Evento { Tipo = TipoEvento.Cine, Txt = "salida|" + van + "|" + son, A = slot, Para = -1 }); if (van >= son) S.DuracionIntro = System.Math.Max(Minimo, S.TFase);
+            S.Emitir(new Evento { Tipo = TipoEvento.Efecto, Txt = "salida|" + van + "|" + son, A = slot, Para = -1 }); if (van >= son) S.DuracionIntro = System.Math.Max(Minimo, S.TFase);
         }
     }
 }

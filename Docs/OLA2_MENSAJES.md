@@ -4,7 +4,7 @@ Completa los mensajes de `CONTRATO.md`. Lo escribe la vista (`Vista/Ola2`); la s
 
 ## Salida (Fase.Intro)
 - Cliente: `saltar` (A = 1). Cuando apretaron todos los jugadores, la sala corta la intro.
-- Sala: evento `Cine` Txt = `salida|apretaron|total`. Lo hace `ModuloSalida`, que ademas deja `Monito.Extra` = curadera desde el primer cuadro para que cada uno se tambalee lo suyo.
+- Sala: evento `Efecto` Txt = `salida|apretaron|total`. Lo hace `ModuloSalida`, que ademas deja `Monito.Extra` = curadera desde el primer cuadro para que cada uno se tambalee lo suyo.
 
 ## Plan y puntos
 - Cliente: `votar` (Txt = `lugar:<id>` o `casa:<apodo>`, vacio = cada uno a la suya). `punto` (Txt = `texto|x|z`; vacio lo borra). `responder` (A = quien puso el punto, N = 1 voy / 0 paso).

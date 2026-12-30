@@ -72,7 +72,7 @@ namespace Cande.Vista
         // ---------- cada cuadro ----------
         public override void AlEvento(in Evento e)
         {
-            if (!Activa || e.Tipo != TipoEvento.Cine || e.Txt == null || !e.Txt.StartsWith("salida|", StringComparison.Ordinal)) return; string[] p = Kit.Partes(e.Txt, 3); int a, b; if (int.TryParse(p[1], out a)) van = a; if (int.TryParse(p[2], out b)) son = Mathf.Max(1, b); PintarSaltar(); Kit.Suena("tic");
+            if (!Activa || e.Tipo != TipoEvento.Efecto || e.Txt == null || !e.Txt.StartsWith("salida|", StringComparison.Ordinal)) return; string[] p = Kit.Partes(e.Txt, 3); int a, b; if (int.TryParse(p[1], out a)) van = a; if (int.TryParse(p[2], out b)) son = Mathf.Max(1, b); PintarSaltar(); Kit.Suena("tic");
         }
         public override void Cuadro(float dt)
         {

@@ -10,7 +10,7 @@ namespace Cande.Vista.Ola2
     {
         sealed class Contacto { public int Quien; public FichaJugable Ficha; public string Nombre = "", Donde = ""; public Estado Pose; public bool Termino, Jugador; public V3 Pos; public float TVisto = 99f; public VisualElement Raiz, Mas; public Label Est; public Toca Boton; public int Dibujado = -1; public bool Duerme { get { return Pose == Estado.Durmiendo; } } }
         public readonly VisualElement Vista; readonly SistemaCelularExtra S; readonly ScrollView lista; readonly VisualElement planCaja, llamada, llamadaCara; readonly Label planT, planS, llamadaN, llamadaE; readonly Dibujo ondas; readonly List<Contacto> gente = new List<Contacto>(); float t, tLlamada, tLista; int llamando = -99; string estado = "";
-        static readonly string[] maneras = { "arrobar", "Arrobarlo", "Muchas veces", "alarmas", "Ocho alarmas", "Puede posponerlas", "line", "LINE", "Ese sonido", "himno", "El himno", "A todo volumen" };
+        static readonly string[] maneras = { "arrobar", "Arrobarlo", "Insiste", "alarmas", "8 alarmas", "Una tras otra", "line", "LINE", "Ese sonido", "himno", "El himno", "Con todo" };
 
         public AppLlamar(SistemaCelularExtra s)
         {

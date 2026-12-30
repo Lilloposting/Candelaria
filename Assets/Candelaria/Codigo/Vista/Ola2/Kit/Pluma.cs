@@ -64,7 +64,7 @@ namespace Cande.Vista.Ola2
         void Normal(int i, bool cerrada, out float nx, out float ny)
         {
             int h = i > 0 ? i - 1 : cerrada ? n - 1 : 0, j = i + 1 < n ? i + 1 : cerrada ? 0 : n - 1; float x1 = px[i] - px[h], y1 = py[i] - py[h], x2 = px[j] - px[i], y2 = py[j] - py[i], l1 = (float)Math.Sqrt(x1 * x1 + y1 * y1), l2 = (float)Math.Sqrt(x2 * x2 + y2 * y2);
-            if (l1 > 1e-5f) { x1 /= l1; y1 /= l1; } if (l2 > 1e-5f) { x2 /= l2; y2 /= l2; } nx = y1 + y2; ny = -(x1 + x2); float l = nx * nx + ny * ny; if (l < 0.05f) { nx = l1 > 1e-5f ? y1 : y2; ny = l1 > 1e-5f ? -x1 : -x2; return; } float k = Math.Min(3f, 2f / l); nx *= k; ny *= k;
+            if (l1 > 1e-5f) { x1 /= l1; y1 /= l1; } if (l2 > 1e-5f) { x2 /= l2; y2 /= l2; } nx = y1 + y2; ny = -(x1 + x2); float l = nx * nx + ny * ny; if (l < 0.05f || !cerrada && (i == 0 || i == n - 1)) { nx = l1 > 1e-5f ? y1 : y2; ny = l1 > 1e-5f ? -x1 : -x2; return; } float k = Math.Min(3f, 2f / l); nx *= k; ny *= k;
         }
         void Rellenar(Tono arriba, Tono abajo)
         {
@@ -96,6 +96,8 @@ namespace Cande.Vista.Ola2
         { int k = Lados(Math.Max(rx, ry) * esc), ce = V(x, y, centro), b0 = Nv; Tono m = centro.Con(0.42f), z = centro.Con(0f); for (int i = 0; i < k; i++) { float q = i * Mate.DosPI / k, u = Mate.Cos(q), v = Mate.Sen(q); V(x + u * rx * 0.45f, y + v * ry * 0.45f, m); V(x + u * rx, y + v * ry, z); } for (int i = 0; i < k; i++) { int i0 = b0 + i * 2, j0 = b0 + (i + 1) % k * 2; Tri(ce, i0, j0); Tri(i0, i0 + 1, j0 + 1); Tri(i0, j0 + 1, j0); } }
         /// <summary>Rectángulo con un color por esquina: arriba izquierda, arriba derecha, abajo derecha, abajo izquierda.</summary>
         public void Degradado(float x, float y, float w, float h, Tono ai, Tono ad, Tono bd, Tono bi) { int i = V(x, y, ai), j = V(x + w, y, ad), k = V(x + w, y + h, bd), l = V(x, y + h, bi); Tri(i, j, k); Tri(i, k, l); }
+        /// <summary>Franja entre una línea inclinada y un piso parejo: lo que queda debajo de una curva.</summary>
+        public void Bajo(float x0, float y0, float x1, float y1, float piso, Tono arriba, Tono abajo) { int i = V(x0, y0, arriba), j = V(x1, y1, arriba), k = V(x1, piso, abajo), l = V(x0, piso, abajo); Tri(i, j, k); Tri(i, k, l); }
         public void Linea(float x0, float y0, float x1, float y1, float ancho, Tono t) { n = 0; P(x0, y0); P(x1, y1); Trazar(ancho, t, false); Circulo(x0, y0, ancho * 0.5f, t); Circulo(x1, y1, ancho * 0.5f, t); }
         /// <summary>Línea quebrada con puntos x,y,x,y…</summary>
         public void Quebrada(float[] xy, int puntos, float ancho, Tono t) { n = 0; for (int i = 0; i < puntos; i++) P(xy[i * 2], xy[i * 2 + 1]); Trazar(ancho, t, false); }
