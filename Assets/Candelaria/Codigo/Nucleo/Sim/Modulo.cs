@@ -14,7 +14,7 @@ namespace Cande
         /// <summary>Después de mover los cuerpos.</summary>
         public virtual void Despues(float dt) { }
         public virtual void TerminarRun() { }
-        /// <summary>Aprieta el botón de poder con la recarga lista. Devuelve true si este módulo lo ejecutó.</summary>
+        /// <summary>Aprieta el botón de poder con la recarga lista. Devuelve true si este módulo lo ejecutó; la sala pone la recarga y la frase, salvo que el módulo ya haya dejado Recarga en más de 0 (salió en falso o al revés).</summary>
         public virtual bool UsarPoder(Monito m) { return false; }
         /// <summary>Usa el item de la casilla actual. Devuelve true si lo manejó; la sala descuenta uno si gasta queda en true.</summary>
         public virtual bool UsarItem(Monito m, string item, ref bool gasta) { return false; }

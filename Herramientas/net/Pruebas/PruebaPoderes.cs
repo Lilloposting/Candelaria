@@ -17,7 +17,7 @@ namespace Cande.Pruebas
             Catalogo c = new Catalogo(); System.Globalization.CultureInfo inv = System.Globalization.CultureInfo.InvariantCulture;
             foreach (string l in Los24) { string[] p = l.Split('|'); c.Agregar(new FichaJugable { Id = p[0], Nombre = p[0], PoderId = p[1], PoderRadio = float.Parse(p[2], inv), PoderDuracion = float.Parse(p[3], inv), PoderRecarga = float.Parse(p[4], inv), Rivalidad = p[5], FrasesPoder = { "¡" + p[1] + "!" }, FrasesBotado = { "ay" } }); }
             c.Agregar(new FichaNpc { Id = "vieja_en_bata", Nombre = "Vieja", Clase = "enemiga", Vida = 100f, Velocidad = 2.6f }); c.Agregar(new FichaNpc { Id = "ninja_pudahuel", Nombre = "Ninja", Clase = "enemiga", Vida = 120f, Velocidad = 6f });
-            c.Agregar(new FichaNpc { Id = "hartmann", Nombre = "La Hartmann", Clase = "jefa", Vida = 150f, Velocidad = 7.4f }); c.Agregar(new FichaNpc { Id = "quiltro", Nombre = "Quiltro", Clase = "ambiente", Vida = 60f, Velocidad = 7f }); return c;
+            c.Agregar(new FichaNpc { Id = "hartmann", Nombre = "La Hartmann", Clase = "jefa", Vida = 150f, Velocidad = 7.4f }); c.Agregar(new FichaNpc { Id = "quiltro", Nombre = "Quiltro", Clase = "ambiente", Vida = 60f, Velocidad = 7f }); c.Agregar(new FichaNpc { Id = "lomo_de_toro", Nombre = "Lomo", Clase = "broma", Vida = 160f, Velocidad = 0f }); return c;
         }
 
         /// <summary>IA mínima: camina hacia su objetivo (o el más cercano que vea) y pega.</summary>
@@ -160,7 +160,7 @@ namespace Cande.Pruebas
         {
             Mesa t = new Mesa("lillo"); t.S.Matar(t.C, null, "x"); t.Correr(1f); t.S.Matar(t.B, null, "x"); t.Usar(); t.Correr(2f); Ver.Si(!t.C.Vivo, "todavía grita"); t.Correr(1.2f); Ver.Si(t.C.Vivo && !t.B.Vivo, "vuelve el que lleva más rato"); Ver.Cerca(t.C.Vida, t.C.VidaMax * 0.5f, 1f, "media vida"); Ver.Si(V3.Dist(t.C.Pos, t.A.Pos) < 3f && t.C.Recarga > 10f, "al lado y sin poder"); Ver.Si(t.A.Recarga > 110f, "120 s");
             t = new Mesa("lillo"); t.S.Matar(t.B, null, "x"); t.Usar(1f); t.S.Danar(t.A, null, 5f, "x"); t.Correr(0.2f); Ver.Si(!t.B.Vivo && t.A.Recarga < 30.1f && t.A.Recarga > 28f && !t.A.Tiene("quieto"), "si le pegan pierde solo 30 s: " + t.A.Recarga);
-            t = new Mesa("lillo"); t.Usar(); Ver.Si(t.A.Recarga <= 1f && t.Cuenta(TipoEvento.Poder) == 0 && t.Cuenta(TipoEvento.Decir) > 0, "sin muertos no gasta"); t.S.Run.Caidos.Add("abdo|se quedó en la fila"); t.A.Recarga = 0; int antes = t.S.Monitos.Count; t.Usar(3.3f); Ver.Si(t.S.Monitos.Count == antes + 1 && t.S.Run.Caidos.Count == 0, "trae a uno que se quedó en la disco");
+            t = new Mesa("lillo"); t.Usar(); Ver.Si(t.A.Recarga <= 1f && t.Cuenta(TipoEvento.Poder) == 0 && t.Cuenta(TipoEvento.Decir) == 1, "sin muertos dice cuántos son y no gasta"); t.S.Run.Caidos.Add("abdo|se quedó en la fila"); t.A.Recarga = 0; int antes = t.S.Monitos.Count; t.Usar(3.3f); Ver.Si(t.S.Monitos.Count == antes + 1 && t.S.Run.Caidos.Count == 0, "trae a uno que se quedó en la disco");
         }
         [Prueba] static void PaqueteUsa()
         {
@@ -182,6 +182,7 @@ namespace Cande.Pruebas
         {
             Mesa t = new Mesa("valde"); Npc a = t.Vieja(0.5f, 60), b = t.Vieja(-0.5f, 76), lado = t.Vieja(5, 65), atras = t.Vieja(0, 90), j = t.Npc("hartmann", 0, 70); t.Poner(t.B, 0.3f, 56); t.Usar(3.3f); Ver.Si(a.Vida < 100f && b.Vida < 100f && a.Mov.Estado == Estado.Flop, "barre la línea"); Ver.Si(lado.Vida == 100f && atras.Vida == 100f, "solo la línea"); Ver.Si(j.Vida == 150f && j.Pos.Z > 71f, "a la jefa la corre: " + j.Pos); Ver.Si(t.B.Vida == t.B.VidaMax && t.B.Mov.Estado == Estado.DePie, "al amigo solo lo despeina"); Ver.Si(t.S.Autos.Count == 0, "se pierde en la noche");
             t = new Mesa("valde", false, new MundoMuro()); t.Usar(3f); Ver.Si(t.S.Autos.Count == 0 && t.P.EnCurso == 0, "contra una muralla se acaba");
+            t = new Mesa("valde"); Npc fin = t.Vieja(0, 78.5f); t.Npc("lomo_de_toro", 0, 60); t.Usar(3.3f); Ver.Si(fin.Vida == 100f, "el lomo de toro se come 5 m");
         }
         [Prueba] static void YoApano()
         {

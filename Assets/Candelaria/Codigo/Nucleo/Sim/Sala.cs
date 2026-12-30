@@ -339,7 +339,7 @@ namespace Cande
             Usar(m, dt); if (p.Quieto && m.Mini != "") return;
             if (m.Mov.Estado != Estado.DePie && m.Mov.Estado != Estado.Aire) return;
             if (m.Apreto(Boton.Golpe) && m.EsperaGolpe <= 0f && m.Cargando == 0) Golpear(m);
-            if (m.Apreto(Boton.Poder)) { if (m.Recarga > 0f) Toast(m, "Te falta: " + (int)Math.Ceiling(m.Recarga) + " s", 2); else foreach (Modulo x in modulos) if (x.UsarPoder(m)) { if (m.Recarga <= 0f) m.Recarga = m.Ficha.PoderRecarga; DecirUna(m, m.Ficha.FrasesPoder); break; } }
+            if (m.Apreto(Boton.Poder)) { if (m.Recarga > 0f) Toast(m, "Te falta: " + (int)Math.Ceiling(m.Recarga) + " s", 2); else foreach (Modulo x in modulos) if (x.UsarPoder(m)) { if (m.Recarga <= 0f) { m.Recarga = m.Ficha.PoderRecarga; DecirUna(m, m.Ficha.FrasesPoder); } break; } }
             if (m.Apreto(Boton.Item) && m.ItemActual != "") { string it = m.ItemActual; bool gasta = true; foreach (Modulo x in modulos) if (x.UsarItem(m, it, ref gasta)) { Emitir(new Evento { Tipo = TipoEvento.Item, A = m.Id, Txt = it, N = 2, Pos = m.Pos, Para = -1, Radio = 40 }); if (gasta) Quitar(m, it); break; } }
             if (m.Apreto(Boton.Botar) && m.ItemActual != "") { string it = m.ItemActual; if (Quitar(m, it)) { V2 d = Mate.Dir(m.Rumbo) * 1.1f; Objeto o = CrearObjeto(TipoObjeto.Item, m.Pos + d.Con(0.1f), 180f, m.Id, it); o.Radio = 0.4f; Emitir(new Evento { Tipo = TipoEvento.Item, A = m.Id, Txt = it, N = 3, Pos = m.Pos, Para = -1, Radio = 40 }); } }
         }

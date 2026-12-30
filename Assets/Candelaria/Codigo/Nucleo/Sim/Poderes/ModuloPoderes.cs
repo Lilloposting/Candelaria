@@ -41,12 +41,13 @@ namespace Cande
         /// <summary>Con la recarga lista. false = no había a quién y no se gasta nada.</summary>
         public override bool UsarPoder(Monito m)
         {
-            FichaJugable f = m.Ficha; if (m.Jugador < 0) m.Ent.Rumbo = RumboPoder(m);          // la IA solo aprieta; aquí se le apunta
+            FichaJugable f = m.Ficha; if (EsDeLaMaquina(m)) m.Ent.Rumbo = RumboPoder(m);       // la IA solo aprieta; aquí se le apunta
             if (!Hacer(m, f)) return false;
             if (m.Recarga > 0f) return true;                 // salió en falso: solo el grito, casi sin recarga
             S.Emitir(new Evento { Tipo = TipoEvento.Poder, A = m.Id, Txt = f.PoderId, Pos = m.Pos, N = f.PoderDuracion, Para = -1, Radio = Reglas.RangoRelevante });
             S.Aviso("poder", m, f.PoderId); return true;
         }
+        bool EsDeLaMaquina(Monito m) { if (m.Jugador < 0) return true; Asiento a = S.Asientos[m.Jugador]; return a == null || a.EsBot || !a.Conectado; }
         bool Hacer(Monito m, FichaJugable f)
         {
             switch (f.PoderId)

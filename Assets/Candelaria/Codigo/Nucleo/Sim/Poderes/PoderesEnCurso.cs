@@ -20,7 +20,7 @@ namespace Cande
             public virtual void Herido() { }
             /// <summary>Una sola vez, al terminar (Completa) o cortarse.</summary>
             public virtual void Acabar() { }
-            }
+        }
 
         // ---------------------------------------------------------------- mi propio cuerpo
 
@@ -415,15 +415,14 @@ namespace Cande
         /// <summary>Risv: un soldadito de 40 cm que pelea y se lleva toda la atención. Aguanta tres golpes.</summary>
         sealed class Maximini : Accion
         {
-            const float Paso = 3f, CadaPuntazo = 1f, CadaGolpe = 2f, Marcha = 2.5f; public float Radio; Npc n; float puntazo, golpe = 1f, yendose = -1f;
+            const float Paso = 3f, CadaPuntazo = 1f, CadaGolpe = 2f, Marcha = 2.5f; public float Radio; Npc n; float vive, puntazo, golpe = 1f, yendose = -1f;
             public override bool Suelta { get { return true; } }
             public override void Partir()
             {
                 V2 d = Mira(M); n = S.CrearNpc("maximini", M.Pos.XZ + d * 1.2f, Mate.Rumbo(d)); if (n == null) { Fin = true; return; }
-                n.Dueno = M.Id; n.Hostil = false; n.Radio = 0.2f; n.EstadoIA = "marcha"; n.Caduca = Dura + Marcha + 1f; Dura = 0f; hasta = n.Caduca - Marcha - 1f;
+                n.Dueno = M.Id; n.Hostil = false; n.Radio = 0.2f; n.EstadoIA = "marcha"; vive = Dura; Dura = 0f; n.Caduca = vive + Marcha + 1f;
                 S.Sonido("silbato", n.Pos); S.Sonido("poder", n.Pos); S.Visual("humo", n.Pos, 0.6f, n.Id); S.Decir(n, "Attenti! Sono arrivato io");
             }
-            float hasta;
             bool Queda { get { return n != null && !n.Borrar && n.Vida > 0f && S.Buscar(n.Id) == n; } }
             public override void Tick(float dt)
             {
@@ -437,13 +436,13 @@ namespace Cande
             public override void Despues(float dt)
             {
                 if (!Queda) return;
-                if (T >= hasta && yendose < 0f) { yendose = 0f; n.EstadoIA = "saluda"; S.Decir(n, "Arrivederci, ragazzi!"); S.Sonido("silbato", n.Pos, 0.6f); }
+                if (T >= vive && yendose < 0f) { yendose = 0f; n.EstadoIA = "saluda"; S.Decir(n, "Arrivederci, ragazzi!"); S.Sonido("silbato", n.Pos, 0.6f); }
                 if (yendose >= 0f) { yendose += dt; P.Llevar(n, n.Mov.Pos + (Mate.Dir(n.Mov.Rumbo) * 3f).Con(0f), Paso, 0f, dt); if (yendose >= Marcha) { S.Visual("humo", n.Pos, 0.6f); Fin = true; } return; }
                 Npc x = P.Enemiga(n.Mov.Pos, n.Ficha.Vision); if (x == null) { P.Llevar(n, M.Mov.Pos, Paso, 2.5f, dt); return; }
                 P.Llevar(n, x.Mov.Pos, Paso, 1f, dt); if (V3.Dist(x.Mov.Pos, n.Mov.Pos) > 1.5f) return;
                 puntazo -= dt; if (puntazo <= 0f)
                 {
-                    puntazo = CadaPuntazo; S.Emitir(new Evento { Tipo = TipoEvento.Golpe, A = n.Id, B = x.Id, Pos = n.Pos, Para = -1, Radio = Reglas.RangoRelevante }); S.Sonido("golpe", x.Pos, 0.5f); S.DecirUna(n, n.Ficha.FrasesAtaque, 20f); if (!EsJefa(x)) S.Danar(x, n, n.Ficha.Dano, "lo pinchó un soldadito");
+                    puntazo = CadaPuntazo; S.Emitir(new Evento { Tipo = TipoEvento.Golpe, A = n.Id, B = x.Id, Pos = n.Pos, Para = -1, Radio = Reglas.RangoRelevante }); S.Sonido("golpe", x.Pos, 0.5f); S.DecirUna(n, n.Ficha.FrasesAtaque, 20f); S.Danar(x, n, n.Ficha.Dano, "lo pinchó un soldadito");
                 }
                 if (x.Borrar || x.Tiene("aturdido") || x.Mov.Estado != Estado.DePie) return; golpe -= dt; if (golpe > 0f) return;
                 golpe = CadaGolpe; S.Emitir(new Evento { Tipo = TipoEvento.Golpe, A = x.Id, B = n.Id, Pos = x.Pos, Para = -1, Radio = Reglas.RangoRelevante }); n.Vida -= 1f; S.Emitir(new Evento { Tipo = TipoEvento.Dano, A = n.Id, B = x.Id, N = 1f, Pos = n.Pos, Para = -1, Radio = Reglas.RangoRelevante });
