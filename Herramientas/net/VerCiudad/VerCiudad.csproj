@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Arma el pueblo sin Unity, revisa las mallas y las exporta para mirarlas en el visor (visor.html / fotos.js). No va al juego. -->
+  <PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><AssemblyName>Cande.VerCiudad</AssemblyName><RootNamespace>Cande.Ciudad</RootNamespace><Optimize>true</Optimize></PropertyGroup>
+  <ItemGroup><Compile Include="*.cs" /><Compile Include="$(Codigo)Vista/Ciudad/Puro/**/*.cs" /><ProjectReference Include="../Nucleo.csproj" /></ItemGroup>
+</Project>
