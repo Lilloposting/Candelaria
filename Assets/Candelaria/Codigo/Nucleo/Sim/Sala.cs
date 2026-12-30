@@ -44,6 +44,8 @@ namespace Cande
         public event Action<Cuerpo, Entidad, float, string> AlHerir; public event Action<Npc, Entidad> AlVencer; public event Action<Monito> AlLlegar;
         /// <summary>Golpe conectado: quien pega y a quién.</summary>
         public event Action<Monito, Cuerpo> AlGolpear;
+        /// <summary>Alguien se cayó de verdad (pasó todos los AlFlop): quién y por qué causa.</summary>
+        public event Action<Cuerpo, string> AlBotar;
         /// <summary>Aviso interno libre entre módulos: clave, monito (o null) y texto. Ej: "compro", "abrio_reja", "ruido".</summary>
         public event Action<string, Entidad, string> AlAviso;
         /// <summary>Decide si la run terminó. Lo pone el módulo de la reja; por defecto, cuando nadie queda en la calle.</summary>
@@ -231,16 +233,21 @@ namespace Cande
             m.Mov.Estado = Estado.DePie; m.Mov.T = 0f; m.Vida = Math.Min(m.VidaMax, vida); m.SinDano = 2.5f; m.Reviviendo = 0f; m.Causa = ""; if (quien != null) { quien.Rescates++; DecirUna(quien, quien.Ficha.FrasesRescate); }
             Emitir(new Evento { Tipo = TipoEvento.Revivido, A = m.Id, B = quien != null ? quien.Id : 0, Pos = m.Pos, Para = -1 }); if (AlRevivir != null) AlRevivir(m, quien);
         }
-        /// <summary>Lo bota al suelo con un impulso. No hace daño por sí solo.</summary>
-        public void Flop(Cuerpo c, V3 impulso, float segundos)
+        /// <summary>Lo bota al suelo con un impulso. No hace daño por sí solo. Devuelve false si no se cayó (escudo, o un módulo lo evitó en AlFlop).</summary>
+        public bool Flop(Cuerpo c, V3 impulso, float segundos, string causa = "")
         {
-            Monito m = c as Monito; if (c.Tiene("escudo") || m != null && (!m.EnPie || m.Mov.Estado == Estado.Adentro || m.Mov.Estado == Estado.EnAuto)) return;
+            Monito m = c as Monito; if (c.Tiene("escudo") || m != null && (!m.EnPie || m.Mov.Estado == Estado.Adentro || m.Mov.Estado == Estado.EnAuto)) return false;
+            segundos = Math.Max(Reglas.FlopMin, segundos); foreach (Modulo x in modulos) if (!x.AlFlop(c, causa, ref impulso, ref segundos)) return false;
             if (m != null) { Soltar(m); m.Botadas++; m.Usando = 0; m.TUsando = 0f; }
-            c.Mov.Estado = Estado.Flop; c.Mov.T = -Math.Max(Reglas.FlopMin, segundos); c.Mov.Vel = c.Mov.Vel * 0.3f + impulso; c.Mov.EnSuelo = false;
-            Emitir(new Evento { Tipo = TipoEvento.Flop, A = c.Id, N = segundos, Pos = c.Pos, Para = -1, Radio = Reglas.RangoRelevante });
+            c.Mov.Estado = Estado.Flop; c.Mov.T = -segundos; c.Mov.Vel = c.Mov.Vel * 0.3f + impulso; c.Mov.EnSuelo = false;
+            Emitir(new Evento { Tipo = TipoEvento.Flop, A = c.Id, N = segundos, Pos = c.Pos, Para = -1, Radio = Reglas.RangoRelevante }); if (AlBotar != null) AlBotar(c, causa); return true;
         }
         public void Aturdir(Cuerpo c, float segundos) { if (c.Tiene("escudo")) return; c.Poner("aturdido", segundos); }
-        public void Empujar(Cuerpo c, V3 impulso) { if (!c.Tiene("escudo")) { c.Mov.Vel = c.Mov.Vel + impulso; if (impulso.Y > 1f) c.Mov.EnSuelo = false; } }
+        public void Empujar(Cuerpo c, V3 impulso)
+        {
+            if (c.Tiene("escudo")) return; foreach (Modulo x in modulos) if (!x.AlEmpujar(c, ref impulso)) return;
+            c.Mov.Vel = c.Mov.Vel + impulso; if (impulso.Y > 1f) c.Mov.EnSuelo = false;
+        }
         /// <summary>Se toma un trago: sube la curadera y da un empujón de velocidad. Lo usan chela, piscola y todo copete.</summary>
         public void Tomar(Monito m, float grados, string que)
         {
@@ -253,7 +260,7 @@ namespace Cande
         {
             if (!m.EnPie) return; m.Waja = 0f; m.Wajas++; m.Curadera = Math.Max(Reglas.CuraderaPiso, m.Curadera - Reglas.WajaBaja); m.Sacar("copete"); m.Poner("lento", 9f, 0.72f);
             V3 p = m.Pos + (Mate.Dir(m.Rumbo) * 0.9f).Con(0.03f); Objeto o = CrearObjeto(TipoObjeto.Vomito, p, 45f, m.Id); o.Radio = 1.1f; Sonido("vomito", p); Visual("salpicon", p, 1f, m.Id);
-            Emitir(new Evento { Tipo = TipoEvento.Toast, Txt = m.Ficha.Nombre + " se fue de waja", N = 2, Para = -1 }); Flop(m, new V3(0, 1.2f, 0), 2.2f); Aviso("waja", m);
+            Emitir(new Evento { Tipo = TipoEvento.Toast, Txt = m.Ficha.Nombre + " se fue de waja", N = 2, Para = -1 }); Flop(m, new V3(0, 1.2f, 0), 2.2f, "waja"); Aviso("waja", m);
         }
         /// <summary>Teletransporta con seguridad.</summary>
         public void Mandar(Cuerpo c, V2 p) { p = Mundo.Caminable(p); c.Poner(p.Con(Mundo.Suelo(p.X, p.Z, 40f))); c.Mov.EnSuelo = true; }
@@ -278,6 +285,7 @@ namespace Cande
                 case Fase.Final: if (TFase >= DuracionFinal) AlLobby(); return;
             }
             const float dt = Reglas.Dt; Run.Hora += Reglas.HorasPorSegundo * dt;
+            for (int i = 0; i < Monitos.Count; i++) Monitos[i].Visible = 1f;
             foreach (Modulo m in modulos) m.Tick(dt);
             for (int i = 0; i < Monitos.Count; i++) TickMonito(Monitos[i], dt);
             for (int i = 0; i < Npcs.Count; i++) TickEfectos(Npcs[i], dt);
@@ -313,9 +321,10 @@ namespace Cande
         public ParamMov Param(Monito m)
         {
             ParamMov p = ParamMov.Normal; p.Curadera = m.Curadera; p.Aguante = FichaJugable.Mult(m.Ficha.Aguante, -0.08f);
-            p.Velocidad = FichaJugable.Mult(m.Ficha.Velocidad, 0.045f) * Movimiento.Animo(m.Curadera) * m.Fuerza("copete", 1f) * (m.Tiene("palida") ? 0.25f : m.Tiene("volado") ? 0.92f : 1f) * m.Fuerza("rapido", 1f) * m.Fuerza("lento", 1f) * (m.Cargando != 0 ? 0.62f : 1f) * (m.Peste != "" ? 0.92f : 1f);
+            p.Velocidad = FichaJugable.Mult(m.Ficha.Velocidad, 0.045f) * Movimiento.Animo(m.Curadera) * m.Fuerza("copete", 1f) * (m.Tiene("palida") ? 0.25f : m.Tiene("volado") ? 0.92f : 1f) * m.Rapidez() * (m.Cargando != 0 ? Reglas.CargarLento : 1f) * (m.Peste != "" ? 0.92f : 1f);
             if (m.Tiene("sin_frenos")) { p.SinFrenos = true; p.PilaInfinita = true; p.Velocidad *= m.Fuerza("sin_frenos", 1.9f); }
-            if (m.Tiene("pila_infinita")) p.PilaInfinita = true; p.Resbala = m.Tiene("resbala"); p.Quieto = m.Tiene("quieto") || m.Mini != "" || m.TUsando > 0f && m.Usando != 0; return p;
+            if (m.Tiene("pila_infinita")) p.PilaInfinita = true; p.Resbala = m.Tiene("resbala"); p.Quieto = m.Tiene("quieto") || m.Mini != "" || m.TUsando > 0f && m.Usando != 0;
+            foreach (Modulo x in modulos) x.AlMover(m, ref p); return p;
         }
         void TickMonito(Monito m, float dt)
         {
@@ -326,13 +335,13 @@ namespace Cande
             m.Extra = (byte)Mate.Limitar((int)m.Curadera, 0, 100); m.Marcar(Marca.Linterna, m.Linterna); m.Marcar(Marca.Peste, m.Peste != ""); m.Marcar(Marca.ConLlaves, m.ConLlaves); m.Marcar(Marca.Agachado, m.Ent.Tiene(Boton.Agachar)); m.Marcar(Marca.Cargando, m.Cargando != 0);
 
             if (m.Mov.Estado == Estado.Caido) { m.TCaido -= dt; if (m.Reviviendo > 0f && m.Reviviendo < Reglas.TiempoRevivir) m.Reviviendo = Math.Max(0f, m.Reviviendo - dt * 0.5f); if (m.TCaido <= 0f) { Matar(m, null, m.Causa); return; } }
-            else if (m.Mov.EnSuelo && m.Curadera > Reglas.CuraderaTropieza && m.Ent.Tiene(Boton.Correr) && m.Vel.XZ.Largo > 5f && Azar.Prob(0.045f * dt)) { Flop(m, new V3(m.Vel.X * 0.5f, 2.5f, m.Vel.Z * 0.5f), 1.1f); Sonido("tropiezo", m.Pos); }
+            else if (m.Mov.EnSuelo && m.Curadera > Reglas.CuraderaTropieza && m.Ent.Tiene(Boton.Correr) && m.Vel.XZ.Largo > 5f && Azar.Prob(0.045f * dt)) { if (Flop(m, new V3(m.Vel.X * 0.5f, 2.5f, m.Vel.Z * 0.5f), 1.1f, "tropiezo")) Sonido("tropiezo", m.Pos); }
 
             if (m.CargadoPor != 0) { Monito q = Buscar(m.CargadoPor) as Monito; if (q == null || !q.EnPie) Soltar(m); else { m.Mov.Pos = q.Mov.Pos + new V3(0, 1.15f, 0); m.Mov.Rumbo = q.Mov.Rumbo; m.Mov.Vel = q.Mov.Vel; if (m.Mov.Estado == Estado.Cargado && m.Apreto(Boton.Saltar)) { Soltar(m); m.Mov.Vel = new V3(0, 4f, 0); } return; } }
 
             ParamMov p = Param(m); V3 antes = m.Mov.Pos; float golpe = Movimiento.Paso(ref m.Mov, m.Ent, p, Mundo);
             m.Metros += V2.Dist(antes.XZ, m.Mov.Pos.XZ);
-            if (golpe > 11f) { Danar(m, null, (golpe - 10f) * 6f, "se cayó de muy alto"); Flop(m, new V3(0, 1, 0), 1.2f); }
+            if (golpe > 11f) { Danar(m, null, (golpe - 10f) * 6f, "se cayó de muy alto"); Flop(m, new V3(0, 1, 0), 1.2f, "caida"); }
             if (Mundo.EnRio(m.Mov.Pos.X, m.Mov.Pos.Z) && m.Mov.Pos.Y < -1.5f) { Sonido("agua", m.Mov.Pos); Danar(m, null, 22f, "se lo llevó el Mapocho"); if (m.Vivo) { Mandar(m, m.Mov.Pos.XZ); Flop(m, new V3(0, 3, 0), 1.5f); m.Poner("lento", 12f, 0.8f); Toast(m, "Quedaste empapado", 2); } }
             m.Pos = m.Mov.Pos;
             if (!m.EnPie) { m.Aviso = ""; m.AvisoId = 0; m.Usando = 0; return; }
@@ -345,12 +354,16 @@ namespace Cande
         }
         void Golpear(Monito m)
         {
-            m.EsperaGolpe = Reglas.EmpujonRecarga; m.Mov.Pila = Math.Max(0f, m.Mov.Pila - Reglas.EmpujonPila); V2 d = Mate.Dir(m.Ent.Rumbo); m.Mov.Rumbo = m.Ent.Rumbo; Cuerpo mejor = null; float md = Reglas.EmpujonAlcance;
+            m.EsperaGolpe = Reglas.EmpujonRecarga; m.Mov.Pila = Math.Max(0f, m.Mov.Pila - Reglas.EmpujonPila); V2 d = Mate.Dir(m.Ent.Rumbo); m.Mov.Rumbo = m.Ent.Rumbo;
+            foreach (Modulo x in modulos) if (x.Golpe(m, d)) return;
+            Cuerpo mejor = null; float md = Reglas.EmpujonAlcance;
             foreach (Npc n in Npcs) { V2 v = n.Pos.XZ - m.Pos.XZ; float l = v.Largo - n.Radio; if (l < md && V2.Punto(v.Normal, d) > 0.35f && Math.Abs(n.Pos.Y - m.Pos.Y) < 1.5f) { md = l; mejor = n; } }
             if (mejor == null) foreach (Monito o in Monitos) if (o != m && o.EnPie && o.Mov.Estado != Estado.Adentro) { V2 v = o.Pos.XZ - m.Pos.XZ; float l = v.Largo - o.Radio; if (l < md && V2.Punto(v.Normal, d) > 0.35f && Math.Abs(o.Pos.Y - m.Pos.Y) < 1.5f) { md = l; mejor = o; } }
             Emitir(new Evento { Tipo = TipoEvento.Golpe, A = m.Id, B = mejor != null ? mejor.Id : 0, Pos = m.Pos, Para = -1, Radio = Reglas.RangoRelevante });
             if (mejor == null) return; m.Golpes++; Sonido("golpe", mejor.Pos); V3 imp = (d * Reglas.EmpujonFuerza).Con(2.2f);
-            if (mejor is Monito) Flop(mejor, imp, 0.9f); else Empujar(mejor, imp);
+            float flop = mejor is Monito ? 0.9f : 0f;
+            foreach (Modulo x in modulos) x.AlPegar(m, mejor, ref imp, ref flop);
+            if (flop > 0f) Flop(mejor, imp, flop, "empujon"); else Empujar(mejor, imp);
             if (AlGolpear != null) AlGolpear(m, mejor);
         }
         void Usar(Monito m, float dt)
@@ -379,7 +392,7 @@ namespace Cande
         /// <summary>Mueve un npc hacia una dirección con choques y gravedad. Los módulos de IA lo llaman una vez por tick.</summary>
         public void MoverNpc(Npc n, V2 dir, float rapidez)
         {
-            Entrada e = new Entrada { Mover = dir, Rumbo = dir.Largo2 > 0.01f ? Mate.Rumbo(dir) : n.Mov.Rumbo }; ParamMov p = ParamMov.Normal; p.Velocidad = Math.Max(0.01f, rapidez * n.Fuerza("lento", 1f) * n.Fuerza("rapido", 1f) / Reglas.Caminar); p.PilaInfinita = true; p.Resbala = n.Tiene("resbala"); p.Quieto = n.Tiene("aturdido") || n.Tiene("quieto");
+            Entrada e = new Entrada { Mover = dir, Rumbo = dir.Largo2 > 0.01f ? Mate.Rumbo(dir) : n.Mov.Rumbo }; ParamMov p = ParamMov.Normal; p.Velocidad = Math.Max(0.01f, rapidez * n.Rapidez() / Reglas.Caminar); p.PilaInfinita = true; p.Resbala = n.Tiene("resbala"); p.Quieto = n.Tiene("aturdido") || n.Tiene("quieto");
             Movimiento.Paso(ref n.Mov, e, p, Mundo); n.SincPos();
         }
     }

@@ -10,6 +10,20 @@ namespace Cande
         public Boton Antes;
     }
 
+    /// <summary>Mañas de un cuerpo que cambian cómo se mueve. Las ponen los mini poderes en Modulo.AlMover y viajan en ParamMov (un byte) para que el cliente prediga lo mismo.</summary>
+    [Flags]
+    public enum ModoMov : byte
+    {
+        Nada = 0,
+        Rueda = 1,         // corriendo agachado se hace bolita: dobla poco, no frena y vuela en bajada
+        RuedaSola = 2,     // la hace rodar sin agacharse (amigos de la máquina)
+        Cerro = 4,         // en subida corre más y no gasta pila
+        Trepador = 8,      // trepa más rápido y con menos pila
+        Caminante = 16,    // caminando va más rápido y más derecho
+        Pesado = 32,       // le cuesta partir y le cuesta parar
+        Firme = 64         // casi no se tambalea
+    }
+
     /// <summary>Lo que cambia cómo se mueve: atributos, efectos y curadera. La sala lo calcula y lo manda en EstadoPropio.</summary>
     public struct ParamMov
     {
@@ -20,6 +34,7 @@ namespace Cande
         public bool PilaInfinita;
         public bool Resbala;      // parado sobre aceite o hielo
         public bool Quieto;       // aturdido, en minijuego, usando algo
+        public ModoMov Modo;      // mañas de los mini poderes
         public static ParamMov Normal { get { return new ParamMov { Velocidad = 1f, Aguante = 1f }; } }
     }
 
@@ -47,7 +62,7 @@ namespace Cande
             // la curadera desvía el rumbo deseado: determinista, depende solo del número de entrada
             if (p.Curadera > 0f && quiere.Largo2 > 0.01f)
             {
-                float k = Tambaleo(p.Curadera), s = e.Seq * dt;
+                float k = Tambaleo(p.Curadera) * Firmeza(e, p), s = e.Seq * dt;
                 float desvio = (Mate.Sen(s * 1.7f) * 0.55f + Mate.Sen(s * 3.1f + 1.3f) * 0.3f) * k;
                 float r = Mate.Rumbo(quiere) + desvio, traspie = 1f - 0.22f * k * Math.Max(0f, Mate.Sen(s * 2.3f + 0.7f)); quiere = Mate.Dir(r) * (quiere.Largo * traspie);
             }
@@ -58,9 +73,16 @@ namespace Cande
             bool corre = e.Tiene(Boton.Correr) && !agachado && quiere.Largo2 > 0.1f && m.Estado != Estado.Caido && (p.PilaInfinita || m.Pila > (m.EsperaPila > 0f ? Reglas.PilaMinCorrer : 0f));
             float tope = m.Estado == Estado.Caido ? 0.7f : agachado ? Reglas.Agachado : corre ? Reglas.Correr : Reglas.Caminar;
             tope *= p.Velocidad <= 0f ? 1f : p.Velocidad;
+            bool rueda = false, sube = false; float cuesta = 0f;
+            if (p.Modo != ModoMov.Nada && control)
+            {
+                rueda = Rueda(m, e, p); if ((p.Modo & (ModoMov.Rueda | ModoMov.Cerro)) != 0 && m.EnSuelo) cuesta = Cuesta(m.Pos, rueda || quiere.Largo2 < 0.01f ? m.Vel.XZ : quiere, mundo);
+                sube = (p.Modo & ModoMov.Cerro) != 0 && cuesta > Reglas.SubidaMin; if (sube) tope *= Reglas.CerroVel; if (rueda) corre = false; if ((p.Modo & ModoMov.Caminante) != 0 && !corre && !agachado) tope *= Reglas.CaminanteVel;
+            }
 
             V2 v = m.Vel.XZ;
-            if (p.SinFrenos && control) { V2 dir = quiere.Largo2 > 0.05f ? quiere.Normal : (v.Largo2 > 0.5f ? v.Normal : Mate.Dir(m.Rumbo)); V2 act = v.Largo2 > 0.5f ? v.Normal : dir; float g = Mate.GirarHacia(Mate.Rumbo(act), Mate.Rumbo(dir), 2.2f * dt); v = Mate.Dir(g) * Math.Max(v.Largo, tope); if (v.Largo > tope) v = v.Normal * tope; }
+            if (rueda) v = Rodar(v, quiere, cuesta, p, m.Rumbo);
+            else if (p.SinFrenos && control) { V2 dir = quiere.Largo2 > 0.05f ? quiere.Normal : (v.Largo2 > 0.5f ? v.Normal : Mate.Dir(m.Rumbo)); V2 act = v.Largo2 > 0.5f ? v.Normal : dir; float g = Mate.GirarHacia(Mate.Rumbo(act), Mate.Rumbo(dir), 2.2f * dt); v = Mate.Dir(g) * Math.Max(v.Largo, tope); if (v.Largo > tope) v = v.Normal * tope; }
             else
             {
                 V2 meta = quiere * tope; float a;
@@ -68,11 +90,14 @@ namespace Cande
                 else if (!m.EnSuelo) a = Reglas.AcelAire;
                 else a = quiere.Largo2 > 0.01f ? Reglas.Acel : Reglas.Freno;
                 if (p.Resbala) a *= 0.12f;
+                if (p.Modo != ModoMov.Nada && control && m.EnSuelo) { if ((p.Modo & ModoMov.Pesado) != 0) a *= Reglas.PesadoAcel; if ((p.Modo & ModoMov.Rueda) != 0 && v.Largo > Reglas.Correr * 1.15f) a = Math.Min(a, Reglas.RodarFreno); }
                 V2 d = meta - v; float dl = d.Largo, paso = a * dt; v = dl <= paso ? meta : v + d * (paso / dl);
             }
 
             // pila
-            if (corre && !p.PilaInfinita) { m.Pila = Math.Max(0f, m.Pila - Reglas.PilaCorrer * p.Aguante * dt); m.EsperaPila = Reglas.PilaEspera; }
+            if (rueda) { if (!p.PilaInfinita && cuesta > -Reglas.SubidaMin) m.Pila = Math.Max(0f, m.Pila - Reglas.PilaCorrer * p.Aguante * dt); m.EsperaPila = Reglas.PilaEspera; }
+            else if (corre && sube) m.EsperaPila = Reglas.PilaEspera;
+            else if (corre && !p.PilaInfinita) { m.Pila = Math.Max(0f, m.Pila - Reglas.PilaCorrer * p.Aguante * dt); m.EsperaPila = Reglas.PilaEspera; }
             else if (m.EsperaPila > 0f) m.EsperaPila = Math.Max(0f, m.EsperaPila - dt);
             else m.Pila = Math.Min(Reglas.PilaMax, m.Pila + Reglas.PilaSube * dt);
 
@@ -106,20 +131,42 @@ namespace Cande
             }
             m.Pos = pos; m.Vel = new V3(v.X, vy, v.Z);
             if (control && !p.Quieto || m.Estado == Estado.Caido) m.Rumbo = quiere.Largo2 > 0.02f ? Mate.GirarHacia(m.Rumbo, Mate.Rumbo(quiere), 12f * dt) : m.Rumbo;
+            if (rueda && v.Largo2 > 0.5f) m.Rumbo = Mate.Rumbo(v);
             m.Antes = e.Botones; return impacto;
+        }
+
+        static float Firmeza(in Entrada e, in ParamMov p) { return (p.Modo & ModoMov.Firme) != 0 ? Reglas.FirmeTambaleo : (p.Modo & ModoMov.Caminante) != 0 && !e.Tiene(Boton.Correr) ? Reglas.CaminanteTambaleo : 1f; }
+        /// <summary>Va hecho bolita: tiene la maña, aprieta correr y agacharse a la vez y le queda pila.</summary>
+        public static bool Rueda(in EstadoMov m, in Entrada e, in ParamMov p)
+        {
+            return (p.Modo & ModoMov.Rueda) != 0 && m.Estado == Estado.DePie && !p.Quieto && !p.SinFrenos && e.Tiene(Boton.Correr) && (e.Tiene(Boton.Agachar) || (p.Modo & ModoMov.RuedaSola) != 0)
+                && (e.Mover.Largo2 > 0.1f || m.Vel.XZ.Largo2 > 4f) && (p.PilaInfinita || m.Pila > (m.EsperaPila > 0f ? 0f : Reglas.PilaMinCorrer));
+        }
+        /// <summary>Pendiente del suelo hacia dir: 0,6 = sube 60 cm por metro; negativa en bajada. Un escalón suelto no cuenta como cerro.</summary>
+        public static float Cuesta(V3 pos, V2 dir, IMundo mundo)
+        {
+            if (dir.Largo2 < 0.01f) return 0f; V2 d = dir.Normal * 0.6f; float a = mundo.Suelo(pos.X - d.X, pos.Z - d.Z, pos.Y), b = mundo.Suelo(pos.X + d.X, pos.Z + d.Z, pos.Y);
+            return Mate.Limitar((b - a) / 1.2f, -0.8f, 0.8f);
+        }
+        static V2 Rodar(V2 v, V2 quiere, float cuesta, in ParamMov p, float rumbo)
+        {
+            const float dt = Reglas.Dt; float r = v.Largo, mira = r > 0.5f ? Mate.Rumbo(v) : rumbo, llano = Reglas.RodarLlano * (p.Velocidad <= 0f ? 1f : p.Velocidad);
+            if (quiere.Largo2 > 0.05f) mira = Mate.GirarHacia(mira, Mate.Rumbo(quiere), Reglas.RodarGiro / Math.Max(3f, r) * dt);
+            float a = -cuesta * Reglas.Gravedad * 0.6f + (r < llano ? Reglas.RodarAcel : (llano - r) * Reglas.RodarRoce);
+            return Mate.Dir(mira) * Mate.Limitar(r + a * dt, 1.5f, Reglas.RodarMax);
         }
 
         static float Trepar(ref EstadoMov m, in Entrada e, in ParamMov p, IMundo mundo)
         {
-            const float dt = Reglas.Dt; V2 frente = Mate.Dir(m.Rumbo); Choque c;
-            if (!p.PilaInfinita) m.Pila = Math.Max(0f, m.Pila - Reglas.PilaTrepar * p.Aguante * dt); m.EsperaPila = Reglas.PilaEspera;
-            V3 arriba = mundo.Mover(m.Pos, new V3(0, Reglas.TreparVel * dt, 0), Reglas.Radio, Reglas.Alto, out c);
+            const float dt = Reglas.Dt; V2 frente = Mate.Dir(m.Rumbo); Choque c; bool agil = (p.Modo & ModoMov.Trepador) != 0; float vel = Reglas.TreparVel * (agil ? Reglas.TrepadorVel : 1f);
+            if (!p.PilaInfinita) m.Pila = Math.Max(0f, m.Pila - Reglas.PilaTrepar * p.Aguante * (agil ? Reglas.TrepadorPila : 1f) * dt); m.EsperaPila = Reglas.PilaEspera;
+            V3 arriba = mundo.Mover(m.Pos, new V3(0, vel * dt, 0), Reglas.Radio, Reglas.Alto, out c);
             m.Pos = arriba;
             V3 q = mundo.Mover(m.Pos, new V3(frente.X * 0.12f, 0, frente.Z * 0.12f), Reglas.Radio, Reglas.Alto, out c);
             bool salio = !c.Muro;
             if (salio) { m.Pos = q; m.Vel = new V3(frente.X * 2.4f, 1.6f, frente.Z * 2.4f); m.Estado = Estado.Aire; m.T = 0f; }
             else if (m.T > 2.2f || m.Pila <= 0f && !p.PilaInfinita || p.Quieto || !e.Tiene(Boton.Saltar)) { m.Vel = new V3(-frente.X * 1.5f, 0f, -frente.Z * 1.5f); m.Estado = Estado.Aire; m.T = 0f; }
-            else m.Vel = new V3(0, Reglas.TreparVel, 0);
+            else m.Vel = new V3(0, vel, 0);
             m.Antes = e.Botones; return 0f;
         }
     }

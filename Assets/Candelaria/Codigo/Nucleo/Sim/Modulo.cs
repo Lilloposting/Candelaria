@@ -20,5 +20,15 @@ namespace Cande
         public virtual bool UsarItem(Monito m, string item, ref bool gasta) { return false; }
         /// <summary>Permite cambiar un daño antes de aplicarlo.</summary>
         public virtual float AlDanar(Cuerpo victima, Entidad quien, float dano, string causa) { return dano; }
+        /// <summary>Último toque a cómo se mueve un monito: Sala.Param lo llama al final. La red manda el resultado al cliente, que predice con él: tiene que ser una lectura pura (sin azar, sin cambiar estado), y puede llamarse varias veces por tick. No tocar Curadera: la interfaz la lee de aquí; para tambalear menos, ModoMov.</summary>
+        public virtual void AlMover(Monito m, ref ParamMov p) { }
+        /// <summary>Están por botarlo. false = no se cae. Se puede cambiar el impulso y cuánto queda en el suelo. causa: "empujon" (un amigo), "tropiezo", "waja", "caida", o "" si fue otro módulo.</summary>
+        public virtual bool AlFlop(Cuerpo c, string causa, ref V3 impulso, ref float segundos) { return true; }
+        /// <summary>Le van a sumar un impulso sin botarlo. false = ni se inmuta.</summary>
+        public virtual bool AlEmpujar(Cuerpo c, ref V3 impulso) { return true; }
+        /// <summary>El empujón de ese monito, antes de buscar a quién le llega. true = este módulo lo hizo a su manera (ya se gastó la pila y la espera).</summary>
+        public virtual bool Golpe(Monito m, V2 dir) { return false; }
+        /// <summary>Empujón conectado, antes de aplicarlo. flop = segundos que queda en el suelo; 0 = solo lo corre.</summary>
+        public virtual void AlPegar(Monito quien, Cuerpo a, ref V3 impulso, ref float flop) { }
     }
 }

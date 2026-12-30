@@ -26,6 +26,12 @@ namespace Cande
         // golpe (empujón)
         public const float EmpujonAlcance = 1.7f, EmpujonFuerza = 6.5f, EmpujonRecarga = 0.9f, EmpujonPila = 9f;
 
+        // gracias de movimiento de los mini poderes (ModoMov). El resto de sus números está en MiniPoderes
+        public const float CargarLento = 0.62f;                       // llevar a un amigo en brazos
+        public const float RodarLlano = 7f, RodarMax = 13f, RodarAcel = 5f, RodarRoce = 0.35f, RodarGiro = 11f, RodarFreno = 9f;   // bolita: m/s en llano y a tope, m/s2; el giro es rad*m/s2 (a 8 m/s dobla 1,4 rad/s)
+        public const float SubidaMin = 0.2f, CerroVel = 1.25f;        // pendiente desde la que cuenta como subida (las soleras no) y cuánto más rápido
+        public const float TrepadorVel = 1.6f, TrepadorPila = 0.5f, CaminanteVel = 1.3f, PesadoAcel = 0.4f, FirmeTambaleo = 0.3f, CaminanteTambaleo = 0.5f;
+
         // reloj: la run parte a las 4:07 y a las 7:00 sale el sol
         public const float HoraInicio = 4f + 7f / 60f, HoraSol = 7f, MinutosReales = 11f;
         public const float HorasPorSegundo = (HoraSol - HoraInicio) / (MinutosReales * 60f);
