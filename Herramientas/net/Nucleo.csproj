@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>netstandard2.1</TargetFramework><AssemblyName>Cande.Nucleo</AssemblyName><RootNamespace>Cande</RootNamespace></PropertyGroup>
+  <ItemGroup><Compile Include="$(Codigo)Nucleo/**/*.cs" /></ItemGroup>
+</Project>

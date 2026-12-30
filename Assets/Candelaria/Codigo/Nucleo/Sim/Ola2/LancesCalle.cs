@@ -63,7 +63,7 @@ namespace Cande
         float Largo() { V2 p = v.Mov.Pos.XZ; float l = 0f; foreach (V2 q in por) { l += V2.Dist(p, q); p = q; } return l; }
     }
 
-    /// <summary>Un QR verde fosforescente en un poste: puede ser Max Ammo, Max Ábalos o una trampa.</summary>
+    /// <summary>Un QR verde fosforescente en un poste: puede ser Max Ammo, el soldadito Maximini o una trampa.</summary>
     sealed class LanceMaxAmmo : Lance
     {
         public const float Dura = 30f, Bateria = 3f, Radio = 40f; int salio = -1; float t; Monito m; Npc max;
@@ -79,7 +79,7 @@ namespace Cande
             {
                 S.Toast(-1, "¡MAX AMMO!", 1); S.Sonido("poder", x.Pos, 1f, 60f); foreach (Monito o in S.Monitos) if (o.EnPie && !o.Fantasma && V3.Dist(o.Pos, x.Pos) < Radio) { o.Mov.Pila = Reglas.PilaMax; o.Recarga *= 0.5f; int k = Math.Max(o.Casilla, Reglas.ManoIzq); string it = o.Items[k]; if (!string.IsNullOrEmpty(it) && !Cosas.Personal(it) && it != Cosas.Lucas && o.Cantidad[k] < 3) o.Cantidad[k]++; S.Visual("luz", o.Pos + new V3(0, 1f, 0), 2f, o.Id); } Fin = true;
             }
-            else if (salio == 1) { max = Traer("colado", x.Pos.XZ + Mate.Dir(x.Rumbo) * -1.5f); S.Toast(-1, "Salió Max Ábalos", 0); if (max != null) S.Decir(max, "¡RECARGA!"); else S.Decir(x, "¡RECARGA!"); }
+            else if (salio == 1) { max = Traer("maximini", x.Pos.XZ + Mate.Dir(x.Rumbo) * -1.5f); S.Toast(-1, "Salió Maximini, el soldadito", 0); if (max != null) S.Decir(max, "¡RECARGA!"); else S.Decir(x, "¡RECARGA!"); }
             else { x.Bateria = Math.Max(0f, x.Bateria - 5f); S.Toast(x, "Era trampa: tu celular le pide plata prestada a todos", 2); AyudaOla2.AlGrupo(S, x.Ficha.Nombre, "hola soy yo de verdad, ¿me prestas 5 lucas?"); }
         }
         public override void Tick(float dt)
@@ -124,10 +124,10 @@ namespace Cande
         }
     }
 
-    /// <summary>La limosina que paga Risv: pasa muy de vez en cuando, con dos botones ("Voy" y "Va"), y los deja 60 m más allá.</summary>
+    /// <summary>La limosina que paga Risv: pasa muy de vez en cuando, con dos botones ("Voy" y "Va"), y los deja 60 m más allá. A Risv se le cobra solo si se subió, y nunca más de 2 lucas.</summary>
     sealed class LanceLimosina : Lance
     {
-        public const float Espera = 14f, Viaje = 20f, Junto = 9f; public const int Cupo = 8, Cuenta = 5; Auto auto; readonly List<Monito> van = new List<Monito>(); readonly List<V2> por = new List<V2>(); int i; float t = -1f, vel; bool si;
+        public const float Espera = 14f, Viaje = 20f, Junto = 9f; public const int Cupo = 8, Cuenta = 2; Auto auto; readonly List<Monito> van = new List<Monito>(); readonly List<V2> por = new List<V2>(); int i; float t = -1f, vel; bool si;
         public LanceLimosina() : base("limosina") { }
         public override float Peso() { bool risv = false; foreach (Monito m in S.Monitos) risv |= m.Ficha.Id == "risv"; return risv ? 0.9f : 0.35f; }
         public override bool Puede()
@@ -148,7 +148,7 @@ namespace Cande
             }
             float paso = vel * dt; V2 yo = auto.Pos.XZ; while (i < por.Count && paso > 0f) { V2 d = por[i] - yo; float l = d.Largo; if (l <= paso) { yo = por[i++]; paso -= l; } else { yo = yo + d.Normal * paso; auto.Rumbo = Mate.Rumbo(d); paso = 0f; } } auto.Pos = yo.Con(S.Mundo.Suelo(yo.X, yo.Z, auto.Pos.Y + 1f)); P = yo;
             for (int k = van.Count - 1; k >= 0; k--) { Monito m = van[k]; if (m.Mov.Estado != Estado.EnAuto || !m.EnPie) { van.RemoveAt(k); continue; } m.Mov.Pos = m.Pos = auto.Pos + new V3(0, 0.4f, 0); m.Mov.Rumbo = auto.Rumbo; m.Quieto = 0f; if (m.Apreto(Boton.Saltar)) { Bajar(m); van.RemoveAt(k); } }
-            if (T - t < Viaje && van.Count > 0) return; Monito risv = null; foreach (Monito m in S.Monitos) if (m.Ficha.Id == "risv" && !m.Fantasma) risv = m; int cuenta = 0; if (risv != null && risv.Plata > 0) { cuenta = Math.Min(Cuenta, risv.Plata); S.Pagar(risv, cuenta); S.Toast(risv, "La limosina la pagaste tú: −" + cuenta, 2); } S.Decir(auto, cuenta > 0 ? "Muchas gracias, don Risv" : "Se la anoto a Risv, entonces");
+            if (T - t < Viaje && van.Count > 0) return; Monito risv = null; foreach (Monito m in van) if (m.Ficha.Id == "risv") risv = m; int cuenta = 0; if (risv != null && risv.Plata > 0) { cuenta = Math.Min(Cuenta, risv.Plata); S.Pagar(risv, cuenta); S.Toast(risv, "La limosina la pagaste tú: −" + cuenta, 2); } S.Decir(auto, cuenta > 0 ? "Muchas gracias, don Risv" : "Se la anoto a Risv, entonces");
             foreach (Monito m in van) { Bajar(m); S.Curar(m, 20f); m.Curadera = Math.Min(100f, m.Curadera + 10f); S.Despabilar(m, 15f); S.Parada(m, "limosina"); S.Toast(m, "Los dejó casi donde mismo, pero con copa", 1); } van.Clear(); Fin = true;
         }
         void Bajar(Monito m) { m.Mov.Estado = Estado.DePie; m.Mov.T = 0f; S.Mandar(m, auto.Pos.XZ + Mate.Dir(auto.Rumbo).Derecha * 2.2f + S.Azar.EnCirculo(1f)); }

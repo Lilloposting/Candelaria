@@ -35,6 +35,15 @@ namespace Cande
 
         public static float Dist(Entidad a, V2 p) { return V2.Dist(a.Pos.XZ, p); }
         public static V3 Suelo(Sala s, V2 p, float y = 3f) { p = s.Mundo.Caminable(p); return p.Con(s.Mundo.Suelo(p.X, p.Z, y)); }
+        /// <summary>El camino del primer jugador a su casa (si vive afuera, a cualquier parte). Devuelve de dónde parte; r puede quedar vacío.</summary>
+        public static V2 Camino(Sala s, List<V2> r)
+        {
+            r.Clear(); if (s.Monitos.Count == 0) return new V2(0, 0); Monito m = s.Monitos[0]; foreach (Monito x in s.Monitos) if (x.Jugador >= 0) { m = x; break; }
+            V2 de = m.Pos.XZ; CasaAmigo c = s.Mundo.BuscarCasa(m.Ficha.Id); V2 a = c != null && !c.Afuera ? c.Reja : s.Mundo.PuntoCalle(s.Azar, de, 200f, 300f); if (!s.Mundo.Ruta(de, a, r, ModoRuta.Calle)) r.Clear(); return de;
+        }
+        /// <summary>Un punto a esos metros por el camino; si no hay camino, uno de la calle cerca de ahí.</summary>
+        public static V2 EnRuta(Sala s, V2 de, List<V2> r, float metros)
+        { float def = metros; V2 p = de; for (int i = 0; i < r.Count; i++) { float l = V2.Dist(p, r[i]); if (l >= metros) return p + (r[i] - p).Normal * metros; metros -= l; p = r[i]; } return r.Count > 0 ? p : s.Mundo.PuntoCalle(s.Azar, de, def * 0.7f, def); }
         public static V2 Desde(V3 de, V3 a) { V2 d = a.XZ - de.XZ; return d.Largo2 < 0.01f ? new V2(0, 1) : d.Normal; }
         public static bool Numero(string t, out float v) { return float.TryParse(t, NumberStyles.Float, CultureInfo.InvariantCulture, out v) && !float.IsNaN(v) && !float.IsInfinity(v); }
         /// <summary>Texto de un jugador, listo para viajar: sin barras ni saltos y corto.</summary>
@@ -61,6 +70,8 @@ namespace Cande
             { "burger_king", "el Burger" }, { "portal", "el Portal" }, { "jumbo_portal", "el Jumbo" }, { "lider", "el Líder" }, { "vivo", "el Vivo" }, { "flannerys", "el Flannery's" }, { "uncle_fletch", "el Uncle Fletch" }, { "brunapoli", "el Brunapoli" }, { "pumptrack", "el pumptrack" }, { "la_petro", "la petro" }, { "shell_trapenses", "la Shell" },
             { "shell_pie_andino", "la Shell de Pie Andino" }, { "paseo_trapenses", "el Paseo" }, { "pie_andino_mall", "el Pie Andino" }, { "rotonda", "la rotonda" }, { "plaza_mano", "la plaza" }, { "selvatik", "el Selvatik" }, { "sportlife", "el Sportlife" }
         };
+        /// <summary>El after de esta noche. No es un lugar del mapa: lo ubica ModuloPlan cuando el módulo de encuentros cuenta dónde es.</summary>
+        public const string After = "lugar:after";
         static int Cual(string id) { for (int i = 0; i < Conocidos.GetLength(0); i++) if (Conocidos[i, 0] == id) return i; return -1; }
         public static bool Conocido(Lugar l) { return l.Id != "candelaria" && (Cual(l.Id) >= 0 || l.Hace("compra") || l.Hace("cura") || l.Hace("farmacia") || l.Hace("mirador")); }
         public static string DeLugar(Lugar l) { int i = Cual(l.Id); return i >= 0 ? Conocidos[i, 1] : l.Nombre; }
@@ -76,7 +87,7 @@ namespace Cande
         public static string Nombre(Sala s, string d, string dueno = null)
         {
             if (string.IsNullOrEmpty(d)) return "ninguna parte";
-            if (d.StartsWith("lugar:", StringComparison.Ordinal)) { Lugar l = s.Mundo.BuscarLugar(d.Substring(6)); return l != null ? DeLugar(l) : d.Substring(6); }
+            if (d.StartsWith("lugar:", StringComparison.Ordinal)) { Lugar l = s.Mundo.BuscarLugar(d.Substring(6)); return l != null ? DeLugar(l) : d == After ? "el after" : d.Substring(6); }
             string a = d.Substring(d.IndexOf(':') + 1); FichaJugable f = s.Fichas.Jugable(a.ToLowerInvariant()); return f != null && f.Id == dueno ? "su casa" : "la casa de " + (f != null ? f.Nombre : a);
         }
         /// <summary>"al McDo", "a la Copec", "donde Abdo".</summary>

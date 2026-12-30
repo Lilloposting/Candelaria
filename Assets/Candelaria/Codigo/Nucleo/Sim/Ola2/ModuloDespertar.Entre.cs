@@ -6,7 +6,7 @@ namespace Cande
     /// <summary>Despertar entre varios. Mensaje "despertar" (Txt = manera, A = quién duerme, −1 = el más cercano) o escribirlo en el chat. El primero parte la manera; los demás se suman mandando lo mismo.</summary>
     public sealed partial class ModuloDespertar
     {
-        public const float HimnoDura = 5f, HimnoRadio = 5f, HimnoVida = 25f, HimnoEspera = 30f, LineJunto = 2.5f, LineDura = 5f, LineVida = 55f, LineSin = 30f, LineEspera = 25f, AlarmasTotal = 16f, AlarmasVida = 35f, AlarmasSueno = 30f, AlarmasRadio = 4f, AlarmasBateria = 5f,
+        public const float HimnoDura = 5f, HimnoRadio = 5f, HimnoVida = 25f, HimnoEspera = 30f, LineJunto = 2.5f, LineReune = 6f, LineDura = 5f, LineVida = 55f, LineSin = 30f, LineEspera = 25f, AlarmasTotal = 16f, AlarmasVida = 35f, AlarmasSueno = 30f, AlarmasRadio = 4f, AlarmasBateria = 5f,
             ArrobaDura = 10f, ArrobaPorSeg = 7f, ArrobaMaquina = 3f, ArrobaVida = 30f, ArrobaEspera = 40f, IanDura = 8f, IanVida = 45f, QuorumDura = 12f, QuorumRadio = 5f, QuorumVida = 60f, QuorumEspera = 40f;
         public const int ArrobaMeta = 80, ArrobaPrato = 60, QuorumSon = 4;
 
@@ -40,7 +40,7 @@ namespace Cande
             switch (que)
             {
                 case "himno": if (!AyudaOla2.Libre(m) || Espera(m, k, HimnoEspera)) return; r = new Rito { Dura = HimnoDura }; S.Decir(m, "(tararea el himno de Países Bajos)"); break;
-                case "line": if (!Manos(m, b)) return; if (Espera(m, k, LineEspera)) return; r = new Rito { Dura = LineJunto }; S.Toast(-1, "¡Line con " + b.Ficha.Nombre + "! Falta uno para levantarlo", 0); break;
+                case "line": if (!AlLado(m, b)) { S.Toast(m, "Para el line hay que estar al lado y libre", 2); return; } if (Espera(m, k, LineEspera)) return; SoltarManos(m); r = new Rito { Dura = LineReune }; S.Toast(-1, "¡Line con " + b.Ficha.Nombre + "! Falta uno para levantarlo", 0); break;
                 case "alarmas": if (!ConFono(m, b, AlarmasBateria) || Espera(m, k, 10f)) return; r = new Rito { Dura = AlarmasTotal * (b.Ficha.Id == "tfer" ? 2f : 1f) }; break;
                 case "arrobar": if (!AyudaOla2.ConCelular(m, 2f)) { S.Toast(m, "Sin celular no se puede arrobar", 2); return; } if (!b.TieneItem(Cosas.Celular + ":" + b.Ficha.Id) || b.Bateria < 5f) { S.Toast(m, b.Ficha.Nombre + " no tiene el celular encima, o está muerto", 2); return; } if (Espera(m, k, ArrobaEspera)) return; r = new Rito { Dura = ArrobaDura }; b.Bateria -= 5f; S.Toast(-1, "¡Arroben todos a " + b.Ficha.Nombre + "!", 0); break;
                 case "ian": if (ianUsado) { S.Toast(m, "Ian ya despertó una vez esta noche", 2); return; } if (!AyudaOla2.ConCelular(m, 5f)) { S.Toast(m, "Sin celular no se puede", 2); return; } ianUsado = true; m.Bateria -= 5f; r = new Rito { Dura = IanDura }; AyudaOla2.AlGrupo(S, m.Ficha.Nombre, "Ian ha despertado"); S.Toast(-1, "Contesten: \"Todo estaba planeado\"", 0); break;
@@ -49,8 +49,9 @@ namespace Cande
             r.Que = que; r.B = b; r.Q = m; ritos.Add(r); Sumar(r, m); Mostrar(r, 0f);
         }
         static readonly string[] Maneras = { "himno", "line", "alarmas", "arrobar", "ian", "quorum" };
-        bool Manos(Monito m, Monito b)
-        { if (!AyudaOla2.Libre(m) || b.CargadoPor != 0 || V3.Dist(m.Mov.Pos, b.Mov.Pos) > 2.6f) return false; if (string.IsNullOrEmpty(m.Items[Reglas.ManoIzq]) && string.IsNullOrEmpty(m.Items[Reglas.ManoDer])) return true; S.Toast(m, "Para el line necesitas las dos manos libres", 2); return false; }
+        static bool AlLado(Monito m, Monito b) { return AyudaOla2.Libre(m) && b.CargadoPor == 0 && V3.Dist(m.Mov.Pos, b.Mov.Pos) <= LineJunto + 0.1f; }
+        /// <summary>El line se hace con las dos manos: igual que al llevar a caballito, lo que llevaba va al bolsillo si cabe y si no queda en el suelo.</summary>
+        void SoltarManos(Monito m) { for (int i = Reglas.Bolsillos; i < m.Items.Length; i++) if (!string.IsNullOrEmpty(m.Items[i]) && !S.Guardar(m, i)) S.AlSuelo(m, i); }
         bool ConFono(Monito m, Monito b, float bat) { if (V3.Dist(m.Mov.Pos, b.Mov.Pos) > AlarmasRadio || !m.EnPie) return false; if (AyudaOla2.ConCelular(m, bat)) return true; if (m.Jugador >= 0) S.Toast(m, "Necesitas un celular con batería", 2); return false; }
 
         void Sumar(Rito r, Monito m)
@@ -59,7 +60,7 @@ namespace Cande
             switch (r.Que)
             {
                 case "himno": if (!AyudaOla2.Libre(m) || V3.Dist(m.Mov.Pos, r.B.Mov.Pos) > HimnoRadio) return; break;
-                case "line": if (r.Con.Count >= 2 || !Manos(m, r.B)) return; break;
+                case "line": if (r.Con.Count >= 2 || !AlLado(m, r.B)) return; SoltarManos(m); break;
                 case "alarmas": if (!ConFono(m, r.B, AlarmasBateria)) return; m.Bateria -= AlarmasBateria; break;
                 case "ian": if (m != r.Q && m.Jugador >= 0 && !AyudaOla2.ConCelular(m)) return; if (m != r.Q) AyudaOla2.AlGrupo(S, m.Ficha.Nombre, "Todo estaba planeado"); break;
             }
@@ -88,7 +89,7 @@ namespace Cande
         void Ayudar(Rito r)
         {
             if ((S.Tick + r.B.Id) % 20 != 0 || r.T < 0.7f) return; bool ian = r.Que == "ian"; float radio = ian ? 1e5f : r.Que == "line" ? 2.6f : r.Que == "alarmas" ? AlarmasRadio : HimnoRadio;
-            foreach (Monito a in S.Monitos) if (!AyudaOla2.EsJugador(a) && a.EnPie && !a.Fantasma && !r.Con.Contains(a) && V3.Dist(a.Mov.Pos, r.B.Mov.Pos) < radio && S.Azar.Prob(ian ? 0.35f : 0.6f)) { if (r.Que == "line") { for (int k = Reglas.ManoIzq; k <= Reglas.ManoDer; k++) if (!string.IsNullOrEmpty(a.Items[k])) S.Guardar(a, k); if (!Manos(a, r.B)) continue; } if (r.Que == "alarmas" && !AyudaOla2.ConCelular(a, AlarmasBateria)) continue; Sumar(r, a); return; }
+            foreach (Monito a in S.Monitos) if (!AyudaOla2.EsJugador(a) && a.EnPie && !a.Fantasma && !r.Con.Contains(a) && V3.Dist(a.Mov.Pos, r.B.Mov.Pos) < radio && S.Azar.Prob(ian ? 0.35f : 0.6f)) { if (r.Que == "line" && !AlLado(a, r.B)) continue; if (r.Que == "alarmas" && !AyudaOla2.ConCelular(a, AlarmasBateria)) continue; Sumar(r, a); return; }
         }
         void Fallo(Rito r, string por) { ritos.Remove(r); Mostrar(r, -1f); if (por != null) S.Toast(r.Q, por, 2); }
         int Presentes(Rito r, float radio) { int n = 0; for (int i = r.Con.Count - 1; i >= 0; i--) { Monito m = r.Con[i]; if (m.EnPie && !m.Fantasma && V3.Dist(m.Mov.Pos, r.B.Mov.Pos) < radio) n++; else r.Con.RemoveAt(i); } return n; }

@@ -9,14 +9,14 @@ namespace Cande
     /// </summary>
     public sealed partial class ModuloCelular : Modulo
     {
-        public const float EntreJuegos = 1.5f, EntreAlivios = 20f, Alivio = 1.5f, BateriaJuego = 0.4f, BateriaLlamada = 2f, EntreLlamadas = 6f, Suena = 2.5f, AppGasta = 0.12f, AppDura = 20f; public const int LlamadasMax = 3, PrestamoDePablo = 300;
+        public const float EntreJuegos = 1.5f, EntreAlivios = 20f, Alivio = 1.5f, BateriaJuego = 0.4f, BateriaLlamada = 2f, EntreLlamadas = 6f, EntreTonos = 1.5f, Suena = 2.5f, AppGasta = 0.12f, AppDura = 20f; public const int LlamadasMax = 3, PrestamoDePablo = 300;
 
         /// <summary>Estado del celular de una persona.</summary>
         sealed class Linea
         {
             public float TJuego = -99f, TAlivio = -99f, TLlamada = -99f, TPrestamo = -99f, App; public bool PidioDolares, Millonario, Retiro;
             public bool Vuela; public float TVuelo, Cae, Auto; public int Apuesta;       // avioncito
-            public int VecesDespertado;
+            public int VecesDespertado; public readonly Dictionary<int, float> Llamo = new Dictionary<int, float>();       // a quién llamó y cuándo
             // citas
             public float TLike = -99f, Intenso, Castigo, TMina, TPregunta; public int Charlas, Ronda, Puntos, Cita = -1; public string App2 = "", Mina = "", MinaId = ""; public readonly int[] Orden = new int[3]; public int Pregunta = -1, Usada = -1; public readonly HashSet<string> Queridos = new HashSet<string>();
         }
@@ -24,7 +24,9 @@ namespace Cande
 
         readonly Dictionary<int, Linea> lineas = new Dictionary<int, Linea>(); readonly List<Llamada> llamadas = new List<Llamada>(); float tPablo;
 
-        protected override void AlConectar() { S.AlMensaje += AlMensaje; }
+        protected override void AlConectar() { S.AlMensaje += AlMensaje; S.AlTerminar += Colgar; }
+        /// <summary>Se le acabó la noche con el avión en el aire: se cae ahí mismo. La sala avisa a AlTerminar antes de volverlo fantasma, así que todavía le llega.</summary>
+        void Colgar(Monito m) { Linea l; if (S.Fase == Fase.Run && lineas.TryGetValue(m.Id, out l) && l.Vuela) Caer(m, l, Math.Min(Casino.Avion(l.TVuelo), l.Cae)); }
         public override void IniciarRun()
         {
             Limpiar(); tPablo = S.Azar.Entre(50f, 90f);
@@ -63,7 +65,7 @@ namespace Cande
                 case "saldo": Decir(m, "saldo", ""); break;
                 case "ruleta": if (!Casino.JugadaValida(jugada)) No(m, "Esa jugada no existe"); else if (Apostar(m, l, x.A)) { int n = S.Azar.Entre(0, 37); Cobrar(m, l, "ruleta", n.ToString(), x.A, Casino.Ruleta(n, jugada)); } break;
                 case "tragamonedas": if (Apostar(m, l, x.A)) Tragamonedas(m, l, x.A); break;
-                case "avion": if (x.A > 0) Despegar(m, l, x.A, x.N); else if (l.Vuela) Bajarse(m, l, Math.Min(Casino.Avion(l.TVuelo), l.Cae)); break;
+                case "avion": if (x.A > 0) Despegar(m, l, x.A, x.N); else if (l.Vuela) Bajarse(m, l, Math.Min(Casino.Avion(l.TVuelo), l.Cae)); else Decir(m, "saldo", ""); break;
                 case "prestar": Prestar(m, l, x.A, AyudaOla2.DeClave(S, jugada)); break;
                 case "pedir": Pedir(m, l); break;
                 case "retirar": Retirar(m, l); break;
@@ -71,8 +73,8 @@ namespace Cande
         }
         bool Apostar(Monito m, Linea l, int a)
         {
-            if (S.Tiempo - l.TJuego < EntreJuegos) return false; if (m.Dolares < Casino.Minimo) return No(m, "No tienes dólares. Pablo tiene");
-            if (a < Casino.Minimo) return No(m, "Mínimo " + AyudaOla2.Dolares(Casino.Minimo)); if (a > Casino.Maximo) return No(m, "Máximo " + AyudaOla2.Dolares(Casino.Maximo)); if (a > m.Dolares) return No(m, "No te alcanza"); if (l.Vuela) return No(m, "Tienes un avión en el aire");
+            if (l.Vuela) return No(m, "Tienes un avión en el aire"); if (S.Tiempo - l.TJuego < EntreJuegos) return No(m, "Tranquilo, espera un segundo"); if (m.Dolares < Casino.Minimo) return No(m, "No tienes dólares. Pablo tiene");
+            if (a < Casino.Minimo) return No(m, "Mínimo " + AyudaOla2.Dolares(Casino.Minimo)); if (a > Casino.Maximo) return No(m, "Máximo " + AyudaOla2.Dolares(Casino.Maximo)); if (a > m.Dolares) return No(m, "No te alcanza");
             l.TJuego = S.Tiempo; m.Dolares -= a; m.Bateria = Math.Max(0f, m.Bateria - BateriaJuego); m.Quieto = 0f; if (S.Tiempo - l.TAlivio >= EntreAlivios) { l.TAlivio = S.Tiempo; S.Despabilar(m, Alivio); } return true;       // la adrenalina despierta un poco, no más que un poco
         }
         void Tragamonedas(Monito m, Linea l, int a) { int p = Casino.Rodillo(S.Azar), q = Casino.Rodillo(S.Azar), r = Casino.Rodillo(S.Azar); Cobrar(m, l, "tragamonedas", Casino.Figuras[p] + "," + Casino.Figuras[q] + "," + Casino.Figuras[r], a, Casino.Traga(p, q, r)); }
@@ -84,10 +86,11 @@ namespace Cande
         }
         void Despegar(Monito m, Linea l, int a, float auto) { if (!Apostar(m, l, a)) return; l.Vuela = true; l.TVuelo = 0f; l.Apuesta = a; l.Auto = auto > 1.005f && !float.IsNaN(auto) ? Math.Min(auto, Casino.AvionTope) : 0f; l.Cae = Math.Min(Casino.Caida(S.Azar), Casino.AvionTope + 1f); Decir(m, "avion", "sube"); }
         void Bajarse(Monito m, Linea l, float mult) { l.Vuela = false; Cobrar(m, l, "avion", "cobro:" + AyudaOla2.Mult(mult), l.Apuesta, mult); }
+        void Caer(Monito m, Linea l, float mult) { l.Vuela = false; Decir(m, "avion", "cayo:" + AyudaOla2.Mult(mult)); }
         void Volar(Monito m, Linea l, float dt)
         {
             l.TVuelo += dt; float x = Casino.Avion(l.TVuelo);
-            if (l.Auto > 0f && l.Auto <= l.Cae && x >= l.Auto) Bajarse(m, l, l.Auto); else if (x >= l.Cae) { l.Vuela = false; Decir(m, "avion", "cayo:" + AyudaOla2.Mult(l.Cae)); } else if (x >= Casino.AvionTope) Bajarse(m, l, Casino.AvionTope);
+            if (l.Auto > 0f && l.Auto <= l.Cae && x >= l.Auto) Bajarse(m, l, l.Auto); else if (x >= l.Cae) Caer(m, l, l.Cae); else if (x >= Casino.AvionTope) Bajarse(m, l, Casino.AvionTope);
         }
         void Retirar(Monito m, Linea l)
         {
@@ -119,8 +122,9 @@ namespace Cande
         void Avisar(Monito m, Monito a, string estado) { AyudaOla2.Telefono(S, m, "llamada|" + a.Ficha.Nombre + "|" + estado, AyudaOla2.Clave(a)); }
         void Llamar(Monito m, int clave)
         {
-            Monito a = AyudaOla2.DeClave(S, clave); Linea l = De(m); if (a == null || a == m) return; if (!AyudaOla2.ConCelular(m, BateriaLlamada)) { S.Toast(m, m.TieneCelular ? "No te queda batería para llamar" : "Sin celular no puedes llamar", 2); return; }
-            if (S.Tiempo - l.TLlamada < EntreLlamadas) return; l.TLlamada = S.Tiempo; m.Bateria -= BateriaLlamada; string cel = Cosas.Celular + ":" + a.Ficha.Id;
+            Monito a = AyudaOla2.DeClave(S, clave); Linea l = De(m); if (a == null || a == m) { AyudaOla2.Telefono(S, m, "llamada||no_contesta", clave); return; }
+            if (!AyudaOla2.ConCelular(m, BateriaLlamada)) { Avisar(m, a, "no_puedes"); S.Toast(m, m.TieneCelular ? "No te queda batería para llamar" : "Sin celular no puedes llamar", 2); return; }
+            float t; if (S.Tiempo - l.TLlamada < EntreTonos || l.Llamo.TryGetValue(a.Id, out t) && S.Tiempo - t < EntreLlamadas) { Avisar(m, a, "ocupado"); return; } l.TLlamada = l.Llamo[a.Id] = S.Tiempo; m.Bateria -= BateriaLlamada; string cel = Cosas.Celular + ":" + a.Ficha.Id;
             if (a.TieneItem(cel) && a.Mov.Estado != Estado.Adentro) { if (a.Bateria <= 0f) { Avisar(m, a, "sin_bateria"); return; } Avisar(m, a, "suena"); llamadas.Add(new Llamada { De = m, A = a }); if (a.EnPie) { Avisar(a, m, "entra"); } return; }
             // lo tiene otro, o está botado: suena donde esté
             foreach (Monito o in S.Monitos) if (o != a && o.TieneItem(cel) && !o.Fantasma) { Sonar(o); Avisar(m, a, "contesta"); S.Decir(o, "¿Aló? No, " + a.Ficha.Nombre + " perdió el celular"); S.Toast(o, "Está sonando el celular de " + a.Ficha.Nombre, 0); return; }

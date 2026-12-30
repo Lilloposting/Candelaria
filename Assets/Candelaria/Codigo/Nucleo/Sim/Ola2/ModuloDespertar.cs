@@ -4,22 +4,22 @@ using System.Collections.Generic;
 namespace Cande
 {
     /// <summary>
-    /// Maneras de despertar a alguien. Aquí: lo que se hace con algo en la mano (chela, piscola, hielo, completo, agua, café, trombón), lo que pasa solo (sirena, bocinazo, quiltro, agua del canal, beso de la vieja, poderes de Oriol, Palacios y Tuto).
-    /// Las que se hacen entre varios (himno, line, alarmas, arrobas, "Ian ha despertado", LETHAL ALERT) están en ModuloDespertar.Entre.cs. Todas pasan por S.Espabilar: cada uno puede volver dos veces por noche.
+    /// Maneras de despertar a alguien. Aquí: lo que se hace con algo en la mano (chela, piscola, hielo, completo, agua, café, trombón), lo que pasa solo (sirena, bocinazo, quiltro, agua del canal, beso de la Tía Pocha, poderes de Oriol, Palacios y Tuto).
+    /// Las que se hacen entre varios (himno, line, alarmas, arrobas, "Ian ha despertado", LETHAL ALERT) están en ModuloDespertar.Entre.cs; la Tía Pocha y su sofá, en ModuloDespertar.Pocha.cs. Todas pasan por S.Espabilar: cada uno puede volver dos veces por noche.
     /// </summary>
     public sealed partial class ModuloDespertar : Modulo
     {
-        public const float AlcanceItem = 2f, VidaPiscola = 45f, VidaHielo = 30f, VidaCompleto = 55f, ChanceCompleto = 0.5f, VidaPoder = 35f, RadioSirena = 25f, RadioBocina = 10f, VidaSirena = 30f, VidaCanal = 30f, VidaQuiltro = 35f, VidaTrombon = 40f, RadioTrombon = 8f, EntreBesos = 6f;
+        public const float AlcanceItem = 2f, VidaPiscola = 45f, VidaHielo = 30f, VidaCompleto = 55f, ChanceCompleto = 0.5f, VidaPoder = 35f, RadioSirena = 25f, RadioBocina = 10f, VidaSirena = 30f, VidaCanal = 30f, VidaQuiltro = 35f, VidaTrombon = 40f, RadioTrombon = 8f;
         public const float TrombonMin = 1.2f, TrombonMax = 2f, TrombonTope = 2.8f;
 
         sealed class Soplo { public Monito M; public float T; public int Mano; }
         sealed class Pista { public string Base, Item, Txt; }
-        readonly List<Soplo> soplos = new List<Soplo>(); readonly Dictionary<int, Pista> pistas = new Dictionary<int, Pista>(); float tBeso;
+        readonly List<Soplo> soplos = new List<Soplo>(); readonly Dictionary<int, Pista> pistas = new Dictionary<int, Pista>(); 
 
         protected override void AlConectar() { S.AlMensaje += AlMensaje; S.AlAviso += AlAviso; }
-        public override void IniciarRun() { Limpiar(); }
+        public override void IniciarRun() { Limpiar(); PonerPocha(); }
         public override void TerminarRun() { Limpiar(); }
-        void Limpiar() { soplos.Clear(); pistas.Clear(); ritos.Clear(); esperas.Clear(); tBeso = 0f; ianUsado = false; }
+        void Limpiar() { soplos.Clear(); pistas.Clear(); ritos.Clear(); esperas.Clear(); pochas.Clear(); ianUsado = false; }
 
         /// <summary>El dormido o caído más cercano a esa persona.</summary>
         Monito Cerca(Monito m, float radio, bool caidos = false)
@@ -75,23 +75,16 @@ namespace Cande
         }
         public override void Tick(float dt)
         {
-            for (int i = soplos.Count - 1; i >= 0; i--) if (i < soplos.Count) Soplar(soplos[i], dt); if (tBeso > 0f) tBeso -= dt; TickRitos(dt);
+            for (int i = soplos.Count - 1; i >= 0; i--) if (i < soplos.Count) Soplar(soplos[i], dt); TickPocha(dt); TickRitos(dt);
             for (int i = S.Monitos.Count - 1; i >= 0; i--)
             {
                 if (i >= S.Monitos.Count) continue; Monito b = S.Monitos[i]; if (!AyudaOla2.Raja(b)) continue;
                 if (S.Tick % 6 == 0 && (S.Mundo.EnRio(b.Mov.Pos.X, b.Mov.Pos.Z) || S.Mundo.Tipo(b.Mov.Pos.X, b.Mov.Pos.Z) == TipoSuelo.Agua) && b.Mov.Pos.Y < -0.5f) { Monito q = S.Buscar(b.CargadoPor) as Monito; if (Volver(b, q, "canal", VidaCanal, "¡ESTÁ FRÍA!")) { S.Sonido("agua", b.Pos); S.Visual("salpicon", b.Pos, 2f, b.Id); b.Poner("mojado", 14f); } continue; }
                 if ((S.Tick + b.Id) % Reglas.Hz != 0) continue;
-                Npc n = S.NpcCerca(b.Mov.Pos, 2f, EsQuiltro); if (n != null && S.Azar.Prob(0.2f)) { S.Decir(n, "Guau (traducción: arriba)"); if (AyudaOla2.Cabecea(b)) Despabila(b, null, "quiltro"); else Volver(b, null, "quiltro", VidaQuiltro, "Ya, ya, si te quiero"); continue; }
-                if (b.CargadoPor != 0 && tBeso <= 0f && (n = S.NpcCerca(b.Mov.Pos, 3.2f, EsVieja)) != null) Beso(b, n);
+                Npc n = S.NpcCerca(b.Mov.Pos, 2f, EsQuiltro); if (n != null && S.Azar.Prob(0.2f)) { S.Decir(n, "Guau (traducción: arriba)"); if (AyudaOla2.Cabecea(b)) Despabila(b, null, "quiltro"); else Volver(b, null, "quiltro", VidaQuiltro, "Ya, ya, si te quiero"); }
             }
         }
-        static readonly Func<Npc, bool> EsQuiltro = n => n.Ficha.Id == "quiltro", EsVieja = n => n.Ficha.Id == "vieja_en_bata" && n.Vida > 0f;
-        /// <summary>Si se lo llevan a caballito, la vieja en bata le da un beso en la frente. Despierta como nuevo y con un recuerdo.</summary>
-        void Beso(Monito b, Npc vieja)
-        {
-            Monito q = S.Buscar(b.CargadoPor) as Monito, q2 = S.Buscar(b.CargadoPor2) as Monito; tBeso = EntreBesos; if (!Volver(b, q, "beso", 100f, "¿Quién fue? ¿QUIÉN FUE?")) return; if (q2 != null) q2.Rescates++;
-            S.Decir(vieja, "Ay, mijito, venga. Un besito en la frente y a la casa"); S.Visual("corazones", b.Pos + new V3(0, 1.8f, 0), 2f, b.Id); vieja.Sacar("susto"); vieja.Poner("encantada", 6f, 1f, b.Id); S.Aviso("pegar_peste", b, "sifilis"); b.SinDano = 6f; if (q != null) q.SinDano = Math.Max(q.SinDano, 4f);
-        }
+        static readonly Func<Npc, bool> EsQuiltro = n => n.Ficha.Id == "quiltro";
         public override void Despues(float dt)
         {
             bool hay = false; for (int i = 0; i < S.Monitos.Count; i++) if (S.Monitos[i].Mov.Estado == Estado.Durmiendo || AyudaOla2.Raja(S.Monitos[i])) { hay = true; break; } if (!hay) return;

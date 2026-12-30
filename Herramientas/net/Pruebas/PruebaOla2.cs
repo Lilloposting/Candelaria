@@ -6,7 +6,7 @@ using System.Text;
 namespace Cande.Pruebas
 {
     /// <summary>Plan, celular, despertar, lances, items y El Regador, con las fichas de verdad (personajes.json) y un mundo plano con varios lugares.</summary>
-    static class PruebaOla2
+    static partial class PruebaOla2
     {
         // ---------- armado ----------
         static string json;
@@ -45,6 +45,8 @@ namespace Cande.Pruebas
             public void Aprieta(int slot, Boton b, byte casilla = 3, float rumbo = 0f) { Ent(slot, new V2(0, 0), Boton.Nada, casilla, rumbo); Correr(0.07f); Ent(slot, new V2(0, 0), b, casilla, rumbo); Correr(0.07f); Ent(slot, new V2(0, 0), Boton.Nada, casilla, rumbo); Correr(0.07f); }
             public void Pon(Monito m, float x, float z, float rumbo = 0f) { S.Mandar(m, new V2(x, z)); m.Mov.Rumbo = m.Rumbo = rumbo; if (m.Vivo && m.EnPie) m.Mov.Estado = Estado.DePie; }
             public void Mano(Monito m, string item, int n = 1) { m.Items[3] = item; m.Cantidad[3] = n; }
+            /// <summary>Hace algo entre dos ticks sin perder lo que avisa la sala.</summary>
+            public void Hacer(Action que) { int k = S.Eventos.Count; que(); for (int i = k; i < S.Eventos.Count; i++) E.Add(S.Eventos[i]); }
             public void Dormir(Monito m) { S.Cabecear(m); S.Terminar(m, ""); }
             public bool Hubo(Predicate<Evento> p) { return E.Exists(p); }
             public int Cuantos(Predicate<Evento> p) { return E.FindAll(p).Count; }
@@ -77,7 +79,7 @@ namespace Cande.Pruebas
             t.Msj(2, "punto", "mi punto|50|50"); t.Correr(46f); Ver.Si(!t.Plan.HayPunto(t.M(2)) && t.Plan.HayPunto(t.M(0)), "el de Tala dura la mitad"); t.Pon(t.M(0), -80, 80); t.Correr(0.2f); Ver.Si(!t.Plan.HayPunto(t.M(0)) && t.Hubo(e => e.Tipo == TipoEvento.Punto && e.A == 0 && e.B == 0), "al llegar se borra"); t.Msj(1, "punto", ""); Ver.Si(!t.Plan.HayPunto(t.M(1)), "vacío lo borra");
         }
         [Prueba] static void SugiereAlVerUnLugar()
-        { Mesa t = new Mesa("lillo"); t.Correr(18f); t.Pon(t.M(0), -80, 50); t.Correr(1f); Ver.Si(t.Hubo(e => e.Tipo == TipoEvento.Punto && e.B == 4 && e.Txt == "lugar:mcdonalds" && e.Para == 0) && t.Toast("Vi el McDo"), "ofrece marcarlo"); t.Correr(45f); Ver.Si(t.Cuantos(e => e.Tipo == TipoEvento.Punto && e.B == 4 && e.Txt == "lugar:mcdonalds") == 1, "una sola vez"); }
+        { Mesa t = new Mesa("lillo"); t.Correr(18f); t.Pon(t.M(0), -80, 50); t.Correr(1f); Ver.Si(t.Hubo(e => e.Tipo == TipoEvento.Punto && e.B == 4 && e.Txt == "lugar:mcdonalds" && e.Para == 0), "ofrece marcarlo"); Ver.Si(!t.Toast("Vi el McDo"), "sin repetirlo en un aviso"); t.Correr(45f); Ver.Si(t.Cuantos(e => e.Tipo == TipoEvento.Punto && e.B == 4 && e.Txt == "lugar:mcdonalds") == 1, "una sola vez"); }
         [Prueba] static void ElPlanSeCumpleYPremiaUnaVez()
         {
             Mesa t = new Mesa("lillo,pablo"); t.Plan.PonerPlan(""); t.Correr(16f); t.Pon(t.M(0), 0, 0); t.Pon(t.M(1), 0, 2); t.Plan.PonerPlan("lugar:mcdonalds"); t.M(0).Sueno = t.M(1).Sueno = 50f; t.Pon(t.M(0), -80, 80); t.Correr(1f); Ver.Si(t.M(0).Sueno < 42f && t.M(1).Sueno > 49f, "premia al que llegó: " + t.M(0).Sueno); Ver.Si(t.Avisos.Contains("plan_cumplido:lugar:mcdonalds"), "avisa");
@@ -166,9 +168,9 @@ namespace Cande.Pruebas
             t = Dormido("lillo,pablo"); a = t.M(0); b = t.M(1); t.S.Espabilar(b, a, "x", 50f); b.Curadera = 60f; t.S.Cabecear(b); t.Mano(a, "agua"); t.Aprieta(0, Boton.Item); Ver.Si(b.EnPie && b.Curadera < 40f && b.Sueno <= 60f && b.Despertadas == 1, "si recién cabecea, el agua sirve y no gasta despertada");
             t.Pon(b, 50, 50); t.Mano(a, "chela"); t.Aprieta(0, Boton.Item); Ver.Si(a.TieneItem("chela"), "sin nadie durmiendo al lado, el módulo no se mete"); int si = 0; for (int s = 1; s <= 40; s++) { Mesa q = Dormido("lillo,pablo", s); q.Mano(q.M(0), "completo"); q.Aprieta(0, Boton.Item); Ver.Si(!q.M(0).TieneItem("completo"), "se gasta"); if (q.M(1).EnPie) si++; } Ver.Si(si >= 11 && si <= 29, "el completo resulta la mitad: " + si + " de 40");
         }
-        [Prueba] static void ElBesoDeLaVieja()
+        [Prueba] static void ElBesoDeLaTiaPocha()
         {
-            Mesa t = Dormido("lillo,pablo,abdo"); Monito a = t.M(0), b = t.M(1), c = t.M(2); Npc v = t.S.CrearNpc("vieja_en_bata", new V2(0, 52)); v.Mente = "quieta"; t.Correr(3f); Ver.Si(b.Llego, "botado al lado de ella no basta"); t.Pon(c, 0.9f, 51); t.S.Cargar(a, b); t.S.Cargar(c, b); t.Correr(2.5f, () => { t.Pon(a, -0.8f, 51); t.Pon(c, 0.8f, 51); }); Ver.Si(b.EnPie && b.Vida >= 95f, "lo despierta un beso en la frente: " + b.Mov.Estado + " " + b.Vida); Ver.Si(t.Avisos.Contains("pegar_peste:sifilis"), "y le deja su recuerdo"); Ver.Si(a.Cargando == 0 && c.Cargando == 0, "los que cargaban quedan libres");
+            Mesa t = Dormido("lillo,pablo,abdo"); Monito a = t.M(0), b = t.M(1), c = t.M(2); Npc w = t.S.CrearNpc("vieja_en_bata", new V2(0, 52)); w.Mente = "quieta"; Npc v = t.S.CrearNpc("tia_pocha", new V2(0, 52.5f)); t.Correr(3f); Ver.Si(b.Llego, "botado al lado de ella no basta"); t.Pon(c, 0.9f, 51); t.S.Cargar(a, b); t.S.Cargar(c, b); t.Correr(2.5f, () => { t.Pon(a, -0.8f, 51); t.Pon(c, 0.8f, 51); }); Ver.Si(!b.EnPie && a.Aviso.Contains("Tía Pocha"), "la Vieja del Pepo no besa; la Tía Pocha espera que se lo pidan: " + a.Aviso); t.Ent(0, new V2(0, 0), Boton.Usar); t.Correr(1.7f, () => { t.Pon(a, -0.8f, 51); t.Pon(c, 0.8f, 51); }); t.Suelta(); Ver.Si(b.EnPie && b.Vida >= 95f, "lo despierta un beso: " + b.Mov.Estado + " " + b.Vida); Ver.Si(t.Avisos.Contains("pegar_peste:sifilis"), "y le deja su recuerdo"); Ver.Si(a.Cargando == 0 && c.Cargando == 0, "los que cargaban quedan libres");
         }
         [Prueba] static void SirenaPoderesQuiltroYCanal()
         {
@@ -198,10 +200,10 @@ namespace Cande.Pruebas
         {
             int agarra = 0; for (int s = 1; s <= 12; s++)
             {
-                Mesa t = Dormido("lillo,pablo,abdo,maluk", s); t.Pon(t.M(2), 1.2f, 51.2f); t.Pon(t.M(3), 8, 51.2f); t.Msj(0, "despertar", "line", 1); Ver.Si(t.Toast("manos libres") && !t.Toast("¡Line con"), "con el celular en la mano no se puede"); foreach (int k in new[] { 0, 2 }) for (int i = 2; i < 4; i++) { t.M(k).Items[i] = null; t.M(k).Cantidad[i] = 0; } t.Msj(0, "despertar", "line", 1); t.Correr(0.3f); t.Msj(2, "despertar", "line", 1); t.Correr(0.5f);
+                Mesa t = Dormido("lillo,pablo,abdo,maluk", s); t.Pon(t.M(2), 1.2f, 51.2f); t.Pon(t.M(3), 8, 51.2f); t.Msj(0, "despertar", "line", 1); Ver.Si(t.Toast("¡Line con"), "parte con lo que traen al salir de la disco"); Ver.Si(string.IsNullOrEmpty(t.M(0).Items[2]) && t.S.Objetos.Exists(o => o.Item == "celular:lillo"), "el celular quedó en el suelo: con los bolsillos llenos no cabe"); t.Correr(0.3f); t.Msj(2, "despertar", "line", 1); t.Correr(0.5f);
                 Objeto o = t.S.CrearObjeto(TipoObjeto.Proyectil, new V3(1.5f, 1.2f, 51.2f), 5f, t.M(3).Id, "chela"); t.Correr(0.1f); Ver.Si(t.M(1).EnPie && o.Borrar && t.M(1).Vida >= 55f, "¡mía!"); if (t.M(1).TieneItem("chela")) agarra++;
             }
-            Ver.Si(agarra >= 4 && agarra < 12, "a veces es pelota perdida: agarró " + agarra + " de 12"); Mesa q = Dormido("lillo,pablo"); for (int i = 2; i < 4; i++) { q.M(0).Items[i] = null; q.M(0).Cantidad[i] = 0; } q.Msj(0, "despertar", "line", 1); q.Correr(3f); Ver.Si(!q.M(1).EnPie && q.Toast("faltaba uno"), "uno solo no levanta a nadie");
+            Ver.Si(agarra >= 4 && agarra < 12, "a veces es pelota perdida: agarró " + agarra + " de 12"); Mesa q = Dormido("lillo,pablo"); for (int i = 2; i < 4; i++) { q.M(0).Items[i] = null; q.M(0).Cantidad[i] = 0; } q.Msj(0, "despertar", "line", 1); q.Correr(6.5f); Ver.Si(!q.M(1).EnPie && q.Toast("faltaba uno"), "uno solo no levanta a nadie");
         }
         [Prueba] static void ElTrombonHayQueSoltarloATiempo()
         {
@@ -237,7 +239,7 @@ namespace Cande.Pruebas
         // ---------- lances ----------
         static void Limpio(Mesa t, string id)
         {
-            Ver.Si(t.Ex.LanceActual == "", id + " no termina"); t.Correr(0.2f); Ver.Si(t.S.Interactuables.FindAll(i => i.Tipo == "lance" || i.Tipo == "encuesta").Count == 0, id + " deja teclas"); t.Correr(9f); Ver.Si(t.S.Npcs.FindAll(n => n.Dueno == -1 && n.Ficha.Id != "el_regador").Count == 0, id + " deja gente"); Ver.Si(t.S.Autos.Count == 0, id + " deja autos"); foreach (Monito m in t.S.Monitos) if (!m.Fantasma && m.Jugador >= 0) Ver.Si(m.EnPie && m.Mov.Estado != Estado.EnAuto && !m.Tiene("quieto") && !float.IsNaN(m.Pos.X), id + " deja pegado a " + m.Ficha.Id + ": " + m.Mov.Estado);
+            Ver.Si(t.Ex.LanceActual == "", id + " no termina"); t.Correr(0.2f); Ver.Si(t.S.Interactuables.FindAll(i => i.Tipo == "lance" || i.Tipo == "encuesta").Count == 0, id + " deja teclas"); t.Correr(9f); Ver.Si(t.S.Npcs.FindAll(n => n.Mente != null && n.Mente.GetType().Name.StartsWith("Lance")).Count == 0, id + " deja gente"); Ver.Si(t.S.Autos.Count == 0, id + " deja autos"); foreach (Monito m in t.S.Monitos) if (!m.Fantasma && m.Jugador >= 0) Ver.Si(m.EnPie && m.Mov.Estado != Estado.EnAuto && !m.Tiene("quieto") && !float.IsNaN(m.Pos.X), id + " deja pegado a " + m.Ficha.Id + ": " + m.Mov.Estado);
         }
         [Prueba] static void TodosLosLancesPartenYTerminan()
         {
@@ -249,7 +251,7 @@ namespace Cande.Pruebas
                 }
         }
         static Mesa Con(string id, string amigos, int semilla = 7, bool maquina = false) { Mesa t = new Mesa(amigos, semilla, maquina); t.Correr(62f); foreach (Npc n in t.S.Npcs) n.Borrar = true; for (int i = 0; i < amigos.Split(',').Length; i++) { t.Pon(t.M(i), i * 1.5f, 40); t.M(i).Sueno = 40f; } t.E.Clear(); bool ok = false; for (int k = 0; k < 8 && !ok; k++) ok = t.Forzar(id, t.M(0)); Ver.Si(ok, id + " no parte"); return t; }
-        static V2 Donde(Mesa t, string id) { return t.E.Find(e => e.Txt == "lance:" + id && e.N == 1f).Pos.XZ; }
+        static V2 Donde(Mesa t, string id) { return t.E.FindLast(e => e.Txt == "lance:" + id && e.N == 1f).Pos.XZ; }
         static Interactuable Tecla(Mesa t, Monito m, string parte) { return t.S.Interactuables.Find(i => { if (i.Borrar || i.Texto == null) return false; string x = i.Texto(m); return x != null && x.Contains(parte); }); }
         [Prueba] static void Temblor()
         {
@@ -292,7 +294,7 @@ namespace Cande.Pruebas
         }
         [Prueba] static void MaxAmmo()
         {
-            int[] n = new int[3]; for (int s = 1; s <= 30; s++) { Mesa t = Con("max_ammo", "lillo,pablo", s); V2 p = Donde(t, "max_ammo"); Monito a = t.M(0), b = t.M(1); t.Pon(a, p.X, p.Z); a.Recarga = b.Recarga = 40f; b.Mov.Pila = 5f; float bat = a.Bateria; t.Ent(0, new V2(0, 0), Boton.Usar); t.Correr(1.5f); t.Suelta(); Ver.Si(a.Bateria < bat - 2.5f, "gasta batería"); if (t.Toast("¡MAX AMMO!")) { n[0]++; Ver.Si(a.Recarga < 21f && b.Recarga < 21f, "medio poder a todos"); } else if (t.Toast("Max Ábalos")) n[1]++; else { n[2]++; Ver.Si(t.Toast("Era trampa"), "trampa"); } t.Correr(16f); Ver.Si(t.Ex.LanceActual == "", "termina"); } Ver.Si(n[0] >= 8 && n[1] >= 4 && n[2] >= 1, "sale de todo " + n[0] + " " + n[1] + " " + n[2]);
+            int[] n = new int[3]; for (int s = 1; s <= 30; s++) { Mesa t = Con("max_ammo", "lillo,pablo", s); V2 p = Donde(t, "max_ammo"); Monito a = t.M(0), b = t.M(1); t.Pon(a, p.X, p.Z); a.Recarga = b.Recarga = 40f; b.Mov.Pila = 5f; float bat = a.Bateria; t.Ent(0, new V2(0, 0), Boton.Usar); t.Correr(1.5f); t.Suelta(); Ver.Si(a.Bateria < bat - 2.5f, "gasta batería"); if (t.Toast("¡MAX AMMO!")) { n[0]++; Ver.Si(a.Recarga < 21f && b.Recarga < 21f, "medio poder a todos"); } else if (t.Toast("Salió Maximini")) { n[1]++; Ver.Si(!t.Toast("balos"), "es el soldadito, sin apellidos"); } else { n[2]++; Ver.Si(t.Toast("Era trampa"), "trampa"); } t.Correr(16f); Ver.Si(t.Ex.LanceActual == "", "termina"); } Ver.Si(n[0] >= 8 && n[1] >= 4 && n[2] >= 1, "sale de todo " + n[0] + " " + n[1] + " " + n[2]);
             for (int s = 1; s <= 12; s++) { Mesa t = Con("max_ammo", "risv", s); t.Pon(t.M(0), Donde(t, "max_ammo").X, Donde(t, "max_ammo").Z); t.Ent(0, new V2(0, 0), Boton.Usar); t.Correr(1.6f); Ver.Si(!t.Toast("Era trampa"), "a Risv no lo engañan"); }
         }
         [Prueba] static void Fogon()
@@ -312,7 +314,8 @@ namespace Cande.Pruebas
         {
             Mesa t = Con("cerro_ahora", "risv,pablo"); t.Correr(0.3f); t.Aprieta(0, Boton.Usar); t.Aprieta(1, Boton.Usar); t.Correr(1f); Ver.Si(t.Toast("Se prendió una luz arriba"), "alguien va"); t.Pon(t.M(0), 100, 92); t.M(0).Sueno = 50f; t.Correr(5.5f); Ver.Si(t.M(0).Sueno < 38f && t.M(0).Paradas.Contains("cerro") && t.M(0).Plata == 1, "vista, parada y 1 luca: " + t.M(0).Sueno); t = Con("cerro_ahora", "risv,pablo"); float b = t.M(1).Bateria; t.Correr(48f); Ver.Si(t.Toast("Risv subió solo") && t.M(1).Bateria < b - 3f, "si nadie contesta, insiste dos veces");
             t = Con("hoyo_en_uno", "lillo"); Monito m = t.M(0); for (int i = 0; i < 3; i++) { Objeto o = t.S.Objetos.Find(x => x.Item == "pelota_golf"); Ver.Si(o != null, "hay pelota"); t.Pon(m, o.Pos.X - 2f, o.Pos.Z); t.Ent(0, new V2(1, 0)); t.Correr(0.6f, () => m.Curadera = 0f); t.Ent(0, new V2(0, 0)); t.Correr(1.6f); } Ver.Si(t.Toast("¡HOYO EN UNO!") && t.Toast("por un pelo") && m.Plata == 2, "a la tercera entra siempre: " + m.Plata);
-            t = Con("limosina", "risv,pablo"); t.S.DarPlata(t.M(0), 9); V2 p = Donde(t, "limosina"); t.Pon(t.M(0), p.X + 1, p.Z); t.Pon(t.M(1), p.X - 1, p.Z); V3 de = t.M(1).Pos; Tecla(t, t.M(1), "¿Limosina?").Hacer(t.M(1)); t.Correr(7f); Ver.Si(t.M(0).Mov.Estado == Estado.EnAuto && t.M(1).Mov.Estado == Estado.EnAuto, "suben"); t.Correr(20f); float d = V3.Dist(de, t.M(1).Pos); Ver.Si(t.M(1).Mov.Estado == Estado.DePie && d > 25f && d < 75f, "los deja un poco más allá: " + d); Ver.Si(t.M(0).Plata == 4 && t.M(1).Plata == 0, "paga Risv: " + t.M(0).Plata);
+            t = Con("limosina", "risv,pablo"); t.S.DarPlata(t.M(0), 9); V2 p = Donde(t, "limosina"); t.Pon(t.M(0), p.X + 1, p.Z); t.Pon(t.M(1), p.X - 1, p.Z); V3 de = t.M(1).Pos; Tecla(t, t.M(1), "¿Limosina?").Hacer(t.M(1)); t.Correr(7f); Ver.Si(t.M(0).Mov.Estado == Estado.EnAuto && t.M(1).Mov.Estado == Estado.EnAuto, "suben"); t.Correr(20f); float d = V3.Dist(de, t.M(1).Pos); Ver.Si(t.M(1).Mov.Estado == Estado.DePie && d > 25f && d < 75f, "los deja un poco más allá: " + d); Ver.Si(t.M(0).Plata == 7 && t.M(1).Plata == 0, "paga Risv, que iba arriba: " + t.M(0).Plata);
+            Mesa l = Con("limosina", "risv,pablo"); l.S.DarPlata(l.M(0), 5); p = Donde(l, "limosina"); l.Pon(l.M(0), p.X + 60, p.Z + 60); l.Pon(l.M(1), p.X - 1, p.Z); Tecla(l, l.M(1), "¿Limosina?").Hacer(l.M(1)); l.Correr(27f); Ver.Si(l.M(0).Plata == 5, "si Risv no se subió, no paga: " + l.M(0).Plata);
         }
         [Prueba] static void LosLancesSalenSolosYNoAplastanLaNoche()
         {

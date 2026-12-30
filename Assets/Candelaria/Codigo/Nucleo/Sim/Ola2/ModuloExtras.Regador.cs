@@ -23,12 +23,9 @@ namespace Cande
         /// <summary>Uno siempre, en el primer tercio del camino; a veces otro más adelante.</summary>
         void PonerRegador()
         {
-            if (S.Fichas.Npc("el_regador") == null || S.Monitos.Count == 0) return; Monito m = S.Monitos[0]; foreach (Monito x in S.Monitos) if (x.Jugador >= 0) { m = x; break; }
-            V2 de = m.Pos.XZ; CasaAmigo c = S.Mundo.BuscarCasa(m.Ficha.Id); V2 a = c != null && !c.Afuera ? c.Reja : S.Mundo.PuntoCalle(S.Azar, de, 200f, 300f); List<V2> r = new List<V2>(); if (!S.Mundo.Ruta(de, a, r, ModoRuta.Calle)) r.Clear();
-            NacerRegador(EnRuta(de, r, S.Azar.Entre(55f, 110f), 60f)); if (S.Azar.Prob(0.35f)) NacerRegador(EnRuta(de, r, S.Azar.Entre(220f, 340f), 240f));
+            if (S.Fichas.Npc("el_regador") == null || S.Monitos.Count == 0) return; List<V2> r = new List<V2>(); V2 de = AyudaOla2.Camino(S, r);
+            NacerRegador(AyudaOla2.EnRuta(S, de, r, S.Azar.Entre(55f, 110f))); if (S.Azar.Prob(0.35f)) NacerRegador(AyudaOla2.EnRuta(S, de, r, S.Azar.Entre(220f, 340f)));
         }
-        V2 EnRuta(V2 de, List<V2> r, float metros, float def)
-        { V2 p = de; for (int i = 0; i < r.Count; i++) { float l = V2.Dist(p, r[i]); if (l >= metros) return p + (r[i] - p).Normal * metros; metros -= l; p = r[i]; } return r.Count > 0 ? p : S.Mundo.PuntoCalle(S.Azar, de, def * 0.7f, def); }
         void NacerRegador(V2 p) { Npc n = S.CrearNpc("el_regador", p, S.Azar.Entre(0f, Mate.DosPI)); if (n != null) Adoptar(n); }
         void Adoptar(Npc n) { Regador r = new Regador { N = n, Meta = n.Mov.Pos.XZ, Antes = n.Mov.Pos.XZ }; n.Mente = r; n.Dueno = -1; n.Hostil = false; regadores.Add(r); }
         internal Npc UnRegador() { return regadores.Count > 0 ? regadores[0].N : null; }
