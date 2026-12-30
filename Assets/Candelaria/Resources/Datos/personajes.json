@@ -4319,6 +4319,65 @@
    "descripcion": "El corazón del bajón. Te trata mejor que nadie y te cobra lo que se le ocurre. Su carro echa vapor en mitad de una calle vacía y es lo más bonito que has visto en la noche. Da miedo una sola cosa: que sobre un italiano y nadie lo pague. Ahí se le apaga la cara."
   },
   {
+   "id": "tia_pocha",
+   "nombre": "La Tía Pocha",
+   "apodos": [
+    "La del Sofá",
+    "Pochita"
+   ],
+   "tipo": "npc",
+   "clase": "mina",
+   "titulo": "pasa nomás, mijito, si hay sofá",
+   "donde": [
+    "Rotonda Los Trapenses",
+    "Av. Raúl Labbé",
+    "Camino Turístico"
+   ],
+   "hora": "0-12",
+   "color_pelaje": "#C9628F",
+   "color_secundario": "#F2C14E",
+   "accesorio": "bata de leopardo, pantuflas con taco, labial corrido y un termo de té con malicia",
+   "voz_tono": 0.82,
+   "vida": 80,
+   "velocidad": 2.4,
+   "vision": 14,
+   "dano": 0,
+   "efecto": "despierta de un beso al que le lleven dormido, y le presta el sofá al que no tiene dónde llegar; de las dos maneras te vas con sífilis",
+   "efecto_duracion": 0,
+   "probabilidad": 0.6,
+   "da": [
+    "despertada: vida llena de un solo beso",
+    "sofá: dormir ahí es un final malo, pero con desayuno",
+    "sífilis: el recuerdo que te sigue a la noche siguiente, hasta la farmacia"
+   ],
+   "quita": [
+    "la dignidad: te queda el beso marcado en la cara toda la noche"
+   ],
+   "como_se_vence": "di que tienes a alguien esperándote y sale a buscar a otro; si va Tuto, se quedan tomando té",
+   "frases": [
+    "¿Tan solito a esta hora, mijito?",
+    "Pasa, si el sofá se hace cama",
+    "Yo despierto a cualquiera. Tengo diploma",
+    "Tráiganlo para acá, déjenmelo a mí",
+    "Un tecito y se te pasa",
+    "No es nada, se cura con penicilina",
+    "Aquí han dormido puros caballeros",
+    "¿Con azúcar o con malicia?",
+    "En mis tiempos la noche terminaba a las doce... del día",
+    "Déjame limpiarte esa mancha, mi amor"
+   ],
+   "frases_ataque": [
+    "¡Ven para acá, rey!",
+    "¡MUA!",
+    "Uno chiquitito nomás"
+   ],
+   "frases_derrota": [
+    "Ya, ya, me voy a poner los tubos",
+    "Vuelve cuando quieras, está siempre abierto"
+   ],
+   "descripcion": "Una señora de fantasía que lleva cuarenta años viviendo de noche. Tiene un sofá, un termo y ninguna intención de dormir. Es inventada y no es mamá, tía ni familiar de nadie."
+  },
+  {
    "id": "vago_disco",
    "nombre": "El Vago de la Esquina",
    "apodos": [
@@ -4506,8 +4565,9 @@
   },
   {
    "id": "vieja_en_bata",
-   "nombre": "La Vieja en Bata",
+   "nombre": "La Vieja del Pepo",
    "apodos": [
+    "La Vieja en Bata",
     "Chancla Certera",
     "La de la Luz del Porche"
    ],
@@ -4540,15 +4600,15 @@
    "frases": [
     "¡Son las cuatro de la mañana, cabros de miéchica!",
     "¿Ustedes creen que están en su casa?",
-    "Yo no soy familiar de nadie aquí, que quede claro",
+    "¿Dónde está el Pepo? ¡PEPO!",
     "Los estoy viendo. A los cuatro. Al del arbusto también.",
     "Ya los reporté. Los reporté antes de que llegaran.",
     "Esa risa la escucho todos los viernes",
     "¡Bájenle al volumen a esa cara!",
-    "Un día voy a dormir y ustedes se van a preocupar",
+    "El Pepo no sale más con ustedes. Ya se lo dije el viernes pasado.",
     "¡El pasto no es baño!",
     "Tengo dos chanclas y todo el tiempo del mundo",
-    "¿Se perdieron? Qué bueno. Piérdanse más allá.",
+    "¿Comieron algo? No me importa, igual los voy a chanclear.",
     "En esta esquina no se grita ningún gol"
    ],
    "frases_ataque": [
@@ -4562,7 +4622,7 @@
     "Me voy a acostar. Pero con un ojo abierto.",
     "Mañana hablamos con la directiva"
    ],
-   "descripcion": "Vive en la esquina y tiene el sueño más liviano de La Dehesa. No es familiar de nadie, lo aclara ella misma y lo aclara seguido. Nunca sale de su antejardín. No le hace falta: tiene dos chanclas, brazo de olímpica y el teléfono de los vecinos en marcado rápido. Es el semáforo del barrio: caminando pasan todos, corriendo no pasa nadie."
+   "descripcion": "La vieja del Pepo, en bata, en la esquina de su casa, con el sueño más liviano de La Dehesa. Está esperando que llegue el Pepo, y mientras tanto le toca al que pase. Nunca sale del antejardín. No le hace falta: tiene dos chanclas, brazo de olímpica y el teléfono de los vecinos en marcado rápido. Es el semáforo del barrio: caminando pasan todos, corriendo no pasa nadie."
   },
   {
    "id": "viejo_120",
