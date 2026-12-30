@@ -21,14 +21,18 @@ namespace Cande
         /// <summary>La jefa de esta noche, elegida al partir.</summary>
         public string JefaId { get; private set; } = "";
         public int Puestos { get { return puestos.Count; } }
-        /// <summary>Fichas que pone otro modulo (encuentros, uber): el director no las coloca. Se puede agregar mas antes de partir la run.</summary>
-        public readonly HashSet<string> Ajenos = new HashSet<string> { "chofer_uber", "el_monje", "funado_cobs", "del_cobs", "choro_copec", "vago_disco", "vende_mota", "anfitrion_after" };
+        /// <summary>Las fichas que coloca o suelta el director. El resto (encuentros, uber, invocados) lo pone otro modulo. Se puede cambiar antes de partir la run: sacar una si otro modulo la quiere manejar, o agregar una enemiga nueva.</summary>
+        public readonly HashSet<string> Mios = new HashSet<string>
+        {
+            "hartmann", "rena", "vieja_en_bata", "viejo_120", "ninja_pudahuel", "quiltro", "choma_hackeado", "la_cobra", "la_ex", "la_del_after", "influencer", "promotora", "dj", "bruja_tarot", "pacos", "segurito", "guardia_candelaria",
+            "acomodador", "velero", "don_comedia", "meta_ai", "lomo_de_toro", "micrero", "heladero", "tia_completo", "rive_mods", "bartender", "cajera_mcdo", "cajero_pronto", "farmaceutica", "dependiente_liquidos"
+        };
         /// <summary>Para pruebas o partidas a la carta: si no es null, se usan estos modificadores.</summary>
         public Modificador? Fijos;
 
         sealed class Puesto { public FichaNpc F; public V2 P; public float Rumbo, Espera; public int NpcId; }
-        /// <summary>Quien anda suelto: cuanto cuesta, cuantos a la vez y desde que segundo.</summary>
-        struct Suelto { public FichaNpc F; public float Costo, Desde; public int Max; }
+        /// <summary>Quien anda suelto: cuanto cuesta, cuantos a la vez, desde que segundo y cada cuanto.</summary>
+        struct Suelto { public FichaNpc F; public float Costo, Desde, Cada, Listo; public int Max; }
         struct Vivo { public int Id; public float SinNadie; }
 
         readonly List<Puesto> puestos = new List<Puesto>(); readonly List<Suelto> sueltos = new List<Suelto>(); readonly List<Vivo> vivos = new List<Vivo>(); readonly List<V2> camino = new List<V2>(); readonly List<float> pesos = new List<float>();
@@ -50,24 +54,25 @@ namespace Cande
             meta = d >= 0 && d < S.Mundo.Casas.Count ? S.Mundo.Casas[d].Reja : S.Mundo.Casas.Count > 0 ? S.Mundo.Casas[0].Reja : ini;
             if (Fijos.HasValue) S.Run.Mods = Fijos.Value; else ElegirMods(); if (Mod(Modificador.PuenteCortado)) CortarUno(ini);
             if (!S.Mundo.Ruta(ini, meta, camino, ModoRuta.Calle)) { camino.Clear(); camino.Add(meta); } camino.Insert(0, ini);
-            Suelta("quiltro", 0.5f, 2, 0f); Suelta("choma_hackeado", 0.7f, 1, 60f); Suelta("la_cobra", 0.9f, 1, 60f); Suelta("la_ex", 0.9f, 1, 100f); Suelta("la_del_after", 0.8f, 1, 200f); Suelta("viejo_120", 1.3f, 1, 120f); Suelta("ninja_pudahuel", 1.8f, 1, 80f);
+            Suelta("quiltro", 0.5f, 2, 0f, 55f); Suelta("choma_hackeado", 0.7f, 1, 45f, 90f); Suelta("la_cobra", 0.9f, 1, 50f, 80f); Suelta("la_ex", 0.9f, 1, 80f, 90f); Suelta("la_del_after", 0.8f, 1, 180f, 150f); Suelta("viejo_120", 1.1f, 1, 60f, 75f); Suelta("ninja_pudahuel", 1.5f, 1, 40f, 55f);
             float pr = 0f, ph = 0f; foreach (FichaNpc f in S.Fichas.Npcs)
             {
-                if (f.Id == "rena") pr = Math.Max(0.05f, f.Probabilidad); else if (f.Id == "hartmann") ph = Math.Max(0.05f, f.Probabilidad);
-                if (f.Clase == "jefa" || f.Clase == "aliado" || Ajenos.Contains(f.Id)) continue; bool suelta = Anda(f.Id);
-                if (!suelta && f.Clase == "enemiga" && f.Id != "vieja_en_bata") { Suelta(f.Id, 1.2f, 3, 20f); suelta = true; }
+                if (!Mios.Contains(f.Id)) continue; if (f.Id == "rena") pr = Math.Max(0.05f, f.Probabilidad); else if (f.Id == "hartmann") ph = Math.Max(0.05f, f.Probabilidad);
+                if (f.Clase == "jefa") continue; bool suelta = Anda(f.Id);
+                if (!suelta && f.Clase == "enemiga" && f.Id != "vieja_en_bata") { Suelta(f.Id, 1.1f, 3, 20f, 20f); suelta = true; }
                 if (!suelta) Colocar(f);
             }
+            Vecinas();
             JefaId = pr + ph <= 0f ? "" : S.Azar.Prob(pr / (pr + ph)) ? "rena" : "hartmann";
             if (Mod(Modificador.PartidoCDA)) TercerTiempo(); if (Mod(Modificador.Quiltros)) for (int i = 0; i < 4; i++) Poner(S.Fichas.Npc("quiltro"), S.Mundo.PuntoCalle(S.Azar, DelCamino(0.15f + 0.22f * i), 2f, 25f), 0f);
             trueno = S.Azar.Entre(8f, 25f); Revisar();
         }
         public override void TerminarRun() { Olvidar(); }
         void Olvidar() { puestos.Clear(); sueltos.Clear(); vivos.Clear(); camino.Clear(); Tension = Presupuesto = Respiro = Avance = calma = persecucion = reintento = 0f; pico = sol = false; jefa = perseguidores = 0; }
-        void Suelta(string id, float costo, int max, float desde)
+        void Suelta(string id, float costo, int max, float desde, float cada)
         {
-            FichaNpc f = S.Fichas.Npc(id); if (f == null) return; if (f.Clase == "mina" && Mod(Modificador.NocheDeMinas)) { costo *= 0.5f; max *= 2; desde *= 0.4f; } if (id == "quiltro" && Mod(Modificador.Quiltros)) { costo *= 0.4f; max += 3; }
-            sueltos.Add(new Suelto { F = f, Costo = costo, Max = max, Desde = desde });
+            FichaNpc f = S.Fichas.Npc(id); if (f == null || !Mios.Contains(id)) return; if (f.Clase == "mina" && Mod(Modificador.NocheDeMinas)) { costo *= 0.5f; max *= 2; desde *= 0.4f; cada *= 0.4f; } if (id == "quiltro" && Mod(Modificador.Quiltros)) { costo *= 0.4f; max += 3; cada = 8f; }
+            sueltos.Add(new Suelto { F = f, Costo = costo, Max = max, Desde = desde, Cada = cada });
         }
         bool Anda(string id) { for (int i = 0; i < sueltos.Count; i++) if (sueltos[i].F.Id == id) return true; return false; }
 
@@ -85,6 +90,8 @@ namespace Cande
             int n = S.Mundo.Puentes; if (n > 0) { int de = S.Azar.Entre(0, n); for (int k = 0; k < n; k++) { int i = (de + k) % n; S.Mundo.CortarPuente(i, true); if (S.Mundo.Ruta(ini, meta, camino, ModoRuta.Calle)) return; S.Mundo.CortarPuente(i, false); } }
             S.Run.Mods &= ~Modificador.PuenteCortado;
         }
+        /// <summary>La Vieja en Bata original vive donde el Pepo; en el camino hay un par de vecinas igual de sapas, separadas entre si.</summary>
+        void Vecinas() { FichaNpc f = S.Fichas.Npc("vieja_en_bata"); for (int i = 0; f != null && i < 3; i++) { V2 q = DelCamino(0.22f + 0.25f * i + S.Azar.Entre(-0.06f, 0.06f)); Poner(f, S.Mundo.PuntoCalle(S.Azar, q, 4f, 12f), Mate.Rumbo(q - meta)); } }
         void TercerTiempo()
         {
             V2 p; float r; if (!Ubicar("CDA", false, out p, out r)) p = DelCamino(0.4f); string[] quienes = { "dj", "don_comedia", "viejo_120", "la_cobra" };
@@ -100,7 +107,7 @@ namespace Cande
         {
             bool pacos = f.Id == "pacos", mina = f.Clase == "mina" && Mod(Modificador.NocheDeMinas), seguro = f.Clase == "tienda" || mina || pacos && Mod(Modificador.ControlPacos) || f.Id == "velero" && Mod(Modificador.Velaton);
             if (!seguro && !S.Azar.Prob(pacos ? f.Probabilidad * 0.6f : f.Probabilidad)) return;
-            bool local = f.Id == "cajera_mcdo" || f.Id == "cajero_pronto" || f.Id == "farmaceutica"; List<V2> ps = new List<V2>(); List<float> rs = new List<float>(); pesos.Clear();
+            bool local = f.Id == "cajera_mcdo" || f.Id == "cajero_pronto" || f.Id == "farmaceutica" || f.Id == "dependiente_liquidos"; List<V2> ps = new List<V2>(); List<float> rs = new List<float>(); pesos.Clear();
             foreach (string d in f.Donde)
             {
                 V2 p; float r; if (!Ubicar(d, local, out p, out r)) continue; if (local) { bool ya = false; foreach (V2 o in ps) ya |= V2.Dist(o, p) < 6f; if (!ya) { Poner(f, p, r); ps.Add(p); } continue; }
@@ -113,7 +120,7 @@ namespace Cande
                 if (f.Id == "velero" && Mod(Modificador.Velaton)) for (int v = 0; v < 8; v++) { V2 q = S.Mundo.Caminable(p + Mate.Dir(v * Mate.PI / 4f) * 5f); S.CrearObjeto(TipoObjeto.Vela, q.Con(S.Mundo.Suelo(q.X, q.Z, 3f)), -1f).Radio = 2.5f; }
             }
         }
-        static readonly char[] Cortes = { ' ', '_', '-', ',', '.', '\'' };
+        static readonly char[] Cortes = { ' ', '_', '-', ',', '.', '\'', '(', ')' };
         /// <summary>Palabras que importan de un nombre, sin tildes ni articulos.</summary>
         static List<string> Palabras(string t)
         {
@@ -126,7 +133,7 @@ namespace Cande
         {
             List<string> d = Palabras(donde); p = new V2(0, 0); rumbo = 0f; if (d.Count == 0) return false;
             if (d.Contains("cualquier")) { p = S.Mundo.PuntoCalle(S.Azar, DelCamino(S.Azar.Entre(0.15f, 0.9f)), 2f, 30f); return true; }
-            if (d.Contains("casa")) foreach (CasaAmigo c in S.Mundo.Casas) if (d.Contains(c.Apodo)) { p = S.Mundo.PuntoCalle(S.Azar, c.Reja, 7f, 16f); rumbo = Mate.Rumbo(p - c.Pos); return true; }
+            if (d.Contains("casa")) foreach (CasaAmigo c in S.Mundo.Casas) if (Contiene(d, Palabras(c.Apodo))) { p = S.Mundo.PuntoCalle(S.Azar, c.Reja, 7f, 16f); rumbo = Mate.Rumbo(p - c.Pos); return true; }
             Lugar mejor = null; int mp = 0; foreach (Lugar l in S.Mundo.Lugares) { List<string> a = Palabras(l.Nombre), b = Palabras(l.Id); int k = Contiene(d, a) ? a.Count * 2 + 1 : Contiene(d, b) ? b.Count * 2 : Contiene(a, d) || Contiene(b, d) ? d.Count : 0; if (k > mp) { mp = k; mejor = l; } }
             bool calle = donde.StartsWith("Av") || donde.StartsWith("Camino") || donde.StartsWith("José"); if (mejor != null && !(calle && mp < d.Count * 2)) { rumbo = mejor.RumboEntrada; V2 f = Mate.Dir(rumbo); p = enLaPuerta ? mejor.Entrada + f * 1.2f + f.Derecha * 1.8f : S.Mundo.PuntoCalle(S.Azar, mejor.Entrada, 3f, 14f); return true; }
             List<V2> l2 = new List<V2>(); foreach (Lugar l in S.Mundo.Lugares) { List<string> c = Palabras(l.Calle); if (Contiene(c, d) || Contiene(d, c)) l2.Add(l.Entrada); } foreach (CasaAmigo c in S.Mundo.Casas) { List<string> k = Palabras(c.Calle); if (Contiene(k, d) || Contiene(d, k)) l2.Add(c.Reja); }
@@ -142,7 +149,7 @@ namespace Cande
             if (reintento <= 0f && !sol && S.TFase > 18f && !(jefa != 0 && humanos < 5)) { reintento = 0.5f; Invocar(); }
         }
         /// <summary>Presupuesto por segundo.</summary>
-        float Ritmo() { return 0.042f * (1f + S.TFase / 60f * 0.16f + Avance * 0.9f + Mate.Uno(calma / 45f)) * (0.6f + 0.13f * Math.Min(7, humanos)); }
+        float Ritmo() { return 0.07f * (1f + S.TFase / 60f * 0.16f + Avance * 0.9f + Mate.Uno(calma / 45f)) * (0.6f + 0.13f * Math.Min(7, humanos)); }
         /// <summary>Cuantos sueltos a la vez.</summary>
         int Tope() { return Math.Min(10, 2 + (humanos + 1) / 2 + (int)(S.TFase / 150f)); }
 
@@ -150,7 +157,7 @@ namespace Cande
         {
             if (S.Tick % 6 == 0)
             {
-                perseguidores = 0; for (int i = 0; i < S.Npcs.Count; i++) { Npc n = S.Npcs[i]; if (n.Hostil && n.Es(Marca.Persiguiendo)) perseguidores++; }
+                perseguidores = 0; for (int i = 0; i < S.Npcs.Count; i++) { Npc n = S.Npcs[i]; if (n.Hostil && n.Es(Marca.Persiguiendo) && n.Objetivo != 0 && MasCerca(n.Mov.Pos.XZ) < 30f) perseguidores++; }
                 float mejor = 1e9f; for (int i = 0; i < S.Monitos.Count; i++) if (S.Monitos[i].Vivo) mejor = Math.Min(mejor, V2.Dist(S.Monitos[i].Pos.XZ, meta)); float todo = camino.Count > 0 ? V2.Dist(camino[0], meta) : 1f; Avance = mejor < 1e8f ? Mate.Uno(1f - mejor / Math.Max(1f, todo)) : 1f;
             }
             if (perseguidores > 0) { persecucion += dt; calma = 0f; Tension = Mate.Uno(Tension + 0.03f * Math.Min(3, perseguidores) * dt); }
@@ -165,16 +172,22 @@ namespace Cande
         void Invocar()
         {
             if (vivos.Count >= Tope() || S.Npcs.Count >= MaxNpcs - 3) return; pesos.Clear(); float tot = 0f;
-            for (int i = 0; i < sueltos.Count; i++) { Suelto s = sueltos[i]; float w = s.Costo <= Presupuesto && S.TFase >= s.Desde && Hay(s.F) < s.Max ? 0.15f + s.F.Probabilidad : 0f; pesos.Add(w); tot += w; }
-            if (tot <= 0f) return; Suelto e = sueltos[S.Azar.Peso(pesos)]; V2 p; if (!Escondite(out p)) return;
-            Npc n = S.CrearNpc(e.F.Id, p, S.Azar.Entre(-3f, 3f)); if (n == null) return; Presupuesto -= e.Costo; vivos.Add(new Vivo { Id = n.Id }); reintento = 3f;
+            for (int i = 0; i < sueltos.Count; i++) { Suelto s = sueltos[i]; float w = s.Costo <= Presupuesto && S.TFase >= s.Desde && S.TFase >= s.Listo && Hay(s.F) < s.Max ? (0.15f + s.F.Probabilidad) * (s.F.Hostil ? 1.6f : 1f) : 0f; pesos.Add(w); tot += w; }
+            if (tot <= 0f) return; int cual = S.Azar.Peso(pesos); Suelto e = sueltos[cual]; V2 p; if (!Escondite(out p)) return;
+            Npc n = S.CrearNpc(e.F.Id, p, S.Azar.Entre(-3f, 3f)); if (n == null) return; Presupuesto -= e.Costo; e.Listo = S.TFase + e.Cada; sueltos[cual] = e; vivos.Add(new Vivo { Id = n.Id }); reintento = 3f;
         }
         int Hay(FichaNpc f) { int n = 0; for (int i = 0; i < S.Npcs.Count; i++) if (S.Npcs[i].Ficha == f) n++; return n; }
+        /// <summary>Un punto del camino a tantos metros mas alla de p; si anda perdido, derecho hacia la casa.</summary>
+        V2 Adelante(V2 p, float metros)
+        {
+            int k = -1; float md = 45f, t0 = 0f, t; for (int i = 1; i < camino.Count; i++) { float d = Mate.DistSegmento(p, camino[i - 1], camino[i], out t); if (d < md) { md = d; k = i; t0 = t; } } if (k < 0) return p + (meta - p).Normal * metros;
+            V2 a = V2.Mezcla(camino[k - 1], camino[k], t0); for (; k < camino.Count; k++) { float l = V2.Dist(a, camino[k]); if (l >= metros) return V2.Mezcla(a, camino[k], metros / l); metros -= l; a = camino[k]; } return meta;
+        }
         /// <summary>Un punto de calle a 24-60 m de alguien del grupo, que nadie tenga cerca ni a la vista.</summary>
         public bool Escondite(out V2 p)
         {
             Monito m = null; int k = 0; for (int i = 0; i < S.Monitos.Count; i++) { Monito x = S.Monitos[i]; if (x.EnPie && x.Mov.Estado != Estado.Adentro && S.Azar.Prob(1f / (k += x.Jugador >= 0 ? 3 : 1) * (x.Jugador >= 0 ? 3 : 1))) m = x; } p = new V2(0, 0); if (m == null) return false;
-            for (int i = 0; i < 4; i++) { p = S.Azar.Prob(0.5f) ? S.Mundo.PuntoCalle(S.Azar, m.Pos.XZ + (meta - m.Pos.XZ).Normal * 38f, 0f, 20f) : S.Mundo.PuntoCalle(S.Azar, m.Pos.XZ, MinAparece + 2f, MaxAparece - 4f); if (V2.Dist(p, m.Pos.XZ) < MaxAparece && FueraDeVista(p, m.Pos.Y)) return true; }
+            for (int i = 0; i < 4; i++) { p = S.Azar.Prob(0.7f) ? S.Mundo.PuntoCalle(S.Azar, Adelante(m.Pos.XZ, S.Azar.Entre(32f, 52f)), 0f, 12f) : S.Mundo.PuntoCalle(S.Azar, m.Pos.XZ, MinAparece + 2f, MaxAparece - 4f); if (V2.Dist(p, m.Pos.XZ) < MaxAparece && FueraDeVista(p, m.Pos.Y)) return true; }
             return false;
         }
         bool FueraDeVista(V2 p, float y)

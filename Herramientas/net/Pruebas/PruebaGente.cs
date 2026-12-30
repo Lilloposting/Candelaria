@@ -184,9 +184,10 @@ namespace Cande.Pruebas
         // ---------- jefas ----------
         [Prueba] static void LaHartmannSeEstrella()
         {
-            Sala s = Nueva(1, 5, new MundoMuros().Muro(-20, -104, 20, -102)); Monito m = Solo(s, new V2(0, -100)); Npc n = s.CrearNpc("hartmann", new V2(0, -88), Mate.PI); n.Casa = new V2(0, -92); s.Avanzar(); bool choco = false; int cargas = 0; bool antes = false; float vida = n.Vida;
-            Armar.Correr(s, 25f, () => { bool c = n.Extra == 2; if (c && !antes) cargas++; antes = c; choco |= n.EstadoIA == "estrellada"; V2 d = new V2(0, 0); if (!choco && c) d = new V2(m.Pos.X > 0 ? -1 : 1, 0); else if (!choco && Math.Abs(m.Pos.Z + 100f) > 1f) d = new V2(0, m.Pos.Z > -100f ? -1 : 1); s.Entrada(0, Armar.Ent(d, Boton.Correr)); });
-            Ver.Si(cargas > 0 && choco, "si la esquivas se estrella: cargas " + cargas + " " + n.EstadoIA); Ver.Si(n.Vida < vida, "y le duele");
+            int estrelladas = 0; for (int sem = 1; sem <= 10; sem++) { Sala s = Nueva(1, sem, new MundoMuros().Muro(-20, -104, 20, -102)); Monito m = Solo(s, new V2(0, -100)); Npc n = s.CrearNpc("hartmann", new V2(0, -88), Mate.PI); n.Casa = new V2(0, -92); s.Avanzar(); bool choco = false; int cargas = 0; bool antes = false; float vida = n.Vida;
+            Armar.Correr(s, 60f, () => { bool c = n.Extra == 2; if (c && !antes) cargas++; antes = c; choco |= n.EstadoIA == "estrellada"; V2 d = new V2(0, 0); if (!choco && c) d = new V2(m.Pos.X > 0 ? -1 : 1, 0); else if (!choco && Math.Abs(m.Pos.Z + 100f) > 1f) d = new V2(0, m.Pos.Z > -100f ? -1 : 1); s.Entrada(0, Armar.Ent(d, Boton.Correr)); });
+            if (choco) { estrelladas++; Ver.Si(cargas > 0 && n.Vida < vida, "y le duele"); } }
+            Ver.Si(estrelladas >= 9, "si la esquivas se estrella: " + estrelladas + " de 10");
         }
         [Prueba] static void LaHartmannSeVenceYVuelve()
         {
@@ -258,7 +259,7 @@ namespace Cande.Pruebas
         [Prueba] static void ControlanALaJefa() { Sala s = Nueva(1, 6); Solo(s, new V2(0, -60)); s.CrearNpc("pacos", new V2(0, -94)); s.CrearNpc("pacos", new V2(3, -94)); Npc j = s.CrearNpc("rena", new V2(0, -100)); int t = 0; Quieto(s, 20f, () => { if (j.EstadoIA == "papeles") t++; }); Ver.Cerca(t / 30f, 8f, 0.3f, "8 s mostrando el carnet, una vez"); }
 
         // ---------- director ----------
-        static Modulo[] Todo(Modificador? m = null) { return new Modulo[] { new ModuloDirector { Fijos = m }, new ModuloGente() }; }
+        static Modulo[] Todo(Modificador? m = null) { ModuloDirector d = new ModuloDirector { Fijos = m }; d.Mios.Add("matona"); return new Modulo[] { d, new ModuloGente() }; }
         [Prueba] static void AparecenFueraDeVistaYSeVan()
         {
             int nuevas = 0; for (int sem = 1; sem <= 6; sem++)

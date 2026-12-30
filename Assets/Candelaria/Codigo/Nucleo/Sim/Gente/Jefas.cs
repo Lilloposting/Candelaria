@@ -12,7 +12,8 @@ namespace Cande
         protected override ModoRuta Modo { get { return ModoRuta.Libre; } }
         protected override void Iniciar()
         {
-            int j = Math.Max(1, S.Jugadores); N.VidaMax = N.Vida = N.Ficha.Vida * (0.8f + 0.1f * Math.Min(5, j)); S.Sonido("jefa", N.Pos, 1f, 120f); S.Visual("humo", N.Pos, 3f, N.Id); S.Decir(N, N.Ficha.Frases.Count > 0 ? N.Ficha.Frases[0] : "¿Quién anda ahí?", 80f);
+            N.VidaMax = N.Vida = N.Ficha.Vida * (0.8f + 0.07f * Math.Min(8, S.Run.Total));      // mas gente, mas aguante
+            S.Sonido("jefa", N.Pos, 1f, 120f); S.Visual("humo", N.Pos, 3f, N.Id); S.Decir(N, N.Ficha.Frases.Count > 0 ? N.Ficha.Frases[0] : "¿Quién anda ahí?", 80f);
         }
         /// <summary>Alguien fallo la cerradura: 6 s mas rapida y sabe donde estas.</summary>
         public virtual void Enfurecer(V2 p) { furia = 6f; N.Marcar(Marca.Furiosa, true); S.Visual("enojo", N.Pos, 2f, N.Id); Visto = p; }
@@ -48,7 +49,7 @@ namespace Cande
     public sealed class ConductaHartmann : ConductaJefa
     {
         const string Aparece = "aparece", Estrellada = "estrellada", Cierra = "cierra"; const float VelCarga = 11f, Alcance = 7.5f;
-        float vel = 7.4f, angulo, sentido = 1f, cambia, oido, rapidezAntes, sinNada, abriendo; int recuentos, sumas; V2 carga;
+        float vel = 7.4f, angulo, sentido = 1f, cambia, oido, rapidezAntes, sinNada, abriendo; int sumas; V2 carga, puesto;
         protected override void Iniciar() { base.Iniciar(); vel = Math.Max(6.8f, N.Ficha.Velocidad); N.Radio = 0.5f; angulo = Mate.Rumbo(Yo - N.Casa); Pasar(Aparece); }
         protected override void Retomar() { sinNada = 0f; Pasar(Ia.Patrulla); }
         public override void Enfurecer(V2 p) { base.Enfurecer(p); abriendo = 12f; if (En(Ia.Patrulla) || En(Cierra) || En(Ia.Cansada) && N.TEstado > 1f) { oido = 99f; Pasar(Ia.Sospecha); } }
@@ -64,7 +65,7 @@ namespace Cande
         protected override void AlAturdir() { if (En(Ia.Vencida) || En(Estrellada)) return; S.Danar(N, null, 25f, "aturdida"); if (N.Vida > 0f) Soltar(); }
         void Soltar() { S.Sonido("plata", N.Pos, 0.8f); Pasar(Ia.Cansada); }
         /// <summary>Se sienta a contar las cuarenta llaves: la mejor ventana para entrar.</summary>
-        public override void AlVencer(Entidad quien) { recuentos++; sumas = 0; N.Sacar("aturdido"); N.Objetivo = 0; if (quien is Monito) S.Run.Vaca += 2; S.Toast(-1, "La Hartmann perdió la cuenta de las llaves", 1); S.Visual("estrellas", N.Pos, 2f, N.Id); Pasar(Ia.Vencida); }
+        public override void AlVencer(Entidad quien) { sumas = 0; N.Sacar("aturdido"); N.Objetivo = 0; if (quien is Monito) S.Run.Vaca += 2; S.Toast(-1, "La Hartmann perdió la cuenta de las llaves", 1); S.Visual("estrellas", N.Pos, 2f, N.Id); Pasar(Ia.Vencida); }
 
         protected override void Pensar()
         {
@@ -74,7 +75,7 @@ namespace Cande
                 case Aparece: if (N.TEstado > 1.2f) Pasar(Ia.Patrulla); break;
                 case Ia.Patrulla:
                     cambia -= dt; if (cambia <= 0f) { cambia = S.Azar.Entre(3f, 5f); sentido = -sentido; if (S.Azar.Prob(0.5f)) angulo += S.Azar.Entre(2f, 4f); }      // a veces cruza por la chapa angulo += sentido * dt * 0.3f; LoVeo = false; Charla(8f);
-                    IrA(N.Casa + Mate.Dir(angulo) * 9f, 3.4f, 1f); if (Mirona()) break;
+                    if (cambia > 0f && Toca(10) || puesto.Largo2 < 0.01f) puesto = S.Mundo.Caminable(N.Casa + Mate.Dir(angulo) * 9f); IrA(puesto, 3.4f, 1f); if (Mirona()) break;
                     if (abriendo > 0f && sinNada > 3f) Pasar(Cierra); break;
                 case Ia.Sospecha: Mirar(Visto, 12f); if (N.TEstado > 0.6f) { oido = 0f; Frase(N.Ficha.FrasesAtaque, 3f); Pasar(Ia.Persigue); } break;
                 case Ia.Persigue: Pique(); break;

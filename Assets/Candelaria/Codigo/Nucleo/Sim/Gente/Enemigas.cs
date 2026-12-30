@@ -65,17 +65,17 @@ namespace Cande
 
     /// <summary>
     /// Duerme en su esquina. Caminando no despierta; corriendo, siempre. Prende la luz, sapea y tira chanclas que vuelven solas.
-    /// No sale de su antejardin (14 m). Quedarse tieso 3 s la despista.
+    /// No sale de su antejardin (14 m). Quedarse tieso la despista, y a las seis chanclas se cansa.
     /// </summary>
     public sealed class ConductaVieja : ConductaEnemiga
     {
         const string Duerme = "duerme", Luz = "luz", Sapea = "sapea", Reporta = "reporta", Descalza = "descalza"; const float Patio = 14f;
-        int chanclas = 2, atrapadas, dados; float recarga, sinRuido, viendo, reporte, ventana; V2 punteria;
+        int chanclas = 2, atrapadas, dados, tiros; float recarga, sinRuido, viendo, reporte, ventana; V2 punteria;
         public override float Peso { get { return 1.5f; } }
         protected override string Causa { get { return "un chancletazo de la Vieja en Bata"; } }
-        protected override void Iniciar() { Pasar(Duerme); }
+        protected override void Iniciar() { Pasar(Duerme); N.TEstado = 5f; }
         protected override void Retomar() { Pasar(Sapea); }
-        public override void AlOir(V2 p, float fuerza, Entidad quien) { if (En(Duerme)) { if (V2.Dist(p, N.Casa) < 17f) { Visto = p; Di("¿Quién anda?"); S.Visual("luz", N.Pos, Patio, N.Id); Pasar(Luz); } } else sinRuido = 0f; }
+        public override void AlOir(V2 p, float fuerza, Entidad quien) { if (En(Duerme) && N.TEstado > 3f) { if (V2.Dist(p, N.Casa) < 17f) { Visto = p; Di("¿Quién anda?"); S.Visual("luz", N.Pos, Patio, N.Id); Pasar(Luz); } } else sinRuido = 0f; }
         public override void AlGolpe(Monito m) { base.AlGolpe(m); if (N.Vida > 0f) { sinRuido = 0f; Pasar(Sapea); N.Objetivo = m.Id; } }
         public override void AlVencer(Entidad quien) { N.Vida = N.VidaMax; Di("Me voy a acostar. Pero con un ojo abierto."); if (quien is Monito) S.Run.Vaca += 1; sinRuido = -60f; Pasar(Duerme); }
         public void ConChancla() { chanclas = Math.Min(2, chanclas + 1); }
@@ -93,8 +93,9 @@ namespace Cande
                 case Sapea: Vigilar(); break;
                 case Ia.Avisa:
                     { Cuerpo o = Obj; if (o != null && N.TEstado < 0.4f) { float t = Dist(o) / 14f; punteria = o.Pos.XZ + o.Mov.Vel.XZ * (t * 0.75f); Mirar(punteria, 14f); }
-                        if (N.TEstado >= 0.55f) { Pasar(Ia.Ataca); chanclas--; recarga = 2.2f; G.Lanzar(N, (punteria - Yo).Normal, 14f, 12f, N.Ficha.Dano); } break; }
-                case Ia.Ataca: if (N.TEstado > 0.4f) Pasar(Sapea); break;
+                        if (N.TEstado >= 0.55f) { Pasar(Ia.Ataca); chanclas--; tiros++; recarga = 2.2f; G.Lanzar(N, (punteria - Yo).Normal, 14f, 12f, N.Ficha.Dano); } break; }
+                case Ia.Ataca: if (N.TEstado > 0.4f) { if (tiros < 6) Pasar(Sapea); else { tiros = 0; Di("Me cansé. Mañana hablamos con la directiva."); Pasar(Ia.Cansada); } } break;
+                case Ia.Cansada: if (N.TEstado > 14f) Pasar(Duerme); break;
                 case Reporta: if (N.TEstado > 2f) { reporte = 60f; ConductaSegurito g = G.Primera<ConductaSegurito>(); if (g != null) g.Acudir(Visto); else Di("...la grabadora. ¡La grabadora!"); G.Ruido(Yo, 30f, N); Pasar(Sapea); } break;
                 case Descalza: Dir = Mate.Dir(N.TEstado * 3f); Vel = 1.2f; Charla(5f); if (N.TEstado > 20f) { chanclas = 2; Pasar(Duerme); } break;
                 default: Pasar(Sapea); break;
@@ -119,7 +120,7 @@ namespace Cande
         }
     }
 
-    /// <summary>Ciento veinte anos. Te reta a duelo: tres combos lentisimos y enormes. Pegarle lo mejora. Si los esquivas, se duerme parado y le puedes sacar el carnet.</summary>
+    /// <summary>Ciento veinte anos. Te reta a duelo: tres combos lentisimos y enormes, ni uno mas. Pegarle lo mejora. Si los esquivas, se duerme parado y le puedes sacar el carnet.</summary>
     public sealed class ConductaViejo : ConductaEnemiga
     {
         const string Reta = "reta", Duelo = "duelo", Siesta = "siesta", Contento = "contento"; static readonly float[] Avisos = { 2f, 1.6f, 1.2f };
@@ -129,7 +130,7 @@ namespace Cande
         public override float AlDano(Entidad quien, float dano) { return 0f; }
         protected override void Iniciar()
         {
-            Pasar(Ia.Patrulla);
+            N.Hostil = false; Pasar(Ia.Patrulla);          // solo es enemigo mientras pelea
             Ofrecer("carnet", 1.8f, 1.5f, m => En(Siesta) && carnet ? "Sacarle el carnet número uno" : null, m =>
             { carnet = false; m.Poner("pase", 600f); m.Poner("respeto", 900f); S.Toast(m, "Carnet número uno: los pacos te dicen \"pase, don\"", 1); S.Sonido("magia", N.Pos); });
         }
@@ -147,11 +148,11 @@ namespace Cande
                 case Ia.Patrulla: Pasear(N.Ficha.Velocidad, 10f); Charla(); if (!durmio && Toca(6)) { Cuerpo c = Buscar(N.Ficha.Vision, 1.4f); if (c is Monito) { N.Objetivo = c.Id; Desafiar(); } } break;
                 case Reta:
                     if (o == null || !Blanco(o)) { N.Objetivo = 0; Pasar(Ia.Patrulla); break; } Mirar(o.Pos.XZ, 3f);
-                    if (V2.Dist(o.Pos.XZ, centro) < Circulo) { S.Sonido("silbato", N.Pos, 0.6f); combo = 0; Di("Los guantes. Un segundo."); Pasar(Duelo); break; }
+                    if (V2.Dist(o.Pos.XZ, centro) < Circulo) { S.Sonido("silbato", N.Pos, 0.6f); N.Hostil = true; Di("Los guantes. Un segundo."); Pasar(Duelo); break; }
                     if (Dist(o) > 15f) { sinVerlo += dt; if (sinVerlo > 8f) { if (apariciones < 2) Aparecer(o); else { N.Objetivo = 0; Pasar(Ia.Patrulla); } } } else if (N.TEstado > 20f) { N.Objetivo = 0; Pasar(Ia.Patrulla); }
                     break;
                 case Duelo:
-                    if (o != null) Mirar(o.Pos.XZ, 3f); if (o == null || !Blanco(o) || V2.Dist(o.Pos.XZ, centro) > Circulo + 1f) { if (N.TEstado > 2f) Pasar(Reta); break; }
+                    if (o != null) Mirar(o.Pos.XZ, 3f); if (o == null || !Blanco(o) || V2.Dist(o.Pos.XZ, centro) > Circulo + 1f) { if (N.TEstado > 2f) { N.Hostil = false; Pasar(Reta); } break; }
                     if (N.TEstado > 1.5f) { if (combo >= 3) { Dormir(); break; } aviso = Avisos[combo]; S.DecirUna(N, N.Ficha.FrasesAtaque); Pasar(Ia.Avisa); } break;
                 case Ia.Avisa:
                     if (o != null && N.TEstado < aviso * 0.7f) Mirar(o.Pos.XZ, 2.2f); if (N.TEstado < aviso) break;
@@ -162,7 +163,7 @@ namespace Cande
                 default: Pasar(durmio ? Contento : Ia.Patrulla); break;
             }
         }
-        void Dormir() { durmio = true; N.Objetivo = 0; S.DecirUna(N, N.Ficha.FrasesDerrota); Pasar(Siesta); }
+        void Dormir() { durmio = true; N.Hostil = false; N.Objetivo = 0; S.DecirUna(N, N.Ficha.FrasesDerrota); Pasar(Siesta); }
         /// <summary>¿Donde ibai? Te espera mas adelante.</summary>
         void Aparecer(Monito o)
         { apariciones++; V2 v = o.Mov.Vel.XZ; V2 d = v.Largo2 > 1f ? v.Normal : Mate.Dir(o.Mov.Rumbo); S.Mandar(N, o.Pos.XZ + d * 9f); N.Mov.Rumbo = Mate.Rumbo(d); S.Visual("humo", N.Pos, 1.5f, N.Id); Di("¿Dónde ibai?"); centro = Yo; sinVerlo = 0f; Pasar(Reta); }
