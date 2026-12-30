@@ -4,7 +4,7 @@ namespace Cande
 {
     public sealed partial class ModuloItems
     {
-        /// <summary>Usar el item de la mano. gasta = false cuando no sirvió de nada: nunca se pierde un item por apurado.</summary>
+        /// <summary>Usar el item de la mano. Si no sirve de nada en ese momento avisa y no se gasta: nunca se pierde un item por apurado.</summary>
         public override bool UsarItem(Monito m, string item, ref bool gasta)
         {
             item = CatalogoItems.Normal(item); Monito a; Npc n;
@@ -43,7 +43,7 @@ namespace Cande
                 case "pelota_rugby": gasta = false; Lanzar(m, item, 1f); return true;
 
                 // el item inicial de cada amigo
-                case "aire_comprimido": n = Enfrente(m, 5f); if (n == null) return Nada(m, ref gasta, "No hay a quién echarle aire"); S.Empujar(n, Lejos(m.Pos, n.Pos, n.Ficha.Clase == "jefa" ? 6f : 11f, 2f)); S.Visual("vapor", n.Pos); S.Sonido("golpe", n.Pos, 0.6f); return true;
+                case "aire_comprimido": n = Enfrente(m, 5f) ?? S.NpcCerca(m.Pos, 3.5f, Mala); if (n == null) return Nada(m, ref gasta, "No hay a quién echarle aire"); S.Empujar(n, Lejos(m.Pos, n.Pos, n.Ficha.Clase == "jefa" ? 6f : 11f, 2f)); S.Visual("vapor", n.Pos); S.Sonido("golpe", n.Pos, 0.6f); return true;
                 case "tropical_gin": S.Tomar(m, 10f, item); m.DarPila(40f); return true;
                 case "cabezal_usado": return Nada(m, ref gasta, "Se usa solo, al primer golpe");
                 case "papas_mayo": m.Poner("quieto", 3f); m.Poner("regenera", 3f, 11.7f); S.Sonido("comer", m.Pos, 0.7f, 12f); if (HayObjeto(TipoObjeto.Reposera, m.Pos, 3f) && (a = Amigo(m, 4f)) != null) S.Curar(a, 35f); return true;
@@ -67,8 +67,8 @@ namespace Cande
         }
 
         // ---------- piezas ----------
-        /// <summary>No hizo nada: avisa por qué y no lo gasta.</summary>
-        bool Nada(Monito m, ref bool gasta, string porQue) { gasta = false; S.Toast(m, porQue, 2); return true; }
+        /// <summary>No hizo nada: avisa por qué. Devuelve false, así la sala no lo gasta ni avisa que se usó.</summary>
+        bool Nada(Monito m, ref bool gasta, string porQue) { gasta = false; S.Toast(m, porQue, 2); return false; }
         void Comer(Monito m, float vida, float curadera, float pila) { S.Curar(m, vida); m.Curar(curadera); m.DarPila(pila); S.Sonido("comer", m.Pos, 0.7f, 12f); }
         void Tomar(Monito m, float vida, float curadera, float pila) { S.Curar(m, vida); m.Curar(curadera); m.DarPila(pila); S.Sonido("tomar", m.Pos, 0.7f, 12f); }
         /// <summary>Lo que no cabe queda a sus pies.</summary>

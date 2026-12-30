@@ -58,3 +58,12 @@ Convención de `Extra`: Monito = curadera; Npc = fase visual de su ataque (0 nad
 
 ## Minijuegos de encuentros
 La sala abre uno con el evento `Mini` para un jugador: `Txt = "tipo|título|instrucción|dato extra"`, `A` = id del encuentro, `N` = dificultad 0..1, `B` = semilla. El cliente juega con esa semilla y contesta con el mensaje `mini`: `Txt = tipo`, `A` = puntaje 0..100, `N` = 1 ganó, 0.5 a medias, 0 perdió. La sala valida que haya un minijuego abierto, el tiempo mínimo y máximo, y cierra con `MiniFin`. Mientras tanto `Monito.Mini` = tipo. `reja` es del módulo reja y de la interfaz; todos los demás son de `SistemaMinis`.
+
+## Lugares, items, pestes y Uber (lo que otros pueden usar)
+- **Avisos que escucha**: `invita_noche` (quien = monito que ya aceptó) · `pegar_peste` (txt = ladillas, gonorrea, sifilis o vacío = al azar) · `curar_peste` · `descuento` (la próxima compra, a mitad de precio) · `waja`.
+- **Avisos que manda**: `compro` (txt = item) · `durmio` (txt = banca, skip o noche) · `helado_caido` · `subio_uber` · `bajo_uber` (txt = copec, cerca, choque, otro_barrio, se_paso, o vacío si se bajó antes) · `ruido`.
+- **`Interactuable.Tipo`**: tienda, cajero, pega, reparto, apuesta, cargador, refugio, velaton, banca, recoger, pasar, uber, escondite.
+- **Efectos nuevos**: valiente (−25% de daño), cono (Fuerza = golpes que aguanta), pase (pacos y guardias lo dejan pasar), bailando, reu, no_resbala (nada lo hace patinar), encandilo, mano_firme, ya_se_escondio.
+- **Objetos**: cualquiera de `TipoObjeto.Item` se puede recoger, lo cree quien lo cree. `Item = "lucas"` con `Cantidad` se va solo a la vaca al pasar por encima. En Item y Proyectil, `Extra` = `CatalogoItems.Variante(id)`; `Marca.Brillo` = prendido o sonando. Correr sobre Charco, Vomito o Helado bota a los monitos.
+- **Auto.Extra** = 3: chocado, echando humo.
+- **Tablas para la interfaz**: `CatalogoItems.Todos`, `Buscar`, `Nombre`, `DeVariante`, `Inicial(ficha)` y `Ofertas(lugarId, mundo)` (la lista de precios del evento `Tienda`; `CatalogoItems.Carta` permite enchufar otra). `ModuloUber.Punto` y `ModuloUber.Tarifa` dan destino y precio antes de pedir. Mensaje `uber` con Txt = lugar, apodo de casa, vacío (la casa de esta noche) o `cancelar`.

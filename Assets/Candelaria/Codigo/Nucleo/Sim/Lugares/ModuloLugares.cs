@@ -5,7 +5,7 @@ namespace Cande
 {
     /// <summary>
     /// Lo que se puede hacer en cada lugar: comprar, sacar plata, trabajar un rato, apostar, cargar el celular, prender velas. La gente que vende caminando se atiende sola (módulo gente). Descansar, dormir y cargar amigos están en ModuloLugares.Descanso.cs.
-    /// Interactuable.Tipo: tienda, cajero, pega, reparto, apuesta, cargador, refugio, velaton, banca, despertar.
+    /// Interactuable.Tipo: tienda, cajero, pega, reparto, apuesta, cargador, refugio, velaton, banca.
     /// </summary>
     public sealed partial class ModuloLugares : Modulo
     {
