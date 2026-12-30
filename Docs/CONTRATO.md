@@ -184,6 +184,8 @@ Favores: lo que pide un npc viaja como evento `Efecto` Txt = "antojo:<item>", A 
 Encuentros emite: `encuentro` (txt = id, al partir) · `gano_mini` / `perdio_mini` (txt = tipo) · `skip` (se durmió en la banquita) · `patrulla` (no tenía con qué pagar el parte) · `after_en` (txt = índice de la casa, un solo aviso al partir, quien = null) · `prueba_lista` (txt = 1, 0.5, 0, o vacío si lo interrumpieron). Escucha: `practicar` (txt = tipo, desde el hub), `prueba_paco` (quien = el controlado), `compro`, `waja`, `tomo`.
 Efectos que pone en los monitos: `puesto` (pedido a la IA: quédate a `Fuerza` metros de la entidad `De`), `manos` (lleva algo con las dos manos), `campeon`, `respeto_copec`, `en_after`, `bajon` y `aderezo` (la próxima comida), `aliento`, `funado` y `monje` (los mira la caja), `ram`, `picante`, `mojado`, `perfumado`, `bigotes`, `pose_t`.
 `TipoObjeto.Mesa` (`Extra` = patas que le quedan; 0 = la del after, entera), `Carrito` y `Utileria` (`Extra` = enum `Utileria`). `TipoAuto.Furgon`. Auto del encuentro: `Extra` 1 = esperando, 3 = chocado.
+Favores: lo que pide un npc viaja como evento `Efecto` Txt = "antojo:<item>", A = npc, N = segundos (0 = ya no quiere), B = avance 0..100. Al cumplir: `Efecto` "favor:<npc>|<premios>" y aviso `favor`.
+Las claves nuevas de la ola 2 (efectos, sonidos, puntos y votos) están en `OLA2_MENSAJES.md`.
 Convención de `Extra`: Monito = curadera; Npc = fase visual de su ataque (0 nada, 1 avisa, 2 ataca, 3 cansada); Auto = estado (0 anda, 1 espera, 2 lleno); Objeto = variante.
 
 ## Minijuegos de encuentros

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Corre la vista de la ola 2 (y la interfaz donde se enchufa) contra un Unity de mentira y la saca como HTML para mirarla en Chromium. No va al juego.
+       CANDE_UI = carpeta del proyecto que trae Vista/UI y Herramientas/ui (por defecto, esta misma). CANDE_MAPA = Nucleo/Mapa con MapaPueblo. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><AssemblyName>SimuladorOla2</AssemblyName><RootNamespace>Simulador</RootNamespace><LangVersion>10.0</LangVersion><Nullable>disable</Nullable><ImplicitUsings>disable</ImplicitUsings><EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <Raiz>$(MSBuildThisFileDirectory)../../../</Raiz><Ui Condition="'$(CANDE_UI)' != ''">$(CANDE_UI)/</Ui><Ui Condition="'$(Ui)' == ''">$(Raiz)</Ui><Codigo>$(Raiz)Assets/Candelaria/Codigo/</Codigo><Mapa Condition="'$(CANDE_MAPA)' != ''">$(CANDE_MAPA)/</Mapa><Mapa Condition="'$(Mapa)' == ''">$(Codigo)Nucleo/Mapa/</Mapa>
+    <DefineConstants>$(DefineConstants);CANDE_SIMULADOR</DefineConstants><NoWarn>$(NoWarn);CS0649;CS0067;CS0414;CS0169;CS0108;CS1591;CS0660;CS0661;CS0436</NoWarn><InvariantGlobalization>true</InvariantGlobalization><SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" /><Compile Include="$(Ui)Herramientas/ui/Simulador/Exportador.cs" /><Compile Include="$(Ui)Assets/Candelaria/Codigo/Vista/UI/**/*.cs" /><Compile Include="$(Codigo)Vista/Base/*.cs" /><Compile Include="$(Codigo)Vista/Ola2/**/*.cs" Exclude="$(Codigo)Vista/Ola2/Escena/*.cs" />
+    <Compile Include="$(Codigo)Nucleo/**/*.cs" Exclude="$(Codigo)Nucleo/Mapa/**/*.cs" /><Compile Include="$(Mapa)*.cs" />
+  </ItemGroup>
+</Project>
