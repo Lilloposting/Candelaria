@@ -6,15 +6,15 @@ namespace Cande.Pruebas
     {
         [Prueba] static void Binario()
         {
-            Escritor e = new Escritor(4); e.Pos(new V3(-123.46f, 2.5f, 600f)); e.Angulo16(2.1f); e.Texto("ñandú"); e.F32(3.25f); e.I16(-5); e.SByte(-100);
-            Lector l = new Lector(e.Copia()); V3 p = l.Pos(); Ver.Cerca(p.X, -123.46f, 0.02f, "x"); Ver.Cerca(p.Z, 600f, 0.02f, "z"); Ver.Cerca(l.Angulo16(), 2.1f, 0.001f, "ángulo"); Ver.Si(l.Texto() == "ñandú", "texto"); Ver.Cerca(l.F32(), 3.25f, 0f, "f32"); Ver.Si(l.I16() == -5, "i16"); Ver.Si(l.SByte() == -100, "sbyte"); Ver.Si(!l.Error && l.Quedan == 0, "justo"); l.I32(); Ver.Si(l.Error, "marca error al pasarse");
+            Escritor e = new Escritor(4); e.Pos(new V3(-123.46f, 2.5f, 800f)); e.Angulo16(2.1f); e.Texto("ñandú"); e.F32(3.25f); e.I16(-5); e.SByte(-100);
+            Lector l = new Lector(e.Copia()); V3 p = l.Pos(); Ver.Cerca(p.X, -123.46f, 0.02f, "x"); Ver.Cerca(p.Z, 800f, 0.02f, "z"); Ver.Cerca(l.Angulo16(), 2.1f, 0.001f, "ángulo"); Ver.Si(l.Texto() == "ñandú", "texto"); Ver.Cerca(l.F32(), 3.25f, 0f, "f32"); Ver.Si(l.I16() == -5, "i16"); Ver.Si(l.SByte() == -100, "sbyte"); Ver.Si(!l.Error && l.Quedan == 0, "justo"); l.I32(); Ver.Si(l.Error, "marca error al pasarse");
         }
         [Prueba] static void JsonLee() { Json j = Json.Leer("{\"a\":[1,2.5,-3e1],\"b\":{\"c\":\"h\\u00f1\\n\"},\"d\":true,\"e\":null}"); Ver.Cerca(j["a"][2].F(), -30f, 0f, "num"); Ver.Si(j["b"]["c"].S() == "hñ\n", "cadena"); Ver.Si(j["d"].B() && !j["e"].Existe && j["zz"]["y"].S("no") == "no", "tolerante"); }
         [Prueba] static void AzarParejo() { Azar a = new Azar(3), b = new Azar(3); float s = 0; for (int i = 0; i < 20000; i++) { float x = a.F(); Ver.Si(x == b.F() && x >= 0 && x < 1, "igual y en rango"); s += x; } Ver.Cerca(s / 20000f, 0.5f, 0.02f, "promedio"); }
         [Prueba] static void CaminaCorreYSeCansa()
         {
             Sala s = Armar.Sala(1); Monito m = s.MonitoDe(0); m.Curadera = 0; V3 p = m.Pos;
-            Armar.Correr(s, 2f, () => s.Entrada(0, Armar.Ent(new V2(1, 0)))); float d = m.Pos.X - p.X; Ver.Si(d > 5.5f && d < 7.5f, "camina 2 s ~6.6 m, salió " + d);
+            Armar.Correr(s, 2f, () => s.Entrada(0, Armar.Ent(new V2(1, 0)))); float d = m.Pos.X - p.X; Ver.Si(d > 5f && d < 7f, "camina 2 s ~6.2 m, salió " + d);
             Armar.Correr(s, 12f, () => s.Entrada(0, Armar.Ent(new V2(0, 1), Boton.Correr))); Ver.Si(m.Mov.Pila < 30f, "se cansa: " + m.Mov.Pila); Armar.Correr(s, 8f, () => s.Entrada(0, Armar.Ent(new V2(0, 0)))); Ver.Cerca(m.Mov.Pila, 100f, 1f, "recupera");
         }
         [Prueba] static void Salta()
@@ -69,8 +69,8 @@ namespace Cande.Pruebas
             Sala s = Armar.Sala(2); Monito a = s.MonitoDe(0), b = s.MonitoDe(1); s.Mandar(a, new V2(0, 50)); s.Mandar(b, new V2(0, 51)); a.Sueno = 99.9f; a.Curadera = b.Curadera = 20f; b.Sueno = 0f; Armar.Correr(s, 1f); Ver.Si(a.Mov.Estado == Estado.Durmiendo && !a.Llego, "cabecea");
             Armar.Correr(s, 3f, () => s.Entrada(1, new Entrada { Botones = Boton.Usar })); Ver.Si(a.Mov.Estado == Estado.DePie && a.Sueno < 75f, "el amigo lo despierta: " + a.Mov.Estado);
             s.Entrada(1, new Entrada()); a.Sueno = 99.9f; s.Mandar(b, new V2(60, 0)); Armar.Correr(s, Reglas.TiempoDespertar + 2f, () => s.Entrada(1, new Entrada())); Ver.Si(a.Llego && a.Mov.Estado == Estado.Durmiendo && s.MonitoDe(0).Fantasma, "nadie lo despertó: ahí terminó");
-            Sala t = Armar.Sala(1); Monito m = t.MonitoDe(0); m.Curadera = 20f; m.Sueno = 0f; float seg = 0f; while (m.Mov.Estado != Estado.Durmiendo && seg < 900f) { m.Curadera = 20f; float gira = seg; Armar.Correr(t, 1f, () => t.Entrada(0, Armar.Ent(Mate.Dir(gira)))); seg += 1f; } Ver.Cerca(seg, 540f, 25f, "caminando se duerme cerca de los 9 minutos");
-            Sala q = Armar.Sala(1); Monito n = q.MonitoDe(0); n.Curadera = 20f; n.Sueno = 0f; seg = 0f; while (n.Mov.Estado != Estado.Durmiendo && seg < 900f) { n.Curadera = 20f; Armar.Correr(q, 1f, () => q.Entrada(0, new Entrada())); seg += 1f; } Ver.Si(seg > 45f && seg < 110f, "quieto se duerme mucho antes: " + seg + " s");
+            Sala t = Armar.Sala(1); Monito m = t.MonitoDe(0); m.Curadera = 20f; m.Sueno = 0f; float seg = 0f; while (m.Mov.Estado != Estado.Durmiendo && seg < 900f) { m.Curadera = 20f; float gira = seg; Armar.Correr(t, 1f, () => t.Entrada(0, Armar.Ent(Mate.Dir(gira)))); seg += 1f; } Ver.Cerca(seg, 420f, 25f, "caminando se duerme cerca de los 7 minutos si no para en ninguna parte");
+            Sala q = Armar.Sala(1); Monito n = q.MonitoDe(0); n.Curadera = 20f; n.Sueno = 0f; seg = 0f; while (n.Mov.Estado != Estado.Durmiendo && seg < 900f) { n.Curadera = 20f; Armar.Correr(q, 1f, () => q.Entrada(0, new Entrada())); seg += 1f; } Ver.Si(seg > 38f && seg < 100f, "quieto se duerme mucho antes: " + seg + " s");
         }
         [Prueba] static void UnaChelaLoDespierta()
         {
