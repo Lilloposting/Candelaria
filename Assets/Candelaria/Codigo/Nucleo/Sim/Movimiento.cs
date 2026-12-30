@@ -25,6 +25,14 @@ namespace Cande
 
     public static class Movimiento
     {
+        /// <summary>0..1: cuánto se tambalea con esa curadera. Todos se van un poco de lado siempre; la vista usa lo mismo para inclinar el cuerpo.</summary>
+        public static float Tambaleo(float curadera) { float c = Mate.Uno(curadera / 100f); return c <= 0f ? 0f : 0.2f + 0.8f * c * (float)Math.Sqrt(Math.Sqrt(c)); }
+        /// <summary>Un poco de copete da alas; pasado de copete, estorba.</summary>
+        public static float Animo(float curadera)
+        {
+            if (curadera <= 0f) return 1f; if (curadera <= Reglas.CuraderaRica) return Mate.Mezcla(0.96f, 1.09f, curadera / Reglas.CuraderaRica);
+            return Mate.Mezcla(1.09f, 0.9f, Mate.Uno((curadera - Reglas.CuraderaRica) / (100f - Reglas.CuraderaRica)));
+        }
         /// <summary>Un tick de movimiento. Devuelve la rapidez de impacto si cayó fuerte (0 si no).</summary>
         public static float Paso(ref EstadoMov m, in Entrada e, in ParamMov p, IMundo mundo)
         {
@@ -37,11 +45,11 @@ namespace Cande
             if (p.Quieto || !control && m.Estado != Estado.Caido && m.Estado != Estado.Trepando) quiere = new V2(0, 0);
 
             // la curadera desvía el rumbo deseado: determinista, depende solo del número de entrada
-            if (p.Curadera > Reglas.CuraderaTambalea * 0.5f && quiere.Largo2 > 0.01f)
+            if (p.Curadera > 0f && quiere.Largo2 > 0.01f)
             {
-                float k = Mate.Uno((p.Curadera - Reglas.CuraderaTambalea * 0.5f) / 70f), s = e.Seq * dt;
-                float desvio = (Mate.Sen(s * 1.7f) * 0.55f + Mate.Sen(s * 3.1f + 1.3f) * 0.3f) * k;
-                float r = Mate.Rumbo(quiere) + desvio; quiere = Mate.Dir(r) * quiere.Largo;
+                float k = Tambaleo(p.Curadera), s = e.Seq * dt;
+                float desvio = (Mate.Sen(s * 0.55f + 0.4f) * 0.62f + Mate.Sen(s * 1.7f) * 0.38f + Mate.Sen(s * 3.1f + 1.3f) * 0.18f) * k;       // la onda lenta te va llevando de lado: hay que corregir siempre
+                float r = Mate.Rumbo(quiere) + desvio, traspie = 1f - 0.22f * k * Math.Max(0f, Mate.Sen(s * 2.3f + 0.7f)); quiere = Mate.Dir(r) * (quiere.Largo * traspie);
             }
 
             if (m.Estado == Estado.Trepando) return Trepar(ref m, e, p, mundo);

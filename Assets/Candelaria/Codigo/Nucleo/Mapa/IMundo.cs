@@ -33,6 +33,10 @@ namespace Cande
         public int Indice;
         public string Id = "", Apodo = "", Calle = "", Color = "#e9d8b8";
         public V2 Pos, Tam, Entrada, Reja; public float Rot, Alto = 5f, RumboReja;
+        /// <summary>Queda lejos: la caseta solo deja pasar autos, se llega en Uber.</summary>
+        public bool Lejos;
+        /// <summary>Fuera del mapa (Chicureo, Escuela Militar): el Uber sale por una salida y ahí termina la noche.</summary>
+        public bool Afuera;
     }
 
     public enum ModoRuta : byte { Calle, Libre }
@@ -66,6 +70,8 @@ namespace Cande
         bool RutaAuto(V2 de, V2 a, List<V2> puntos);
         TipoSuelo Tipo(float x, float z);
         bool EnRio(float x, float z);
+        /// <summary>Sector donde a pata no se entra (casas lejos). Mover ya bloquea el borde a los cuerpos; los autos pasan.</summary>
+        bool SoloAuto(float x, float z);
         /// <summary>Rejas de las casas: cerradas chocan, abiertas no.</summary>
         void AbrirReja(int casa, bool abierta);
         bool RejaAbierta(int casa);
@@ -103,6 +109,7 @@ namespace Cande
         public bool RutaAuto(V2 de, V2 a, List<V2> p) { p.Clear(); p.Add(a); return true; }
         public TipoSuelo Tipo(float x, float z) { return TipoSuelo.Asfalto; }
         public bool EnRio(float x, float z) { return false; }
+        public bool SoloAuto(float x, float z) { return false; }
         public void AbrirReja(int c, bool a) { reja = a; }
         public bool RejaAbierta(int c) { return reja; }
         public void CortarPuente(int i, bool c) { }

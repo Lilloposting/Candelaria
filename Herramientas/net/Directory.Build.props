@@ -5,6 +5,8 @@
     <BaseIntermediateOutputPath>$(CandeObj)/$(MSBuildProjectName)/obj/</BaseIntermediateOutputPath>
     <BaseOutputPath>$(CandeObj)/$(MSBuildProjectName)/bin/</BaseOutputPath>
     <LangVersion>9.0</LangVersion>
+    <!-- sin servidor de compilación residente: varios equipos compilan a la vez y la memoria es poca -->
+    <UseSharedCompilation>false</UseSharedCompilation>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>

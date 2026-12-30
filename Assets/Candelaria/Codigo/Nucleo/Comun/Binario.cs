@@ -19,8 +19,8 @@ namespace Cande
         public void I16(int v) { U16((ushort)(short)Mate.Limitar(v, -32768, 32767)); }
         public void I32(int v) { Cabe(4); b[n++] = (byte)v; b[n++] = (byte)(v >> 8); b[n++] = (byte)(v >> 16); b[n++] = (byte)(v >> 24); }
         public void F32(float v) { I32(BitConverter.SingleToInt32Bits(v)); }
-        /// <summary>Metros con 2 cm de precisión, rango +-655.</summary>
-        public void Metro(float v) { I16((int)Math.Round(v * 50f)); }
+        /// <summary>Metros con 2,5 cm de precisión, rango +-819.</summary>
+        public void Metro(float v) { I16((int)Math.Round(v * 40f)); }
         public void Pos(V3 v) { Metro(v.X); Metro(v.Y); Metro(v.Z); }
         /// <summary>Ángulo en radianes en 1 byte.</summary>
         public void Angulo8(float r) { Byte((int)Math.Round((Mate.Angulo(r) + Mate.PI) / Mate.DosPI * 255f) & 255); }
@@ -53,7 +53,7 @@ namespace Cande
         public int I16() { return (short)U16(); }
         public int I32() { if (!Hay(4)) return 0; int v = b[i] | b[i + 1] << 8 | b[i + 2] << 16 | b[i + 3] << 24; i += 4; return v; }
         public float F32() { float f = BitConverter.Int32BitsToSingle(I32()); return float.IsNaN(f) || float.IsInfinity(f) ? 0f : f; }
-        public float Metro() { return I16() / 50f; }
+        public float Metro() { return I16() / 40f; }
         public V3 Pos() { float x = Metro(), y = Metro(), z = Metro(); return new V3(x, y, z); }
         public float Angulo8() { return Byte() / 255f * Mate.DosPI - Mate.PI; }
         public float Angulo16() { return U16() / 65535f * Mate.DosPI - Mate.PI; }
