@@ -28,7 +28,8 @@ namespace Cande
             I("chocolate_dubai", "Chocolate de Dubái (sin buscarlo)", "Nadie sabe qué es, pero todos dicen que sí. Vale por cualquier favor", 4, "caja", "comida", 1, true, false, "vivo,paseo_trapenses,jumbo_portal"),
             I("trombon", "El trombón de Pepo en octavo", "Mantén y suelta a tiempo: despierta a medio barrio", 4, "bocina", "util", 3, false, true, ""),
             I("tubo_carton", "Tubo de cartón fosforescente", "Unlimited power. Por cinco golpes", 1, "linterna", "util", 5, false, false, ""),
-            I("malvavisco", "Malvavisco dorado", "+15 de vida y −8 de curadera", 1, "pan", "comida", 1, true, false, "")
+            I("malvavisco", "Malvavisco dorado", "+15 de vida y −8 de curadera", 1, "pan", "comida", 1, true, false, ""),
+            I("encargo", "Encargo", "No es tuyo. Llévalo antes de que se cansen de esperar", 0, "caja", "util", 1, false, false, "")
         };
         static ItemOla2 I(string id, string nombre, string desc, int precio, string icono, string tipo, int usos, bool chico, bool botado, string donde) { return new ItemOla2 { Id = id, Nombre = nombre, Descripcion = desc, Precio = precio, Icono = icono, Tipo = tipo, Usos = usos, Chico = chico, Botado = botado, Donde = donde }; }
         public static ItemOla2 Buscar(string id) { foreach (ItemOla2 i in Todos) if (i.Id == id) return i; return null; }
