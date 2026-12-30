@@ -1,5 +1,7 @@
 # Contrato técnico
 
+> Si unes o corriges módulos, lee antes `MIGRACION.md`: las reglas del juego cambiaron y la base ya trae lo nuevo.
+
 ## Reglas de oro
 1. **La sala manda.** Toda regla vive en `Codigo/Nucleo` (C# puro, sin Unity) y corre solo en el anfitrión. La vista dibuja lo que ve en `IPartida` y manda `Entrada` y mensajes; nunca decide.
 2. Un **módulo** no llama a otro módulo: se hablan por la `Sala` (eventos, efectos, entidades, `Aviso`).
@@ -21,7 +23,7 @@ CANDE_OBJ=<carpeta propia> dotnet build Vista.csproj -v q -nologo
 Cada módulo trae su archivo `Herramientas/net/Pruebas/Prueba<Modulo>.cs` con métodos `[Prueba]`.
 
 ## Mensajes del cliente (`Sala.Mensaje`)
-elegir(Txt ficha) · listo(A) · empezar(A semilla) · lobby · chat(Txt) · casilla(A) · frase(A índice) · baile(A) · mini(Txt tipo, A rondas ganadas, N 1 ganó / 0 perdió / 0.5 acierto parcial) · tienda(Txt item, A interactuable) · uber(Txt lugar) · telefono(Txt app) · fantasma(Txt accion) · bot(A 1 agrega / 0 saca, Txt ficha opcional; solo el anfitrión, en el lobby)
+elegir(Txt ficha) · listo(A) · empezar(A semilla) · lobby · chat(Txt) · casilla(A) · frase(A índice) · baile(A) · mini(Txt tipo, A rondas ganadas, N 1 ganó / 0 perdió / 0.5 acierto parcial) · tienda(Txt item, A interactuable) · uber(Txt lugar) · telefono(Txt app) · fantasma(Txt accion) · like / swipe(A 1 sí, 0 no) · pasar_plata(A entidad, N lucas) · guardar(A mano) · recuerdo(Txt id) · opcion(Txt clave, N valor) · bot(A 1 agrega / 0 saca, Txt ficha opcional; solo el anfitrión, en el lobby)
 
 Los amigos sin jugador mandan los mismos mensajes con su propio slot: `Sala.SlotDe(m)` (de -1000 para abajo). `S.MonitoDe(slot)` los encuentra igual, así que un módulo no necesita saber si contestó una persona o la IA. Los eventos `Mini` y `Tienda` con `Para = -1` se descartan: eran para uno de ellos, que no tiene pantalla.
 La IA busca los `Interactuable` por `Tipo`: `llaves`, `reja`, `sostener`, `puerta`, `tienda`, `banca`, `uber`, `pasar`, `cajero`, `pega`, `velaton`, `cargador`, y las cosas del suelo por `Sigue`. Para el poder le pregunta al módulo que implemente `IAsesorPoder`.

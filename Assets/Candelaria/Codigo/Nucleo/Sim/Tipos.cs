@@ -56,6 +56,7 @@ namespace Cande
         Premio,         // A = slot, Txt = "título|detalle"
         Baile,          // A, N = cuál
         Jefa,           // A = npc, N = 1 aparece, 0 se va
+        Dormido,        // A, Txt = dónde, N = 1 cabeceó (se le puede despertar), 2 terminó su noche
         Final           // un final conseguido: Txt = "id|título|recuerdo_id|estrellas", Para = slot o -1
     }
 
