@@ -133,7 +133,7 @@ namespace Cande
         protected bool Resuelto; float quedaSuceso; readonly List<string> cola = new List<string>(), vistos = new List<string>(); readonly List<float> cuando = new List<float>();
         void SortearSucesos()
         {
-            Suceso = ""; cola.Clear(); cuando.Clear(); List<string> l = new List<string>(); foreach (string s in Sucesos) if (!vistos.Contains(s)) l.Add(s); if (l.Count < 2) { vistos.Clear(); l.Clear(); l.AddRange(Sucesos); }
+            Tareas.RemoveAll(t => t.I.Borrar); Suceso = ""; cola.Clear(); cuando.Clear(); List<string> l = new List<string>(); foreach (string s in Sucesos) if (!vistos.Contains(s)) l.Add(s); if (l.Count < 2) { vistos.Clear(); l.Clear(); l.AddRange(Sucesos); }
             S.Azar.Barajar(l); cola.AddRange(l); int n = S.Azar.Prob(0.65f) ? 2 : 1; cuando.Add(S.Azar.Entre(5f, 12f)); if (n > 1) cuando.Add(S.Azar.Entre(26f, 38f));
         }
         void Suceder(float dt)
