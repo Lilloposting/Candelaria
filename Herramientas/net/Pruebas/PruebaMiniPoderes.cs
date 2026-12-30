@@ -295,6 +295,7 @@ namespace Cande.Pruebas
         {
             const Boton bola = Boton.Correr | Boton.Agachar; Mesa t = new Mesa("valde", "nadie0"); t.Anda(0, Norte, bola); t.Anda(1, Norte); float min = 99f, z0 = t.A.Pos.Z, z1 = t.B.Pos.Z; int bolas = 0, mal = 0; bool antes = false; t.Correr(1f);
             t.Correr(24f, () => { float v = t.A.Vel.XZ.Largo; min = Math.Min(min, v); bool ve = MiniPoderes.Rodando("valde", t.A.Marcas, t.A.Pose, v), va = Movimiento.Rueda(t.A.Mov, t.A.Ent, t.S.Param(t.A)); if (ve && !va && v < Reglas.Caminar * 1.05f) mal++; if (va && !antes) bolas++; antes = va; });
+            Mesa f = new Mesa("valde", "nadie0"); for (int i = 0; i < 2; i++) { f.Anda(i, Norte, bola); f[i].Poner("sin_frenos", 9f, 1.9f); } f.Correr(3f); Ver.Cerca(f.A.Vel.XZ.Largo, f.B.Vel.XZ.Largo, 0.1f, "con el Speedrun prestado corre como cualquiera"); Ver.Si(f.A.Vel.XZ.Largo > Reglas.Correr * 1.7f, "a fondo: " + f.A.Vel.XZ.Largo);
             Ver.Si(min > Reglas.Caminar * 0.85f, "nunca gatea: " + min); Ver.Si(bolas >= 2, "junta pila y vuelve a rodar: " + bolas); Ver.Si(mal == 0, "caminando no se dibuja bolita"); Ver.Si(t.A.Pos.Z - z0 > (t.B.Pos.Z - z1) * 1.3f, "le gana al que camina: " + (t.A.Pos.Z - z0) + " y " + (t.B.Pos.Z - z1)); Ver.Cerca(MiniPoderes.BolaVisible * 0.55f, 1f, 0.02f, "la bolita se ve igual que uno de pie");
         }
         [Prueba] static void ValdeEnElPuente()
