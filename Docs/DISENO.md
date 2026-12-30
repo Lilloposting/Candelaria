@@ -22,7 +22,8 @@ Lo que tomas en la disco lo llevas puesto al salir. Ayuda y molesta a la vez:
 | 86–100 | Al borde | lo mismo | se llena la waja |
 
 ## Sueño
-Barra 0–100. Sube sola (llena en unos 9 minutos), más rápido sentado, curado o volado. Baja con café, monster, bajón, un cornete, caerse al agua o que te griten. En 100 **te quedas dormido donde estés**, y ese es tu final. Sobre 80 se te cierran los ojos.
+Barra 0–100. Sube sola: **irse directo a la casa no alcanza**, en unos 7 minutos te duermes si no paraste en ninguna parte, más rápido sentado, curado o volado. Baja con café, monster, bajón, un cornete, caerse al agua o que te griten. En 100 **te quedas dormido donde estés**, y ese es tu final. Sobre 80 se te cierran los ojos.
+**Quedarse quieto da sueño**: a los 12 s sin moverte (sentado, parado o en un auto) sube cuatro veces más rápido y a los 25 s, diez. Al que se quedó pegado lo tiene que despertar un amigo.
 Para dormir a propósito hay que tener sueño sobre 35 o haber hecho 2 paradas; si no, "todavía no tienes sueño".
 
 ## Bolsillos y manos
@@ -41,15 +42,28 @@ Todos salen de la disco con **celular, billetera y las llaves de su casa**. Hay 
 Cada uno guarda la suya en su billetera; se le puede pasar plata a un amigo o pagar por él.
 **Robar**: en cualquier tienda se puede echar algo a la mano sin pagar. Si te pillan, **te llevan preso al tiro** y ahí terminó tu noche. Riesgo base 35%: baja si un amigo distrae al de la caja o si nadie mira; sube si ya robaste ahí, si estás muy curado o si hay pacos cerca.
 
+## Paradas grandes
+Las casas quedan lejos (400 a 1.250 m) y el sueño no espera, así que hay que elegir dónde parar. Cada parada grande es una misión corta con cosas que pasan adentro y un premio que sirve para seguir. Todo en `PARADAS.md`.
+
 ## Celular
-Gasta batería. Apps: **Uber**, **mapa**, **WhatsApp**, **linterna**, **Instagram** (dar likes) y **Tinder** (pasar para el lado). Con likes y matches, de vez en cuando una mina (ficticia) te contesta; según tu labia, tu batería y si le respondes bien, puede que te **invite a su casa**: aparece marcada en el mapa y dormir ahí es un final bueno.
+Gasta batería. Apps: **Uber**, **mapa** (marcar puntos, ver y cambiar el plan), **WhatsApp**, **linterna**, **llamar** (despierta a un amigo dormido), **Instagram** (dar likes), **Tinder** (pasar para el lado) y **Casino**.
+Con likes y matches, de vez en cuando una mina (ficticia) te contesta; según tu labia, tu batería, si te dio su Instagram en la disco y si le respondes bien, puede que te **invite a su casa**: aparece marcada en el mapa y dormir ahí es un final bueno.
+**Casino**: solo recibe dólares, y el único que tiene es **Pablo**: parte con US$ 5.000. Avioncito, ruleta y tragamonedas. Puede ganar una fortuna, prestarle dólares a los demás para que apuesten, y nada de eso sirve: retiro mínimo de un millón, el Uber no recibe dólares, el McDo tampoco. Es plata inútil nomás. Apostar quita un poco de sueño, y si llega al millón hay un easter egg.
 
 ## Noqueado y fantasma
 En cero de vida quedas *caído* 35 s y un amigo te puede parar. Si nadie llega, te dormiste ahí mismo: noqueado, final malo. Los demás siguen e intentan llegar.
+**Maneras de despertar a alguien.** Mientras cabecea (14 s): moverlo con E, cornete, grito, bocina, agua, café, petardo, o **llamarlo por celular** si lo lleva encima. Cuando ya se durmió del todo o lo noquearon, solo sirve algo más fuerte:
+- **una chela**: se la dan en la boca, despierta con 40 de vida y más curado;
+- **un beso de la vieja en bata**: si lo llevan a caballito a su esquina, ella lo despierta de un beso. Despierta con vida llena y con *sífilis*;
+- piscola con hielo en la nuca, un completo bajo la nariz (50%), tirarlo al canal, el grito de Oriol, la risa de Palacios, el ánimo de Tuto, la sirena de los pacos, o ¡Falta 1! de Lillo;
+- un quiltro que lo lame (al azar).
+Cada uno puede ser despertado así dos veces por noche; a la tercera, no hay caso.
+
 Quien ya terminó su noche (dormido, noqueado, preso o en su casa) queda de **fantasma dando vueltas por el mapa**: vuela donde quiera, conversa, asusta a la gente y molesta a sus amigos. No vuelve a jugar esa noche, salvo que Lillo grite ¡Falta 1!
 
 ## Reglas
 - **Vida** 100. **Pila** para correr, saltar, trepar y empujar. **Batería** del celular.
+- **Caminar derecho cuesta.** El copete te va llevando de lado y hay que ir corrigiendo todo el rato. Esquivar un poste ya es un logro.
 - **Curadera** 0–100. Todos se tambalean siempre, más mientras más copeteados. Baja sola (nunca de 14) y con comida o agua; sube con chela y piscola, que además dan un empujón de velocidad. Sobre 86 **te vas de waja**: vomitas, te caes y queda el charco.
 - **Empujón** (clic). A una enemiga la frena; a un amigo lo bota al suelo. Sirve para salvar y para webear.
 - **A caballito.** A un amigo dormido o noqueado lo pueden llevar **entre dos** hasta una casa y salvarle la noche: amanece donde lo dejen. Cada uno usa **las dos manos**, así que lo que llevaba en ellas va al bolsillo si cabe y si no queda en el suelo (el celular, la billetera, las llaves o el completo). Mientras cargan no pueden pelear ni usar nada, van a 80% de velocidad y no se pueden separar más de 2,6 m. Uno solo apenas lo arrastra (38%). E un segundo para tomarlo, G para soltarlo. Esos son los tradeoffs.

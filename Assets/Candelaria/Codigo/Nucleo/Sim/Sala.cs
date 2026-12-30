@@ -372,6 +372,13 @@ namespace Cande
             if (m.Mov.Estado != Estado.Durmiendo) return; m.Mov.Estado = Estado.DePie; m.Mov.T = 0f; m.Sueno = Math.Min(m.Sueno, Reglas.SuenoAlDespertar); m.Reviviendo = 0f; if (m.Llego) { m.Llego = false; m.Donde = ""; VolverAlCuerpo(m); }
             if (quien != null) { quien.Rescates++; DecirUna(quien, quien.Ficha.FrasesRescate); } Emitir(new Evento { Tipo = TipoEvento.Revivido, A = m.Id, B = quien != null ? quien.Id : 0, Pos = m.Pos, Para = -1 });
         }
+        /// <summary>Lo despierta algo fuerte (chela, beso, grito…) aunque ya se haya dormido del todo o esté noqueado. False si ya no hay caso.</summary>
+        public bool Espabilar(Monito m, Monito quien, string como, float vida)
+        {
+            if (m.Fantasma || m.Mov.Estado == Estado.Adentro || m.EnPie) return false;
+            if (m.Llego) { if (m.Despertadas >= Reglas.DespertadasMax) { if (quien != null) Toast(quien, "A " + m.Ficha.Nombre + " ya no lo despierta nada", 2); return false; } m.Despertadas++; }
+            Soltar(m); if (m.Mov.Estado == Estado.Durmiendo) { Despertar(m, quien); m.Vida = Math.Max(m.Vida, Math.Min(m.VidaMax, vida)); } else Revivir(m, quien, vida); m.Quieto = 0f; Aviso("espabilo", m, como); return true;
+        }
         /// <summary>Terminó la noche de este monito. donde: ver Llegar; en la calle lo resuelve el módulo de finales con la posición.</summary>
         public void Terminar(Monito m, string donde)
         {
@@ -453,7 +460,8 @@ namespace Cande
         {
             TickEfectos(m, dt); if (m.CargadoPor != 0 && m.Mov.Estado != Estado.Cargado) LlevarA(m); if (m.Llego || !m.Vivo) return;
             if (m.Mov.Estado == Estado.Durmiendo) { m.TCaido -= dt; if (m.Reviviendo > 0f) m.Reviviendo = Math.Max(0f, m.Reviviendo - dt * 0.5f); if (m.TCaido <= 0f) Terminar(m, ""); return; }
-            m.Sueno = Math.Min(100f, m.Sueno + Reglas.SuenoPorSeg * dt * Copete.Sueno(m.Curadera) * (m.Mov.Estado == Estado.Sentado ? 3f : 1f) * (m.Tiene("volado") ? 1.3f : 1f) * (Run.Hora >= Reglas.HoraSol ? 4f : 1f));
+            m.Quieto = m.Vel.XZ.Largo > 0.4f && m.Mov.Estado != Estado.EnAuto || m.Mini != "" || m.Usando != 0 ? 0f : m.Quieto + dt;
+            m.Sueno = Math.Min(100f, m.Sueno + Reglas.SuenoPorSeg * dt * Copete.Sueno(m.Curadera) * (m.Mov.Estado == Estado.Sentado ? 1.5f : 1f) * (m.Quieto > Reglas.QuietoDos ? 10f : m.Quieto > Reglas.QuietoUno ? 4f : 1f) * (m.Tiene("volado") ? 1.3f : 1f) * (Run.Hora >= Reglas.HoraSol ? 4f : 1f));
             if (m.Sueno >= 100f && (m.Mov.EnSuelo || m.Mov.Estado == Estado.Sentado) && m.EnPie) { Cabecear(m); return; }
             if (m.Recarga > 0f) m.Recarga = Math.Max(0f, m.Recarga - dt * Copete.Recarga(m.Curadera)); if (m.EsperaGolpe > 0f) m.EsperaGolpe -= dt; if (m.SinDano > 0f) m.SinDano -= dt;
             if (m.Curadera > Reglas.CuraderaPiso) m.Curadera = Math.Max(Reglas.CuraderaPiso, m.Curadera - Reglas.CuraderaBajaPorMin / 60f * dt); m.Waja = m.Curadera > Reglas.CuraderaWaja ? m.Waja + dt / Reglas.WajaAguante * (1f + (m.Curadera - Reglas.CuraderaWaja) / 7f) : Math.Max(0f, m.Waja - dt * 0.2f); if (m.Waja >= 1f && m.EnPie && m.Mov.EnSuelo) IrseDeWaja(m); if (m.Curadera > Reglas.CuraderaTambalea) m.TiempoCurado += dt;

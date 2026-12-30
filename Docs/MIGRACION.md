@@ -20,3 +20,5 @@ El dueño cambió el corazón del juego cuando los módulos ya estaban en camino
 16. **IA de los amigos**: siguen al grupo; si van solos, hacen 2 o 3 paradas, juntan lucas y se van a su casa (o donde el amigo más cercano si la suya queda lejos y no hay Uber). Despiertan y cargan a otros.
 17. **Metas de la simulación** (solo máquina): mediana 8 a 12 min; finales buenos 45% a 65%, regulares 5% a 15%, malos el resto; cada tipo de final aparece; casas lejos por Uber entre 5% y 15%.
 18. Encuentros, mini poderes y hub se unen después; dejar los ganchos (`AlAviso`, `Parada`) funcionando.
+19. **Quieto da sueño** y **despertar**: ya están en la base (`Monito.Quieto`, `S.Espabilar(m, quien, como, vida)`, dos por noche). Los módulos que despiertan (chela, beso de la vieja en bata, piscola con hielo, completo, gritos, sirena, quiltro, canal) llaman a `S.Espabilar`.
+20. **Plan, votos, puntos en el mapa, casino, llamar por celular y más eventos**: los hace el módulo `Ola2` (rama `mod/ola2`); se une después.
