@@ -98,7 +98,7 @@ namespace Cande.Vista
         void Votos(in Evento e)
         {
             if (capa == null) Armar(); bool estaba = abierta; votos.Clear(); if (!string.IsNullOrEmpty(e.Txt)) foreach (string s in e.Txt.Split(';')) { int k = s.IndexOf('='), q; if (k > 0 && int.TryParse(s.Substring(0, k), out q)) votos[q] = s.Substring(k + 1); }
-            quedaVoto = e.N; abierta = e.N > 0f; if (abierta) { if (!estaba) { miVoto = null; tVoto = 0f; totalVoto = Mathf.Max(e.N, 3f); propia = false; if (primera && J.Partida.Run != null && J.Partida.Run.TFase < 6f) AbrirGrande(); else if (!grande) Kit.Suena("abrir"); primera = false; } string v; if (votos.TryGetValue(MiClave, out v)) miVoto = v; tFin = 0f; }
+            quedaVoto = e.N; abierta = e.N > 0f; if (abierta) { if (!estaba) { miVoto = null; tVoto = 0f; totalVoto = Mathf.Max(e.N, 3f); propia = false; if (primera && J.Partida.Run != null && (J.Partida.Run.Fase != Fase.Run || J.Partida.Run.TFase < 6f)) AbrirGrande(); else if (!grande) Kit.Suena("abrir"); primera = false; } string v; if (votos.TryGetValue(MiClave, out v)) miVoto = v; tFin = 0f; }
             else if (estaba) { gano = Destino.De(Ganando(), J.Partida.Mundo, J.Partida.Fichas); tFin = 2.6f; grande = false; } LlenarVotos(); Cambio();
         }
         string Ganando() { string r = ""; int m = 0; foreach (KeyValuePair<int, string> v in votos) { int n = 0; foreach (KeyValuePair<int, string> o in votos) if (o.Value == v.Value) n += o.Key < 100 ? 2 : 1; if (n > m) { m = n; r = v.Value; } } return r; }

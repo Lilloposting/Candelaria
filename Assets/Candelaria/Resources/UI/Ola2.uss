@@ -17,12 +17,12 @@
 .o2-sa-h { font-size: 58px; color: #ffe9b8; text-shadow: 0 4px 0 #7a2c4a; white-space: nowrap; }
 .o2-sa-l { font-size: 23px; color: #ffd0e4; text-shadow: 0 2px 3px rgba(0, 0, 0, 0.971); margin-top: -4px; }
 .o2-sa-c { position: absolute; right: 44px; top: 112px; width: 372px; }
-.o2-sa-ct { font-size: 25px; color: #ffe9b8; margin-bottom: 9px; text-shadow: 0 2px 3px rgba(0, 0, 0, 0.994); }
+.o2-sa-ct { font-size: 24px; color: #ffe9b8; margin-bottom: 8px; background-color: rgba(20, 17, 26, 0.949); border-radius: 12px; padding: 3px 14px 5px 14px; align-self: flex-start; }
 .o2-sa-cc { flex-direction: row; align-items: center; background-color: rgba(20, 17, 26, 0.949); border-radius: 14px; padding: 5px 14px 6px 8px; margin-bottom: 7px; border-left-width: 5px; border-left-color: #f2614c; }
 .o2-sa-cf { margin-right: 11px; opacity: 0.75; }
 .o2-sa-cn { font-size: 19px; }
 .o2-sa-cx { font-size: 15px; color: #cfc4ac; margin-top: -2px; }
-.o2-sa-o { position: absolute; left: 0; right: 0; bottom: 118px; height: 290px; align-items: center; justify-content: flex-end; }
+.o2-sa-o { position: absolute; left: 0; right: 0; bottom: 108px; height: 270px; align-items: center; justify-content: flex-end; }
 .o2-sa-t { font-size: 122px; color: #fff1c4; white-space: nowrap; text-shadow: 0 9px 0 #a32c60; -unity-text-align: middle-center; }
 .o2-sa-ca { font-size: 33px; color: #fdb43a; text-shadow: 0 3px 3px rgba(0, 0, 0, 0.994); margin-top: 2px; white-space: nowrap; }
 .o2-sa-co { font-size: 20px; color: #f3e6c6; text-shadow: 0 2px 3px rgba(0, 0, 0, 0.999); margin-top: 6px; }

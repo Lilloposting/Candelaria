@@ -18,7 +18,7 @@ namespace Cande.Vista
                 Kit.CapaDe = () => SistemaUI.Yo != null ? SistemaUI.Yo.CapaAjena : null; Kit.Sonar = Ui.Sonar; ui.IntroAjena = SistemaSalida.Yo != null;
                 Kit.CaraDe = (id, tam) => { FichaJugable f = J.Fichas.Jugable(id); if (f == null) f = ui.CaraNpc(J.Fichas.Npc(id)); return f == null ? null : Ui.Cara(() => f, tam, null, null, "", false); };
                 System.Func<bool> antes = ui.OtroOcupa; ui.OtroOcupa = () => antes != null && antes() || SistemaPlan.Yo != null && SistemaPlan.Yo.Ocupa;
-                if (SistemaPlan.Yo != null) SistemaPlan.Yo.Callado = () => J.Ocupado && !SistemaPlan.Yo.Ocupa;
+                if (SistemaPlan.Yo != null) SistemaPlan.Yo.Callado = () => Campo.Escribiendo || J.Ocupado && !SistemaPlan.Yo.Ocupa;
                 if (SistemaCelularExtra.Yo != null) { foreach (AppExtra a in SistemaCelularExtra.Yo.Apps) ui.Celular.AgregarApp(a.Id, a.Nombre, a.Icono, a.Vista, a.AlAbrir, a.Cuadro); SistemaCelularExtra.Yo.Avisos = ui.Celular.Avisos; SistemaCelularExtra.Yo.CerrarCelular = ui.Celular.Cerrar; }
             }
 #if !CANDE_SIMULADOR

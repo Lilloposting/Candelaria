@@ -23,7 +23,7 @@ namespace Cande.Vista.Ola2
         public readonly List<QuienSale> Gente; public readonly List<Momento> Momentos = new List<Momento>(); public readonly QuienSale Cae, Ayuda;
         public readonly V3 PosGuardia, PosWajeado, PosCaida; public readonly float RumboGuardia, RumboWajeado, Rumbo; readonly V2 puerta, fuera, lado; readonly Func<float, float, float> suelo; V2 caida, alLado;
         // por dónde se pierde cada uno antes de volver con el grupo: lado, afuera
-        static readonly float[] Vueltas = { -2.3f, 5.1f, 2.0f, 6.0f, -0.7f, 6.3f, 2.7f, 4.6f, -3.1f, 6.2f, 0.4f, 5.6f, -1.6f, 4.4f, 1.3f, 6.6f };
+        static readonly float[] Vueltas = { -2.6f, 4.6f, 2.5f, 5.2f, -0.9f, 3.7f, 3.3f, 5.0f, -3.3f, 5.0f, 1.9f, 5.7f, -1.9f, 3.9f, 2.9f, 5.9f };
 
         public Coreografia(List<QuienSale> gente, V2 puerta, float rumbo, int semilla, Func<float, float, float> suelo)
         {
@@ -32,17 +32,18 @@ namespace Cande.Vista.Ola2
             // se cae el más curado y lo para el menos curado que venga con él
             QuienSale peor = null, mejor = null; foreach (QuienSale q in gente) if (peor == null || q.Curadera > peor.Curadera) peor = q; foreach (QuienSale q in gente) if (q != peor && (mejor == null || q.Curadera < mejor.Curadera)) mejor = q; Cae = peor; Ayuda = mejor;
             List<QuienSale> orden = new List<QuienSale>(gente); az.Barajar(orden); if (peor != null) { orden.Remove(peor); orden.Insert(Math.Min(1, orden.Count), peor); } if (mejor != null) { orden.Remove(mejor); orden.Insert(Math.Min(2, orden.Count), mejor); }
-            float cada = n > 1 ? Math.Min(0.55f, 2.9f / (n - 1)) : 0f;
+            float cada = n > 1 ? Math.Min(0.5f, 2.5f / (n - 1)) : 0f;
             for (int i = 0; i < orden.Count; i++)
             {
-                QuienSale q = orden[i]; q.Sale = 0.5f + i * cada; q.Fase = az.Entre(0f, 6.28f); float l0 = i % 2 == 0 ? -0.45f : 0.45f; int v = (i % 8) * 2;
-                V2 p0 = Plano(l0, -1.1f), p1 = Plano(l0 * 1.2f, 0.7f), p2 = q == Cae ? caida : q == Ayuda ? alLado : Plano(Vueltas[v] + az.Entre(-0.25f, 0.25f), Vueltas[v + 1]), p3 = q.Meta.XZ; Trazar(q, p0, p1, p2, p3); q.Llega = Math.Min(7.7f, q.Sale + q.Largo / az.Entre(1.55f, 1.95f));
+                QuienSale q = orden[i]; q.Sale = 0.5f + i * cada; q.Fase = az.Entre(0f, 6.28f); float l0 = i % 2 == 0 ? -0.62f : 0.62f; int v = (i % 8) * 2;
+                V2 p0 = Plano(l0, -1.1f), p1 = Plano(l0 * 1.2f, 0.7f), p2 = q == Cae ? caida : q == Ayuda ? alLado : Plano(Vueltas[v] + az.Entre(-0.25f, 0.25f), Vueltas[v + 1]), p3 = q.Meta.XZ; Trazar(q, p0, p1, p2, p3); q.Llega = Math.Min(6.75f, q.Sale + q.Largo / az.Entre(1.55f, 1.95f));
             }
             Libreto(az, orden);
         }
         V2 Plano(float l, float f) { return puerta + lado * l + fuera * f; }
         V3 En(float l, float f) { return En(Plano(l, f)); }
-        V3 En(V2 p) { return p.Con(suelo != null ? suelo(p.X, p.Z) : 0f); }
+        // la altura se promedia alrededor: bajar la cuneta no da un salto
+        V3 En(V2 p) { if (suelo == null) return p.Con(0f); const float d = 0.22f; return p.Con((suelo(p.X, p.Z) * 2f + suelo(p.X + d, p.Z) + suelo(p.X - d, p.Z) + suelo(p.X, p.Z + d) + suelo(p.X, p.Z - d)) / 6f); }
         /// <summary>Punto del mundo desde los ejes de la puerta.</summary>
         public V3 Local(float l, float alto, float f) { V3 p = En(l, 1f); V2 q = Plano(l, f); return new V3(q.X, p.Y + alto, q.Z); }
 
@@ -62,28 +63,35 @@ namespace Cande.Vista.Ola2
         {
             if (t <= q.Sale) return 0f; if (q == Cae || q == Ayuda && Cae != null)
             {
-                float medio = MetrosEn(q, q == Cae ? caida : alLado), hasta = q == Cae ? TCaida : TAyuda - 0.15f, sigue = q == Cae ? TParada + 0.45f : TParada + 0.25f; if (t < hasta) return medio * Mate.Uno((t - q.Sale) / Math.Max(0.4f, hasta - q.Sale)); if (t < sigue) return medio; return medio + (q.Largo - medio) * Mate.Suave((t - sigue) / 1.9f);
+                float medio = MetrosEn(q, q == Cae ? caida : alLado), hasta = q == Cae ? TCaida : TAyuda - 0.15f, sigue = q == Cae ? TParada + 0.35f : TParada + 0.15f; if (t < hasta) return medio * Mate.Uno((t - q.Sale) / Math.Max(0.4f, hasta - q.Sale)); if (t < sigue) return medio; return medio + (q.Largo - medio) * Mate.Suave((t - sigue) / 1.4f);
             }
             float k = Mate.Uno((t - q.Sale) / Math.Max(0.5f, q.Llega - q.Sale)); return q.Largo * (k < 0.8f ? k * 1.09f : 1f - (1f - k) * (1f - k) * 3.2f);
         }
-        float Fin(QuienSale q) { return q == Cae ? TParada + 2.35f : q == Ayuda ? TParada + 2.15f : q.Llega; }
+        float Fin(QuienSale q) { return q == Cae ? TParada + 1.75f : q == Ayuda ? TParada + 1.55f : q.Llega; }
         V2 Donde(QuienSale q, float t)
         {
-            float m = Avance(q, t), k = Movimiento.Tambaleo(q.Curadera); V2 p = Punto(q, m), a = Punto(q, m + 0.25f) - Punto(q, m - 0.25f); a = a.Largo2 > 1e-6f ? a.Normal : fuera; float s = t + q.Fase;
+            float m = Avance(q, t), k = Movimiento.Tambaleo(q.Curadera); V2 p = Punto(q, m); float s = t + q.Fase;
             // se va de lado: la misma mezcla de ondas del movimiento de verdad; empieza al pasar la puerta y se apaga al llegar
             float ola = Mate.Sen(s * 1.5f) * 0.62f + Mate.Sen(s * 3.4f + 1f) * 0.3f, abre = Mate.Uno((m - 1.6f) / 1.5f), cierra = Mate.Uno((q.Largo - m) / 1.6f), centro = q == Cae || q == Ayuda ? Mate.Uno(Math.Abs(m - MetrosEn(q, q == Cae ? caida : alLado)) / 1.2f) : 1f;
-            p = p + a.Derecha * (ola * k * 0.75f * abre * cierra * centro) + a * (Mate.Sen(s * 2.7f) * k * 0.22f * abre * cierra * centro);
+            p = p + lado * (ola * k * 0.75f * abre * cierra * centro) + fuera * (Mate.Sen(s * 2.7f) * k * 0.2f * abre * cierra * centro);
             float quieto = Mate.Uno((t - Fin(q)) / 0.6f) * Mate.Uno((Dura - 0.3f - t) / 1.2f); if (quieto > 0f) p = p + lado * (Mate.Sen(s * 1.25f) * 0.13f * k * quieto) + fuera * (Mate.Sen(s * 0.95f + 1f) * 0.1f * k * quieto); return p;
+        }
+        /// <summary>Donde, pero sin pasar por encima de los demás: a menos de 85 cm se empujan.</summary>
+        V2 Libre(QuienSale q, float t)
+        {
+            V2 p = Donde(q, t), e = new V2(0, 0); if (t <= q.Sale) return p; for (int i = 0; i < Gente.Count; i++) { QuienSale o = Gente[i]; if (o == q || t <= o.Sale) continue; V2 v = p - Donde(o, t); float l = v.Largo; if (l < 0.85f) e = e + v * (1f / Math.Max(0.6f, l) * (0.85f - l) * 0.34f * Mate.Uno((t - Math.Max(q.Sale, o.Sale)) * 2f)); }
+            if (q == Cae || q == Ayuda) e = e * (1f - Mate.Suave((t - TCaida + 0.7f) / 0.6f) * (1f - Mate.Suave((t - TParada - 0.4f) / 0.8f)));
+            return p + e;
         }
         public PasoSalida Paso(QuienSale q, float t)
         {
-            PasoSalida r = new PasoSalida { Pose = Estado.DePie, TPose = t, Afuera = t > q.Sale - 0.05f }; const float d = 0.05f; V2 a = Donde(q, t - d), b = Donde(q, t + d), p = Donde(q, t), v = (b - a) * (0.5f / d);
+            PasoSalida r = new PasoSalida { Pose = Estado.DePie, TPose = t, Afuera = t > q.Sale - 0.05f }; const float d = 0.05f; V2 a = Libre(q, t - d), b = Libre(q, t + d), p = Libre(q, t), v = (b - a) * (0.5f / d);
             r.Pos = En(p); r.Vel = v.Con(0f); V2 ancho = Donde(q, t + 0.22f) - Donde(q, t - 0.22f); float r0 = ancho.Largo > 0.12f ? Mate.Rumbo(ancho) : Rumbo;
-            if (q == Ayuda && Cae != null && t > TAyuda - 0.5f && t < TParada + 0.35f) r0 = Mate.MezclaAngulo(r0, Mate.Rumbo(caida - alLado), Mate.Uno((t - TAyuda + 0.5f) * 3f)); r.Rumbo = Mate.MezclaAngulo(r0, Rumbo, Mate.Suave((t - Fin(q) + 0.35f) / 0.7f));
+            if (q == Ayuda && Cae != null && t > TAyuda - 0.5f && t < TParada + 0.35f) r0 = Mate.MezclaAngulo(r0, Mate.Rumbo(caida - alLado), Mate.Uno((t - TAyuda + 0.5f) * 3f)); r.Rumbo = Mate.MezclaAngulo(r0, Rumbo, Mate.Suave((t - Fin(q) + 0.55f) / 0.6f));
             if (q == Cae)
             {
                 float c = t - TCaida; if (c >= 0f && t < TParada) { V2 al = fuera * 0.75f + lado * 0.2f; r.Pose = Estado.Flop; r.TPose = c; r.Pos = En(caida + al * (1f - (float)Math.Exp(-c * 4f))); r.Vel = (al * (4f * (float)Math.Exp(-c * 4f))).Con(0f); r.Rumbo = Rumbo; }
-                else if (t >= TParada) { V2 al = fuera * 0.75f + lado * 0.2f; r.Pos = En(p + al * (1f - Mate.Suave((t - TParada) / 1.6f))); r.TPose = t - TParada; if (t < TParada + 0.45f) { r.Vel = new V3(0, 0, 0); r.Rumbo = Rumbo; } }
+                else if (t >= TParada) { V2 al = fuera * 0.75f + lado * 0.2f; r.Pos = En(p + al * (1f - Mate.Suave((t - TParada) / 1.6f))); r.TPose = t - TParada; if (t < TParada + 0.35f) { r.Vel = new V3(0, 0, 0); r.Rumbo = Rumbo; } }
             }
             return r;
         }
@@ -103,7 +111,7 @@ namespace Cande.Vista.Ola2
         }
 
         // ---------- cámara: tres tomas ----------
-        /// <summary>0: la puerta y el letrero. 1: de cerca, el que se cae. 2: la foto del grupo con el objetivo encima.</summary>
+        /// <summary>0: la puerta y el letrero. 1: de cerca, el que se cae. 2: la foto del grupo; la vereda queda abajo para el objetivo.</summary>
         public static int Toma(float t) { return t < 2.75f ? 0 : t < 5.95f ? 1 : 2; }
         public void Camara(float t, out V3 pos, out V3 mira, out float fov)
         {
@@ -111,7 +119,7 @@ namespace Cande.Vista.Ola2
             {
                 case 0: { float k = Mate.Suave(t / 1.5f), l = Mate.Suave(t / 2.9f); pos = Local(Mate.Mezcla(-3.4f, -2.5f, l) + x, Mate.Mezcla(1.0f, 1.35f, l) + y, Mate.Mezcla(11.6f, 9.6f, l)); mira = Local(0.1f, Mate.Mezcla(5.6f, 1.55f, k), 0.8f); fov = Mate.Mezcla(58f, 46f, k); break; }
                 case 1: { float k = Mate.Uno((t - 2.75f) / 3.2f), golpe = t > TCaida + 0.1f ? (float)Math.Exp(-(t - TCaida - 0.1f) * 6f) * Mate.Sen((t - TCaida) * 55f) * 0.05f : 0f; pos = Local(-1.9f + k * 0.5f + x, 0.8f + y + golpe, 8.2f - k * 0.5f); mira = Local(1.35f, 0.92f + golpe, 3.9f); fov = Mate.Mezcla(43f, 37f, Mate.Suave(k)); break; }
-                default: { float k = Mate.Suave((t - 5.95f) / 3.4f); pos = Local(Mate.Mezcla(1.1f, 0.2f, k) + x, Mate.Mezcla(0.75f, 1.05f, k) + y, Mate.Mezcla(9.6f, 10.8f, k)); mira = Local(0f, Mate.Mezcla(1.9f, 2.75f, k), 1.5f); fov = Mate.Mezcla(48f, 52f, k); break; }
+                default: { float k = Mate.Suave((t - 5.95f) / 3.4f); pos = Local(Mate.Mezcla(1.3f, 0.25f, k) + x, Mate.Mezcla(1.5f, 2.3f, k) + y, Mate.Mezcla(8.6f, 9.9f, k)); mira = Local(0f, Mate.Mezcla(0.95f, 0.62f, k), 2.6f); fov = Mate.Mezcla(43f, 46f, k); break; }
             }
         }
     }

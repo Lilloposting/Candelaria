@@ -80,7 +80,7 @@ namespace Cande.Vista
             IList<EntidadVista> es = p.Entidades; for (int i = 0; i < Baile.Gente.Count; i++) pasos[i] = Baile.Paso(Baile.Gente[i], T);
             for (int i = 0; i < es.Count; i++)
             {
-                EntidadVista e = es[i]; int k; if (!cual.TryGetValue(e.Id, out k)) continue; PasoSalida s = pasos[k]; e.Pos = s.Pos; e.Vel = s.Vel; e.Rumbo = s.Rumbo; e.Pose = s.Afuera ? s.Pose : Estado.Adentro; e.TPose = s.TPose; e.Extra = (byte)Mathf.Clamp(Baile.Gente[k].Curadera, 0f, 100f); e.Nueva = false; e.Marcas &= ~Marca.Linterna;
+                EntidadVista e = es[i]; int k; if (!cual.TryGetValue(e.Id, out k)) continue; PasoSalida s = pasos[k]; e.Pos = s.Pos; e.Vel = s.Vel; e.Rumbo = s.Rumbo; e.Pose = s.Afuera ? s.Pose : Estado.Adentro; e.TPose = s.TPose; e.Extra = (byte)Mathf.Clamp(Baile.Gente[k].Curadera, 0f, 100f); e.Nueva = false; e.EsMia = false; e.Marcas &= ~Marca.Linterna;        // EsMia: si no, el propio daría vuelta la cabeza hacia donde mira la cámara
             }
             while (momento < Baile.Momentos.Count && Baile.Momentos[momento].T <= T) { if (T - Baile.Momentos[momento].T < 0.6f) Hacer(Baile.Momentos[momento]); momento++; }
             escenario.Cuadro(T); Pantalla(p, dt); Teclas(p);
@@ -148,7 +148,7 @@ namespace Cande.Vista
             for (int i = 0; i < globos.Length; i++)
             {
                 GloboSalida g = globos[i]; if (g.Queda <= 0f) { if (Kit.SeVe(g.Raiz)) Kit.Ver(g.Raiz, false); continue; } g.Queda -= dt; g.Edad += dt; Vector3 m; if (g.De == Coreografia.Guardia) m = Baile.PosGuardia.U() + Vector3.up * 2.35f; else if (g.De == Coreografia.Wajeado) m = Baile.PosWajeado.U() + Vector3.up * 0.95f; else { int k; if (!cual.TryGetValue(g.De, out k)) { g.Queda = 0f; continue; } m = pasos[k].Pos.U() + Vector3.up * (pasos[k].Pose == Estado.Flop ? 0.95f : 2.05f); }
-                Vector2 q; bool ver = Kit.APantalla(c, m, out q); Kit.Mover(g.Raiz, Mathf.Clamp(q.x, 170f, Kit.Ancho - 170f), Mathf.Clamp(q.y, 170f, Kit.Alto - 150f)); Kit.Escala(g.Raiz, Mathf.Lerp(0.4f, 1f, Kit.Rebote(g.Edad * 5f))); Kit.Alfa(g.Raiz, ver ? Mathf.Clamp01(g.Queda * 5f) : 0f);
+                Vector2 q; bool ver = Kit.APantalla(c, m, out q); Kit.Mover(g.Raiz, Mathf.Clamp(q.x, 170f, Kit.Ancho - (T < 5.6f ? 590f : 170f)), Mathf.Clamp(q.y, 170f, Kit.Alto - 150f)); Kit.Escala(g.Raiz, Mathf.Lerp(0.4f, 1f, Kit.Rebote(g.Edad * 5f))); Kit.Alfa(g.Raiz, ver ? Mathf.Clamp01(g.Queda * 5f) : 0f);
             }
         }
     }

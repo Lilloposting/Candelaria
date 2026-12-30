@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Revisa la coreografia de la salida y la exporta con los monitos de verdad para mirarla en three.js (fotos.js). No va al juego.
+       CANDE_MONITOS = proyecto que trae Vista/Monitos/Puro (por defecto, este mismo). CANDE_MAPA = Nucleo/Mapa con MapaPueblo. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><AssemblyName>VerSalida</AssemblyName><LangVersion>10.0</LangVersion><Nullable>disable</Nullable><ImplicitUsings>disable</ImplicitUsings><EnableDefaultCompileItems>false</EnableDefaultCompileItems><InvariantGlobalization>true</InvariantGlobalization><Optimize>true</Optimize>
+    <Raiz>$(MSBuildThisFileDirectory)../../../</Raiz><Codigo>$(Raiz)Assets/Candelaria/Codigo/</Codigo><Mo Condition="'$(CANDE_MONITOS)' != ''">$(CANDE_MONITOS)/</Mo><Mo Condition="'$(Mo)' == ''">$(Raiz)</Mo><Mapa Condition="'$(CANDE_MAPA)' != ''">$(CANDE_MAPA)/</Mapa><Mapa Condition="'$(Mapa)' == ''">$(Codigo)Nucleo/Mapa/</Mapa>
+  </PropertyGroup>
+  <ItemGroup><Compile Include="*.cs" /><Compile Include="$(Codigo)Vista/Ola2/Puro/*.cs" /><Compile Include="$(Mo)Assets/Candelaria/Codigo/Vista/Monitos/Puro/**/*.cs" /><Compile Include="$(Codigo)Nucleo/**/*.cs" Exclude="$(Codigo)Nucleo/Mapa/**/*.cs;$(Codigo)Nucleo/Sim/Ola2/*.cs" /><Compile Include="$(Mapa)*.cs" /></ItemGroup>
+</Project>
