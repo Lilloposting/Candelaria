@@ -40,6 +40,8 @@ namespace Cande
         public static float Resultado(string tipo, float puntaje) { Tabla t = De(tipo); return puntaje < 0f ? -1f : puntaje >= t.Gana ? 1f : puntaje >= t.Medias ? 0.5f : 0f; }
         public static float DeMaquina(Monito m, Azar az) { return Mate.Limitar(60f + 8f * (m.Ficha.Suerte - 3) - 0.35f * Math.Max(0f, m.Curadera - 50f) + az.Entre(-18f, 18f), 0f, 100f); }
 
+        /// <summary>Lo que se demora la pantalla en abrir y cerrar, más la red.</summary>
+        const float Margen = 6f;
         readonly Sala S; readonly Func<Monito, bool> maquina; readonly List<Juego> juegos = new List<Juego>(); int sig = 100;
         public MinisParadas(Sala s, Func<Monito, bool> esMaquina) { S = s; maquina = esMaquina; S.AlMensaje += AlMensaje; }
         public void Limpiar() { juegos.Clear(); sig = 100; }
@@ -57,7 +59,7 @@ namespace Cande
         void AlMensaje(int slot, MensajeCliente e)
         {
             if (e.Tipo != "mini" || S.Fase != Fase.Run) return;
-            for (int i = 0; i < juegos.Count; i++) { Juego j = juegos[i]; if (j.Pantalla && j.Slot == slot && j.Tipo == e.Txt) { Fin(j, j.T < j.Min || j.T > j.Max + 4f ? 0f : Mate.Limitar(e.A, 0, 100)); return; } }
+            for (int i = 0; i < juegos.Count; i++) { Juego j = juegos[i]; if (j.Pantalla && j.Slot == slot && j.Tipo == e.Txt) { Fin(j, j.T < j.Min || j.T > j.Max + Margen ? 0f : Mate.Limitar(e.A, 0, 100)); return; } }
         }
         /// <summary>El empujón de un amigo no saca del minijuego: le mueve la pantalla (el evento Golpe llega igual). Se cubre solo el tick del golpe, como en encuentros.</summary>
         void Atajar()
@@ -71,7 +73,7 @@ namespace Cande
             {
                 if (i >= juegos.Count) continue; Juego j = juegos[i]; j.T += dt; Monito m = j.M;
                 if (!m.EnPie || m.Mov.Estado == Estado.Flop && j.T > 0.2f || m.Jugador != j.Slot || j.Pantalla && maquina(m)) { Fin(j, -1f); continue; }
-                m.Quieto = 0f; if (!j.Pantalla) { m.Poner("quieto", 0.1f); if (j.T >= Math.Max(2f, j.Min)) Fin(j, DeMaquina(m, S.Azar)); } else if (j.T > j.Max + 4f) Fin(j, 0f);
+                m.Quieto = 0f; if (!j.Pantalla) { m.Poner("quieto", 0.1f); if (j.T >= Math.Max(2f, j.Min)) Fin(j, DeMaquina(m, S.Azar)); } else if (j.T > j.Max + Margen) Fin(j, 0f);
             }
         }
         void Fin(Juego j, float puntaje)
