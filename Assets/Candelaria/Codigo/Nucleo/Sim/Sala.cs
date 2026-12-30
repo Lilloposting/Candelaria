@@ -242,7 +242,7 @@ namespace Cande
         public void Aturdir(Cuerpo c, float segundos) { if (c.Tiene("escudo")) return; c.Poner("aturdido", segundos); }
         public void Empujar(Cuerpo c, V3 impulso) { if (!c.Tiene("escudo")) { c.Mov.Vel = c.Mov.Vel + impulso; if (impulso.Y > 1f) c.Mov.EnSuelo = false; } }
         /// <summary>Teletransporta con seguridad.</summary>
-        public void Mandar(Cuerpo c, V2 p) { p = Mundo.Caminable(p); c.Poner(p.Con(Mundo.Suelo(p.X, p.Z, 40f))); c.Mov.EnSuelo = true; }
+        public void Mandar(Cuerpo c, V2 p) { p = Mundo.Caminable(p); c.Poner(p.Con(Mundo.Suelo(p.X, p.Z, 2f))); c.Mov.EnSuelo = true; }
         public void Cargar(Monito quien, Monito a) { if (quien.Cargando != 0 || a.CargadoPor != 0 || quien == a) return; quien.Cargando = a.Id; a.CargadoPor = quien.Id; if (a.Mov.Estado != Estado.Caido) a.Mov.Estado = Estado.Cargado; }
         /// <summary>Suelta lo que carga y se suelta de quien lo carga.</summary>
         public void Soltar(Monito m)

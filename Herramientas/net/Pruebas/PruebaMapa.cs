@@ -37,8 +37,10 @@ namespace Cande.Pruebas
         // ---------- carga y coordenadas ----------
         [Prueba] static void Carga()
         {
-            Texto(); Stopwatch w = Stopwatch.StartNew(); MapaDatos d = MapaDatos.Leer(texto); long lee = w.ElapsedMilliseconds, mejor = 1000000; for (int i = 0; i < 12 && (i < 3 || mejor >= 300); i++) { w.Restart(); real = MapaPueblo.Leer(texto); mejor = Math.Min(mejor, w.ElapsedMilliseconds); }
-            Dice("json " + lee + " ms, todo " + mejor + " ms, " + d.Edificios.Count + " edificios, " + d.Arboles.Count + " árboles, " + real.Datos.Rampas.Count + " rampas"); Ver.Si(mejor < 300, "carga en " + mejor + " ms");
+            // tiempo de procesador, y la mejor de varias: la máquina de pruebas puede estar ocupada
+            Texto(); Process yo = Process.GetCurrentProcess(); double t0 = yo.TotalProcessorTime.TotalMilliseconds; MapaDatos d = MapaDatos.Leer(texto); yo.Refresh(); double lee = yo.TotalProcessorTime.TotalMilliseconds - t0, mejor = 1e9;
+            for (int i = 0; i < 10 && (i < 3 || mejor >= 300); i++) { yo.Refresh(); t0 = yo.TotalProcessorTime.TotalMilliseconds; real = MapaPueblo.Leer(texto); yo.Refresh(); mejor = Math.Min(mejor, yo.TotalProcessorTime.TotalMilliseconds - t0); }
+            Dice("json " + lee.ToString("0") + " ms, todo " + mejor.ToString("0") + " ms, " + d.Edificios.Count + " edificios, " + d.Arboles.Count + " árboles, " + real.Datos.Rampas.Count + " rampas"); Ver.Si(mejor < 300, "carga en " + mejor + " ms");
             Ver.Si(d.Calles.Count > 40 && d.Lugares.Count > 40 && d.Casas.Count >= 13 && d.Edificios.Count > 500 && d.Muros.Count > 200 && d.Bancas.Count >= 5 && d.Aguas.Count >= 2 && d.Cerros.Count >= 5 && d.Puentes.Count >= 8, "falta algo del mapa");
         }
         [Prueba] static void EjesYRotaciones()
@@ -78,6 +80,7 @@ namespace Cande.Pruebas
         {
             MapaPueblo m = Real(); Sala s = Armar.Sala(8, 7, m); Lugar c = m.BuscarLugar("candelaria"); Ver.Si(s.Fase == Fase.Run && s.Monitos.Count == 8, "parte");
             foreach (Monito a in s.Monitos) { Ver.Si(V2.Dist(a.Pos.XZ, c.Entrada) < 9f && m.Libre(a.Pos, 0.35f, Reglas.Alto), "aparece bien parado " + a.Pos); foreach (Monito b in s.Monitos) Ver.Si(a == b || V2.Dist(a.Pos.XZ, b.Pos.XZ) > 0.5f, "uno sobre otro en " + a.Pos); }
+            foreach (Lugar b in m.Lugares) if (b.Tipo == "bencinera") { s.Mandar(s.Monitos[0], b.Entrada + Mate.Dir(b.RumboEntrada) * 5f); Ver.Si(s.Monitos[0].Pos.Y < 0.2f, b.Id + ": bajo la marquesina, no arriba"); } s.Mandar(s.Monitos[0], c.Acceso);
             Armar.Correr(s, 20f, () => { for (int i = 0; i < 8; i++) s.Entrada(i, Armar.Ent(Mate.Dir(i * 0.7f), Boton.Correr)); }); foreach (Monito a in s.Monitos) Ver.Si(a.Vivo && a.Metros > 5f, a.Ficha.Id + " camina " + a.Metros);
         }
         [Prueba] static void DosMilPuntosYRutasAlAzar()

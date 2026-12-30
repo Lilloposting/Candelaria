@@ -83,23 +83,34 @@ namespace Cande
             if (buscado < 0) return; int r = Raiz(padre, buscado);
             for (int i = 0; i < ini.Count; i++) if (Raiz(padre, i) == r) for (int c = ini[i]; c < fin[i]; c++) C[c] |= Pueblo;
         }
-        /// <summary>Paso (0..3) que acerca a la calle más próxima caminando, desde cada celda que no es calle; 255 = no hay.</summary>
+        /// <summary>Paso (0..3) que acerca a la calle más próxima caminando, desde cada celda que no es calle; más de 3 = no hay.</summary>
         byte[] salida;
         /// <summary>Onda desde todas las calles a la vez. Con esto, salir de un patio, un cerro o el canal es seguir flechas: no se busca nada.</summary>
         public void PrepararSalidas()
         {
-            salida = new byte[C.Length]; List<int> a = new List<int>(65536), b = new List<int>(65536); int[] paso = { 1, -1, NX, -NX };
-            for (int c = 0; c < C.Length; c++) { salida[c] = 255; if (EsCalle(C[c]) && Sirve(c)) a.Add(c); }
-            while (a.Count > 0)
+            const byte falta = 255, calle = 254, nada = 253; byte[] q = C, s = new byte[q.Length], tipo = new byte[256]; int[] a = new int[65536], b = new int[65536]; int na = 0, nb, nx = NX;
+            for (int v = 0; v < 256; v++) tipo[v] = (v & (NoPasa | Pueblo)) != Pueblo ? nada : EsCalle((byte)v) ? calle : falta;
+            for (int c = 0; c < q.Length; c++) s[c] = tipo[q[c]];
+            for (int c = nx; c < s.Length - nx; c++)
             {
-                for (int i = 0; i < a.Count; i++) { int c = a[i]; for (int k = 0; k < 4; k++) { int n = c + paso[k]; if (salida[n] != 255 || (C[n] & (NoPasa | Pueblo)) != Pueblo || EsCalle(C[n])) continue; salida[n] = (byte)k; b.Add(n); } }
-                List<int> t = a; a = b; b = t; b.Clear();
+                if (s[c] != falta) continue; byte k = s[c - 1] == calle ? (byte)0 : s[c + 1] == calle ? (byte)1 : s[c - nx] == calle ? (byte)2 : s[c + nx] == calle ? (byte)3 : falta; if (k == falta) continue;
+                s[c] = k; if (na == a.Length) Array.Resize(ref a, na * 2); a[na++] = c;
             }
+            while (na > 0)
+            {
+                nb = 0; if (b.Length < na * 4) b = new int[na * 4];
+                for (int i = 0; i < na; i++)
+                {
+                    int c = a[i]; if (s[c + 1] == falta) { s[c + 1] = 0; b[nb++] = c + 1; } if (s[c - 1] == falta) { s[c - 1] = 1; b[nb++] = c - 1; } if (s[c + nx] == falta) { s[c + nx] = 2; b[nb++] = c + nx; } if (s[c - nx] == falta) { s[c - nx] = 3; b[nb++] = c - nx; }
+                }
+                int[] t = a; a = b; b = t; na = nb;
+            }
+            salida = s;
         }
         /// <summary>Celdas desde c hasta la calle siguiendo las flechas. false si está encerrado o hay una reja cerrada de por medio.</summary>
         public bool Salir(int c, List<V2> sale)
         {
-            sale.Clear(); while (Sirve(c)) { sale.Add(Centro(c)); if (EsCalle(C[c])) return true; int k = salida[c]; if (k == 255) return false; c -= k == 0 ? 1 : k == 1 ? -1 : k == 2 ? NX : -NX; }
+            sale.Clear(); while (Sirve(c)) { sale.Add(Centro(c)); if (EsCalle(C[c])) return true; int k = salida[c]; if (k > 3) return false; c -= k == 0 ? 1 : k == 1 ? -1 : k == 2 ? NX : -NX; }
             return false;
         }
         static int Raiz(List<int> p, int i) { while (p[i] != i) { p[i] = p[p[i]]; i = p[i]; } return i; }
