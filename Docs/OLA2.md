@@ -25,38 +25,4 @@ Reglas en `DISENO.md` (Sueño, Noqueado y fantasma, Celular) y `FINALES.md` (Ant
 - `SistemaSalida`: la animación de todos borrachos saliendo de la disco y el objetivo.
 
 
----
-
-# Lo que viaja entre la sala y la pantalla (fijo: la vista se puede apoyar en esto)
-
-**Clave de persona** (`A` en `Punto`, `Votos`, `responder`, `llamar`, `despertar`, préstamos): 0 a 7 = slot del jugador (aunque ande de fantasma) · **1000 + id del monito** = amigo de la máquina · 900 + slot = la casa de la mina que lo invitó (solo la ve él) · −1 = el plan.
-
-## Mensajes nuevos o precisados
-| Mensaje | Campos | Qué hace |
-|---|---|---|
-| `votar` | Txt `lugar:<id>` o `casa:<apodo>` | con votación abierta, vota o cambia el voto. Sin votación, la abre (pide celular y 40 s desde la anterior) |
-| `punto` | Txt `texto\|x\|z` | pone mi punto. Con el texto vacío (`\|x\|z`) la sala le pone el nombre del lugar que haya a 30 m. Txt vacío = borrarlo |
-| `responder` | A clave del punto, N 1 voy / 0 paso | contesta el punto de otro (o el plan, −1) |
-| `casino` | Txt `ruleta`, A apuesta, N jugada | jugada: 0 a 36 al número, 37 = 00, 100 rojo, 101 negro, 102 par, 103 impar, 104 del 1 al 18, 105 del 19 al 36, 110, 111 y 112 docenas |
-| | Txt `tragamonedas`, A apuesta | |
-| | Txt `avioncito`, A apuesta, N retiro automático (2 = sacar en 2x; 0 = a mano) | despega |
-| | Txt `sacar` | saca la plata del avioncito que va volando |
-| | Txt `prestar`, A dólares, N clave de quien recibe | |
-| | Txt `pedir` | le pide dólares a Pablo |
-| | Txt `retirar` · `saldo` | intentar el retiro · que mande el saldo de nuevo |
-| `llamar` | A clave | llama a ese celular |
-| `like` · `swipe` | A 1 / 0, Txt id de la foto | |
-| `charla` | A 0, 1 o 2 | contesta la pregunta de la mina (el mismo mensaje que usa la disco) |
-| `telefono` | Txt app, vacío = lo cerró | la app abierta gasta batería |
-| `despertar` | Txt `himno`, `line`, `alarmas`, `arrobar`, `ian` o `quorum`; A clave del dormido (−1 = el más cercano) | empieza esa manera de despertar o se suma a la que ya partió. En `arrobar`, cada mensaje es una arroba |
-| `posponer` | | el dormido aplaza las ocho alarmas (una vez) |
-
-## Eventos
-- `Punto`: `B` 1 puesta (N = segundos, 0 = no vence, Txt = "Lillo va al McDo") · 0 borrada · 2 alguien contestó "voy" · 3 "paso" (en 2 y 3, `N` = clave de quien contestó y Txt = su nombre) · **4 sugerencia** solo para uno (Txt = "Vi el McDo", N = segundos que dura; apretar V manda `punto` con `|x|z` de ese evento).
-- `Votos`: Txt = `clave=voto;clave=voto`, N = segundos que quedan. Con `N = 0` se cerró; el plan ganador llega por `Punto` con A = −1.
-- `Telefono`, Txt = `app|título|texto` y siempre se lee bien tal cual. Además:
-  - `Casino`: `A` = saldo en dólares, `B` = cuánto ganó o perdió, `N` = resultado. Títulos: `Saldo` · `Ruleta` (N = número, 37 = 00) · `Tragamonedas` (N = r1 × 100 + r2 × 10 + r3; figuras 0 chela, 1 completo, 2 piscola, 3 mayonesa) · `Avioncito` (B = 0 y N = 0: despegó; B menor que 0: explotó en N; B mayor que 0: sacó en N; el multiplicador que se dibuja es `e^(0.15 × segundos)`) · `Préstamo` · `Retiro`.
-  - `Instagram` / `Tinder` con `B` mayor que 0: pregunta con tres respuestas, texto `pregunta (1) a (2) b (3) c`, `N` = segundos para contestar con `charla`. Con `B = 0` es un mensaje suelto.
-- La casa de la mina llega como `Punto` A = 900 + slot (para uno) y se borra con `B = 0`.
-- `Efecto` nuevos: `riega` (rociada del Regador: A = npc, N = largo del cono) · `viento` (N = segundos, B... el rumbo va en `Pos` como vector) · `temblor` (N = segundos) · `lance:<id>` (N 1 partió, 0 terminó, Pos = dónde) · `polera:<cuál>` (A = monito) · `regla:<cuál>` (N = segundos, A = quien la puso) · `sombra` (Pos, N = segundos para que caiga) · `antorcha`, `disfraz` (A = monito, N = segundos).
-- `Sonido` nuevos: `trombon`, `viento`, `temblor`, `fuegos`, `tarareo`, `regadera`, `pelotazo`.
+Lo que se mandan la sala y la vista está en `OLA2_MENSAJES.md`.

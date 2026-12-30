@@ -22,3 +22,18 @@ Completa los mensajes de `CONTRATO.md`. Lo escribe la vista (`Vista/Ola2`); la s
 ## Instagram y Tinder
 - Cliente: `like` y `swipe` (A = 1 si / 0 no, Txt = id de la mina). `contestar` (A = opcion 0..2, Txt = `app|id`).
 - Sala: `Telefono` Txt = `instagram|Nombre|texto|respuesta A/respuesta B/respuesta C` (igual con `tinder`). Sin el cuarto pedazo no espera respuesta. Si invita, Pos = su casa y N = 1.
+
+---
+
+# Agregado por la sala (`Nucleo/Sim/Ola2`)
+Lo de arriba vale tal cual. Esto es lo que faltaba:
+
+- **Votos**: un voto vacio (`2=`) es "cada uno a la suya". `votar` sin votacion abierta la abre (pide celular y 40 s desde la anterior). `Votos` llega cada segundo y cuando alguien cambia.
+- **Punto**: N = 0 en el plan (no vence); 90 s en los de cada uno. **B = 4 sugerencia**, solo para uno: Txt = `lugar:<id>` o `casa:<apodo>`, N = segundos que se puede aceptar. Aceptarla es mandar `punto` con Txt = `|x|z` (texto vacio): la sala le pone el nombre de lo que haya a 30 m.
+- **Casino**: `ruleta` tambien recibe 104 (1 al 18), 105 (19 al 36) y 110, 111, 112 (docenas); la rueda tiene un solo cero. `avion` A = apuesta y N mayor que 1 = se retira solo en ese multiplicador. Al cobrar o caer, N = lo que recibio de vuelta (0 si perdio). `pedir` le pide dolares a Pablo. Apuesta de US$ 10 a US$ 50.000, una cada 1,5 s. `retirar` funciona una vez si llega al millon (easter egg).
+- **Instagram y Tinder**: N = segundos para contestar cuando viene el cuarto pedazo. Cuando la invitacion vence o ya no corre, llega otro `Telefono` de la misma con **N = -1**: borrar la marca del mapa.
+- **telefono** (Txt = app abierta; vacio al cerrar): la app abierta gasta mas bateria.
+- **Despertar**: `despertar` Txt = `himno`, `line`, `alarmas`, `arrobar`, `ian` o `quorum`, A = quien esta dormido (-1 = el mas cercano). Parte esa manera o se suma a la que ya partio; en `arrobar` cada mensaje es una arroba. `posponer`: el dormido aplaza las ocho alarmas, una vez. Tambien sirven por chat: "@Prato", "Ian ha despertado", "todo estaba planeado", "lethal alert".
+  - Sala: `Efecto` Txt = `despertar:<manera>`, A = monito dormido, N = avance de 0 a 1 (−1 = no resulto, 2 = desperto).
+- **Efecto** nuevos: `riega` (rociada del Regador: A = npc, N = largo del cono) · `viento` (Pos = direccion como vector, N = segundos) · `temblor` (N = segundos) · `lance:<id>` (N = 1 partio, 0 termino, Pos = donde) · `polera:<cual>` (A = monito) · `regla:<cual>` (A = quien la puso, N = segundos) · `disfraz` (A = monito, N = segundos).
+- **Sonido** nuevos: `trombon`, `viento`, `temblor`, `fuegos`, `tarareo`, `regadera`, `pelotazo`.
