@@ -9,7 +9,7 @@ namespace Cande.Vista
 {
     /// <summary>
     /// Teclado, mouse y mando → J.Entrada. Va al FINAL de Arranque.Sistemas(): así ya sabe si alguna pantalla puso J.Ocupado en este mismo cuadro.
-    /// Aquí solo está lo que mueve al monito. Las teclas que abren pantallas las atiende su dueño: T/Enter, Tab, M, B, H, P y Esc son de SistemaUI; V, Y y N, de SistemaPlan.
+    /// Aquí solo está lo que mueve al monito. Las teclas que abren pantallas las atiende su dueño: T/Enter, Tab, M, B, C, H, P y Esc son de SistemaUI; V, Y y N, de SistemaPlan.
     /// El mando no tiene dueño en esas pantallas, así que sus botones salen por Pedir.
     /// </summary>
     public sealed class SistemaEntrada : Sistema
@@ -22,7 +22,7 @@ namespace Cande.Vista
 
         // ---------- teclas: se cambian aquí (y en Textos.Teclas, que es lo que se lee en pantalla) ----------
         public static readonly Key[] Adelante = { Key.W, Key.UpArrow }, Atras = { Key.S, Key.DownArrow }, Izquierda = { Key.A, Key.LeftArrow }, Derecha = { Key.D, Key.RightArrow };
-        public static readonly Key[] Correr = { Key.LeftShift, Key.RightShift }, Saltar = { Key.Space }, Agachar = { Key.C, Key.LeftCtrl }, Usar = { Key.E }, Poder = { Key.Q }, Linterna = { Key.F }, Botar = { Key.G }, Lanzar = { Key.R };
+        public static readonly Key[] Correr = { Key.LeftShift, Key.RightShift }, Saltar = { Key.Space }, Agachar = { Key.LeftCtrl }, Usar = { Key.E }, Poder = { Key.Q }, Linterna = { Key.F }, Botar = { Key.G }, Lanzar = { Key.R };
 
         /// <summary>Grados que gira la cámara por cada punto del mouse con sensibilidad 1, y grados por segundo con la palanca a fondo.</summary>
         const float GradosPorPunto = 0.095f, GiroMando = 185f, CabeceoMando = 120f;

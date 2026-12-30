@@ -183,13 +183,20 @@ namespace Cande.Vista
             if (Bajo(Key.Escape)) { Escapar(); return; }
             if (Campo.Escribiendo) return; if (OtroOcupa != null && OtroOcupa()) return; bool run = P != null && (fase == Fase.Run || fase == Fase.Lobby && HubJugable && !Lobby.Ocupa_), mini = Mini.Abierta || Mio != null && Mio.Mini != "" && Mio.Mini != "reja";
             if (!run || Pausa.Abierta) return;
-            if (Bajo(Key.Tab) && !mini && !Tienda.Abierta) { Rueda.Cerrar(); if (Celular.Abierta) Celular.Cerrar(); else Celular.Abrir(); }
+            if (Bajo(Key.Tab) && !mini && !Tienda.Abierta) AlCelular();
             else if (Bajo(Key.M) && !mini && !Tienda.Abierta) { Rueda.Cerrar(); Celular.Tecla("mapa"); }
             else if ((Entrar || Bajo(Key.T)) && !Tienda.Abierta && !Mini.Abierta && !Celular.Abierta) Chat.Escribir();
             else if (Bajo(Key.C) && !mini && !Tienda.Abierta && !Celular.Abierta) Rueda.Tecla(false);
             else if (Bajo(Key.H) && !Celular.Abierta && !Tienda.Abierta && !mini && Mio != null) Mandar("guardar", Mio.Casilla >= Reglas.Bolsillos ? Mio.Casilla : Reglas.ManoDer);
             else if (Bajo(Key.P) && !Celular.Abierta && !Tienda.Abierta && !mini) PasarPlata();
             else if (Bajo(Key.B) && !mini && !Tienda.Abierta && !Celular.Abierta) Rueda.Tecla(true);
+        }
+        void AlCelular() { Rueda.Cerrar(); if (Celular.Abierta) Celular.Cerrar(); else Celular.Abrir(); }
+        /// <summary>Lo que piden los botones del mando: "pausa" es Esc y "celular" es Tab.</summary>
+        public void Pedir(string que)
+        {
+            if (raiz == null || Campo.Escribiendo) return; if (que == "pausa") { Escapar(); return; } if (que != "celular" || OtroOcupa != null && OtroOcupa()) return;
+            if (P != null && (fase == Fase.Run || fase == Fase.Lobby && HubJugable && !Lobby.Ocupa_) && !Pausa.Abierta && !Tienda.Abierta && !Mini.Abierta && (Mio == null || Mio.Mini == "")) AlCelular();
         }
         void Escapar()
         {

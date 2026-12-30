@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Cande.Vista
 {
     /// <summary>
-    /// Los cables entre sistemas que no se conocen: luces de la ciudad con el ambiente, items de la sala con los monitos y sonidos de los minijuegos. Los de la interfaz están en EnchufesUI.
+    /// Los cables entre sistemas que no se conocen: luces de la ciudad con el ambiente, items de la sala con los monitos, sonidos de los minijuegos y lo que mueve a la cámara. Los de la interfaz están en EnchufesUI.
     /// No tiene reglas ni dibuja nada: si un sistema no está, se borra su línea.
     /// </summary>
     public sealed class Conexiones : Sistema
@@ -14,7 +14,12 @@ namespace Cande.Vista
             SistemaAtmosfera.Faroles = Faroles;
             SistemaMonitos.ItemDeVariante = x => { ItemInfo i = CatalogoItems.DeVariante((byte)x); return i != null ? i.Id : null; };
             SistemaMinis.Sonar += SonidoMini;
-            // la cámara lee sola SistemaEfectos.Temblor, SistemaAtmosfera.Vaiven y CampoExtra
+            // cámara: mareo y campo del ambiente, remezones de los efectos, altura de cada cuerpo y la portada, que se la queda en el menú
+            SistemaCamara.Vaiven = () => SistemaAtmosfera.Vaiven; SistemaCamara.CampoExtra = () => SistemaAtmosfera.CampoExtra; SistemaCamara.Temblor = () => SistemaEfectos.Temblor;
+            SistemaCamara.Cabeza = id => SistemaMonitos.Yo != null && SistemaMonitos.Yo.SeVe(id) ? SistemaMonitos.Yo.Cabeza(id) : (Vector3?)null;
+            SistemaCamara.Disco = () => SistemaPortada.Yo != null && SistemaPortada.Yo.Disco != null ? SistemaPortada.Yo.Disco() : null; SistemaCamara.Ceder(() => SistemaPortada.Yo != null && SistemaPortada.Yo.Activa);
+            // botones del mando que abren pantallas ("marcar" es de SistemaPlan, ola 2)
+            SistemaEntrada.Pedir = que => { if (SistemaUI.Yo != null) SistemaUI.Yo.Pedir(que); };
         }
 
         /// <summary>

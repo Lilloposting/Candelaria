@@ -18,7 +18,7 @@ namespace Cande.Vista
         public static IEnumerable<Sistema> Sistemas()
         {
             AdelantarMundo();
-            // mod/control: aquí va SistemaCamara
+            yield return new SistemaCamara();
             yield return new SistemaCiudad();
             yield return new SistemaUI();
             yield return new SistemaMonitos();
@@ -28,7 +28,7 @@ namespace Cande.Vista
             yield return new SistemaEfectos();
             yield return new SistemaAudio();
             SistemaMinis minis = new SistemaMinis(); EnchufesUI.Minis = minis; yield return minis;
-            // mod/control: aquí va SistemaEntrada
+            yield return new SistemaEntrada();
             yield return new Conexiones();
             yield return new EnchufesUI();
             // mod/ola2: EnchufesOla2, al final
