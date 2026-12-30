@@ -12,8 +12,8 @@ namespace Cande
         {
             for (int i = 0; i < S.Monitos.Count; i++)
             {
-                Monito m = S.Monitos[i]; if (m.ItemActual != "helado" || m.Tiene("mano_firme")) continue;
-                if (m.Mov.Estado == Estado.Flop || m.Mov.Estado == Estado.DePie && m.Vel.XZ.Largo > 5f && S.Azar.Prob((m.Ficha.Id == "prato" ? 0.4f : 0.16f) * dt)) SeCae(m);
+                Monito m = S.Monitos[i]; if (m.Items[Reglas.ManoIzq] != "helado" && m.Items[Reglas.ManoDer] != "helado" || m.Tiene("mano_firme")) continue;
+                if ((m.Mov.Estado == Estado.Flop || m.Mov.Estado == Estado.DePie && m.Vel.XZ.Largo > 5f && S.Azar.Prob((m.Ficha.Id == "prato" ? 0.4f : 0.16f) * dt)) && S.Quitar(m, "helado")) SeCae(m);
             }
             for (int i = reacciones.Count - 1; i >= 0; i--) { Reaccion r = reacciones[i]; r.T -= dt; if (r.T > 0f) { reacciones[i] = r; continue; } reacciones.RemoveAt(i); Reaccionar(r); }
         }
@@ -22,8 +22,14 @@ namespace Cande
         /// <summary>Después queda 5 s con la mano firme: el que le regalen no se cae al tiro.</summary>
         void SeCae(Monito m)
         {
-            if (!S.Quitar(m, "helado")) return; m.Poner("mano_firme", 5f); Objeto o = Aplastar(m.Pos + (Mate.Dir(m.Rumbo) * 0.8f).Con(0f), m.Id); S.Toast(m, "Se te cayó el helado", 2); S.Sonido("caida", m.Pos, 0.6f); Ruido(o, "12"); S.Aviso("helado_caido", m);
+            m.Poner("mano_firme", 5f); Objeto o = Aplastar(m.Pos + (Mate.Dir(m.Rumbo) * 0.8f).Con(0f), m.Id); S.Toast(m, "Se te cayó el helado", 2); S.Sonido("caida", m.Pos, 0.6f); Ruido(o, "12"); S.Aviso("helado_caido", m);
             int k = 0; foreach (Monito a in S.Monitos) if (a != m && a.EnPie && a.Mov.Estado != Estado.Adentro && V3.Dist(a.Pos, m.Pos) < 14f) reacciones.Add(new Reaccion { T = 0.7f + 0.8f * k++, Quien = a.Id, Victima = m.Id, Helado = o.Id });
+        }
+
+        /// <summary>La sala ya se lo soltó de la mano (lo botaron o lo dejó caer): en el suelo un helado no se recoge, se aplasta.</summary>
+        void HeladoAlSuelo(Monito m)
+        {
+            for (int i = S.Objetos.Count - 1; i >= 0; i--) { Objeto o = S.Objetos[i]; if (o.Tipo != TipoObjeto.Item || o.Item != "helado" || o.Dueno != m.Id || o.T > 0.1f || o.Borrar) continue; o.Borrar = true; SeCae(m); return; }
         }
 
         /// <summary>Lo que dice cada uno (de su ficha). El que no esté dice su ficha tal cual.</summary>
@@ -44,10 +50,10 @@ namespace Cande
                 case "tfer": S.Dar(v, "helado"); break;
                 case "tuto": case "pascal": S.Quitar(a, "helado"); Aplastar(a.Pos + (Mate.Dir(a.Rumbo) * 0.8f).Con(0f), a.Id); break;
                 case "prato": if (S.Azar.Prob(0.4f)) { S.Quitar(a, "helado"); Aplastar(a.Pos + (Mate.Dir(a.Rumbo) * 0.8f).Con(0f), a.Id); S.Decir(v, "Se te cayó"); } break;
-                case "vicho": S.Run.Vaca += 1; S.Sonido("plata", a.Pos, 0.6f, 15f); break;
+                case "vicho": S.DarPlata(a, 1); break;
                 case "ian": S.Dar(a, "helado"); break;
-                case "risv": if (S.Gastar(2)) S.Dar(a, "helado"); break;
-                case "abdo": if (S.Azar.Prob(0.5f)) S.Dar(v, "helado"); else if (S.Gastar(2)) { S.Dar(v, "helado"); S.Decir(a, "Está bajo: te vendo el mío"); } break;
+                case "risv": if (S.Pagar(a, 1)) S.Dar(a, "helado"); break;
+                case "abdo": if (S.Azar.Prob(0.5f)) S.Dar(v, "helado"); else if (S.Pagar(v, 1)) { S.DarPlata(a, 1); S.Dar(v, "helado"); S.Decir(a, "Está bajo: te vendo el mío"); } break;
                 case "kevin": luego.Add(new Luego { T = 25f, Quien = v.Id, Que = "helado_usa" }); break;
                 case "tala": if (h != null && !h.Borrar) { h.Borrar = true; S.Curar(a, 15f); S.Sonido("comer", a.Pos, 0.7f, 12f); } break;
                 case "lillo": Limpiar(h != null ? h.Pos : v.Pos, 5f); break;

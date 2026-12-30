@@ -44,9 +44,7 @@ namespace Cande
         }
         void Rascarse(Monito m)
         {
-            m.PesteT = S.Azar.Entre(8f, 13f); m.Poner("quieto", 1f); S.Visual("pelos", m.Pos, 1f, m.Id); S.Decir(m, S.Azar.Uno(Picazon), 20f); string it = m.ItemActual;
-            if (it == "" || it == "llaves" || !S.Azar.Prob(0.45f) || !S.Quitar(m, it)) return;
-            V2 d = Mate.Dir(m.Rumbo + S.Azar.Entre(-1f, 1f)) * 1.1f; S.CrearObjeto(TipoObjeto.Item, m.Pos + d.Con(0.1f), 180f, m.Id, it); S.Toast(m, "Por rascarte se te cayó: " + CatalogoItems.Nombre(it).ToLowerInvariant(), 2);
+            m.PesteT = S.Azar.Entre(8f, 13f); m.Poner("quieto", 1f); S.Visual("pelos", m.Pos, 1f, m.Id); S.Decir(m, S.Azar.Uno(Picazon), 20f); S.Soltarse(m, 0.3f);      // lo de las manos se cae; lo de los bolsillos no
         }
         void Arder(Monito m) { m.PesteT = S.Azar.Entre(13f, 19f); m.DarPila(-25f); S.Decir(m, S.Azar.Uno(Ardor), 25f); S.Sonido("grito", m.Pos, 0.8f, 25f); S.Visual("vapor", m.Pos, 1f, m.Id); S.Aviso("ruido", m, "18"); }
 

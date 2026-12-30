@@ -16,10 +16,15 @@ namespace Cande
         static readonly string[] Botin = { "agua", "bebida", "chela", "papas", "cono", "cono", "petardo", "hielo", "curita", "monster", "celular_robado", "bocina", "pan_con_queso", "donuts" };
         static readonly Func<Npc, bool> Mala = n => n.Hostil && n.Vida > 0f, Paco = n => n.Ficha.Clase == "autoridad" || n.Ficha.Id == "pacos" || n.Ficha.Id == "segurito";
 
+        protected override void AlConectar()
+        {
+            S.AlMensaje += (slot, m) => { if (m.Tipo != "guardar" || S.Fase != Fase.Run) return; Monito x = S.MonitoDe(slot); if (x != null && x.EnPie) S.Guardar(x, Mate.Limitar(m.A, Reglas.ManoIzq, Reglas.ManoDer)); };
+            S.AlAviso += (clave, quien, txt) => { if (clave == "se_cayo" && txt == "helado" && quien is Monito) HeladoAlSuelo((Monito)quien); };
+        }
         public override void TerminarRun() { vuelos.Clear(); activos.Clear(); luego.Clear(); vistos.Clear(); pasables.Clear(); textos.Clear(); reacciones.Clear(); }
         public override void IniciarRun()
         {
-            foreach (Monito m in S.Monitos) { ItemInfo i = CatalogoItems.Inicial(m.Ficha.Id); if (i != null) { m.Items[0] = i.Id; m.Cantidad[0] = i.Usos; } }
+            foreach (Monito m in S.Monitos) { ItemInfo i = CatalogoItems.Inicial(m.Ficha.Id); if (i != null && string.IsNullOrEmpty(m.Items[Reglas.ManoDer])) { m.Items[Reglas.ManoDer] = i.Id; m.Cantidad[Reglas.ManoDer] = i.Usos; } }      // cada uno sale con lo suyo en la mano libre
             IList<Lugar> l = S.Mundo.Lugares; if (l.Count == 0) return;
             for (int i = 0; i < 14; i++) { V2 p = S.Mundo.Caminable(S.Mundo.PuntoCalle(S.Azar, S.Azar.Uno(l).Entrada, 8f, 40f)); S.CrearObjeto(TipoObjeto.Item, p.Con(S.Mundo.Suelo(p.X, p.Z, 2f) + 0.1f), -1f, 0, S.Azar.Uno(Botin)); }
         }
@@ -32,7 +37,7 @@ namespace Cande
             for (int i = vuelos.Count - 1; i >= 0; i--) if (vuelos[i].Borrar || Volar(vuelos[i], dt)) vuelos.RemoveAt(i);
             for (int i = activos.Count - 1; i >= 0; i--) if (TickActivo(activos[i], dt)) activos.RemoveAt(i);
             for (int i = luego.Count - 1; i >= 0; i--) { Luego x = luego[i]; x.T -= dt; if (x.T > 0f) { luego[i] = x; continue; } luego.RemoveAt(i); Cumplir(x); }
-            TickHelado(dt); Patinar(dt);
+            TickHelado(dt); Patinar(dt); if (S.Tick % Reglas.Hz == 0) SeLoLlevan();
         }
 
         /// <summary>Todo Objeto de tipo Item que aparezca, lo haya creado quien sea, se puede recoger.</summary>
@@ -41,43 +46,58 @@ namespace Cande
             for (int i = 0; i < S.Objetos.Count; i++)
             {
                 Objeto o = S.Objetos[i]; if (o.Tipo != TipoObjeto.Item || o.Borrar) continue;
-                if (o.Item == "lucas") { Monito m = S.MonitoCerca(o.Pos, 1.2f); if (o.Extra == 0) o.Extra = CatalogoItems.Variante("lucas"); if (m != null) { o.Borrar = true; S.Run.Vaca += o.Cantidad; S.Sonido("plata", o.Pos); S.Visual("billetes", o.Pos); S.Toast(m, "+" + o.Cantidad + (o.Cantidad == 1 ? " luca" : " lucas") + " a la vaca", 1); } continue; }
+                if (o.Item == Cosas.Lucas)
+                {
+                    if (o.Extra == 0) o.Extra = CatalogoItems.Variante(Cosas.Lucas); if (o.T < 0.7f) continue; Monito m = S.MonitoCerca(o.Pos, 1.2f); if (m != null && m.Cabe(Cosas.Lucas) && S.Recoger(m, o)) S.Visual("billetes", o.Pos);      // al pasar por encima
+                    continue;
+                }
                 if (vistos.Add(o.Id)) Recogible(o);
             }
             for (int i = 0; i < S.Monitos.Count; i++) if (pasables.Add(S.Monitos[i].Id)) Pasable(S.Monitos[i]);
         }
         void Recogible(Objeto o)
         {
-            o.Item = CatalogoItems.Normal(o.Item); o.Extra = CatalogoItems.Variante(o.Item); string txt = "Recoger " + CatalogoItems.Nombre(o.Item).ToLowerInvariant();
+            if (!Cosas.Personal(o.Item)) o.Item = CatalogoItems.Normal(o.Item); else o.Marcar(Marca.Brillo, true); o.Extra = CatalogoItems.Variante(o.Item); string txt = "Recoger " + Nombre(o.Item) + (Cosas.Tipo(o.Item) == Cosas.Billetera && o.Cantidad > 1 ? " (" + (o.Cantidad - 1) + " lucas)" : "");
             S.Interactua("recoger", o.Pos, 1.6f, 0f, m => !o.Borrar && m.Disponible() && m.Cargando == 0 ? txt : null, m => Recoger(m, o)).Sigue = o.Id;
         }
         void Pasable(Monito a)
         {
-            Interactuable x = S.Interactua("pasar", a.Pos, 1.5f, 0f, m => m != a && m.Disponible() && m.Cargando == 0 && a.Disponible() && m.ItemActual != "" && Cabe(a, m.ItemActual) ? TextoPasar(m, a) : null, m => Pasar(m, a)); x.Sigue = a.Id; x.Prioridad = -1;
+            Interactuable x = S.Interactua("pasar", a.Pos, 1.5f, 0f, m => m != a && m.Disponible() && m.Cargando == 0 && a.Disponible() && m.ItemActual != "" && a.Cabe(m.ItemActual) ? TextoPasar(m, a) : null, m => Pasar(m, a)); x.Sigue = a.Id; x.Prioridad = -1;
         }
-        string TextoPasar(Monito m, Monito a) { int k = CatalogoItems.Variante(m.ItemActual) << 16 | a.Id; string t; if (!textos.TryGetValue(k, out t)) textos[k] = t = "Pasarle " + CatalogoItems.Nombre(m.ItemActual).ToLowerInvariant() + " a " + a.Ficha.Nombre; return t; }
-        static bool Cabe(Monito m, string item) { for (int i = 0; i < m.Items.Length; i++) if (string.IsNullOrEmpty(m.Items[i]) || m.Items[i] == item && m.Cantidad[i] < 3) return true; return false; }
-
+        string Nombre(string cosa) { string n = CatalogoItems.Nombre(cosa, S.Fichas); return n.Length > 0 ? char.ToLowerInvariant(n[0]) + n.Substring(1) : n; }
+        string TextoPasar(Monito m, Monito a) { int k = CatalogoItems.Variante(m.ItemActual) << 16 | a.Id; string t; if (!textos.TryGetValue(k, out t)) textos[k] = t = "Pasarle " + CatalogoItems.Nombre(Cosas.Tipo(m.ItemActual)).ToLowerInvariant() + " a " + a.Ficha.Nombre; return t; }
+        /// <summary>A la mano libre (o al bolsillo si es chico). Con las manos llenas cambia lo que tiene elegido en una mano, si no es algo personal.</summary>
         void Recoger(Monito m, Objeto o)
         {
-            if (o.Borrar) return; if (!Cabe(m, o.Item)) SoltarCasilla(m);      // bolsillos llenos: cambia lo que lleva en la mano
-            if (!S.Dar(m, o.Item, o.Cantidad)) return; o.Borrar = true; S.Toast(m, CatalogoItems.Nombre(o.Item), 1);
+            if (o.Borrar) return; if (!m.Cabe(o.Item) && m.Casilla >= Reglas.Bolsillos && !Cosas.Personal(m.ItemActual)) S.AlSuelo(m, m.Casilla);
+            if (!Cosas.Personal(o.Item) && m.TieneItem(o.Item) ? S.Dar(m, o.Item, o.Cantidad) : S.Recoger(m, o)) { o.Borrar = true; S.Toast(m, CatalogoItems.Nombre(o.Item, S.Fichas), 1); }
         }
-        void SoltarCasilla(Monito m) { int c = m.Casilla; string it = m.Items[c]; if (string.IsNullOrEmpty(it)) return; Objeto o = AlSuelo(it, m.Pos, m.Id); o.Cantidad = m.Cantidad[c]; m.Items[c] = null; m.Cantidad[c] = 0; }
-        Objeto AlSuelo(string item, V3 p, int dueno) { return S.CrearObjeto(TipoObjeto.Item, p + new V3(0, 0.1f, 0), 180f, dueno, item); }
+        Objeto AlSuelo(string item, V3 p, int dueno, int cantidad = 1) { Objeto o = S.CrearObjeto(TipoObjeto.Item, p + new V3(0, 0.1f, 0), Cosas.Personal(item) ? -1f : 180f, dueno, item); o.Cantidad = cantidad; return o; }
+        /// <summary>Saca uno de esa casilla (o la cosa entera, si es personal: la billetera va con su plata). Devuelve cuánto salió.</summary>
+        static int Sacar(Monito m, int casilla) { int n = Cosas.Personal(m.Items[casilla]) ? m.Cantidad[casilla] : 1; m.Cantidad[casilla] -= n; if (m.Cantidad[casilla] <= 0) { m.Items[casilla] = null; m.Cantidad[casilla] = 0; } return n; }
         void Pasar(Monito m, Monito a)
         {
-            string it = m.ItemActual; if (it == "" || !Cabe(a, it) || !S.Quitar(m, it)) return;
-            S.Dar(a, it); S.Toast(a, m.Ficha.Nombre + " te pasó " + CatalogoItems.Nombre(it).ToLowerInvariant(), 1); S.Sonido("compra", a.Pos, 0.4f, 12f);
+            string it = m.ItemActual; if (it == "" || !a.Cabe(it)) return;
+            S.Dar(a, it, Sacar(m, m.Casilla)); S.Toast(a, m.Ficha.Nombre + " te pasó " + Nombre(it), 1); S.Sonido("compra", a.Pos, 0.4f, 12f);
         }
+        /// <summary>Un celular, billetera o llaves que lleva más de un minuto botado se lo puede llevar el primero que pase.</summary>
+        void SeLoLlevan()
+        {
+            for (int i = 0; i < S.Objetos.Count; i++)
+            {
+                Objeto o = S.Objetos[i]; if (o.Borrar || o.Tipo != TipoObjeto.Item || o.T < 60f || !Cosas.Personal(o.Item) || !S.Azar.Prob(0.25f)) continue; Npc n = S.NpcCerca(o.Pos, 2f, Ladron); if (n == null) continue;
+                o.Borrar = true; Monito d = S.Buscar(o.Dueno) as Monito; if (d != null) S.Toast(d, n.Ficha.Nombre + " se llevó " + Nombre(o.Item), 2); S.Aviso("se_robaron", n, o.Item);
+            }
+        }
+        static readonly Func<Npc, bool> Ladron = n => n.Ficha.Clase != "jefa" && n.Ficha.Clase != "tienda" && n.Ficha.Velocidad > 0f;
 
         void TickMonito(Monito m, float dt)
         {
             if (!m.EnPie) return;
-            for (int i = 0; i < m.Items.Length; i++) if (m.Items[i] != null && CatalogoItems.Variante(m.Items[i]) != 0) m.Items[i] = CatalogoItems.Normal(m.Items[i]);
+            for (int i = 0; i < m.Items.Length; i++) if (m.Items[i] != null && m.Items[i].IndexOf(':') < 0 && CatalogoItems.Variante(m.Items[i]) != 0) m.Items[i] = CatalogoItems.Normal(m.Items[i]);
             if (m.Linterna && m.TieneItem("linterna_buena")) m.Bateria = Math.Min(100f, m.Bateria + Reglas.BateriaLinterna * dt);
             if (m.Tiene("reu")) Reunir(m);
-            if (m.Apreto(Boton.Lanzar) && m.ItemActual != "" && m.Cargando == 0 && m.Disponible()) { m.Gastar(Boton.Lanzar); Lanzar(m, m.ItemActual, 1f); }
+            if (m.Apreto(Boton.Lanzar) && m.ItemActual != "" && m.Cargando == 0 && m.Disponible()) { m.Tragar(Boton.Lanzar); if (m.Casilla >= Reglas.Bolsillos || S.Sacar(m, m.Casilla)) Lanzar(m, Math.Max(m.Casilla, Reglas.ManoIzq), 1f); }
         }
         void Reunir(Monito centro) { foreach (Monito o in S.Monitos) if (o != centro && o.EnPie && V2.Punto(o.Vel.XZ, centro.Pos.XZ - o.Pos.XZ) > 0f && V3.Dist(o.Pos, centro.Pos) > 4f && !o.Tiene("rapido")) o.Poner("rapido", 0.5f, 1.15f); }
         void Cumplir(Luego x)
@@ -92,11 +112,11 @@ namespace Cande
 
         // ---------- lanzar ----------
         /// <summary>Lo tira hacia donde mira. fuerza 1 = lanzamiento normal; menos, lo deja caer cerca.</summary>
-        void Lanzar(Monito m, string item, float fuerza)
+        void Lanzar(Monito m, int mano, float fuerza)
         {
-            if (!S.Quitar(m, item)) return;
+            string item = m.Items[mano]; if (string.IsNullOrEmpty(item)) return; int cantidad = Sacar(m, mano);
             V2 d = Mate.Dir(m.Ent.Rumbo); m.Mov.Rumbo = m.Ent.Rumbo; m.DarPila(-4f); float v = (item == "pelota_rugby" ? 15f : 11.5f) * fuerza;
-            Objeto o = S.CrearObjeto(TipoObjeto.Proyectil, m.Pos + (d * 0.6f).Con(1.3f), -1f, m.Id, item); o.Vel = (d * v).Con(4.2f * fuerza); o.Rumbo = m.Rumbo; o.Extra = CatalogoItems.Variante(item); o.Radio = 0.3f;
+            Objeto o = S.CrearObjeto(TipoObjeto.Proyectil, m.Pos + (d * 0.6f).Con(1.3f), -1f, m.Id, item); o.Cantidad = cantidad; o.Vel = (d * v).Con(4.2f * fuerza); o.Rumbo = m.Rumbo; o.Extra = CatalogoItems.Variante(item); o.Radio = 0.3f;
             vuelos.Add(o); if (item == "petardo") { activos.Add(new Activo { O = o, Que = "petardo", Queda = 2.2f }); o.Marcar(Marca.Brillo, true); }
             S.Emitir(new Evento { Tipo = TipoEvento.Item, A = m.Id, Txt = item, N = 3, Pos = m.Pos, Para = -1, Radio = 40 });
         }
@@ -122,7 +142,7 @@ namespace Cande
         }
         void LoCacha(Objeto o, Monito m)
         {
-            if (o.Item != "petardo" && S.Dar(m, o.Item)) { o.Borrar = true; S.Toast(m, "Cachaste " + CatalogoItems.Nombre(o.Item).ToLowerInvariant(), 1); return; }
+            if (o.Item != "petardo" && m.Cabe(o.Item) && S.Dar(m, o.Item, o.Cantidad)) { o.Borrar = true; S.Toast(m, "Cachaste " + Nombre(o.Item), 1); return; }
             S.Flop(m, (o.Vel.XZ * 0.2f).Con(1.5f), 0.6f); S.Sonido("golpe", m.Pos); Caer(o);
         }
         /// <summary>Tocó el suelo (o a alguien): cada cosa hace lo suyo.</summary>
@@ -141,7 +161,7 @@ namespace Cande
                 case "parlante": Prender(S.CrearObjeto(TipoObjeto.Proyectil, p, 14f, o.Dueno, o.Item), o.Item, 14f, 0.5f); break;
                 case "helado": Aplastar(p, o.Dueno); break;
                 case "pelota_rugby": Prender(AlSuelo(o.Item, p, o.Dueno), o.Item, 4f, 0.4f); break;
-                default: AlSuelo(o.Item, p, o.Dueno); S.Sonido("caida", p, 0.4f, 15f); break;
+                default: AlSuelo(o.Item, p, o.Dueno, o.Cantidad); S.Sonido("caida", p, 0.4f, 15f); break;
             }
         }
         void Charco(TipoObjeto t, Objeto de, V3 p, float dura, float radio) { Objeto o = S.CrearObjeto(t, p, dura, de.Dueno, de.Item); o.Radio = radio; o.Extra = CatalogoItems.Variante(de.Item); S.Visual("salpicon", p, radio); }
@@ -186,7 +206,7 @@ namespace Cande
         public override float AlDanar(Cuerpo victima, Entidad quien, float dano, string causa)
         {
             Monito m = victima as Monito; if (m == null || quien == null) return dano;            // caídas, río y sol no se aguantan con un cono
-            if (m.Curadera > 70f) dano *= 0.8f; if (m.Tiene("valiente")) dano *= 0.75f;                // muy curado aguanta 25% más
+            if (m.Tiene("valiente")) dano *= 0.75f;
             bool cono = m.Tiene("cono");
             if (cono || m.TieneItem("cabezal_usado"))
             {

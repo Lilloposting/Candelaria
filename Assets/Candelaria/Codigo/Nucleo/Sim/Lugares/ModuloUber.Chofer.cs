@@ -34,11 +34,18 @@ namespace Cande
             if (v.Cuento < 0 || v.Linea >= Cuentos[v.Cuento].Length) { v.Cuento = (v.Cuento < 0 ? S.Azar.Entre(0, Cuentos.Length) : v.Cuento + S.Azar.Entre(1, Cuentos.Length)) % Cuentos.Length; v.Linea = 0; }
             Decir(v, Cuentos[v.Cuento][v.Linea++]);
         }
-        void Contestar(Monito m)
+        static readonly string[] Pesadeces = { "callat", "callese", "cállat", "cállese", "silencio", "shh", "aburrid", "latero", "qlo", "ctm", "chucha", "maneja no" };
+        static readonly string[] Sentidos = { "Ya. Me quedó claro. Muy claro", "Una estrella le voy a poner yo", "Así no se puede trabajar, joven", "Mi señora me dijo que hoy no saliera" };
+        /// <summary>Un pasajero le habló. Aguantarle la conversación (hasta tres respuestas) sube la chance de llegar; tratarlo mal la baja.</summary>
+        void Contestar(Monito m, string txt)
         {
-            foreach (Viaje v in viajes) { if (Asiento(v, m) < 0 || v.En == Etapa.Chocado) continue; if (v.Contesto <= 0f) Decir(v, S.Azar.Uno(Contentos)); v.Contesto = 9f; v.Callado = 0f; return; }
+            foreach (Viaje v in viajes)
+            {
+                if (Asiento(v, m) < 0 || v.En == Etapa.Chocado || v.Contesto > 6.5f) continue; string t = (txt ?? "").ToLowerInvariant(); bool pesado = false; foreach (string p in Pesadeces) pesado |= t.Contains(p);
+                if (pesado) { v.Pesado = true; Decir(v, S.Azar.Uno(Sentidos)); v.Callado = 0f; return; } if (v.Contesto <= 0f) Decir(v, S.Azar.Uno(Contentos)); v.Amable++; v.Contesto = 9f; v.Callado = 0f; return;
+            }
         }
         /// <summary>Alguien se fue de waja arriba: el chofer cobra la limpieza.</summary>
-        void Vomitar(Monito m) { foreach (Viaje v in viajes) if (Asiento(v, m) >= 0) { Decir(v, "¡En el auto no se vomita! Son tres lucas de limpieza"); S.Run.Vaca = System.Math.Max(0, S.Run.Vaca - 3); return; } }
+        void Vomitar(Monito m) { foreach (Viaje v in viajes) if (Asiento(v, m) >= 0) { Decir(v, "¡En el auto no se vomita! Son dos lucas de limpieza"); v.Pesado = true; S.Pagar(m, System.Math.Min(2, m.Plata)); return; } }
     }
 }

@@ -14,17 +14,23 @@ namespace Cande
         /// <summary>De pie y con las manos libres para empezar algo.</summary>
         public static bool Disponible(this Monito m) { return m.EnPie && m.CargadoPor == 0 && m.Mini == "" && (m.Mov.Estado == Estado.DePie || m.Mov.Estado == Estado.Aire); }
         /// <summary>Se aprieta una sola vez aunque después lo mire la sala.</summary>
-        public static void Gastar(this Monito m, Boton b) { m.EntAntes.Botones |= b; }
+        public static void Tragar(this Monito m, Boton b) { m.EntAntes.Botones |= b; }
         /// <summary>Suma (o baja) curadera. Para tomar copete se usa Sala.Tomar. Nadie queda sobrio del todo.</summary>
         public static void Curar(this Monito m, float curadera) { m.Curadera = Mate.Limitar(m.Curadera + curadera, Math.Min(m.Curadera, Reglas.CuraderaPiso), 100f); }
         public static void DarPila(this Monito m, float n) { m.Mov.Pila = Mate.Limitar(m.Mov.Pila + n, 0f, Reglas.PilaMax); }
 
-        /// <summary>Lo deja parado en un punto caminable y libre cerca de p, a la altura y (para no terminar arriba de un techo).</summary>
+        /// <summary>Le cabe algo más de eso: amontonado con otro igual, en una mano o, si es chico, en un bolsillo. La plata cabe siempre que haya billetera.</summary>
+        public static bool Cabe(this Monito m, string cosa)
+        {
+            if (cosa == Cosas.Lucas && (m.TieneBilletera || m.TieneItem(Cosas.Lucas))) return true;
+            for (int i = 0; i < m.Items.Length; i++) if (string.IsNullOrEmpty(m.Items[i]) ? i >= Reglas.Bolsillos || Cosas.Cabe(cosa) : m.Items[i] == cosa && !Cosas.Personal(cosa) && m.Cantidad[i] < 3) return true; return false;
+        }
+        /// <summary>Lo deja en un punto caminable y libre cerca de p, a la altura y (para no terminar arriba de un techo). Queda de pie, salvo que sea un dormido o noqueado.</summary>
         public static void Dejar(this Sala s, Monito m, V2 p, float y)
         {
             V2 q = s.Mundo.Caminable(p);
             for (int i = 0; i < 12 && !s.Mundo.Libre(q.Con(s.Mundo.Suelo(q.X, q.Z, y + 1f)), Reglas.Radio, Reglas.Alto); i++) q = s.Mundo.Caminable(p + Mate.Dir(i * 2.4f) * (1f + i * 0.5f));
-            m.Poner(q.Con(s.Mundo.Suelo(q.X, q.Z, y + 1f))); Parar(m); m.Mov.EnSuelo = true;
+            m.Poner(q.Con(s.Mundo.Suelo(q.X, q.Z, y + 1f))); if (!m.Llego && m.Vivo) Parar(m); m.Mov.EnSuelo = true;
         }
         public static void Parar(this Monito m) { m.Mov.Estado = Estado.DePie; m.Mov.T = 0f; m.Mov.Vel = new V3(0, 0, 0); }
 

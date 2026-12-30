@@ -8,7 +8,7 @@ namespace Cande
     public sealed class ItemInfo
     {
         public int Indice, Precio; public string Id = "", Nombre = "", Descripcion = "";
-        /// <summary>Forma para dibujarlo: pan, papas, botella, lata, vaso, cono_helado, caja, parche, frasco, llave, linterna, bocina, petardo, hielo, trapo, cono, celular, parlante, rosca, papel, pelota, libro, cable, audifono, computador, casco, moneda, aguja.</summary>
+        /// <summary>Forma para dibujarlo: pan, papas, botella, lata, vaso, cono_helado, caja, parche, frasco, llave, linterna, bocina, petardo, hielo, trapo, cono, celular, parlante, rosca, papel, pelota, libro, cable, audifono, computador, casco, moneda, aguja, billetera.</summary>
         public string Icono = "";
         /// <summary>comida, bebida, trago, salud, util, lanzable, clave, plata o servicio.</summary>
         public string Tipo = "";
@@ -26,45 +26,47 @@ namespace Cande
     {
         public static readonly ItemInfo[] Todos =
         {
-            I("completo", "Completo", "+30 de vida y baja un poco la curadera", 4, "pan", "comida"),
-            I("hamburguesa", "Hamburguesa", "+40 de vida", 5, "pan", "comida"),
-            I("papas", "Papas", "+18 de vida para ti y el amigo de al lado", 2, "papas", "comida"),
+            I("completo", "Completo", "+30 de vida y baja un poco la curadera", 2, "pan", "comida"),
+            I("hamburguesa", "Hamburguesa", "+40 de vida", 3, "pan", "comida"),
+            I("papas", "Papas", "+18 de vida para ti y el amigo de al lado", 1, "papas", "comida"),
             I("agua", "Agua", "−25 de curadera", 1, "botella", "bebida"),
-            I("bebida", "Bebida", "+40 de pila", 2, "lata", "bebida"),
-            I("cafe", "Café", "+60 de pila, −10 de curadera", 2, "vaso", "bebida"),
-            I("piscola", "Piscola", "Valentía por 20 s, pero +25 de curadera", 3, "vaso", "trago"),
-            I("chela", "Chela", "+10 de vida, +12 de curadera", 2, "botella", "trago"),
-            I("monster", "Monster", "Corres sin cansarte 8 s. Después, fundido", 3, "lata", "bebida"),
-            I("helado", "Helado", "+12 de vida. No corras con él en la mano", 2, "cono_helado", "comida"),
+            I("bebida", "Bebida", "+40 de pila", 1, "lata", "bebida"),
+            I("cafe", "Café", "+60 de pila, −10 de curadera", 1, "vaso", "bebida"),
+            I("piscola", "Piscola", "Valentía por 20 s, pero +25 de curadera", 2, "vaso", "trago"),
+            I("chela", "Chela", "+10 de vida, +12 de curadera", 1, "botella", "trago"),
+            I("monster", "Monster", "Corres sin cansarte 8 s. Después, fundido", 2, "lata", "bebida"),
+            I("helado", "Helado", "+12 de vida. No corras con él en la mano", 1, "cono_helado", "comida"),
             I("pan_con_queso", "Pan con queso", "+15 de vida y +15 de pila", 1, "pan", "comida"),
-            I("cargador", "Cargador", "+45 de batería", 3, "cable", "util"),
-            I("curita", "Curita", "+25 de vida", 2, "parche", "salud"),
-            I("antibiotico", "Antibiótico", "Cura la peste, sin parlante", 6, "frasco", "salud"),
-            I("llaves", "Llaves", "Para la reja. No las pierdas de nuevo", 0, "llave", "clave"),
-            I("linterna_buena", "Linterna buena", "No gasta batería y encandila de frente", 5, "linterna", "util"),
-            I("bocina", "Bocina", "Espanta a las que estén cerca. Se escucha lejos", 3, "bocina", "util", 2),
-            I("petardo", "Petardo", "Se prende o se lanza: ruido y susto", 2, "petardo", "lanzable", 2),
-            I("hielo", "Bolsa de hielo", "Deja el piso resbaloso", 2, "hielo", "lanzable"),
-            I("pano", "Paño de cocina", "Limpia charcos y manchas, y despeja un poco", 2, "trapo", "util", 2),
-            I("cono", "Cono", "De casco: aguanta un golpe", 3, "cono", "util"),
-            I("celular_robado", "Celular robado", "Déjalo sonando: todas van para allá", 3, "celular", "lanzable"),
-            I("parlante", "Parlante", "Atrae a todas y las pone a bailar", 6, "parlante", "lanzable"),
-            I("donuts", "Caja de donuts", "Los pacos no pueden con esto", 3, "rosca", "lanzable"),
+            I("cargador", "Cargador", "+45 de batería", 2, "cable", "util"),
+            I("curita", "Curita", "+25 de vida", 1, "parche", "salud"),
+            I("antibiotico", "Antibiótico", "Cura la peste, sin parlante", 3, "frasco", "salud"),
+            I("celular", "Celular", "Uber, mapa, WhatsApp y linterna", 0, "celular", "clave"),
+            I("billetera", "Billetera", "Sin ella no puedes pagar", 0, "billetera", "clave"),
+            I("llaves", "Llaves", "Abren la casa de su dueño", 0, "llave", "clave"),
+            I("linterna_buena", "Linterna buena", "No gasta batería y encandila de frente", 3, "linterna", "util"),
+            I("bocina", "Bocina", "Espanta a las que estén cerca. Se escucha lejos", 2, "bocina", "util", 2),
+            I("petardo", "Petardo", "Se prende o se lanza: ruido y susto", 1, "petardo", "lanzable", 2),
+            I("hielo", "Bolsa de hielo", "Deja el piso resbaloso", 1, "hielo", "lanzable"),
+            I("pano", "Paño de cocina", "Limpia charcos y manchas, y despeja un poco", 1, "trapo", "util", 2),
+            I("cono", "Cono", "De casco: aguanta un golpe", 2, "cono", "util"),
+            I("celular_robado", "Celular robado", "Déjalo sonando: todas van para allá", 2, "celular", "lanzable"),
+            I("parlante", "Parlante", "Atrae a todas y las pone a bailar", 4, "parlante", "lanzable"),
+            I("donuts", "Caja de donuts", "Los pacos no pueden con esto", 2, "rosca", "lanzable"),
 
             // de la carta de cada local
-            I("turbo_tasty", "Turbo tasty", "+60 de vida y quedas pesado un rato", 7, "pan", "comida"),
-            I("piscina_cheddar", "Piscina de cheddar", "Charco pegajoso. Ya no existe, pero le queda una", 6, "caja", "lanzable"),
-            I("aceite_oliva", "Aceite de oliva", "Se lanza: el que lo pise se cae. Pablo aprueba", 5, "botella", "lanzable"),
-            I("suero", "Suero pa la caña", "+25 de vida, −40 de curadera", 5, "frasco", "salud"),
-            I("ron", "Ron", "+32 de curadera. Uno solo", 4, "botella", "trago"),
-            I("six_pack", "Six pack", "Una chela para cada amigo que esté al lado", 8, "caja", "trago"),
-            I("promo", "Promo", "Dos piscolas, bebida y hielo", 7, "caja", "trago"),
+            I("turbo_tasty", "Turbo tasty", "+60 de vida y quedas pesado un rato", 4, "pan", "comida"),
+            I("piscina_cheddar", "Piscina de cheddar", "Charco pegajoso. Ya no existe, pero le queda una", 3, "caja", "lanzable"),
+            I("aceite_oliva", "Aceite de oliva", "Se lanza: el que lo pise se cae. Pablo aprueba", 3, "botella", "lanzable"),
+            I("suero", "Suero pa la caña", "+25 de vida, −40 de curadera", 2, "frasco", "salud"),
+            I("ron", "Ron", "+32 de curadera. Uno solo", 2, "botella", "trago"),
+            I("six_pack", "Six pack", "Una chela para cada amigo que esté al lado", 5, "caja", "trago"),
+            I("promo", "Promo", "Dos piscolas, bebida y hielo", 4, "caja", "trago"),
 
             // el item inicial de cada amigo
             De("abdo", "aire_comprimido", "Tarrito de aire comprimido", "Empuja 4 m a una enemiga. Trae 2: Risv ya gastó uno", "botella", "util", 2),
             De("beals", "tropical_gin", "Tropical Gin al tiempo", "+40 de pila y te tambaleas", "lata", "trago"),
             De("camilo", "cabezal_usado", "Cabezal usado", "Aguanta solo el primer golpe y se rompe", "casco", "util"),
-            De("cleme", "papas_mayo", "Papas mayo", "+35 de vida, 3 s sentado comiendo", "papas", "comida"),
+            De("cleme", "papas_mayo", "Papas mayo", "+35 de vida, 3 s comiendo quieto", "papas", "comida"),
             De("facuse", "link_reu", "Link de la reu", "Todos te ven y corren más rápido hacia ti", "celular", "util"),
             De("ian", "agua_litro_medio", "Agua de litro y medio", "Tres tragos de −25 de curadera", "botella", "bebida", 3),
             De("ilabaca", "chelas_comunitarias", "Chelas comunitarias", "+20 de pila, +8 de curadera, y saca una el de al lado", "caja", "trago", 6),
@@ -85,8 +87,8 @@ namespace Cande
             De("valde", "cables", "Cables para hacer puente", "−20 s a la recarga de un amigo", "cable", "util"),
             De("vicho", "notebook", "Notebook a punto de despegar", "Te empuja 12 m hacia adelante", "computador", "util"),
 
-            I("lucas", "Lucas", "Van directo a la vaca", 1, "moneda", "plata"),
-            I("cura_peste", "Tratamiento", "Cura la peste. La doctora lo anuncia por parlante", 4, "aguja", "servicio"),
+            I("lucas", "Lucas", "Plata suelta. Va a la billetera", 1, "moneda", "plata"),
+            I("cura_peste", "Tratamiento", "Cura la peste. La doctora lo anuncia por parlante", 3, "aguja", "servicio"),
         };
 
         static readonly Dictionary<string, ItemInfo> porId = Indexar();
@@ -102,14 +104,17 @@ namespace Cande
 
         /// <summary>Ficha del item, o null si no existe.</summary>
         public static ItemInfo Buscar(string id) { ItemInfo i; if (string.IsNullOrEmpty(id)) return null; return porId.TryGetValue(id, out i) || porId.TryGetValue(Normal(id), out i) ? i : null; }
-        public static string Nombre(string id) { ItemInfo i = Buscar(id); return i != null ? i.Nombre : id ?? ""; }
-        /// <summary>Id del catálogo a partir de algo escrito con tildes, mayúsculas o espacios.</summary>
+        /// <summary>Nombre para mostrar. Con las fichas a mano, las cosas dicen de quién son: "Llaves de Pepo".</summary>
+        public static string Nombre(string id, Catalogo fichas = null) { ItemInfo i = Buscar(id); FichaJugable f = fichas != null ? fichas.Jugable(Cosas.De(id)) : null; return i == null ? id ?? "" : f != null ? i.Nombre + " de " + f.Nombre : i.Nombre; }
+        /// <summary>Lo que se paga con esa curadera encima: a los entonados les hacen descuento por simpáticos.</summary>
+        public static int PrecioPara(int precio, float curadera) { return precio <= 0 ? 0 : Math.Max(1, (int)Math.Round(precio * Copete.Descuento(curadera))); }
+        /// <summary>Id del catálogo a partir de algo escrito con tildes, mayúsculas o espacios, o de una cosa con dueño ("llaves:pepo" → "llaves").</summary>
         public static string Normal(string id)
         {
             if (string.IsNullOrEmpty(id) || porId.ContainsKey(id)) return id ?? "";
             StringBuilder s = new StringBuilder(id.Length);
             foreach (char c in id.Trim().ToLowerInvariant()) { int k = "áéíóúüñ -".IndexOf(c); s.Append(k >= 0 ? "aeiouun__"[k] : c); }
-            string r = s.ToString(), a; return alias.TryGetValue(r, out a) ? a : r;
+            string r = s.ToString(), a; int d = r.IndexOf(':'); if (d >= 0) r = r.Substring(0, d); return alias.TryGetValue(r, out a) ? a : r;
         }
         /// <summary>Byte para Objeto.Extra: 0 = nada, si no el índice + 1. Así la vista sabe qué dibujar en el suelo o volando.</summary>
         public static byte Variante(string id) { ItemInfo i = Buscar(id); return i != null ? (byte)(i.Indice + 1) : (byte)0; }

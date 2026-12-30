@@ -4,21 +4,23 @@ using System.Collections.Generic;
 namespace Cande
 {
     /// <summary>
-    /// El Uber. Mensaje "uber": Txt = id de lugar, apodo de una casa o vacío para la casa de esta noche; "cancelar" lo anula antes de que llegue. Se paga con la vaca al pedirlo.
+    /// El Uber. Mensaje "uber": Txt = id de lugar, apodo de una casa o vacío para tu casa; "cancelar" lo anula antes de que llegue. Cuesta 5 lucas, pide celular con batería y billetera, y es la única forma de llegar a las casas lejos.
     /// Auto.Extra: 0 anda, 1 espera, 2 lleva gente, 3 chocado y echando humo. Interactuable.Tipo: uber, escondite. Lo que habla el chofer está en ModuloUber.Chofer.cs.
     /// </summary>
     public sealed partial class ModuloUber : Modulo
     {
         public const int Cupos = 4, MaxAutos = 2; public const float Bateria = 5f, Paciencia = 14f, ViajeMax = 70f, DanoChoque = 12f, DuraChocado = 90f, MaxEscondido = 20f;
-        public enum Final : byte { Copec = 0, Cerca = 1, Choque = 2, OtroBarrio = 3, SePasa = 4 }
-        /// <summary>Chance de cada final, en el orden de Final.</summary>
-        static readonly float[] Suerte = { 0.50f, 0.18f, 0.17f, 0.10f, 0.05f };
-        static readonly string[] Clave = { "copec", "cerca", "choque", "otro_barrio", "se_paso" };
+        public enum Final : byte { Llega = 0, Copec = 1, Choque = 2, OtroBarrio = 3, SePasa = 4 }
+        /// <summary>Lo que se reparten los finales que no son llegar: Copec, choque, otro barrio, se pasa.</summary>
+        static readonly float[] Resto = { 25f, 15f, 10f, 5f };
+        /// <summary>Chance de llegar donde se pidió: normal, si le aguantan la conversación y si lo tratan mal.</summary>
+        public const float Llega = 0.45f, LlegaAmable = 0.65f, LlegaPesado = 0.35f;
+        static readonly string[] Clave = { "llego", "copec", "choque", "otro_barrio", "se_paso" };
         enum Etapa : byte { Buscando, Viene, Espera, Viaja, SeVa, Chocado }
         sealed class Viaje
         {
-            public Etapa En; public Auto A; public Interactuable Puerta; public int Pidio, Costo; public string Nombre; public V2 Recogida, Pedido, Destino; public Lugar Copec; public Final Como;
-            public float T, Espera, Largo, Andado, Tope, Bocina, Lleno, DondeChoca; public bool Cerrado, Parte;
+            public Etapa En; public Auto A; public Interactuable Puerta; public int Pidio, Costo, Amable; public string Nombre; public V2 Recogida, Pedido, Destino; public Lugar Copec; public CasaAmigo Casa; public Final Como;
+            public float T, Espera, Largo, Andado, Tope, Bocina, Lleno, DondeChoca; public bool Cerrado, Parte, Decidido, Pesado; public readonly Estado[] Antes = new Estado[Cupos];
             public float Habla, Callado, Contesto; public int Cuento = -1, Linea; public Npc Chofer;
         }
         readonly List<Viaje> viajes = new List<Viaje>(); readonly List<V2> ruta = new List<V2>();
@@ -28,7 +30,7 @@ namespace Cande
             S.AlMensaje += (slot, m) =>
             {
                 if (S.Fase != Fase.Run) return; Monito x = S.MonitoDe(slot); if (x == null) return;
-                if (m.Tipo == "uber") Pedir(x, m.Txt); else if (m.Tipo == "chat" || m.Tipo == "frase") Contestar(x);
+                if (m.Tipo == "uber") Pedir(x, m.Txt); else if (m.Tipo == "chat" || m.Tipo == "frase") Contestar(x, m.Tipo == "chat" ? m.Txt : "");
             };
             S.AlAviso += (clave, quien, txt) => { if (clave == "waja" && quien is Monito) Vomitar((Monito)quien); };
         }
@@ -36,29 +38,35 @@ namespace Cande
         public override void TerminarRun() { viajes.Clear(); }
 
         // ---------- pedir ----------
-        /// <summary>2 lucas más 1 por cada 250 m en línea recta; con Uber caro, el doble. La interfaz la usa para mostrar el precio antes de pedir.</summary>
-        public static int Tarifa(float metros, Modificador mods) { return (2 + (int)(metros / 250f)) * ((mods & Modificador.UberCaro) != 0 ? 2 : 1); }
-        /// <summary>Punto y nombre de lo que se pide. Si no se reconoce, es la casa de esta noche.</summary>
-        public static V2 Punto(IMundo w, string id, int casaDestino, out string nombre)
+        public static int Tarifa(Modificador mods) { return (mods & Modificador.UberCaro) != 0 ? 8 : Reglas.UberLucas; }
+        /// <summary>Punto y nombre de lo que se pide. Si no se reconoce, es la casa del que pide.</summary>
+        public static V2 Punto(IMundo w, string id, string ficha, out string nombre, out CasaAmigo casa)
         {
-            Lugar l = w.BuscarLugar(id); if (l != null) { nombre = l.Nombre; return l.Entrada; }
-            CasaAmigo c = w.BuscarCasa(id); if (c == null && casaDestino >= 0 && casaDestino < w.Casas.Count) c = w.Casas[casaDestino]; if (c == null && w.Casas.Count > 0) c = w.Casas[0];
-            if (c == null) { nombre = "por ahí"; return (w.Min + w.Max) * 0.5f; } nombre = c.Calle != "" ? c.Calle : c.Apodo; return c.Reja;
+            casa = null; Lugar l = w.BuscarLugar(id); if (l != null) { nombre = l.Nombre; return l.Entrada; }
+            casa = w.BuscarCasa(id) ?? w.BuscarCasa(ficha); if (casa == null && w.Casas.Count > 0) casa = w.Casas[0];
+            if (casa == null) { nombre = "por ahí"; return (w.Min + w.Max) * 0.5f; } nombre = casa.Calle != "" ? casa.Calle : casa.Apodo; return casa.Reja;
         }
         /// <summary>Lo llama el mensaje "uber"; también sirve para la IA y las pruebas. Devuelve false (y avisa por qué) si no se pudo.</summary>
         public bool Pedir(Monito m, string lugar)
         {
             Viaje mio = null; foreach (Viaje v in viajes) if (v.Pidio == m.Id && v.En <= Etapa.Espera) mio = v; if (lugar == "cancelar") return Cancelar(m, mio);
-            string nombre; V2 p = Punto(S.Mundo, lugar ?? "", S.Run.CasaDestino, out nombre); int sale = Tarifa(V2.Dist(m.Pos.XZ, p), S.Run.Mods), andando = 0; foreach (Viaje v in viajes) if (v.En <= Etapa.Viaja) andando++;
-            string no = !m.EnPie || m.Mov.Estado == Estado.EnAuto ? "Ahora no puedes" : mio != null ? "Ya viene uno en camino" : andando >= MaxAutos ? "No hay conductores cerca" : m.Bateria < Bateria ? "Sin batería no hay Uber" : S.Run.Vaca < sale ? "Sin plata no viene: sale " + sale + " y hay " + S.Run.Vaca : null;
-            if (no != null) { S.Toast(m, no, 2); return false; }
-            S.Gastar(sale); m.Bateria -= Bateria; float r;
-            Viaje n = new Viaje { Pidio = m.Id, Costo = sale, Pedido = p, Nombre = nombre, Espera = S.Azar.Entre(15f, 40f) * (m.Ficha.Id == "ilabaca" ? 2f : 1f), Recogida = S.Mundo.PuntoAuto(m.Pos.XZ, out r), Cerrado = S.Azar.Prob(0.25f) };
-            viajes.Add(n); S.Telefono(m, "Uber", "Tu conductor va en camino", "A " + nombre + ". Llega en " + (int)n.Espera + " s. −" + sale + " lucas"); return true;
+            int sale = Tarifa(S.Run.Mods), andando = 0; foreach (Viaje v in viajes) if (v.En <= Etapa.Viaja) andando++;
+            string no = !m.EnPie || m.Mov.Estado == Estado.EnAuto ? "Ahora no puedes" : mio != null ? "Ya viene uno en camino" : andando >= MaxAutos ? "No hay conductores cerca" : !m.TieneCelular ? "Sin celular no hay Uber" : m.Bateria < Bateria ? "Sin batería no hay Uber" : !m.TieneBilletera ? "Sin billetera no puedes pagar" : null;
+            if (no == null) { int hay = EntreTodos(m); if (hay < sale) no = "Sin plata no viene: sale " + sale + " y hay " + hay; } if (no != null) { S.Toast(m, no, 2); return false; }
+            Pagar(m, sale); m.Bateria -= Bateria; float r; Viaje n = new Viaje { Pidio = m.Id, Costo = sale, Espera = S.Azar.Entre(15f, 40f) * (m.Ficha.Id == "ilabaca" ? 2f : 1f), Recogida = S.Mundo.PuntoAuto(m.Pos.XZ, out r), Cerrado = S.Azar.Prob(0.25f) };
+            n.Pedido = Punto(S.Mundo, lugar ?? "", m.Ficha.Id, out n.Nombre, out n.Casa); viajes.Add(n); S.Telefono(m, "Uber", "Tu conductor va en camino", "A " + n.Nombre + ". Llega en " + (int)n.Espera + " s. −" + sale + " lucas"); return true;
+        }
+        /// <summary>A medias: ponen los amigos que estén al lado, primero el que lo pide.</summary>
+        bool Pone(Monito m, Monito a) { return a == m || a.EnPie && a.Plata > 0 && V3.Dist(a.Pos, m.Pos) < 8f; }
+        int EntreTodos(Monito m) { int n = 0; foreach (Monito a in S.Monitos) if (Pone(m, a)) n += a.Plata; return n; }
+        void Pagar(Monito m, int sale)
+        {
+            int suyo = Math.Min(sale, m.Plata); S.Pagar(m, suyo); sale -= suyo;
+            foreach (Monito a in S.Monitos) if (sale > 0 && a != m && Pone(m, a)) { int n = Math.Min(sale, a.Plata); if (!S.Pagar(a, n)) continue; sale -= n; S.Toast(a, "Pusiste " + n + (n == 1 ? " luca" : " lucas") + " para el Uber de " + m.Ficha.Nombre, 0); }
         }
         bool Cancelar(Monito m, Viaje v)
         {
-            if (v == null || Pasajeros(v) > 0) return false; S.Run.Vaca += Math.Max(0, v.Costo - 2); S.Toast(m, "Uber cancelado: se quedó con 2 lucas", 0); Irse(v); return true;
+            if (v == null || Pasajeros(v) > 0) return false; S.DarPlata(m, v.Costo - 2); S.Toast(m, "Uber cancelado: se quedó con 2 lucas", 0); Irse(v); return true;
         }
 
         // ---------- cada tick ----------
@@ -82,7 +90,7 @@ namespace Cande
         /// <summary>El auto sale de una calle cercana, a una distancia que le tome lo que falta de la espera.</summary>
         void Aparecer(Viaje v)
         {
-            float r; V2 de = S.Mundo.PuntoAuto(S.Mundo.PuntoCalle(S.Azar, v.Recogida, 60f, 110f), out r); v.A = S.CrearAuto(TipoAuto.Uber, de, r); v.A.EstadoAuto = "viene"; v.En = Etapa.Viene; v.Tope = 15f; Trazar(v, v.Recogida);
+            float r; V2 de = S.Mundo.PuntoAuto(S.Mundo.PuntoCalle(S.Azar, v.Recogida, 60f, 110f), out r); v.A = S.CrearAuto(TipoAuto.Uber, de, r); v.A.EstadoAuto = "viene"; v.En = Etapa.Viene; Trazar(v, v.Recogida); v.Tope = Mate.Limitar(v.Largo / 7.5f, 7f, 16f);
         }
         void Llegar(Viaje v)
         {
@@ -113,41 +121,46 @@ namespace Cande
             if (Pasajeros(v) >= Cupos) { if (m.Jugador < 0 || !CederAsiento(v)) { S.Decir(v.A, "Caben cuatro nomás, jefe"); S.Sonido("golpe", v.A.Pos, 0.6f, 20f); Partir(v); return; } }
             else if (v.Cerrado) { v.Cerrado = false; v.Puerta.Segundos = 0f; v.T = Math.Min(v.T, Paciencia * 0.5f); S.Visual("estrellas", v.A.Pos + new V3(0, 1.6f, 0)); S.Decir(v.A, "Un cinco estrellas usted también"); return; }
             if (m.Jugador < 0 && Cupos - Pasajeros(v) <= JugadoresAPie(v)) { S.Decir(m, "Suban ustedes, yo camino"); return; }
-            Monito a = S.Buscar(m.Cargando) as Monito; S.Soltar(m); if (!Sentar(v, m) || a == null) return;
+            Monito a = S.Buscar(m.Cargando) as Monito; if (a != null) S.Soltar(a); if (!Sentar(v, m) || a == null) return;
             if (Pasajeros(v) >= Cupos) { S.Toast(m, "No quedó asiento para " + a.Ficha.Nombre, 2); return; }
-            if (a.Mov.Estado == Estado.Caido) { S.Revivir(a, m, Reglas.VidaAlRevivir); S.Toast(a, "El aire acondicionado te revivió", 1); } Sentar(v, a);
+            if (a.Llego) S.Decir(v.A, "¿Y al joven qué le pasó?"); else if (a.Mov.Estado == Estado.Caido) { S.Revivir(a, m, Reglas.VidaAlRevivir); S.Toast(a, "El aire acondicionado te revivió", 1); } else S.Despertar(a, m); Sentar(v, a);
         }
         int JugadoresAPie(Viaje v) { int n = 0; foreach (Monito m in S.Monitos) if (m.Jugador >= 0 && m.EnPie && m.Mov.Estado != Estado.EnAuto && V3.Dist(m.Pos, v.A.Pos) < 18f) n++; return n; }
         bool CederAsiento(Viaje v)
         {
-            for (int i = Cupos - 1; i >= 0; i--) { Monito a = S.Buscar(v.A.Asientos[i]) as Monito; if (a == null || a.Jugador >= 0) continue; v.A.Asientos[i] = 0; Sacar(v, i, a); S.Decir(a, "Sube tú, yo camino"); return true; }
+            for (int i = Cupos - 1; i >= 0; i--) { Monito a = S.Buscar(v.A.Asientos[i]) as Monito; if (a == null || a.Jugador >= 0 || a.Llego) continue; v.A.Asientos[i] = 0; Sacar(v, i, a); S.Decir(a, "Sube tú, yo camino"); return true; }
             return false;
         }
+        /// <summary>Al que ya terminó su noche (dormido o noqueado) se le guarda cómo iba, para dejarlo igual.</summary>
         bool Sentar(Viaje v, Monito m)
         {
-            for (int i = 0; i < Cupos; i++) if (v.A.Asientos[i] == 0) { v.A.Asientos[i] = m.Id; m.Mov.Estado = Estado.EnAuto; m.Mov.T = 0f; m.Mov.Vel = new V3(0, 0, 0); m.Usando = 0; m.TUsando = 0f; S.Sonido("golpe", v.A.Pos, 0.4f, 12f); S.Aviso("subio_uber", m); return true; }
+            for (int i = 0; i < Cupos; i++) if (v.A.Asientos[i] == 0) { v.A.Asientos[i] = m.Id; v.Antes[i] = m.Mov.Estado; m.Mov.Estado = Estado.EnAuto; m.Mov.T = 0f; m.Mov.Vel = new V3(0, 0, 0); m.Usando = 0; m.TUsando = 0f; S.Sonido("golpe", v.A.Pos, 0.4f, 12f); S.Aviso("subio_uber", m); return true; }
             return false;
         }
 
         // ---------- el viaje ----------
+        /// <summary>Parte hacia lo que pidieron. En qué termina se decide a medio camino, según cómo hayan tratado al chofer.</summary>
         void Partir(Viaje v)
         {
-            v.Como = (Final)S.Azar.Peso(Suerte); Elegir(v); v.Puerta.Borrar = true; v.En = Etapa.Viaja; v.T = v.Callado = 0f; v.A.Extra = 2; v.A.EstadoAuto = "viaja"; bool hay = Trazar(v, v.Destino); v.Tope = Mate.Limitar(v.Largo / 30f, 12f, 22f); v.DondeChoca = v.Largo * S.Azar.Entre(0.35f, 0.6f); S.Sonido("motor", v.A.Pos);
+            float r; v.Destino = S.Mundo.PuntoAuto(v.Pedido, out r); v.Puerta.Borrar = true; v.En = Etapa.Viaja; v.T = v.Callado = 0f; v.A.Extra = 2; v.A.EstadoAuto = "viaja"; bool hay = Trazar(v, v.Destino); v.Tope = Mate.Limitar(v.Largo / 30f, 12f, 22f); v.DondeChoca = -1f; S.Sonido("motor", v.A.Pos);
             foreach (Monito m in S.Monitos) if (m.Jugador >= 0 && m.EnPie && m.Mov.Estado != Estado.EnAuto && (m.Id == v.Pidio || V3.Dist(m.Pos, v.A.Pos) < 25f)) S.Toast(m, "El Uber partió sin ti a " + v.Nombre + ", " + AyudaLugares.Hacia(m.Pos, v.Pedido.Con(m.Pos.Y)), 2);
-            if (hay) return; foreach (int id in v.A.Asientos) { Monito m = S.Buscar(id) as Monito; if (m != null) S.Cine(m, "skip", 2f); } if (v.Como == Final.Choque) v.Como = Final.SePasa; Estacionar(v.A, v.Destino);      // sin calle hasta allá: se duermen en el camino
+            if (hay) return; v.Decidido = true; foreach (int id in v.A.Asientos) { Monito m = S.Buscar(id) as Monito; if (m != null) S.Cine(m, "skip", 2f); } Estacionar(v.A, v.Destino);      // sin calle hasta allá: se duermen en el camino
         }
-        /// <summary>Traduce el final a un punto de la calle.</summary>
-        void Elegir(Viaje v)
+        float ChanceDeLlegar(Viaje v) { return v.Pesado ? LlegaPesado : Mate.Mezcla(Llega, LlegaAmable, Mate.Uno(v.Amable / 3f)); }
+        void Decidir(Viaje v)
         {
-            V2 p = v.Pedido; v.Copec = null; if (v.Como == Final.Copec && (v.Copec = CopecDelCamino(v.Recogida, p)) == null) v.Como = Final.Cerca;
-            if (v.Como == Final.Copec) p = v.Copec.Entrada; else if (v.Como == Final.Cerca) p = S.Mundo.PuntoCalle(S.Azar, p, 10f, 45f); else if (v.Como == Final.SePasa) p = S.Mundo.PuntoCalle(S.Azar, p, 140f, 220f);
-            else if (v.Como == Final.OtroBarrio)
+            v.Decidido = true; if (S.Azar.Prob(ChanceDeLlegar(v))) return; v.Como = (Final)(1 + S.Azar.Peso(Resto)); V2 aqui = v.A.Pos.XZ, p = v.Pedido;
+            switch (v.Como)
             {
-                V2 medio = (S.Mundo.Min + S.Mundo.Max) * 0.5f, q = p; float ancho = (S.Mundo.Max - S.Mundo.Min).Largo * 0.35f;
-                for (int i = 0; i < 10; i++) { q = S.Mundo.PuntoCalle(S.Azar, medio, ancho * 0.2f, ancho); if (V2.Dist(q, p) > 220f && V2.Dist(q, v.Recogida) > 120f) break; } p = q;
+                case Final.Copec: v.Copec = CopecDelCamino(aqui, p); if (v.Copec == null) { v.Como = Final.Llega; return; } p = v.Copec.Entrada; break;
+                case Final.Choque: v.DondeChoca = v.Andado + 8f; return;
+                case Final.SePasa: p = ParaPata(() => S.Mundo.PuntoCalle(S.Azar, v.Pedido, 140f, 220f), q => true); break;
+                case Final.OtroBarrio: { V2 medio = (S.Mundo.Min + S.Mundo.Max) * 0.5f; float ancho = (S.Mundo.Max - S.Mundo.Min).Largo * 0.35f; p = ParaPata(() => S.Mundo.PuntoCalle(S.Azar, medio, ancho * 0.2f, ancho), q => V2.Dist(q, v.Pedido) > 220f && V2.Dist(q, v.Recogida) > 120f); break; }
             }
-            float r; v.Destino = S.Mundo.PuntoAuto(p, out r); if (v.Como == Final.Choque && V2.Dist(v.Destino, v.Recogida) < 60f) v.Destino = S.Mundo.PuntoAuto(S.Mundo.PuntoCalle(S.Azar, v.Recogida, 90f, 160f), out r);
+            float r; v.Destino = S.Mundo.PuntoAuto(p, out r); v.T = 0f; if (!Trazar(v, v.Destino)) Estacionar(v.A, v.Destino);
         }
+        /// <summary>Un punto que cumpla y desde donde se pueda seguir a pata.</summary>
+        V2 ParaPata(Func<V2> uno, Func<V2, bool> si) { V2 q = uno(); for (int i = 0; i < 14 && (S.Mundo.SoloAuto(q.X, q.Z) || i < 10 && !si(q)); i++) q = uno(); return q; }
         /// <summary>La Copec con menos desvío, salvo la que esté ahí mismo.</summary>
         Lugar CopecDelCamino(V2 de, V2 a)
         {
@@ -157,8 +170,8 @@ namespace Cande
         }
         void Viajar(Viaje v, float dt)
         {
-            if (v.T > ViajeMax) Estacionar(v.A, v.Destino); if (Andar(v, dt)) { Bajar(v, true); Irse(v); return; } if (Pasajeros(v) == 0) { Irse(v); return; }
-            if (v.Como != Final.Choque || v.Andado < v.DondeChoca) return; V2 p = v.A.Pos.XZ, q = p + Mate.Dir(v.A.Rumbo) * 9f; if (!S.Mundo.EnRio(p.X, p.Z) && !S.Mundo.EnRio(q.X, q.Z)) Chocar(v);      // nunca arriba del puente
+            if (v.T > ViajeMax) Estacionar(v.A, v.Destino); if (!v.Decidido && v.Andado > v.Largo * 0.4f) Decidir(v); if (Andar(v, dt)) { Bajar(v, true); Irse(v); return; } if (Pasajeros(v) == 0) { Irse(v); return; }
+            if (v.Como != Final.Choque || v.Andado < v.DondeChoca) return; V2 p = v.A.Pos.XZ, q = p + Mate.Dir(v.A.Rumbo) * 9f; if (!S.Mundo.EnRio(p.X, p.Z) && !S.Mundo.EnRio(q.X, q.Z) && !S.Mundo.SoloAuto(p.X, p.Z)) Chocar(v);      // nunca arriba del puente ni donde a pata no se sale
         }
         /// <summary>Frenazo, volantín y todos afuera. El auto queda botado: sirve de escondite, y el chofer se baja a seguir conversando.</summary>
         void Chocar(Viaje v)
@@ -167,7 +180,7 @@ namespace Cande
             S.Sonido("frenazo", a.Pos, 1f, 70f); S.Sonido("vidrio", a.Pos, 1f, 60f); S.Visual("explosion", a.Pos, 2f); S.Aviso("ruido", a, "45");
             for (int i = 0; i < Cupos; i++)
             {
-                Monito m = Vaciar(v, i); if (m == null) continue; V2 lado = d.Derecha * ((i & 1) == 0 ? 1f : -1f); S.Dejar(m, a.Pos.XZ + lado * 2.2f + d * (i < 2 ? 1f : -1f), a.Pos.Y); S.Aviso("bajo_uber", m, Clave[(int)Final.Choque]); m.SinDano = 0f; S.Danar(m, null, DanoChoque, "chocó arriba del Uber");
+                Monito m = Vaciar(v, i); if (m == null) continue; V2 lado = d.Derecha * ((i & 1) == 0 ? 1f : -1f); S.Dejar(m, a.Pos.XZ + lado * 2.2f + d * (i < 2 ? 1f : -1f), a.Pos.Y); S.Aviso("bajo_uber", m, Clave[(int)Final.Choque]); if (m.Llego) continue; m.SinDano = 0f; S.Danar(m, null, DanoChoque, "chocó arriba del Uber");
                 S.Flop(m, (d * (rapidez * 0.35f) + lado * 3.5f).Con(4.5f), 1.7f); S.Toast(m, "Chocaron. El chofer dice que no fue nada", 2);
             }
             v.Puerta = S.Interactua("escondite", a.Pos, 2.8f, 0f, x => Asiento(v, x) >= 0 ? "Salir" : x.Disponible() && x.Cargando == 0 && Pasajeros(v) < Cupos && !x.Tiene("ya_se_escondio") ? "Esconderse en el auto chocado" : null, x => { int i = Asiento(v, x); if (i >= 0) { v.A.Asientos[i] = 0; Sacar(v, i, x); } else { Sentar(v, x); x.Poner("ya_se_escondio", MaxEscondido + 15f); } }); v.Puerta.Sigue = a.Id;
@@ -175,16 +188,16 @@ namespace Cande
         }
 
         // ---------- bajar ----------
-        Monito Vaciar(Viaje v, int i) { int id = v.A.Asientos[i]; v.A.Asientos[i] = 0; Monito m = id != 0 ? S.Buscar(id) as Monito : null; return m != null && m.Mov.Estado == Estado.EnAuto ? m : null; }
+        Monito Vaciar(Viaje v, int i) { int id = v.A.Asientos[i]; v.A.Asientos[i] = 0; Monito m = id != 0 ? S.Buscar(id) as Monito : null; if (m == null || m.Mov.Estado != Estado.EnAuto) return null; if (m.Llego) m.Mov.Estado = v.Antes[i]; return m; }
         void Sacar(Viaje v, int i, Monito m) { V2 d = Mate.Dir(v.A.Rumbo); S.Dejar(m, v.A.Pos.XZ + d.Derecha * ((i & 1) == 0 ? 2.4f : -2.4f) + d * (i < 2 ? 0.8f : -0.8f), v.A.Pos.Y); }
-        /// <summary>Deja a todos parados en suelo caminable al lado del auto (o en la puerta de la Copec si la calle quedó lejos).</summary>
+        /// <summary>Deja a todos parados en suelo caminable al lado del auto (o en la puerta de la Copec si la calle quedó lejos). Si la casa queda fuera del mapa, ahí mismo termina su noche.</summary>
         void Bajar(Viaje v, bool llego)
         {
-            if (v.A == null) return; bool puerta = llego && v.Copec != null && V2.Dist(v.A.Pos.XZ, v.Copec.Entrada) > 22f;
+            if (v.A == null) return; if (llego && v.Como == Final.Choque) v.Como = Final.Llega; string casa = llego && v.Como == Final.Llega && v.Casa != null && v.Casa.Afuera ? "casa:" + v.Casa.Apodo.ToLowerInvariant() : null; bool puerta = llego && v.Copec != null && V2.Dist(v.A.Pos.XZ, v.Copec.Entrada) > 22f;
             for (int i = 0; i < Cupos; i++)
             {
-                Monito m = Vaciar(v, i); if (m == null) continue; if (puerta) S.Dejar(m, v.Copec.Entrada + Mate.Dir(i * 1.6f) * 1.5f, S.Mundo.Suelo(v.Copec.Entrada.X, v.Copec.Entrada.Z, 2f)); else Sacar(v, i, m);
-                m.SinDano = 1.5f; S.Aviso("bajo_uber", m, llego ? Clave[(int)v.Como] : ""); if (llego) S.Toast(m, v.Como == Final.Copec ? "La app dice que es aquí: la Copec" : v.Como == Final.Cerca ? "Milagro: te dejó cerca" : v.Como == Final.SePasa ? "Se pasó contando algo" : "Otro barrio. \"La aplicación decía\"", v.Como == Final.Cerca ? 1 : 0);
+                Monito m = Vaciar(v, i); if (m == null) continue; if (casa != null) { S.Aviso("bajo_uber", m, Clave[0]); if (m.Llego) S.Reubicar(m, casa); else S.Llegar(m, casa); continue; } if (puerta) S.Dejar(m, v.Copec.Entrada + Mate.Dir(i * 1.6f) * 1.5f, S.Mundo.Suelo(v.Copec.Entrada.X, v.Copec.Entrada.Z, 2f)); else Sacar(v, i, m);
+                m.SinDano = 1.5f; S.Aviso("bajo_uber", m, llego ? Clave[(int)v.Como] : ""); if (llego) S.Toast(m, v.Como == Final.Llega ? "Milagro: llegaron a " + v.Nombre : v.Como == Final.Copec ? "La app dice que es aquí: la Copec" : v.Como == Final.SePasa ? "Se pasó contando algo" : "Otro barrio. \"La aplicación decía\"", v.Como == Final.Llega ? 1 : 0);
             }
             if (llego) { S.Sonido("frenazo", v.A.Pos, 0.8f); S.Decir(v.A, "Hasta acá nomás llego. Son cinco estrellas, ¿cierto?"); }
         }
@@ -206,7 +219,7 @@ namespace Cande
                 for (int i = 0; i < Cupos; i++)
                 {
                     if (v.A.Asientos[i] == 0) continue; Monito m = S.Buscar(v.A.Asientos[i]) as Monito; if (m == null || m.Mov.Estado != Estado.EnAuto) { v.A.Asientos[i] = 0; continue; }
-                    m.Mov.Pos = v.A.Pos + (d.Derecha * ((i & 1) == 0 ? 0.45f : -0.45f) + d * (i < 2 ? 0.4f : -0.6f)).Con(0.35f); m.Mov.Vel = v.A.Vel; m.Mov.Rumbo = v.A.Rumbo; m.SinDano = Math.Max(m.SinDano, 0.3f); m.DarPila(10f * dt);
+                    m.Mov.Pos = v.A.Pos + (d.Derecha * ((i & 1) == 0 ? 0.45f : -0.45f) + d * (i < 2 ? 0.4f : -0.6f)).Con(0.35f); m.Mov.Vel = v.A.Vel; m.Mov.Rumbo = v.A.Rumbo; if (m.Llego) { m.Pos = m.Mov.Pos; continue; } m.SinDano = Math.Max(m.SinDano, 0.3f); m.DarPila(10f * dt);
                     if (v.En == Etapa.Viaja) { m.Aviso = "Saltar para tirarse"; m.AvisoId = 0; }
                     if (m.Mov.T > 0.5f && (m.Apreto(Boton.Saltar) || roto && (m.Ent.Mover.Largo2 > 0.2f || m.Mov.T > MaxEscondido))) Tirarse(v, i, m);
                 }
