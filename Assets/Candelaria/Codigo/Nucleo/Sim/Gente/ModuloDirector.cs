@@ -21,6 +21,8 @@ namespace Cande
         /// <summary>La jefa de esta noche, elegida al partir.</summary>
         public string JefaId { get; private set; } = "";
         public int Puestos { get { return puestos.Count; } }
+        /// <summary>Fichas que pone otro modulo (encuentros, uber): el director no las coloca. Se puede agregar mas antes de partir la run.</summary>
+        public readonly HashSet<string> Ajenos = new HashSet<string> { "chofer_uber", "el_monje", "funado_cobs", "del_cobs", "choro_copec", "vago_disco", "vende_mota", "anfitrion_after" };
         /// <summary>Para pruebas o partidas a la carta: si no es null, se usan estos modificadores.</summary>
         public Modificador? Fijos;
 
@@ -52,7 +54,7 @@ namespace Cande
             float pr = 0f, ph = 0f; foreach (FichaNpc f in S.Fichas.Npcs)
             {
                 if (f.Id == "rena") pr = Math.Max(0.05f, f.Probabilidad); else if (f.Id == "hartmann") ph = Math.Max(0.05f, f.Probabilidad);
-                if (f.Clase == "jefa" || f.Clase == "transporte" && f.Id != "micrero") continue; bool suelta = Anda(f.Id);
+                if (f.Clase == "jefa" || f.Clase == "aliado" || Ajenos.Contains(f.Id)) continue; bool suelta = Anda(f.Id);
                 if (!suelta && f.Clase == "enemiga" && f.Id != "vieja_en_bata") { Suelta(f.Id, 1.2f, 3, 20f); suelta = true; }
                 if (!suelta) Colocar(f);
             }
@@ -86,7 +88,7 @@ namespace Cande
         void TercerTiempo()
         {
             V2 p; float r; if (!Ubicar("CDA", false, out p, out r)) p = DelCamino(0.4f); string[] quienes = { "dj", "don_comedia", "viejo_120", "la_cobra" };
-            foreach (string q in quienes) Poner(S.Fichas.Npc(q), S.Mundo.PuntoCalle(S.Azar, p, 3f, 22f), S.Azar.Entre(-3f, 3f)); FichaNpc h = S.Fichas.Npc("hincha_cda"); for (int i = 0; h != null && i < 4; i++) Poner(h, S.Mundo.PuntoCalle(S.Azar, p, 3f, 25f), 0f);
+            foreach (string q in quienes) Poner(S.Fichas.Npc(q), S.Mundo.PuntoCalle(S.Azar, p, 3f, 22f), S.Azar.Entre(-3f, 3f)); FichaNpc h = S.Fichas.Npc("del_cobs"); for (int i = 0; i < 3; i++) Poner(h, S.Mundo.PuntoCalle(S.Azar, p, 3f, 25f), 0f);
             for (int i = 0; i < 6; i++) { V2 q = S.Mundo.PuntoCalle(S.Azar, p, 2f, 18f); S.CrearObjeto(TipoObjeto.Item, q.Con(S.Mundo.Suelo(q.X, q.Z, 3f) + 0.1f), -1f, 0, i % 3 == 2 ? "completo" : "chela"); }
         }
 

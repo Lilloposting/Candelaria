@@ -27,12 +27,14 @@ namespace Cande
 
         /// <summary>Gente comun: le tiene miedo a petardos y bocinas, respeta velas y controles.</summary>
         public virtual bool Comun { get { return true; } }
+        /// <summary>La torta y compania le hacen efecto.</summary>
+        protected virtual bool Encantable { get { return true; } }
         /// <summary>No se mueve ni la mueven.</summary>
         public virtual bool Mueble { get { return false; } }
         public virtual float Peso { get { return 1f; } }
         /// <summary>Radio donde no entra gente comun (0 = no tiene).</summary>
         public virtual float ZonaSegura { get { return 0f; } }
-        protected virtual bool LeGusta(Objeto o) { return N.Hostil && (o.Tipo == TipoObjeto.Queso || o.Tipo == TipoObjeto.Torta); }
+        protected virtual bool LeGusta(Objeto o) { return N.Hostil && (o.Tipo == TipoObjeto.Queso && !N.Tiene("harto") || o.Tipo == TipoObjeto.Torta); }
         protected virtual ModoRuta Modo { get { return N.EstadoIA == Ia.Patrulla ? ModoRuta.Calle : ModoRuta.Libre; } }
 
         internal void Nacer(Npc n, ModuloGente g, Sala s) { N = n; G = g; S = s; n.Mente = this; posAtasco = n.Mov.Pos.XZ; N.TFrase = S.Azar.Entre(2f, 9f); Iniciar(); }
@@ -46,6 +48,8 @@ namespace Cande
         public virtual void AlOir(V2 p, float fuerza, Entidad quien) { }
         /// <summary>Un monito uso su poder.</summary>
         public virtual void AlPoder(Monito m) { }
+        /// <summary>Alguien compro algo a menos de 5 m.</summary>
+        public virtual void AlComprar(Monito m, string item) { }
         /// <summary>Cuanto dano le entra de verdad.</summary>
         public virtual float AlDano(Entidad quien, float dano) { return N.EstadoIA == Ia.Vencida || N.EstadoIA == Ia.SeVa ? 0f : N.Hostil ? dano : 0f; }
         /// <summary>Se quedo sin vida.</summary>
@@ -53,7 +57,7 @@ namespace Cande
         /// <summary>Termino de comerse lo que la distraia.</summary>
         protected virtual void AlComer(Objeto o) { }
         /// <summary>El npc ya no esta en la sala: devolver lo que tenga y sacar lo que trajo.</summary>
-        public virtual void AlSalir() { }
+        public virtual void AlSalir() { for (int i = 0; i < propios.Count; i++) propios[i].Borrar = true; propios.Clear(); }
 
         // ---------- cada tick ----------
         internal void Vivir()
@@ -69,30 +73,18 @@ namespace Cande
         {
             string e = N.EstadoIA; if (sinResbalar > 0f) sinResbalar -= dt;
             if (e == Ia.Vencida || e == Ia.SeVa) return false;
-            if (N.Tiene("encantada"))
+            if (Encantable && N.Tiene("encantada"))
             {
                 if (e != Ia.Encantada) { Pasar(Ia.Encantada); S.Visual("corazones", N.Pos, 2f, N.Id); }
-                Cuerpo d = S.Buscar(Quien("encantada")) as Cuerpo; if (d != null) { Mirar(d.Pos.XZ); IrA(d.Pos.XZ, Math.Min(4.6f, N.Ficha.Velocidad + 1f), 1.9f); } return true;
+                Entidad d = S.Buscar(Quien("encantada")); if (d != null) { Mirar(d.Pos.XZ); IrA(d.Pos.XZ, Math.Min(4.6f, N.Ficha.Velocidad + 1f), 1.9f); } return true;
             }
             if (Comun && N.Tiene("susto")) { if (e != Ia.Asustada) { Pasar(Ia.Asustada); S.Visual("grito", N.Pos, 1f, N.Id); } Huir(MiedoA, Math.Max(5f, N.Ficha.Velocidad)); return true; }
             if (N.Tiene("confuso")) { if (e != Ia.Confusa) Pasar(Ia.Confusa); Dir = Mate.Dir(N.TEstado * 2.3f + N.Id); Vel = 1.6f; return true; }
-            if (N.Tiene("bailando") || Toca(8) && e != Ia.Baila && Parlante()) { if (e != Ia.Baila) { Pasar(Ia.Baila); N.Mov.Estado = Estado.Bailando; } }
-            if (N.EstadoIA == Ia.Baila)
-            {
-                if (N.TEstado < 6f || N.Tiene("bailando")) { if (Toca(45)) S.Visual("notas", N.Pos, 1f, N.Id); return true; }
-                if (N.Mov.Estado == Estado.Bailando) N.Mov.Estado = Estado.DePie; sinParlante = 12f;
-            }
-            if (sinParlante > 0f) sinParlante -= dt;
+            if (N.Tiene("bailando")) { if (e != Ia.Baila) { Pasar(Ia.Baila); N.Mov.Estado = Estado.Bailando; } if (Toca(45)) S.Visual("notas", N.Pos, 1f, N.Id); return true; }
+            if (e == Ia.Baila && N.Mov.Estado == Estado.Bailando) N.Mov.Estado = Estado.DePie;
             if (Toca(3) && sinResbalar <= 0f && N.Mov.EnSuelo && N.Mov.Vel.XZ.Largo2 > 2f && Resbaladero()) return true;
             if (Comer()) return true;
             e = N.EstadoIA; if (e == Ia.Encantada || e == Ia.Asustada || e == Ia.Confusa || e == Ia.Come || e == Ia.Baila) { N.Ruta.Clear(); Retomar(); }
-            return false;
-        }
-        float sinParlante;
-        bool Parlante()
-        {
-            if (sinParlante > 0f || !Comun && !N.Hostil) return false; List<Objeto> l = S.Objetos;
-            for (int i = 0; i < l.Count; i++) if (l[i].Item == "parlante" && (l[i].Tipo != TipoObjeto.Item || l[i].Extra == 1) && !l[i].Borrar && Dist(l[i]) < 8f) return true;
             return false;
         }
         bool Resbaladero()
@@ -100,7 +92,7 @@ namespace Cande
             List<Objeto> l = S.Objetos;
             for (int i = 0; i < l.Count; i++)
             {
-                Objeto o = l[i]; if (o.Borrar || o.Tipo != TipoObjeto.Aceite && o.Tipo != TipoObjeto.Charco && o.Tipo != TipoObjeto.Helado && o.Tipo != TipoObjeto.Vomito) continue;
+                Objeto o = l[i]; if (o.Borrar || o.Tipo == TipoObjeto.Aceite && N.Tiene("aceitada") || o.Tipo != TipoObjeto.Aceite && o.Tipo != TipoObjeto.Charco && o.Tipo != TipoObjeto.Helado && o.Tipo != TipoObjeto.Vomito) continue;
                 if (V2.Dist2(o.Pos.XZ, N.Mov.Pos.XZ) > (o.Radio + 0.35f) * (o.Radio + 0.35f) || Math.Abs(o.Pos.Y - N.Mov.Pos.Y) > 1f) continue;
                 sinResbalar = 4f; V2 v = N.Mov.Vel.XZ; S.Flop(N, (v.Normal * 3.5f).Con(3f), Peso > 2f ? 1f : 1.7f); S.Sonido("tropiezo", N.Pos); S.Visual("estrellas", N.Pos, 1f, N.Id); if (N.Hostil) Frase(N.Ficha.FrasesDerrota, 4f); return true;
             }
@@ -119,7 +111,7 @@ namespace Cande
         protected void Pasar(string e)
         {
             N.EstadoIA = e; N.TEstado = 0f; N.Extra = (byte)(e == Ia.Avisa ? 1 : e == Ia.Ataca ? 2 : e == Ia.Cansada || e == Ia.Vencida ? 3 : 0);
-            N.Marcar(Marca.Persiguiendo, e == Ia.Persigue || e == Ia.Avisa || e == Ia.Ataca);
+            N.Marcar(Marca.Persiguiendo, e == Ia.Persigue || e == Ia.Avisa || e == Ia.Ataca); if (e == Ia.Patrulla || e == Ia.Vuelve || e == Ia.SeVa || e == Ia.Vencida) N.Objetivo = 0;
         }
         protected bool En(string e) { return N.EstadoIA == e; }
         /// <summary>Una vez cada tantos ticks, repartido entre todos los npcs.</summary>
@@ -186,7 +178,7 @@ namespace Cande
             if (m != null)
             {
                 if (!Blanco(m) || m.Tiene("invisible")) return false;
-                if (m.Es(Marca.Agachado)) alcance *= 0.55f; if (m.Linterna) alcance *= 1.25f; if (m.Peste == "sifilis") alcance *= 1.5f;
+                if (m.Es(Marca.Agachado)) alcance *= 0.55f; if (m.Linterna) alcance *= 1.25f; if (m.Tiene("volado")) alcance *= 0.65f; if (m.Peste == "sifilis") alcance *= 1.5f;
                 marcado = m.Tiene("marcada"); if (marcado) alcance = Math.Max(alcance, 40f);
             }
             V2 d = c.Pos.XZ - Yo; float l2 = d.Largo2; if (l2 > alcance * alcance) return false; if (marcado) return true;
@@ -215,5 +207,8 @@ namespace Cande
         }
         protected Interactuable Ofrecer(string tipo, float radio, float segundos, Func<Monito, string> texto, Action<Monito> hacer, int prioridad = 1)
         { Interactuable i = S.Interactua(tipo, N.Pos, radio, segundos, texto, hacer); i.Sigue = N.Id; i.Prioridad = prioridad; return i; }
+        /// <summary>Lo mismo pero en un punto fijo a su lado, para no tapar lo que venda el modulo de los lugares.</summary>
+        protected Interactuable OfrecerEn(V3 p, string tipo, float radio, float segundos, Func<Monito, string> texto, Action<Monito> hacer) { Interactuable i = S.Interactua(tipo, p, radio, segundos, texto, hacer); propios.Add(i); return i; }
+        readonly List<Interactuable> propios = new List<Interactuable>();
     }
 }

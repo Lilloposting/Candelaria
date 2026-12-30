@@ -3,13 +3,11 @@ using System.Collections.Generic;
 
 namespace Cande
 {
-    /// <summary>Da la vuelta a su ruta y vende helados. La musiquita es un radar: mas lenta mientras mas cerca viene la jefa. Con una jefa encima se esconde bajo el quitasol.</summary>
+    /// <summary>Da la vuelta a su ruta con los helados (los cobra el modulo de los lugares). La musiquita es un radar: mas lenta mientras mas cerca viene la jefa. Con una jefa encima se esconde bajo el quitasol.</summary>
     public sealed class ConductaHeladero : ConductaFija
     {
-        float musica; int gritos;
-        protected override void Iniciar()
-        { base.Iniciar(); Ofrecer("helado", 2.3f, 0f, m => gritos < 3 ? "Comprar un helado (2 lucas)" : null, m => { if (m.TieneItem("helado")) { S.Toast(m, "Un helado por mano", 0); return; } if (!Cobra(m, 2)) return; if (S.Dar(m, "helado")) { N.TFrase = 0f; Frase(N.Ficha.Frases, 8f); } else { S.Run.Vaca += 2; S.Toast(m, "No tienes dónde llevarlo", 2); } }); }
-        public override void AlGolpe(Monito m) { gritos++; Di("¡Oiga, los helados no!"); if (gritos == 3) { S.Toast(m, "El heladero ya no te vende", 2); musica = 0f; } }
+        float musica;
+        public override void AlGolpe(Monito m) { N.Sacar("encantada"); Di("¡Oiga, los helados no!"); musica = 0f; G.Ruido(Yo, 25f, N); }
         protected override void Pensar()
         {
             Monito c = G.MasCerca(Yo, 3f); Npc j = Toca(10) ? Jefa() : null; if (j != null) lenta = Mate.Uno((Dist(j) - 30f) / 50f); else if (Toca(10)) lenta = 1f;
@@ -21,25 +19,24 @@ namespace Cande
         Npc Jefa() { Npc r = null; float md = 80f; for (int i = 0; i < S.Npcs.Count; i++) if (S.Npcs[i].Ficha.Clase == "jefa") { float d = Dist(S.Npcs[i]); if (d < md) { md = d; r = S.Npcs[i]; } } return r; }
     }
 
-    /// <summary>Completos a precio de noche (cambia cada minuto). Si piden tres, sobra un italiano: alguien se hace responsable o entra en modo pinza.</summary>
+    /// <summary>Completos (la caja es del modulo de los lugares). Cada tres que vende sobra un italiano: alguien se hace responsable o entra en modo pinza.</summary>
     public sealed class ConductaTia : ConductaFija
     {
-        const string Pinza = "pinza", Italiano = "italiano"; int precio, vendidos, ultimo; string cartel = ""; float cambia; bool contenta;
+        const string Pinza = "pinza", Italiano = "italiano"; int vendidos, ultimo;
         protected override void Iniciar()
         {
-            base.Iniciar(); Cambiar();
-            Ofrecer("completo", 2.4f, 1.2f, m => En(Ia.Espera) ? cartel : null, m =>
-            {
-                if (!Cobra(m, precio)) return; if (!S.Dar(m, "completo")) { S.Run.Vaca += precio; S.Toast(m, "No tienes dónde llevarlo", 2); return; }
-                ultimo = m.Id; S.Sonido("comer", N.Pos, 0.6f, 15f); if (S.Azar.Prob(0.15f + 0.07f * m.Ficha.Labia)) { Di("Es un completo. Correcto. Va con yapa."); S.Dar(m, "papas"); } else Di("Ahí tiene, mi amor");
-                if (++vendidos % 3 == 0) { Di("¿Quién se hace responsable por el italiano?"); Pasar(Italiano); }
-            });
-            Ofrecer("italiano", 3.5f, 0f, m => En(Italiano) ? "Hacerse responsable del italiano (4 lucas)" : null, m => { if (!Cobra(m, 4)) return; S.Dar(m, "completo"); contenta = true; Cambiar(); Di("Ese es mi niño. Una luca menos para ustedes."); Pasar(Ia.Espera); }, 1);
+            base.Iniciar();
+            Ofrecer("italiano", 3.5f, 0f, m => En(Italiano) ? "Hacerse responsable del italiano (4 lucas)" : null, m => { if (!Cobra(m, 4)) return; S.Dar(m, "completo"); Di("Ese es mi niño"); Pasar(Ia.Espera); }, 1);
         }
-        void Cambiar() { precio = Math.Max(2, S.Azar.Entre(3, 7) + (S.Azar.Prob(0.25f) ? 4 : 0) - (contenta ? 1 : 0)); cartel = "Comprar un completo (" + precio + " lucas)"; cambia = 60f; }
+        /// <summary>Cada tres completos sobra un italiano. Contestar bien la pregunta da yapa.</summary>
+        public override void AlComprar(Monito m, string item)
+        {
+            if (!En(Ia.Espera)) return; ultimo = m.Id; if (S.Azar.Prob(0.1f + 0.06f * m.Ficha.Labia)) { Di("Es un completo, no un taco. Correcto. Va con yapa."); S.Dar(m, "papas"); } else Di("Ahí tiene, mi amor");
+            if (item == "completo" && ++vendidos % 3 == 0) { Di("¿Quién se hace responsable por el italiano?"); Pasar(Italiano); }
+        }
         protected override void Pensar()
         {
-            cambia -= dt; if (cambia <= 0f) Cambiar(); Monito o = S.Buscar(ultimo) as Monito;
+            Monito o = S.Buscar(ultimo) as Monito;
             if (En(Italiano)) { Atender(); if (N.TEstado > 15f) { S.DecirUna(N, N.Ficha.FrasesAtaque); Pasar(Pinza); } return; }
             if (!En(Pinza)) { base.Pensar(); return; }
             N.Marcar(Marca.Furiosa, true); if (o == null || !Blanco(o) || N.TEstado > 12f) { N.Marcar(Marca.Furiosa, false); Di("Ya, mi amor, se me pasó"); Pasar(Ia.Espera); return; }
@@ -53,12 +50,12 @@ namespace Cande
     /// </summary>
     public sealed class ConductaRive : ConductaFija
     {
-        const string Instala = "instala"; Monito cliente; Auto auto; float baneado, estadia; bool donuts = true; int precio = 7;
+        const string Instala = "instala"; Monito cliente; Auto auto; Interactuable venta; float baneado, estadia; bool donuts = true; int precio = 7;
         protected override void Iniciar()
         {
             base.Iniciar(); float r; V2 p = S.Mundo.PuntoAuto(Yo, out r); if (V2.Dist(p, Yo) > 9f || V2.Dist(p, Yo) < 1.5f) { p = Yo + Mate.Dir(N.Mov.Rumbo).Derecha * 2.2f; r = N.Mov.Rumbo; } auto = S.CrearAuto(TipoAuto.RiveMods, p, r);
-            Ofrecer("mod", 2.4f, 0.8f, m => baneado > 0f ? null : En(Ia.Espera) ? "Comprar un mod misterioso (7 lucas)" : null, m => { if (Nervioso()) { Di("Estoy esperando a un primo"); return; } if (!Cobra(m, precio)) return; cliente = m; Di("Instalando... noventa y nueve por ciento..."); Pasar(Instala); });
-            Interactuable i = S.Interactua("donuts", auto.Pos, 2.2f, 3f, m => donuts && baneado <= 0f && m != cliente ? "Sacarle la caja de donuts" : null, Robar); i.Sigue = auto.Id; i.Prioridad = 0;
+            V3 maletero = auto.Pos - (Mate.Dir(auto.Rumbo) * 2.6f).Con(0f); venta = OfrecerEn(maletero, "mod", 1.8f, 0.8f, m => baneado > 0f ? null : En(Ia.Espera) ? "Comprar un mod misterioso (7 lucas)" : null, m => { if (Nervioso()) { Di("Estoy esperando a un primo"); return; } if (!Cobra(m, precio)) return; cliente = m; Di("Instalando... noventa y nueve por ciento..."); Pasar(Instala); });
+            Interactuable i = S.Interactua("donuts", auto.Pos, 2.2f, 3f, m => donuts && baneado <= 0f && m != cliente ? "Sacarle la caja de donuts" : null, Robar); i.Sigue = auto.Id;
         }
         void Robar(Monito m)
         {
@@ -71,10 +68,10 @@ namespace Cande
             if (baneado > 0f) baneado -= dt; estadia += dt;
             if (En(Instala))
             {
-                if (cliente == null || !cliente.EnPie || Dist(cliente) > 4f) { if (cliente != null) S.Toast(cliente, "Te alejaste: perdiste el mod y la plata", 2); cliente = null; Pasar(Ia.Espera); return; }
+                if (cliente == null || !cliente.EnPie || V3.Dist(cliente.Pos, venta.Pos) > 4f) { if (cliente != null) S.Toast(cliente, "Te alejaste: perdiste el mod y la plata", 2); cliente = null; Pasar(Ia.Espera); return; }
                 Mirar(cliente.Pos.XZ); if (N.TEstado > 3.5f) { Monito m = cliente; cliente = null; Pasar(Ia.Espera); Instalar(m); } return;
             }
-            Atender(); if (estadia > 150f && Toca(30) && G.MasCerca(Yo, 45f) == null) { estadia = 0f; N.Casa = S.Mundo.PuntoCalle(S.Azar, Yo, 40f, 120f); S.Mandar(N, N.Casa); if (auto != null) { float r; V2 p = S.Mundo.PuntoAuto(N.Casa, out r); auto.Pos = p.Con(S.Mundo.Suelo(p.X, p.Z, 3f)); auto.Rumbo = r; } }
+            Atender(); if (estadia > 150f && Toca(30) && G.MasCerca(Yo, 45f) == null) { estadia = 0f; N.Casa = S.Mundo.PuntoCalle(S.Azar, Yo, 40f, 120f); S.Mandar(N, N.Casa); if (auto != null) { float r; V2 p = S.Mundo.PuntoAuto(N.Casa, out r); auto.Pos = p.Con(S.Mundo.Suelo(p.X, p.Z, 3f)); auto.Rumbo = r; venta.Pos = auto.Pos - (Mate.Dir(r) * 2.6f).Con(0f); } }
         }
         void Instalar(Monito m)
         {
@@ -92,7 +89,7 @@ namespace Cande
             if (malo) { Di("Obviamente es fake, compa"); G.Ruido(Yo, 18f, N); } S.Toast(m, t, malo ? 2 : 1);
         }
         public override void AlGolpe(Monito m) { baneado = Math.Max(baneado, 20f); Di("Ey, el auto no, compa"); }
-        public override void AlSalir() { if (auto != null) auto.Borrar = true; }
+        public override void AlSalir() { base.AlSalir(); if (auto != null) auto.Borrar = true; }
     }
 
     /// <summary>La micro por una luca: una paradita en la farmacia y seguimos. Un tercio de las veces te quedas dormido y amaneces en el Huinganal.</summary>

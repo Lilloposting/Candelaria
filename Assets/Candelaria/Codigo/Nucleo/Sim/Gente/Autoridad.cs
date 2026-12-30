@@ -15,6 +15,7 @@ namespace Cande
         public override float ZonaSegura { get { return uno ? Zona : 0f; } }
         protected override bool LeGusta(Objeto o) { return o.Tipo == TipoObjeto.Donuts || o.Tipo == TipoObjeto.Item && o.Item == "donuts"; }
         public override bool Comun { get { return false; } }
+        protected override bool Encantable { get { return false; } }
         protected override void Retomar() { Pasar(Control); }
         protected override void AlComer(Objeto o) { o.Borrar = true; Celebrar(); }
         protected override void Iniciar()
@@ -24,7 +25,7 @@ namespace Cande
             Ofrecer("donuts", 2.4f, 0f, m => m.TieneItem("donuts") ? "Convidarles donuts" : null, m => { if (S.Quitar(m, "donuts")) Celebrar(); }, 2);
         }
         void Celebrar() { felices = 40f; if (pareja != null) pareja.felices = 40f; probando = null; Di("¿Son de las glaseadas? Pasen no más."); S.Visual("corazones", N.Pos, 1f, N.Id); for (int i = 0; i < S.Monitos.Count; i++) if (Dist(S.Monitos[i]) < 18f) S.Monitos[i].Poner("pase", 90f); }
-        public override void AlSalir() { if (auto != null) auto.Borrar = true; if (pareja != null) { pareja.pareja = null; if (uno) pareja.uno = true; } }
+        public override void AlSalir() { base.AlSalir(); if (auto != null) auto.Borrar = true; if (pareja != null) { pareja.pareja = null; if (uno) pareja.uno = true; } }
         public override void AlGolpe(Monito m) { N.Sacar("encantada"); S.Sonido("silbato", N.Pos); Di("¿Me empujaste? ¿A mí?"); m.Sacar("pase"); Parte(m, "por empujar a la autoridad"); }
         protected override void AlAturdir() { }
 
@@ -53,8 +54,9 @@ namespace Cande
             if (r == null) { rapido = Math.Max(0f, rapido - dt); return; }
             if (rapido <= 0f) { S.Sonido("silbato", N.Pos); S.Toast(r, "Piiip: camina, camina", 2); } rapido += dt * 3f; if (rapido > 0.9f) { rapido = 0f; N.Objetivo = r.Id; Di("¡Alto ahí, maratonista!"); Pasar(Ia.Persigue); }
         }
-        /// <summary>Alguien sin pase entro al control con cara de curado.</summary>
-        Monito Nuevo() { for (int i = 0; i < S.Monitos.Count; i++) { Monito m = S.Monitos[i]; if (Blanco(m) && !TienePase(m) && m.Curadera > 35f && Dist(m) < 7.5f && m.Mov.Estado == Estado.DePie && Ve(m, 9f, 4f)) return m; } return null; }
+        static bool Huele(Monito m) { return m.Tiene("volado") || m.TieneItem("mota"); }
+        /// <summary>Alguien sin pase entro al control con cara de curado, o huele raro.</summary>
+        Monito Nuevo() { for (int i = 0; i < S.Monitos.Count; i++) { Monito m = S.Monitos[i]; if (Blanco(m) && !TienePase(m) && m.Mov.Estado == Estado.DePie && (m.Curadera > 35f && Dist(m) < 7.5f || Huele(m) && Dist(m) < 10f) && Ve(m, 10f, 4f)) return m; } return null; }
         void Probar(Monito m)
         {
             if (En(Prueba)) return; probando = m; ini = m.Pos.XZ; dirLinea = (Yo - ini).Normal; if (dirLinea.Largo2 < 0.5f) dirLinea = Mate.Dir(m.Mov.Rumbo); sinLinea = 0f; Pasar(Prueba); N.Objetivo = m.Id;
@@ -70,11 +72,14 @@ namespace Cande
             if (avance >= Largo - 0.3f) { probando = null; Aprobar(m, sinLinea < 0.8f); } else if (N.TEstado > 9f || sinLinea > 1.6f) { probando = null; Aprobar(m, false); }
         }
         void Aprobar(Monito m, bool bien)
-        { Pasar(Control); m.Poner("pase", 90f); if (bien) { Di("Siga no más"); S.Toast(m, "Pasaste el control: 90 s de pase", 1); S.Sonido("reja_acierto", N.Pos, 0.6f); m.Curadera = Math.Max(0f, m.Curadera - 5f); } else { m.Sacar("pase"); Parte(m, "por caminar chueco"); } }
+        {
+            Pasar(Control); m.Poner("pase", 90f); if (m.TieneItem("mota")) { while (S.Quitar(m, "mota")) { } Di("Esto se queda conmigo"); bien = false; }
+            if (bien) { Di("Siga no más"); S.Toast(m, "Pasaste el control: 90 s de pase", 1); S.Sonido("reja_acierto", N.Pos, 0.6f); m.Curadera = Math.Max(0f, m.Curadera - 5f); } else { m.Sacar("pase"); Parte(m, "por caminar chueco"); }
+        }
         void Parte(Monito m, string por)
         {
             S.Sonido("sirena", N.Pos, 0.6f); m.Poner("pase", 25f); if (S.Gastar(4)) { S.Toast(m, "Parte de 4 lucas " + por, 2); S.Visual("billetes", m.Pos, 1f, m.Id); return; }
-            m.Poner("quieto", 7f); m.SinDano = Math.Max(m.SinDano, 7f); S.Toast(m, "Sin plata: 7 s mirando por la ventana del furgón", 2);
+            m.Poner("quieto", 7f); m.SinDano = Math.Max(m.SinDano, 7f); S.Toast(m, "Sin plata: 7 s mirando por la ventana del furgón", 2); S.Aviso("patrulla", m);
         }
     }
 

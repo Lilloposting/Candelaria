@@ -22,7 +22,7 @@ namespace Cande
         readonly Dictionary<int, int> rachas = new Dictionary<int, int>(); float cerrada;
         protected override void Iniciar()
         {
-            base.Iniciar(); Ofrecer("cachipun_bar", 2.4f, 0.8f, m => cerrada <= 0f ? "Jugarse una piscola al cachipún" : null, m =>
+            base.Iniciar(); OfrecerEn(N.Pos + (Mate.Dir(N.Mov.Rumbo).Derecha * 1.9f).Con(0f), "cachipun_bar", 1.7f, 0.8f, m => cerrada <= 0f ? "Jugarse una piscola al cachipún" : null, m =>
             {
                 int r; rachas.TryGetValue(m.Id, out r); if (S.Azar.Prob(0.45f)) { Di("Tijera... ya, toma. Setenta treinta."); S.Dar(m, "piscola"); S.Toast(m, "Le ganaste al bartender", 1); if (++r >= 3) { r = 0; cerrada = 90f; Di("Cerré la barra. Por culpa de este."); } }
                 else { r = 0; if (Cobra(m, 3)) { Di("Papel. Son tres lucas, y ahí va la tuya igual."); S.Dar(m, "piscola"); } else Di("Papel. Lava ese vaso y quedamos a mano."); } rachas[m.Id] = r;
@@ -110,7 +110,6 @@ namespace Cande
             metidos.Clear(); for (int i = 0; i < S.Monitos.Count && metidos.Count < 4; i++) if (Blanco(S.Monitos[i]) && Dist(S.Monitos[i]) < 12f) metidos.Add(S.Monitos[i]); if (metidos.Count == 0) { Pasar(Ia.Patrulla); return; }
             tandas++; quieto = 0f; S.DecirUna(N, N.Ficha.FrasesAtaque); for (int i = 0; i < metidos.Count; i++) S.Toast(metidos[i], "Te agregaron al grupo \"" + Grupos[tandas % Grupos.Length] + "\"", 2); Pasar(Spam);
         }
-        public override void AlSalir() { metidos.Clear(); }
     }
 
     /// <summary>La misma talla, tres veces. Te pega al piso 9 s; aplaudir justo en el remate (E cuando tiembla) te suelta y da pila. Un amigo puede gritarle FOME.</summary>
@@ -222,5 +221,28 @@ namespace Cande
             }
         }
         bool Lejos(Monito o, float d) { if (o != null && Blanco(o) && Dist(o) < d) return false; Pasar(Ia.Espera); return true; }
+    }
+
+    /// <summary>Se te pega hablando de su viejo y no te deja correr a fondo. Se va a los 25 s, o si se topa con otro que hable igual (Tala): se quedan conversando y ninguno escucha.</summary>
+    public sealed class ConductaMonje : Conducta
+    {
+        const string Pegado = "pegado"; readonly Dictionary<int, float> hartos = new Dictionary<int, float>();
+        protected override void Pensar()
+        {
+            Monito o = ObjM;
+            switch (N.EstadoIA)
+            {
+                case Ia.Patrulla: Pasear(1.8f, 14f); if (N.TEstado > 2f && Toca(12)) { o = G.MasCerca(Yo, N.Ficha.Vision); float h; if (o != null && !(hartos.TryGetValue(o.Id, out h) && h > S.Tiempo)) { N.Objetivo = o.Id; Di("¿Cachai quién es mi viejo?"); Pasar(Ia.Conversa); } } break;
+                case Ia.Conversa: if (Chao(o, 22f)) break; LoVeo = Dist(o) < 14f; if (IrA(o.Pos.XZ, N.Ficha.Velocidad, 1.6f)) Pasar(Pegado); break;
+                case Pegado:
+                    if (Chao(o, 10f)) break; LoVeo = true; IrA(o.Pos.XZ, 6f, 1.5f); if (Dist(o) < 3f && (!o.Tiene("lento") || o.Fuerza("lento", 1f) == 0.8f)) o.Poner("lento", 0.2f, 0.8f); if (N.TFrase <= 0f) { Local(); N.TFrase = 3f; }
+                    if (Toca(15)) for (int i = 0; i < S.Monitos.Count; i++) { Monito m = S.Monitos[i]; if (m != o && m.EnPie && Dist(m) < 3f && (m.Ficha.Id == "tala" || G.Cuantos(Yo, 3f) >= 3)) { if (m.Ficha.Id == "tala") { S.Decir(m, "¿Y tú cachai Cálculo 3?"); Irse(); } else { hartos[o.Id] = S.Tiempo + 60f; N.Objetivo = m.Id; N.TEstado = 0f; Di("¿Y tú cachai quién es mi viejo?"); } return; } }
+                    if (N.TEstado > 25f) { hartos[o.Id] = S.Tiempo + 60f; Di("Pucha, me llaman. No, no era mi viejo"); Pasar(Ia.Patrulla); N.TEstado = -6f; } break;
+                default: Pasar(Ia.Patrulla); break;
+            }
+        }
+        bool Chao(Monito o, float d) { if (o != null && Blanco(o) && Dist(o) < d) return false; Pasar(Ia.Patrulla); return true; }
+        /// <summary>Cada lugar por el que pasan es de su viejo.</summary>
+        void Local() { Lugar r = null; float md = 25f; IList<Lugar> l = S.Mundo.Lugares; for (int i = 0; i < l.Count; i++) { float d = V2.Dist(l[i].Entrada, Yo); if (d < md) { md = d; r = l[i]; } } if (r != null && S.Azar.Prob(0.5f)) S.Decir(N, r.Nombre + " es de mi viejo"); else S.DecirUna(N, N.Ficha.Frases); }
     }
 }

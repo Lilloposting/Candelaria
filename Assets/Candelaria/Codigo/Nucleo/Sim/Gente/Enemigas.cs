@@ -217,4 +217,29 @@ namespace Cande
             LoVeo = true; if (IrA(e.Mov.Pos.XZ, N.Ficha.Velocidad, 1.6f + e.Radio) && Toca(45)) { V2 f = (e.Mov.Pos.XZ - Yo).Normal; Mirar(e.Mov.Pos.XZ, 60f); S.Sonido("golpe", e.Pos); S.Danar(e, N, N.Ficha.Dano, "patada"); S.Aturdir(e, 1.2f); S.Empujar(e, (f * 4f).Con(1f)); }
         }
     }
+
+    /// <summary>Los del tercer tiempo: bajan la cabeza, avisan 0,7 s y se tiran en linea recta. Si los esquivas se comen el piso. Al Funado lo espanta la linterna del celular: cree que lo grabas.</summary>
+    public sealed class ConductaRugby : ConductaEnemiga
+    {
+        const string Piso = "piso", Mira = "mira"; int fallados; float entre; V2 carga; bool dio, picado;
+        protected override string Causa { get { return "un tackle del COBS"; } }
+        public override float Peso { get { return 2f; } }
+        bool Funado { get { return N.Hostil; } }
+        /// <summary>La patota no ataca hasta que la empujas.</summary>
+        public override void AlGolpe(Monito m) { N.Sacar("encantada"); picado = true; N.Hostil = true; base.AlGolpe(m); }
+        protected override void Pensar()
+        {
+            if (entre > 0f) entre -= dt; Monito o = ObjM; if (!Funado && !picado) { Pasear(2.5f, 18f); Charla(8f); return; }
+            if (N.Ficha.Id == "funado_cobs" && Toca(6) && Alumbrado()) { Di("¡No me grabí, wn!"); MiedoA = o != null ? o.Pos.XZ : Yo; N.Poner("susto", 6f); return; }
+            switch (N.EstadoIA)
+            {
+                case Ia.Persigue: if (entre <= 0f && o != null && LoVeo && Dist(o) > 3f && Dist(o) < 9f) { Frase(N.Ficha.FrasesAtaque, 3f); Pasar(Mira); N.Extra = 1; break; } base.Pensar(); break;
+                case Mira: if (o != null && N.TEstado < 0.5f) { Mirar(o.Pos.XZ, 14f); carga = Mate.Dir(N.Mov.Rumbo); } if (N.TEstado > 0.7f) { dio = false; entre = 7f; Pasar(Ia.Ataca); } break;
+                case Ia.Ataca: Dir = carga; Vel = 9f; if (!dio && Barrer(carga, 1f, 1.2f, N.Ficha.Dano, 5f, 2.5f, 1.6f)) dio = true; if (N.TEstado > 1f || dio) { if (dio) { fallados = 0; Pasar(Ia.Cansada); } else { S.Flop(N, (carga * 3f).Con(2f), 1.5f); S.Visual("polvo", N.Pos, 1.5f, N.Id); Pasar(Piso); } } break;
+                case Piso: N.Extra = 3; if (N.TEstado > 2.5f) { if (++fallados >= 3) { fallados = 0; Di("Voy a leer los comentarios"); aire = 0f; Pasar(Ia.Cansada); } else Pasar(Ia.Persigue); } break;
+                default: base.Pensar(); break;
+            }
+        }
+        bool Alumbrado() { for (int i = 0; i < S.Monitos.Count; i++) { Monito m = S.Monitos[i]; if (!m.EnPie || !m.Linterna || Dist(m) > 10f) continue; if (Math.Abs(Mate.DifAngulo(m.Jugador >= 0 ? m.Ent.Rumbo : m.Mov.Rumbo, Mate.Rumbo(Yo - m.Pos.XZ))) < 0.45f) return true; } return false; }
+    }
 }

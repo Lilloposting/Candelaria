@@ -63,7 +63,7 @@ namespace Cande
         public override void AlPoder(Monito m) { Contestar(m); }
         protected override void Soltar() { if (duena != null) { G.DevolverPoder(duena, false); duena = null; } N.Marcar(Marca.Brillo, false); }
         protected override void Retomar() { Pasar(duena != null ? Ia.Huye : Ia.Patrulla); }
-        public override void AlSalir() { if (duena != null) G.DevolverPoder(duena, false); }
+        public override void AlSalir() { base.AlSalir(); if (duena != null) G.DevolverPoder(duena, false); }
     }
 
     /// <summary>Te pide la toma. En vivo tu poder es 50% mas grande, pero le cuenta a todas donde estas. A los 100 seguidores recarga a todo el grupo. Arruinarle la toma cuesta el poder.</summary>
@@ -100,7 +100,7 @@ namespace Cande
         public override void AlPoder(Monito m) { if (En(EnVivo) && m.Id == N.Objetivo) { Suma(15); fome = 0f; } }
         /// <summary>Funa: flash y contenido no disponible.</summary>
         public override void AlGolpe(Monito m) { S.Emitir(new Evento { Tipo = TipoEvento.Efecto, Txt = "flash", Pos = N.Pos, N = 2.5f, A = m.Id, Para = -1, Radio = 40 }); if (En(EnVivo) || En(Encuadra)) Cortar(); G.QuitarPoder(m, 30f, N); S.Toast(m, "Funado: contenido no disponible 30 s", 2); G.Seguidores = Math.Max(0, G.Seguidores - 20); base.AlGolpe(m); }
-        public override void AlSalir() { if (En(EnVivo)) { Monito o = ObjM; if (o != null) G.Deshacer(o); } }
+        public override void AlSalir() { base.AlSalir(); if (En(EnVivo)) { Monito o = ObjM; if (o != null) G.Deshacer(o); } }
     }
 
     /// <summary>Tres pulseras en toda la run: el poder recarga al doble por 60 s, pero hay que pegarle tres flyers a otros (con empujones).</summary>
@@ -151,7 +151,7 @@ namespace Cande
         void Mudarse() { N.Casa = N.Meta = S.Mundo.PuntoCalle(S.Azar, N.Casa, 40f, 80f); Pasar(Ia.Vuelve); }
         public override void AlPoder(Monito m) { if (En(Mezcla) && sampleado == null && Dist(m) < Zona && S.Azar.Prob(0.4f)) { Di("Ese me gustó. Ese me lo llevo."); Samplear(m); } }
         protected override void Soltar() { if (sampleado != null) { G.DevolverPoder(sampleado, true); sampleado = null; } }
-        public override void AlSalir() { Soltar(); }
+        public override void AlSalir() { base.AlSalir(); Soltar(); }
         protected override void Pensar()
         {
             if (sampleado != null && !G.SinPoder(sampleado)) sampleado = null;

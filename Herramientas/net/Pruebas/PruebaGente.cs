@@ -57,7 +57,7 @@ namespace Cande.Pruebas
             "bruja_tarot|mina|100|0|9|0|0.3|Camino El Huinganal", "la_cobra|mina|100|5.6|20|0|0.45|Pronto Copec", "la_del_after|mina|90|3.6|16|0|0.35|Candelaria", "pacos|autoridad|200|5.6|25|0|0.85|farmacia", "segurito|autoridad|90|4.6|16|0|0.8|Plaza del Corral", "guardia_candelaria|autoridad|220|4.4|12|8|1|Candelaria",
             "quiltro|ambiente|60|7|18|0|0.7|callejón detrás de Candelaria", "choma_hackeado|broma|50|5|14|0|0.4|cualquier calle del mapa", "don_comedia|broma|60|3.8|14|4|0.6|Zoco", "meta_ai|broma|50|2.2|18|0|0.9|Portal La Dehesa", "lomo_de_toro|broma|160|1.2|10|6|0.8|Av. La Dehesa", "acomodador|ambiente|90|4.2|15|0|0.7|estacionamiento de Candelaria",
             "velero|ambiente|100|1.6|20|0|1|Rotonda Los Trapenses", "heladero|tienda|80|2.4|12|0|0.95|Laguna de los Patos", "tia_completo|tienda|130|1.5|9|10|0.95|Candelaria", "rive_mods|tienda|90|14|12|6|0.95|Pronto Copec", "micrero|transporte|180|10|25|12|0.6|farmacia", "bartender|tienda|100|1.8|8|0|1|Candelaria",
-            "cajera_mcdo|tienda|100|2|10|0|1|McDo", "cajero_pronto|tienda|100|1.2|7|0|1|Pronto Copec", "farmaceutica|tienda|100|0|6|2|1|farmacia", "chofer_uber|transporte|100|13|20|0|0.9|Candelaria"
+            "cajera_mcdo|tienda|100|2|10|0|1|McDo", "cajero_pronto|tienda|100|1.2|7|0|1|Pronto Copec", "farmaceutica|tienda|100|0|6|2|1|farmacia", "chofer_uber|transporte|100|13|20|0|0.9|Candelaria", "el_monje|ambiente|60|5|18|0|0.5|Copec Trapenses", "funado_cobs|enemiga|120|5.9|20|14|0.55|Copec Trapenses", "del_cobs|ambiente|130|5.6|18|10|0.6|Copec Trapenses"
         };
         static Catalogo Fichas()
         {
@@ -137,6 +137,8 @@ namespace Cande.Pruebas
             Armarla(); m.Poner("invisible", 10f); Quieto(s, 6f); Ver.Si(!n.Es(Marca.Persiguiendo) && m.Vida >= m.VidaMax, "invisible no lo ve: " + n.EstadoIA);
             Armarla(); m.Poner("escudo", 12f); vio = false; Quieto(s, 6f, () => vio |= n.Mov.Estado == Estado.Flop); Ver.Si(vio && m.Vida >= m.VidaMax, "contra el escudo la que vuela es ella");
             Armarla(); s.Mandar(n, new V2(0, -66)); n.Mov.Rumbo = 0f; m.Poner("marcada", 9f); Quieto(s, 1f); Ver.Si(n.Es(Marca.Persiguiendo), "marcado lo ven a 34 m y de espaldas: " + n.EstadoIA);
+            Armarla(); vio = false; Quieto(s, 3f, () => { n.Poner("bailando", 0.5f); vio |= n.Pose == Estado.Bailando; }); Ver.Si(vio && m.Vida >= m.VidaMax, "baila con el parlante"); Quieto(s, 2f); Ver.Si(n.Pose != Estado.Bailando, "y deja de bailar");
+            for (int k = 0; k < 2; k++) { s = Nueva(1); m = Solo(s, new V2(0, -100)); if (k == 1) m.Poner("volado", 9f); n = s.CrearNpc("matona", new V2(0, -87.5f), Mate.PI); Quieto(s, 0.6f); Ver.Si(n.Es(Marca.Persiguiendo) == (k == 0), "volado te ven de mas cerca: " + k + n.EstadoIA); }
             Armarla(); s.CrearObjeto(TipoObjeto.Vela, m.Pos, 25f).Radio = 4f; Quieto(s, 7f); Ver.Si(m.Vida >= m.VidaMax && V2.Dist(n.Pos.XZ, m.Pos.XZ) > 3f, "no entra al circulo de la vela: " + V2.Dist(n.Pos.XZ, m.Pos.XZ));
         }
         [Prueba] static void SeVenceAEmpujones() { Sala s = Nueva(1); Monito m = Solo(s, new V2(0, -100)); Npc n = s.CrearNpc("matona", new V2(0, -94), Mate.PI); int v = s.Run.Vaca; Armar.Correr(s, 25f, () => { bool cerca = V2.Dist(n.Pos.XZ, m.Pos.XZ) < 2f; s.Entrada(0, new Entrada { Rumbo = Mate.Rumbo(n.Pos.XZ - m.Pos.XZ), Botones = cerca && s.Tick % 4 == 0 ? Boton.Golpe : 0 }); }); Ver.Si(n.Vida <= 0f && !n.Hostil && s.Run.Vaca > v, "se rinde y se va: " + n.Vida + " " + n.EstadoIA + " a ti te quedo " + m.Vida); }
@@ -171,6 +173,13 @@ namespace Cande.Pruebas
             Sala s = Nueva(1); Monito m = Solo(s, new V2(0, -110)); s.CrearNpc("lomo_de_toro", new V2(0, -100)); s.Avanzar(); Armar.Correr(s, 6f, () => s.Entrada(0, Armar.Ent(new V2(0, 1)))); Ver.Si(m.Botadas == 0 && m.Pos.Z > -95f, "caminando no pasa nada");
             s.Mandar(m, new V2(0, -110)); Armar.Correr(s, 2.5f, () => s.Entrada(0, Armar.Ent(new V2(0, 1), Boton.Correr))); Ver.Si(m.Botadas == 1, "corriendo te sacas la mugre: " + m.Botadas);
         }
+
+        [Prueba] static void AlFunadoLoEspantaLaLinterna()
+        {
+            Sala s = Nueva(1); Monito m = Solo(s, new V2(0, -100)); Npc n = s.CrearNpc("funado_cobs", new V2(0, -89), Mate.PI); bool tackle = false; Quieto(s, 9f, () => tackle |= n.Extra == 2); Ver.Si(tackle && m.Botadas > 0, "taclea en linea recta");
+            s = Nueva(1); m = Solo(s, new V2(0, -100)); m.Bateria = 90f; m.Linterna = true; n = s.CrearNpc("funado_cobs", new V2(0, -91), Mate.PI); Armar.Correr(s, 5f, () => s.Entrada(0, new Entrada { Rumbo = Mate.Rumbo(n.Pos.XZ - m.Pos.XZ) })); Ver.Si(m.Botadas == 0 && V2.Dist(n.Pos.XZ, m.Pos.XZ) > 12f, "cree que lo graban y arranca: " + V2.Dist(n.Pos.XZ, m.Pos.XZ));
+        }
+        [Prueba] static void LaTiaYElItalianoQueSobra() { Sala s = Nueva(1); Monito m = Solo(s, new V2(0, -100)); m.VidaMax = m.Vida = 500f; Npc n = s.CrearNpc("tia_completo", new V2(0, -98)); s.Avanzar(); for (int i = 0; i < 3; i++) s.Aviso("compro", m, "completo"); Ver.Si(n.EstadoIA == "italiano", "al tercero sobra uno: " + n.EstadoIA); Quieto(s, 24f); Ver.Si(m.Vida < 500f, "si nadie se hace responsable, pinza"); }
 
         // ---------- jefas ----------
         [Prueba] static void LaHartmannSeEstrella()
@@ -239,6 +248,7 @@ namespace Cande.Pruebas
             Ver.Si(linea && m.Tiene("pase") && s.Run.Vaca == 10, "derecho pasa: linea " + linea + " vaca " + s.Run.Vaca);
             s = Nueva(1, 6); m = Solo(s, new V2(0, -100)); m.Curadera = 60f; Vaca(s, 10); s.CrearNpc("pacos", new V2(0, -94)); s.CrearNpc("pacos", new V2(3, -94)); linea = false; Quieto(s, 14f); Ver.Si(s.Run.Vaca == 6, "sin moverse, parte de 4: " + s.Run.Vaca);
         }
+        [Prueba] static void LosPacosHuelenLaMota() { Sala s = Nueva(1, 6); Monito m = Solo(s, new V2(0, -100)); m.Curadera = 14f; Vaca(s, 10); s.Dar(m, "mota"); s.CrearNpc("pacos", new V2(0, -92)); s.CrearNpc("pacos", new V2(3, -92)); Quieto(s, 14f); Ver.Si(!m.TieneItem("mota") && s.Run.Vaca == 6, "se la quitan y va el parte: " + s.Run.Vaca); }
         static V2 meta, ini; static void Vaca(Sala s, int n) { s.Run.Vaca = n; }
         [Prueba] static void ElQueCorreEnElControlYLasDonuts()
         {
