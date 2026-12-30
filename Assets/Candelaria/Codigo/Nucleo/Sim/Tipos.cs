@@ -59,7 +59,8 @@ namespace Cande
         Dormido,        // A, Txt = dónde, N = 1 cabeceó (se le puede despertar), 2 terminó su noche
         Punto,          // marca en el mapa: A = slot (o -1 = el plan), B = 1 puesta / 0 borrada / 2 "voy" / 3 "paso", Pos, Txt = texto, N = segundos
         Votos,          // Txt = "slot=voto;slot=voto", N = segundos que quedan
-        Final           // un final conseguido: Txt = "id|título|recuerdo_id|estrellas", Para = slot o -1
+        Final,          // un final conseguido: Txt = "id|título|recuerdo_id|estrellas", Para = slot o -1 (la noche del grupo). N = 0 por ahora, 1 definitivo
+        Hub             // la disco por dentro: Txt = "clave|..." (tabla "La disco" en CONTRATO.md)
     }
 
     /// <summary>Algo que pasó una vez. Se manda fiable y en orden.</summary>

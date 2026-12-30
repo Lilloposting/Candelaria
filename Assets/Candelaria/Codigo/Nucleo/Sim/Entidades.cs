@@ -19,7 +19,7 @@ namespace Cande
         public bool Es(Marca m) { return (Marcas & m) != 0; }
     }
 
-    /// <summary>Efecto con tiempo. Claves usadas: lento, rapido, invisible, escudo, encantada, marcada, aturdido, sin_frenos, pila_infinita, regenera, veneno, confuso, resbala, quieto, copete, volado, palida.</summary>
+    /// <summary>Efecto con tiempo. Claves usadas: lento, rapido, invisible, escudo, encantada, marcada, aturdido, sin_frenos, pila_infinita, regenera, veneno, confuso, resbala, quieto, copete, volado, palida. Toda clave que parta con "lento" o "rapido" multiplica la velocidad (Rapidez).</summary>
     public struct Efecto { public string Clave; public float Queda, Fuerza; public int De; }
 
     public abstract class Cuerpo : Entidad
@@ -38,6 +38,12 @@ namespace Cande
             Efectos.Add(new Efecto { Clave = clave, Queda = segundos, Fuerza = fuerza, De = de });
         }
         public void Sacar(string clave) { for (int i = Efectos.Count - 1; i >= 0; i--) if (Efectos[i].Clave == clave) Efectos.RemoveAt(i); }
+        /// <summary>Producto de todos los efectos "lento..." y "rapido...": así un poder no pisa el efecto de otro.</summary>
+        public float Rapidez()
+        {
+            float k = 1f; for (int i = 0; i < Efectos.Count; i++) { string c = Efectos[i].Clave; if (c.StartsWith("lento", StringComparison.Ordinal) || c.StartsWith("rapido", StringComparison.Ordinal)) k *= Efectos[i].Fuerza; }
+            return k;
+        }
         public void SincPos() { Pos = Mov.Pos; Vel = Mov.Vel; Rumbo = Mov.Rumbo; }
         public void Poner(V3 p) { Mov.Pos = p; Mov.Vel = new V3(0, 0, 0); Pos = p; Vel = Mov.Vel; }
     }
@@ -58,6 +64,8 @@ namespace Cande
         public float Quieto; public int Despertadas, Dolares;      // Quieto: segundos sin moverse. Dolares: solo sirven en el casino del celular
         public int SlotDueno = -1;                                 // jugador dueño de este cuerpo aunque ande de fantasma
         public string Causa = "";                                  // de qué murió
+        public string Final = "";                                  // id de la tabla Finales; lo pone ModuloFinales cuando termina su noche
+        public readonly List<string> Contactos = new List<string>(); // ids de las minas que le dieron su Instagram en la disco
         public float TCaido, Reviviendo;                           // segundos que le quedan caído; progreso de quien lo revive
         public int Cargando, CargadoPor, CargadoPor2;               // ids de monito (0 = nadie). Dormidos y noqueados se llevan entre dos
         public int Usando; public float TUsando;                   // interactuable que mantiene apretado y cuánto lleva

@@ -23,7 +23,7 @@ CANDE_OBJ=<carpeta propia> dotnet build Vista.csproj -v q -nologo
 Cada módulo trae su archivo `Herramientas/net/Pruebas/Prueba<Modulo>.cs` con métodos `[Prueba]`.
 
 ## Mensajes del cliente (`Sala.Mensaje`)
-elegir(Txt ficha) · listo(A) · empezar(A semilla) · lobby · caer · votar(Txt "lugar:<id>" o "casa:<apodo>") · punto(Txt "texto|x|z" en metros, ejes de Unity; vacío = borrar el mío) · responder(A slot del punto, N 1 voy / 0 paso) · casino(Txt juego, A apuesta en dólares, N jugada) · llamar(A slot) · chat(Txt) · casilla(A) · frase(A índice) · baile(A) · mini(Txt tipo, A rondas ganadas, N 1 ganó / 0 perdió / 0.5 acierto parcial) · tienda(Txt item, A interactuable) · uber(Txt lugar) · telefono(Txt app) · fantasma(Txt accion) · like / swipe(A 1 sí, 0 no) · pasar_plata(A entidad, N lucas) · guardar(A mano) · recuerdo(Txt id) · opcion(Txt clave, N valor)
+elegir(Txt ficha) · listo(A) · empezar(A semilla) · lobby · caer · votar(Txt "lugar:<id>" o "casa:<apodo>") · punto(Txt "texto|x|z" en metros, ejes de Unity; vacío = borrar el mío) · responder(A slot del punto, N 1 voy / 0 paso) · casino(Txt juego, A apuesta en dólares, N jugada) · llamar(A slot) · chat(Txt) · casilla(A) · frase(A índice) · baile(A) · mini(Txt tipo, A rondas ganadas, N 1 ganó / 0 perdió / 0.5 acierto parcial) · tienda(Txt item, A interactuable) · uber(Txt lugar) · telefono(Txt app) · fantasma(Txt accion) · like / swipe(A 1 sí, 0 no) · pasar_plata(A entidad, N lucas) · guardar(A mano) · recuerdo(Txt id) · bolsillos(Txt "billetera,llaves,celular") · perfil(A, N, Txt) · charla(A 0..2) · opcion(Txt clave, N valor)
 
 ## Claves de sonido (Evento.Sonido) y visuales (Evento.Efecto)
 Sonido: paso, tropiezo, golpe, caida, agua, bocina, frenazo, motor, reja_abre, reja_falla, reja_acierto, compra, plata, comer, tomar, eructo, vomito, perro, grito, risa, chancleta, celular, mensaje, sirena, silbato, trueno, magia, poder, jefa, victoria, muerte, cumbia, petardo, vidrio, uber_llega.
@@ -63,3 +63,45 @@ Convención de `Extra`: Monito = curadera; Npc = fase visual de su ataque (0 nad
 
 ## Minijuegos de encuentros
 La sala abre uno con el evento `Mini` para un jugador: `Txt = "tipo|título|instrucción|dato extra"`, `A` = id del encuentro, `N` = dificultad 0..1, `B` = semilla. El cliente juega con esa semilla y contesta con el mensaje `mini`: `Txt = tipo`, `A` = puntaje 0..100, `N` = 1 ganó, 0.5 a medias, 0 perdió. La sala valida que haya un minijuego abierto, el tiempo mínimo y máximo, y cierra con `MiniFin`. Mientras tanto `Monito.Mini` = tipo. `reja` es del módulo reja y de la interfaz; todos los demás son de `SistemaMinis`.
+
+## La disco (`ModuloHub`, Fase.Lobby)
+**Antes de caer** el asiento no tiene cuerpo (`Yo.MonitoId = 0`): la vista muestra la pantalla de elegir. Al volver del final pasa lo mismo.
+| Mensaje | Cuándo | Qué hace |
+|---|---|---|
+| `perfil` | al conectarse | A = máscara de easter eggs ya encontrados (bit i = `MedidasHub.Huevos[i]`), N = con cuántos amigos distintos ha salido, Txt = ids de los amigos con los que ya tuvo un final bueno, separados por coma |
+| `elegir` | lobby | si está libre, es tuyo. Si lo tiene otro que todavía no cae, se juega a cachipún (`charla` a los dos). Si ya cayó, no hay caso. Con cuerpo puesto, cambias de monito ahí mismo |
+| `recuerdo` | lobby | Txt = id del recuerdo; vacío = sin recuerdo. `"cono+sifilis"` = el elegido más la peste pendiente. La sala valida que exista |
+| `recuerdo` | noche, sin texto | usa el recuerdo de botón (`FichaRecuerdo.Boton`) |
+| `bolsillos` | lobby | qué va en el bolsillo 1, el bolsillo 2 y la mano; tienen que ser las tres cosas |
+| `caer` | lobby | crea el cuerpo adentro de la disco |
+| `listo` | con cuerpo | con todos listos parte una cuenta de 3 s y se sale (`Fase.Intro`). E en la puerta es lo mismo. `empezar` del anfitrión sale al tiro |
+| `charla` | con una abierta | A = 0, 1 o 2 |
+| `baile` / `frase` | con cuerpo | bailar hasta que se mueva (también sirve en la noche) / decir una frase suya |
+| `mini` | práctica | igual que en la noche; N = −1 la suelta |
+| `opcion` | anfitrión | `bravura` 0 piola, 1 normal, 2 brava · `mods` máscara de `Modificador`, −1 al azar · `amigos` de la máquina 0..7, −1 al azar. Quedan en `S.Run.Opcion(clave, def)` |
+
+Evento `Hub`: `Txt = "clave|..."`.
+| Clave | Datos |
+|---|---|
+| `pantalla|<punto>` | para uno: abrir `guardarropia`, `casilleros`, `muro` o `vip` |
+| `charla|<quién>|<frase>|<r1>|<r2>|<r3>` | para uno: conversación, cachipún o disputa. A = npc (0 = nadie), N = segundos para contestar. `charla` solo = se cerró |
+| `contacto|<ficha npc>|<nombre>|<usuario>` | para uno: le dieron su Instagram. En la noche queda en `Monito.Contactos` |
+| `huevo|<id>|<título>|<texto>` | para uno: easter egg nuevo. A = cuántos lleva, N = total |
+| `musica|<nombre>` | A = índice de la canción |
+| `pista` | N = 1 se prendió, 0 se apagó |
+| `barra` | N = 0 cerró la barra, 1 abrió |
+| `opcion|<clave>` | N = valor |
+| `cuenta` | N = segundos para salir; −1 = alguien se arrepintió |
+| `recuerdo|<id>` | para uno, en la noche: N = usos que le quedan, −1 = siempre puesto |
+| `curado|sifilis` | para uno: se sanó en la farmacia, el perfil ya no la arrastra |
+
+`Interactuable.Tipo` de la disco: el id del punto (`MedidasHub.Puntos`), `huevo`, `mina`, `wajeado`, `zapato`, `sentarse`. En la disco los demás módulos no corren: usar `TickLobby`, `DespuesLobby`, `MensajeLobby` y `AvisoLobby`.
+Charcos de la disco: `Objeto` `Vomito` (el del Wajeado y las wajas) y `Charco` con `Item = "regador"`.
+`MundoConHub(mundo)` envuelve al mapa en la sala y en el cliente (los dos con la misma envoltura); `Pueblo` es el mapa de verdad.
+
+## Finales y recuerdos (`ModuloFinales`)
+- `Monito.Donde` queda siempre resuelto: `casa:<x>`, `mina`, `after`, `vieja`, `preso`, `noqueado`, `mapocho`, `banca`, `lugar:<id>` o `calle`. `Monito.Final` = id de `Finales`. `Finales.De(donde, ficha, mundo)` hace lo mismo en la vista.
+- Evento `Final` con `Para` = slot: `Txt = "id|título|recuerdo|puntos"`, `A` = monito, `N` = 0 por ahora (todavía lo pueden despertar o llevar) o 1 definitivo. Al acabar la noche salen primero los especiales y al último el principal: **el perfil guarda solo los que traen N = 1**. `Para` = −1 es la noche del grupo: `Txt = "noche|titular||estrellas"`, `A` = puntos, `B` = personas.
+- Escucha los avisos `plan` (txt = `casa:<x>` o `lugar:<id>`, o vacío), `noche_historica` (quien; su final bueno vale 1 más), `monje` (quien le pegó a uno; los golpes a `el_monje` ya los cuenta solo), `boto_jefa` (quien) y `waja`.
+- `S.Gratis(m, que)`: preguntar justo antes de cobrar. `"uber"` (y queda el efecto `uber_seguro` 180 s), `"tienda:<lugar>"`, `"reja"` (un acierto menos), `"pacos"` (ya lo usa `S.Preso`).
+- Efectos que deja un recuerdo: `no_resbala`, `seco` (río y lluvia no molestan), `uber_seguro`, `rapido_zapatillas`, `encantada` y `bailando` en la gente.
