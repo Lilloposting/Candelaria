@@ -23,6 +23,8 @@ namespace Cande.Ciudad
             Pl = p; Piso = new Suelo(p); int x0 = (int)Math.Floor((p.Min.X - 40f) / LadoCelda), z0 = (int)Math.Floor((p.Min.Z - 40f) / LadoCelda), x1 = (int)Math.Ceiling((p.Max.X + 40f) / LadoCelda), z1 = (int)Math.Ceiling((p.Max.Z + 40f) / LadoCelda); nx = x1 - x0; nz = z1 - z0; o = new V2(x0 * LadoCelda, z0 * LadoCelda); rej = new CeldaC[nx * nz];
             for (int z = 0; z < nz; z++) for (int x = 0; x < nx; x++) { CeldaC c = new CeldaC { Min = o + new V2(x * LadoCelda, z * LadoCelda), Ix = x, Iz = z }; rej[z * nx + x] = c; Celdas.Add(c); }
         }
+        /// <summary>0..1 mientras corre Todo.</summary>
+        public volatile float Avance;
         public CeldaC En(V2 p) { return rej[Mate.Limitar((int)((p.Z - o.Z) / LadoCelda), 0, nz - 1) * nx + Mate.Limitar((int)((p.X - o.X) / LadoCelda), 0, nx - 1)]; }
         /// <summary>Zona eléctrica 0..15 (el pueblo partido en 4x4): sirve para cortar la luz por sectores.</summary>
         public int ZonaLuz(V2 p) { return ZonaLuz(p, Pl.Min, Pl.Max); }
@@ -44,15 +46,15 @@ namespace Cande.Ciudad
             foreach (EstacionP e in Pl.Estacionamientos) { Piso.Zonas.Add(new Zona(Geo.Rect(e.Pos, e.Tam, e.Rot), Pinta.De(Tinta.H(0x4f565d), Capas.Asfalto), 0.004f)); t.Estacionamiento(e); }
             foreach (AreaP a in Pl.Parques) Piso.Zonas.Add(new Zona(a.Contorno, Pinta.De(a.Tipo == "golf" ? Tinta.H(0x6fa24a) : a.Tipo == "plaza" ? Tinta.H(0x7d9a4e) : Suelo.ColPasto, Capas.Pasto), 0f));
             foreach (ObraP e in Pl.Obras) if (e.Estilo == "relleno") t.Relleno(e); else if (e.Tipo == "casa_amigo") t.CasaDeAmigo(e); else t.Lugar(e);
-            foreach (MuroP m in Pl.Muros) t.Muro(m);
+            Avance = 0.35f; foreach (MuroP m in Pl.Muros) t.Muro(m);
             foreach (AutoP a in Pl.Autos) t.Auto(a);
             foreach (ArbolP a in Pl.Arboles) t.Arbol(a, Apoyo(a.Pos));
             Azar ro = new Azar(18); foreach (CerroP c in Pl.Cerros) { Caja2 k = new Caja2(c.Contorno); int n = (int)((k.B.X - k.A.X) * (k.B.Z - k.A.Z) / 260f); for (int i = 0; i < n; i++) { V2 p = new V2(ro.Entre(k.A.X, k.B.X), ro.Entre(k.A.Z, k.B.Z)); float d = -Geo.DistPoligono(c.Contorno, p), a, v; Piso.Campos.Calles(p, out a, out v); if (d < 3f || v < 2f || p.X < Pl.Min.X || p.X > Pl.Max.X || p.Z < Pl.Min.Z || p.Z > Pl.Max.Z || CercaSendero(p, 3.5f)) continue; t.Roca(p, Apoyo(p) - 0.15f, ro.Prob(0.2f) ? ro.Entre(1.4f, 2.8f) : ro.Entre(0.45f, 1.1f)); } }
             foreach (MuebleP o in Pl.Muebles) t.Mueble(o, Apoyo(o.Pos) + Vereda(o.Pos));
             foreach (PuenteP p in Pl.Puentes) t.Puente(p);
-            foreach (CeldaC c in Celdas) Piso.Hacer(c[Nivel.Suelo], c.Min);
+            Avance = 0.6f; foreach (CeldaC c in Celdas) Piso.Hacer(c[Nivel.Suelo], c.Min); Avance = 0.85f;
             for (int i = 0; i < Pl.Calles.Count; i++) t.Marcas(Pl.Calles[i], i); foreach (V2 p in Pl.Cruces) t.Cruce(p);
-            Calle(t); V2 fin = o + new V2(nx * LadoCelda, nz * LadoCelda); Horizonte.Hacer(Fondo, o, fin); Luz = new MapaLuz(o, fin, Focos); Luz.Pintar(null);
+            Calle(t); V2 fin = o + new V2(nx * LadoCelda, nz * LadoCelda); Horizonte.Hacer(Fondo, o, fin); Luz = new MapaLuz(o, fin, Focos); Luz.Pintar(null); foreach (CeldaC c in Celdas) foreach (Malla m in c.M) m.Cerrar(); Avance = 1f;
         }
         public MapaLuz Luz;
         bool CercaSendero(V2 p, float r) { float t; foreach (CalleP c in Pl.Calles) if (!c.Rodada) for (int i = 1; i < c.Pts.Count; i++) if (Mate.DistSegmento(p, c.Pts[i - 1], c.Pts[i], out t) < r) return true; return false; }
@@ -84,6 +86,8 @@ namespace Cande.Ciudad
             }
         }
         static string Corto(string n) { return n.Replace("Bernardo Larraín Cotapos", "B. Larraín Cotapos").Replace("Costanera San Josemaría Escrivá", "Costanera Escrivá").Replace("Camino San Francisco de Asís", "San Francisco de Asís").ToUpperInvariant(); }
+        /// <summary>Un paradero pegado a la fachada: ahí el toldo le quedaría encima.</summary>
+        public bool HayParadero(V2 p, float r) { foreach (MuebleP o in Pl.Muebles) if (o.Tipo == "paradero" && V2.Dist2(o.Pos, p) < r * r) return true; return false; }
         bool Lejos(V2 p, CalleP c) { float t; for (int i = 1; i < c.Pts.Count; i++) if (Mate.DistSegmento(p, c.Pts[i - 1], c.Pts[i], out t) < 2f) return false; return true; }
         bool Ocupado(V2 p, float r) { foreach (MuebleP o in Pl.Muebles) if (V2.Dist2(o.Pos, p) < r * r) return true; foreach (ObraP e in Pl.Obras) if (e.Estilo != "relleno" && (V2.Dist2(e.Entrada, p) < 36f || e.Apodo != "" && V2.Dist2(e.Reja, p) < 36f)) return true; return false; }
         static float Alto(V2 p) { return 7.8f; }

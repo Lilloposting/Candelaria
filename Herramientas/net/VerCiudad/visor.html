@@ -23,12 +23,12 @@ vec3 lin(vec3 c){ return mix(c/12.92, pow((c+.055)/1.055, vec3(2.4)), step(.0404
 vec3 srgb(vec3 c){ return mix(c*12.92, 1.055*pow(max(c,0.), vec3(1./2.4))-.055, step(.0031308, c)); }
 float somb(vec3 p, float ndl){ vec4 q = mSombra * vec4(p, 1.); vec3 s = q.xyz * .5 + .5; if (any(lessThan(s, vec3(0.))) || any(greaterThan(s, vec3(1.)))) return 1.; float b = .00045 + .0012 * (1. - ndl), a = 0.; vec2 t = 1. / vec2(textureSize(sombra, 0)); for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) a += step(s.z - b, texture(sombra, s.xy + vec2(i, j) * t).r); return a / 9.; }
 void main(){
- float capa = floor(vUv.z + .5); vec4 d = texture(capas, vec3(vUv.xy, capa)); vec3 alb = lin(vC.rgb); alb = mix(vec3(.40,.375,.33), alb, d.a) * d.rgb * 2.; vec3 N = normalize(vN), Vv = normalize(cameraPosition - vP);
+ float capa = floor(vUv.z + .5); vec4 d = texture(capas, vec3(vUv.xy, capa)); vec3 alb = lin(vC.rgb); alb = mix(vec3(.40,.375,.33), alb, d.a) * d.rgb * 2.; if (capa == 17.) alb = vec3(.010,.016,.030) * d.r * 2.2; vec3 N = normalize(vN), Vv = normalize(cameraPosition - vP);
  float ndl = max(dot(N, dirSol), 0.); vec3 amb = mix(suelo, cielo, N.y * .5 + .5); vec3 luz = amb + sol * ndl * (ndl > 0. ? somb(vP, ndl) : 0.);
  if (capa == 15.) luz = amb + sol * (ndl * .75 + .12) * somb(vP + N * .3, 1.);
- if (hayLuz > .5) { vec3 q = vP + N * .9; vec2 u = (vec2(q.x, -q.z) - rectLuz.xy) / rectLuz.zw; vec4 l = texture(mapaLuz, u); float alto = smoothstep(9., 2.5, vP.y); luz += l.rgb * l.rgb * 6. * noche * alto * (.45 + .55 * max(N.y, .35)); }
+ if (hayLuz > .5) { vec3 q = vP + N * .9; vec2 u = (vec2(q.x, -q.z) - rectLuz.xy) / rectLuz.zw; vec4 l = texture(mapaLuz, u); float alto = smoothstep(9., 2.5, vP.y); luz += l.rgb * l.rgb * 6. * noche * alto * (.30 + .70 * max(N.y, .25)); }
  vec3 c = alb * luz;
- if (capa == 17.) { float f = pow(1. - max(dot(N, Vv), 0.), 3.); c = mix(c, niebla * 1.05, .16 + .6 * f); }
+ if (capa == 17.) { float f = pow(1. - max(dot(N, Vv), 0.), 3.); c = mix(c, niebla, .05 + .55 * f); }
  if (capa == 13.) { float f = pow(1. - max(dot(N, Vv), 0.), 3.); c = mix(c, niebla, .15 + .65 * f); }
  c += lin(vC.rgb) * vE * 2.6 * mix(1., d.r * 2., .5);
  float t = clamp((vFog - n0n1.x) / (n0n1.y - n0n1.x), 0., 1.); c = mix(c, niebla, (1. - exp(-t * 2.6)) * nieblaMax);
@@ -56,7 +56,7 @@ const cielo = new T.Mesh(new T.SphereGeometry(4000, 32, 16), new T.ShaderMateria
 const rt = new T.WebGLRenderTarget(2048, 2048, { depthTexture: new T.DepthTexture(2048, 2048, T.FloatType) }), cs = new T.OrthographicCamera(-150, 150, 150, -150, 1, 900), md = new T.MeshBasicMaterial({ side: T.DoubleSide, colorWrite: false }); rt.depthTexture.minFilter = rt.depthTexture.magFilter = T.NearestFilter;
 const cam = new T.PerspectiveCamera(62, W / H, 0.12, 5000);
 window.foto = async ({ pos, mira, fov = 62, modo = 'dia', cerca = 95, lejos = 260, arbol = 95, sombra = 150, normales = false, apagadas = [], corte = false }) => {
-  const L = LUZ[modo]; U.sol.value.set(...L.sol); const d = new T.Vector3(...L.dir).normalize(); d.z *= -1; U.dirSol.value.copy(d); U.cielo.value.set(...L.cielo); U.suelo.value.set(...L.suelo); U.niebla.value.set(...L.niebla); U.n0n1.value.set(L.n0, L.n1); U.noche.value = L.noche; Uc.noche.value = L.noche; Uc.cen.value.setHex(L.cen, T.LinearSRGBColorSpace); Uc.hor.value.setHex(L.hor, T.LinearSRGBColorSpace); U.soloCapa.value = normales ? 1 : -1; for (let i = 0; i < 32; i++) U.zona.value[i] = corte ? 0 : 1;
+  const L = LUZ[modo]; U.sol.value.set(...L.sol); const d = new T.Vector3(...L.dir).normalize(); d.z *= -1; U.dirSol.value.copy(d); U.cielo.value.set(...L.cielo); U.suelo.value.set(...L.suelo); U.niebla.value.set(...L.niebla); U.n0n1.value.set(L.n0, L.n1); U.noche.value = L.noche; Uc.noche.value = L.noche; Uc.cen.value.setHex(L.cen, T.LinearSRGBColorSpace); Uc.hor.value.setHex(L.hor, T.LinearSRGBColorSpace); U.soloCapa.value = normales ? 1 : -1; for (let i = 0; i < 32; i++) U.zona.value[i] = corte ? 0 : 1; U.hayLuz.value = corte ? 0 : 1;
   cam.fov = fov; cam.updateProjectionMatrix(); cam.position.set(pos[0], pos[1], -pos[2]); cam.lookAt(mira[0], mira[1], -mira[2]); cam.updateMatrixWorld(); const fw = new T.Vector3(); cam.getWorldDirection(fw); fw.y = 0; fw.normalize();
   const foco = cam.position.clone().addScaledVector(fw, sombra * 0.72); foco.y = 0; cs.left = cs.bottom = -sombra; cs.right = cs.top = sombra; cs.position.copy(foco).addScaledVector(d, 450); cs.lookAt(foco); cs.updateProjectionMatrix(); cs.updateMatrixWorld(); U.mSombra.value.multiplyMatrices(cs.projectionMatrix, cs.matrixWorldInverse);
   let tris = 0; for (const o of mallas) { const m = o.userData; if (m.x === undefined) { o.visible = true; continue; } const q = Math.hypot(m.x - pos[0], m.z - pos[2]) - 32; o.visible = m.n == 'Suelo' || (m.n == 'Cuerpo' ? q < lejos : m.n == 'Detalle' ? q < cerca : m.n == 'Arbol' ? q < arbol : m.n == 'LejosArbol' ? q >= arbol : q >= lejos); if (o.visible) tris += m.ni / 3; }

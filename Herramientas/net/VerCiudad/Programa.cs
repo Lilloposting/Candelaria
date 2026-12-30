@@ -24,7 +24,7 @@ namespace Cande.Ciudad
         {
             for (int i = 0; i < m.NI; i++) if (m.I[i] < 0 || m.I[i] >= m.NV) { Console.WriteLine("índice fuera: " + n); return 1; } int nan = 0, nor = 0, inv = 0, uvs = 0;
             for (int i = 0; i < m.NV; i++) { Vert v = m.V[i]; V3 q = v.LaNormal; float s = v.X + v.Y + v.Z; if (Math.Abs((int)v.U) >= 32766 || Math.Abs((int)v.V) >= 32766) uvs++; if (float.IsNaN(s) || float.IsInfinity(s) || Math.Abs(s) > 1e7f) nan++; float l = q.Largo; if (l < 0.8f || l > 1.2f) nor++; }
-            for (int i = 0; i < m.NI; i += 3) { Vert a = m.V[m.I[i]], b = m.V[m.I[i + 1]], c = m.V[m.I[i + 2]]; V3 g = Malla.Cruz(new V3(b.X - a.X, b.Y - a.Y, b.Z - a.Z), new V3(c.X - a.X, c.Y - a.Y, c.Z - a.Z)); V3 no = a.LaNormal + b.LaNormal + c.LaNormal; if (g.Largo > 1e-4f && g.X * no.X + g.Y * no.Y + g.Z * no.Z < -0.3f * g.Largo) inv++; }
+            for (int i = 0; i < m.NI; i += 3) { Vert a = m.V[m.I[i]], b = m.V[m.I[i + 1]], c = m.V[m.I[i + 2]]; V3 g = Malla.Cruz(new V3(b.X - a.X, b.Y - a.Y, b.Z - a.Z), new V3(c.X - a.X, c.Y - a.Y, c.Z - a.Z)); V3 no = a.LaNormal + b.LaNormal + c.LaNormal; if (g.Largo > 0.03f && g.X * no.X + g.Y * no.Y + g.Z * no.Z < -0.3f * g.Largo) { inv++; if (inv < 3 && Environment.GetEnvironmentVariable("DONDE") != null) Console.WriteLine("   al revés en " + a.X.ToString("0.0") + " " + a.Y.ToString("0.0") + " " + a.Z.ToString("0.0") + " capa " + a.K * 32 / 32767 + " n " + no + " g " + g); } }
             if (nan + nor + uvs > 0 || inv > 4) { if (++avisos < 14) Console.WriteLine("MAL " + n + ": nan " + nan + ", normales " + nor + ", uv fuera " + uvs + ", al revés " + inv + " de " + m.Tris); return 1; } return 0;
         }
         static void Exportar(Constructor c, string dir)

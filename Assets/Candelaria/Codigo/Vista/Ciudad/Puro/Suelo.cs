@@ -123,8 +123,8 @@ namespace Cande.Ciudad
                 for (int k = 0; k < campos && !partir; k++)
                 {
                     float va = mem[a + k], vb = mem[b + k], vc = mem[cc + k], vd = mem[d + k];
-                    if (k == H) { float tol = 0.24f; if (l > 2) if (Math.Abs(mem[e + k] - (va + vb + vc + vd) * 0.25f) > tol || Math.Abs(mem[f0 + k] - (va + vd) * 0.5f) > tol || Math.Abs(mem[f1 + k] - (va + vb) * 0.5f) > tol || Math.Abs(mem[f2 + k] - (vb + vc) * 0.5f) > tol || Math.Abs(mem[f3 + k] - (vc + vd) * 0.5f) > tol) partir = true; continue; }
-                    float me = mem[e + k], rr = l * 0.7072f; if (k == W ? me > rr || me < -rr - Cotas.TaludRio : k == A ? me > rr + Cotas.Solera || me < -rr : me > rr || me < -rr) continue;
+                    if (k == H) { float tol = 0.13f; if (l > 2) if (Math.Abs(mem[e + k] - (va + vb + vc + vd) * 0.25f) > tol || Math.Abs(mem[f0 + k] - (va + vd) * 0.5f) > tol || Math.Abs(mem[f1 + k] - (va + vb) * 0.5f) > tol || Math.Abs(mem[f2 + k] - (vb + vc) * 0.5f) > tol || Math.Abs(mem[f3 + k] - (vc + vd) * 0.5f) > tol) partir = true; continue; }
+                    float me = mem[e + k], rr = l * 0.7072f; if (k == W ? me > rr || me < -rr - 5.4f : k == A ? me > rr + Cotas.Solera || me < -rr : me > rr || me < -rr) continue;
                     float t2 = k == B ? 0.8f : 0.045f; if (Math.Abs(mem[e + k] - (va + vb + vc + vd) * 0.25f) > t2 || Math.Abs(mem[f0 + k] - (va + vd) * 0.5f) > t2 || Math.Abs(mem[f1 + k] - (va + vb) * 0.5f) > t2 || Math.Abs(mem[f2 + k] - (vb + vc) * 0.5f) > t2 || Math.Abs(mem[f3 + k] - (vc + vd) * 0.5f) > t2) partir = true;
                 }
                 if (partir) { Bajar(x, z, h); Bajar(x + h, z, h); Bajar(x, z + h, h); Bajar(x + h, z + h, h); return; }
@@ -166,13 +166,13 @@ namespace Cande.Ciudad
         void Agua(Pol p)
         {
             Pol den, fue; V2 a, b; if (cualAgua < 0) return; AguaP w = pl.Aguas[cualAgua]; bool canal = w.Tipo == "canal", lag = w.Contorno != null; Cortar(p, W, 0f, out den, out fue, out a, out b); if (den == null) return; float hondo = -w.Hondo;
-            float talud = canal ? Cotas.TaludCanal : Cotas.TaludRio, yAgua = canal ? hondo + Cotas.AguaCanal : lag ? Cotas.AguaLaguna : Cotas.AguaRio, yPie = canal ? hondo : hondo; Pol centro, orilla; bool hay = Cortar(den, W, -talud, out centro, out orilla, out a, out b);
+            float talud = canal ? Cotas.TaludCanal : Cotas.TaludRio, yAgua = canal ? hondo + 0.05f : lag ? Cotas.AguaLaguna : Cotas.AguaRio, yPie = canal ? hondo : hondo; Pol centro, orilla; bool hay = Cortar(den, W, -talud, out centro, out orilla, out a, out b);
             if (orilla != null) // talud: la altura baja derecho desde el borde
             {
                 Pinta q = canal ? pCanal : lag ? pTierra : pRoca; for (int i = 0; i < orilla.N; i++) { V2 r = orilla.P[i]; float y = Mate.Mezcla(Cotas.Tierra, yPie, Mate.Uno(-orilla.F[i][W] / talud)); vp[i] = r.Con(y); float e = Capas.PorMetro(q.Capa); vu[i] = (r.X + r.Z * 0.4f) * e; vv[i] = (r.Z - r.X * 0.4f + y) * e; }
                 V3 n = Malla.Cruz(vp[1] - vp[0], vp[2] - vp[0]); for (int i = 3; i < orilla.N; i++) { V3 n2 = Malla.Cruz(vp[i - 1] - vp[0], vp[i] - vp[0]); if (n2.Largo > n.Largo) n = n2; } n = n.Normal; if (n.Y < 0) n = n * -1f; Envolver(orilla.N); m.Abanico(vp, orilla.N, n, q, vu, vv);
             }
-            if (canal) { Pol nada, hilo; Poner(centro, pCanal.Por(0.8f), hondo, false, false); Cortar(den, W, -talud - 0.02f, out hilo, out nada, out a, out b); Poner(hilo, pAguaC, yAgua, false, false); }
+            if (canal) { Pol nada, hilo; Poner(centro, pCanal.Por(0.8f), hondo, false, false); Cortar(den, W, 1.7f - w.Ancho * 0.5f, out hilo, out nada, out a, out b); Poner(hilo, pAguaC, yAgua, false, false); }
             else { Pol nada, esp; Cortar(den, W, lag ? -0.7f : -talud * 0.40f, out esp, out nada, out a, out b); Poner(esp, lag ? pRio.Por(0.8f) : pRio, yAgua, false, false); }
         }
 

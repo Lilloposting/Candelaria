@@ -166,7 +166,7 @@ namespace Cande.Ciudad
                 for (int i = 0; i <= lados; i++)
                 {
                     if (i == lados) { Vert w = V[i0 + j * (lados + 1)]; Cabe(1, 0); w.U = Vert.S(Mate.DosPI * rx * k); V[NV++] = w; }
-                    else { V2 d = Mate.Dir(Mate.DosPI * (i + (j & 1) * 0.5f) / lados); float b = bulto != null ? 1f + bulto.Entre(-cuanto, cuanto) : 1f; V3 n = new V3(d.X * h / rx, y / ry, d.Z * h / rz).Normal; Ver(c + new V3(d.X * h * rx * b, y * ry * b, d.Z * h * rz * b), n, q, Mate.DosPI * i / lados * rx * k, t * ry * k); }
+                    else { V2 d = Mate.Dir(Mate.DosPI * (i + (j & 1) * 0.5f) / lados); float b = bulto != null && j > 0 && j < anillos ? 1f + bulto.Entre(-cuanto, cuanto) : 1f; V3 n = new V3(d.X * h / rx, y / ry, d.Z * h / rz).Normal; Ver(c + new V3(d.X * h * rx * b, y * ry * b, d.Z * h * rz * b), n, q, Mate.DosPI * i / lados * rx * k, t * ry * k); }
                     if (i > 0 && j > 0) { int a = i0 + j * (lados + 1) + i; int p = a - lados - 1; if ((j & 1) == 1) { T(p - 1, p, a - 1); T(p, a, a - 1); } else { T(p - 1, a, a - 1); T(p - 1, p, a); } }
                 }
             }

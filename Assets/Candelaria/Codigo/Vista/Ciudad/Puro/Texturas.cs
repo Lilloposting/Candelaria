@@ -57,8 +57,8 @@ namespace Cande.Ciudad
                     }
                 case Capas.Tabla:
                     {
-                        float fv = v * 12f; int fila = (int)fv; float p = fv - fila, veta = Nube(u, v * 6f, 8, 3, 70 + fila % 3) - 0.5f; float peladura = Escalon(0.63f, 0.70f, Nube(u, v, 6, 5, 91));
-                        d = 0.52f + (Azar2(fila, 3, 9) - 0.5f) * 0.05f + veta * 0.07f + g * 0.02f; d *= 1f - 0.45f * Escalon(0.14f, 0.0f, p) - 0.06f * p; d = Mate.Mezcla(d, d * 0.74f, peladura); a = 1f - 0.35f * peladura; if (Junta(u * 2f + Azar2(fila, 1, 4)) < 0.004f) d *= 0.6f; break;
+                        float fv = v * 12f; int fila = (int)fv; float p = fv - fila, veta = Nube(u, v * 6f, 8, 3, 70 + fila % 3) - 0.5f; float peladura = Escalon(0.68f, 0.76f, Nube(u, v, 5, 5, 91));
+                        d = 0.52f + (Azar2(fila, 3, 9) - 0.5f) * 0.05f + veta * 0.07f + g * 0.02f; d *= 1f - 0.45f * Escalon(0.14f, 0.0f, p) - 0.06f * p; d = Mate.Mezcla(d, d * 0.84f, peladura); a = 1f - 0.16f * peladura; if (Junta(u * 2f + Azar2(fila, 1, 4)) < 0.004f) d *= 0.6f; break;
                     }
                 case Capas.Estuco: d = 0.50f + (n - 0.5f) * 0.16f + (Nube(u, v, 24, 2, 7) - 0.5f) * 0.10f + g * 0.05f; tinte = (Nube(u, v, 3, 3, 44) - 0.5f) * 0.8f; if (Grieta(u, v, 5, 202) < 0.012f) d *= 0.86f; break;
                 case Capas.Asfalto:
@@ -94,7 +94,7 @@ namespace Cande.Ciudad
                     {
                         float fv = v * 16f; int fila = (int)fv; float fu = u * 8f + (fila & 1) * 0.5f; float t = Azar2((int)Math.Floor(fu) % 8, fila, 35), j = Math.Min(Junta(fu) * 0.40f, Junta(fv) * 0.20f) * 100f; d = 0.51f + (t - 0.5f) * 0.09f + (n - 0.5f) * 0.10f + g * 0.03f; d *= j < 0.7f ? 0.78f : 1f; break;
                     }
-                case Capas.Agua: { float w = Nube(u, v, 6, 3, 5), r = Math.Abs(w - 0.5f) * 2f; d = 0.42f + 0.10f * (Nube(u, v, 3, 2, 9) - 0.5f) + 0.34f * Escalon(0.16f, 0f, r) + 0.02f * g; break; }
+                case Capas.Agua: { float w = Nube(u, v, 6, 3, 5), r = Math.Abs(w - 0.5f) * 2f; d = 0.44f + 0.12f * (Nube(u, v, 3, 2, 9) - 0.5f) + 0.20f * Escalon(0.14f, 0f, r) + 0.02f * g; break; }
                 case Capas.Tierra: { d = 0.49f + (n - 0.5f) * 0.26f + g * 0.14f; tinte = (n - 0.5f) * 1.2f; if (Azar2(x / 3, y / 3, 6) > 0.965f) d += 0.14f; break; }
                 case Capas.Hoja: { float c = Nube(u, v, 10, 3, 27); d = 0.48f + Escalon(0.40f, 0.62f, c) * 0.13f - Escalon(0.45f, 0.30f, c) * 0.16f + g * 0.05f; tinte = (c - 0.5f) * 1.4f; break; }
                 case Capas.Baldosa:

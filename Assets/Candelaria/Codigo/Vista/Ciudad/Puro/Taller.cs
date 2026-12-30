@@ -47,8 +47,8 @@ namespace Cande.Ciudad
         }
         public void Puerta(float x, float w, float h, Pinta hoja, Pinta marco, bool conVidrio = true)
         {
-            C.Panel(x, 0.02f, 0.03f, w, h, hoja); D.Panel(x - w * 0.5f - 0.06f, 0, 0.06f, 0.12f, h + 0.12f, marco); D.Panel(x + w * 0.5f + 0.06f, 0, 0.06f, 0.12f, h + 0.12f, marco); D.Panel(x, h, 0.06f, w, 0.12f, marco);
-            if (conVidrio) D.Panel(x, h * 0.45f, 0.045f, w * 0.62f, h * 0.42f, VidrioOscuro); D.Caja(x - w * 0.36f, h * 0.42f, 0.09f, 0.05f, 0.16f, 0.08f, Pinta.De(Amarillo), Lados.SinPiso); D.Caja(x, 0f, 0.35f, w + 0.5f, 0.12f, 0.7f, Pinta.De(Tinta.H(0xa9a49b), Capas.Hormigon));
+            C.Panel(x, 0.02f, 0.115f, w, h, hoja); D.Panel(x - w * 0.5f - 0.06f, 0, 0.14f, 0.12f, h + 0.12f, marco); D.Panel(x + w * 0.5f + 0.06f, 0, 0.14f, 0.12f, h + 0.12f, marco); D.Panel(x, h, 0.14f, w, 0.12f, marco);
+            if (conVidrio) D.Panel(x, h * 0.45f, 0.13f, w * 0.62f, h * 0.42f, VidrioOscuro); D.Caja(x - w * 0.36f, h * 0.42f, 0.17f, 0.05f, 0.16f, 0.08f, Pinta.De(Amarillo), Lados.SinPiso); D.Caja(x, 0f, 0.35f, w + 0.5f, 0.12f, 0.7f, Pinta.De(Tinta.H(0xa9a49b), Capas.Hormigon));
         }
         /// <summary>Toldo inclinado a rayas con faldón.</summary>
         public void Toldo(float x, float y, float w, float sale, float baja, uint a, uint b)
