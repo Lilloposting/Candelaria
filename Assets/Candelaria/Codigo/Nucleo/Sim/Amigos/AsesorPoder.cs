@@ -63,7 +63,7 @@ namespace Cande
             return null;
         }
         Monito Caido(Monito m, float r) { for (int i = 0; i < S.Monitos.Count; i++) { Monito a = S.Monitos[i]; if (a != m && a.Mov.Estado == Estado.Caido && V3.Dist(a.Pos, m.Pos) < r) return a; } return null; }
-        bool HayMuerto() { for (int i = 0; i < S.Monitos.Count; i++) if (!S.Monitos[i].Vivo) return true; return false; }
+        bool HayMuerto() { for (int i = 0; i < S.Monitos.Count; i++) if (!S.Monitos[i].Vivo && !S.Monitos[i].Fantasma) return true; return false; }
         /// <summary>Amigos en pie a menos de r metros con menos de esa fracción de vida.</summary>
         int Amigos(Monito m, float r, float vida) { int c = 0; for (int i = 0; i < S.Monitos.Count; i++) { Monito a = S.Monitos[i]; if (a != m && a.EnPie && a.Vida < a.VidaMax * vida && V3.Dist(a.Pos, m.Pos) < r) c++; } return c; }
         bool NecesitaContacto(Monito m) { for (int i = 0; i < S.Monitos.Count; i++) { Monito a = S.Monitos[i]; if (a.EnPie && V3.Dist(a.Pos, m.Pos) < 6f && (a.Peste != "" || a != m && a.Recarga > 20f)) return true; } return false; }

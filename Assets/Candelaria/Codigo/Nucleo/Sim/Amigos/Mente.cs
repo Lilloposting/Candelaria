@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Cande
 {
     /// <summary>En qué anda un amigo. ModuloAmigos.QueHace lo muestra como texto.</summary>
-    enum Tarea : byte { Nada, Seguir, Alcanzar, Guiar, Huir, Revivir, Defender, Pajarear, Buscar, Comprar, Comer, Banca, Reja, Cuidar, Entrar, Subir }
+    enum Tarea : byte { Nada, Seguir, Alcanzar, Guiar, Huir, Revivir, Defender, Pajarear, Buscar, Comprar, Comer, Banca, Reja, Cuidar, Entrar, Subir, Cargar, Dormir }
 
     /// <summary>Lo que un amigo tiene en la cabeza. Vive en Monito.Mente y se bota si un jugador toma ese monito.</summary>
     sealed class Mente
@@ -26,6 +26,10 @@ namespace Cande
         public Npc Enemiga, Evita, Objetivo; public float DEnemiga = 1e9f, TPeligro, TReflejo, Sustos, TCoraje, TDefensa, TCalma, LadoDesvio = 1f; public bool MePersigue;      // Sustos: veces que arrancó hace poco; TCoraje: se aburrió de arrancar y pasa corriendo; TDefensa: rato que lleva peleando; TCalma: hace cuánto no ve a ninguna
         // rescate
         public int Rescata; public float TDemora;
+        // dónde duerme: Casa es la que tiene entre manos (-1 = ninguna); ADormir: ya decidió irse a acostar ahí
+        public bool ViveLejos; public int Casa = -1; public bool ADormir, PorUber, PidioUber, Subio, SinUber; public float TReja, TUber, TPlan, TPlantado;
+        // paradas del camino, plata y a caballito
+        public Interactuable Visita; public float TEstar, TRegalo; public int Carga; public float TCarga, TSolo;
         // usar cosas con la E
         public int IdAviso; public float Segundos, TApretar, TCerca;
         readonly int[] ignoraId = new int[6]; readonly float[] ignoraT = new float[6]; int iIgnora;
@@ -44,7 +48,7 @@ namespace Cande
         /// <summary>Descuenta todos los relojes.</summary>
         public void Pasa(float dt)
         {
-            TTarea += dt; TRuta += dt; TMira -= dt; TVaiven -= dt; TPausaSalto -= dt; TSaltar -= dt; TElegir -= dt; TApretar -= dt; TPajareo -= dt; TItem -= dt; TPoder -= dt; TCompra -= dt; TBaile -= dt; TPega -= dt; TCallado -= dt; TVenganza -= dt; TPeligro -= dt; TMiraLinterna -= dt; TDemora -= dt; TCoraje -= dt; if (Sustos > 0f) Sustos -= dt * 0.03f; TDefensa = Tarea == Tarea.Defender ? TDefensa + dt : Math.Max(0f, TDefensa - dt * 0.15f); TCalma = DEnemiga < 18f ? 0f : TCalma + dt;
+            TTarea += dt; TRuta += dt; TMira -= dt; TVaiven -= dt; TPausaSalto -= dt; TSaltar -= dt; TElegir -= dt; TApretar -= dt; TPajareo -= dt; TItem -= dt; TPoder -= dt; TCompra -= dt; TBaile -= dt; TPega -= dt; TCallado -= dt; TVenganza -= dt; TPeligro -= dt; TMiraLinterna -= dt; TDemora -= dt; TUber -= dt; TPlan -= dt; TRegalo -= dt; TCoraje -= dt; if (Sustos > 0f) Sustos -= dt * 0.03f; TDefensa = Tarea == Tarea.Defender ? TDefensa + dt : Math.Max(0f, TDefensa - dt * 0.15f); TCalma = DEnemiga < 18f ? 0f : TCalma + dt;
         }
     }
 }

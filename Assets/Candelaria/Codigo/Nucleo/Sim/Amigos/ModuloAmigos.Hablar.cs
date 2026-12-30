@@ -13,6 +13,9 @@ namespace Cande
         static readonly string[] Esperen = { "Esperen po", "Oe, espérenme", "¿Para dónde se fueron?", "Ya voy, ya voy" };
         static readonly string[] Falle = { "Uf, casi", "Se movió solo", "Era esa, te juro", "Quién hizo esta reja" };
         static readonly string[] Risa = { "JAJAJAJA", "Se cayó el wn", "Ohhh, tremendo", "Jajaja, ¿estás bien?" };
+        static readonly string[] Despierta = { "Despierta wn", "Oe, no te duermas aquí", "Arriba, que falta poco", "Se nos quedó dormido" }, SeDurmio = { "Ya, ese durmió ahí nomás", "Buenas noches", "Mañana no se va a acordar" };
+        static readonly string[] Vamos = { "¿Y si pasamos por ahí?", "Una paradita", "Acompáñenme a algo", "Tengo bajón" }, MeVoy = { "Ya, me voy a la casa", "Me bajó el sueño, chao", "Yo hasta aquí llego", "¿Quién se va para mi lado?" };
+        static readonly string[] DondeUnAmigo = { "Hoy duermo donde {a}", "{a}, ¿me das asilo?", "Todos donde {a}" }, PidoUber = { "Pedí Uber", "Ya viene el Uber, creo", "Dice que llega en 5" }, Toma = { "Toma, pal Uber", "Pongo lo que falta" }, Caballito = { "A la una, a las dos... arriba {a}", "Agárralo de las patas, vamos con {a}", "A {a} no lo dejamos aquí" };
         static readonly string[] Reclamo = { "Oe", "Ya po, para", "¿Y eso por qué?", "Te la voy a cobrar" };
 
         /// <summary>Un globo, con turnos: uno a la vez entre todos y cada cual con su pausa. urgente se salta la pausa propia.</summary>
@@ -39,7 +42,7 @@ namespace Cande
             if (enReja && S.Azar.Prob(0.5f)) { Di(m, b, b.C.Reja != "" && S.Azar.Prob(0.4f) ? b.C.Reja : UnaDe(m.Ficha.FrasesReja, b), false); return; }
             if (b.DEnemiga > 15f) Di(m, b, Frase(m, b), false);
         }
-        bool AlguienEscucha(Monito m) { for (int i = 0; i < S.Monitos.Count; i++) if (S.Monitos[i] != m && S.Monitos[i].Vivo && !S.Monitos[i].Llego && V3.Dist(S.Monitos[i].Pos, m.Pos) < Reglas.RangoVoz) return true; return false; }
+        bool AlguienEscucha(Monito m) { for (int i = 0; i < S.Monitos.Count; i++) if (S.Monitos[i] != m && (S.Monitos[i].Fantasma || S.Monitos[i].Vivo && !S.Monitos[i].Llego) && V3.Dist(S.Monitos[i].Pos, m.Pos) < Reglas.RangoVoz) return true; return false; }
 
         /// <summary>El amigo de la IA en pie más cercano, para que reaccione uno solo.</summary>
         Monito Testigo(V3 p, float r, Entidad menos) { Monito q = null; for (int i = 0; i < S.Monitos.Count; i++) { Monito m = S.Monitos[i]; if (m == menos || !m.EnPie || !LoManejaLaIA(m) || m.Mente == null) continue; float d = V3.Dist(m.Pos, p); if (d < r) { r = d; q = m; } } return q; }
@@ -50,10 +53,6 @@ namespace Cande
         {
             Monito m = a as Monito; if (m == null || !LoManejaLaIA(m) || LoManejaLaIA(quien)) return; Mente b = De(m);
             Responder(m, S.Azar.Uno(Reclamo), 1.2f); if (b.TVenganza < -30f && S.Azar.Prob(0.3f)) { b.Venganza = quien.Id; b.TVenganza = 7f; }      // la webeada es de ida y vuelta
-        }
-        void AlAviso(string clave, Entidad quien, string txt)
-        {
-            if (clave != "encontro_llaves") return; llaves = null; Monito t = quien as Monito; if (t != null && LoManejaLaIA(t) && t.Vivo) Responder(t, "¡Las llaves! Las tengo yo", 0.3f);
         }
 
         // ---------- mensajes ----------

@@ -134,7 +134,7 @@ namespace Cande
 
         void Arrastrarse(Monito m, Mente b, ref Entrada e)
         {
-            if (abierta && V2.Dist(m.Pos.XZ, casa.Entrada) < 20f) { V2 r = casa.Reja - m.Pos.XZ; bool afuera = V2.Punto(r, Mate.Dir(casa.RumboReja)) < 0f; e.Mover = afuera && r.Largo > 0.8f ? r.Normal : (casa.Entrada - m.Pos.XZ).Normal; return; }      // a la rastra, pero llega
+            CasaAmigo casa = CasaDe(b); if (casa != null && S.Mundo.RejaAbierta(b.Casa) && V2.Dist(m.Pos.XZ, casa.Entrada) < 20f) { V2 r = casa.Reja - m.Pos.XZ; bool afuera = V2.Punto(r, Mate.Dir(casa.RumboReja)) < 0f; e.Mover = afuera && r.Largo > 0.8f ? r.Normal : (casa.Entrada - m.Pos.XZ).Normal; return; }      // a la rastra, pero llega
             Monito mejor = null; float md = 40f; for (int i = 0; i < S.Monitos.Count; i++) { Monito a = S.Monitos[i]; if (a == m || !a.EnPie) continue; float d = V3.Dist(a.Pos, m.Pos); if (d < md) { md = d; mejor = a; } }
             if (mejor != null && md > 1.4f) e.Mover = (mejor.Pos.XZ - m.Pos.XZ).Normal; if (SeCae(m, m.Pos.XZ + e.Mover * 0.8f)) e.Mover = new V2(0, 0);
             if (b.TCallado <= 0f && m.Mov.T > 4f && S.Azar.Prob(0.02f)) Di(m, b, UnaDe(m.Ficha.FrasesBotado, b), true);
@@ -180,7 +180,7 @@ namespace Cande
             V2 x = new V2(0, 0);
             for (int i = 0; i < S.Monitos.Count; i++)
             {
-                Monito a = S.Monitos[i]; if (a == m || !a.EnPie || a.Id == b.Rescata || a.Mov.Estado == Estado.Adentro || a.Mov.Estado == Estado.EnAuto) continue;
+                Monito a = S.Monitos[i]; if (a == m || !a.EnPie || a.Id == b.Rescata || a.Mov.Estado == Estado.Adentro || a.Mov.Estado == Estado.EnAuto || m.Cargando != 0 && a.Cargando == m.Cargando) continue;
                 V2 v = yo - a.Mov.Pos.XZ; float l = v.Largo; if (l < 1.2f && l > 0.01f) x = x + v * ((1.2f - l) / l * (a.Jugador >= 0 ? 1.8f : 1f));
             }
             if (b.Evita != null && b.Tarea != Tarea.Huir && b.Tarea != Tarea.Defender && b.Tarea != Tarea.Entrar)
@@ -223,7 +223,7 @@ namespace Cande
             b.TMuestra += dt; if (b.TMuestra < 1.2f) return;
             bool quieto = V2.Dist(yo, b.PosMuestra) < esperada * 0.25f; b.PosMuestra = yo; b.TMuestra = 0f;
             float queda = Queda(b, yo); if (queda < b.MejorFalta - 1.5f || b.Tarea == Tarea.Huir) { b.MejorFalta = queda; b.TSinAvance = 0f; } else b.TSinAvance += 1.2f;
-            bool enRonda = b.TSinAvance > 7f && b.Tarea != Tarea.Seguir && b.Tarea != Tarea.Defender;
+            bool enRonda = b.TSinAvance > 7f && b.Tarea != Tarea.Seguir && b.Tarea != Tarea.Defender && b.Tarea != Tarea.Cargar;
             if (!quieto && !enRonda) { if (b.Atasco > 0) b.Atasco--; return; }
             b.Atasco++; b.TSinAvance = 0f; b.MejorFalta = 1e9f; b.PideRuta = b.Tarea != Tarea.Huir && !b.Trepa;
             if (b.Atasco == 2) { b.Desvio = (S.Azar.Prob(0.5f) ? dir.Derecha : -dir.Derecha); b.TDesvio = 0.8f; }
@@ -237,6 +237,7 @@ namespace Cande
         static float Queda(Mente b, V2 yo) { if (b.Recto || b.IRuta >= b.Ruta.Count) return V2.Dist(yo, b.Destino); float l = 0f; V2 a = yo; for (int i = b.IRuta; i < b.Ruta.Count; i++) { l += V2.Dist(a, b.Ruta[i]); a = b.Ruta[i]; } return l; }
 
         // ---------- minijuegos ----------
+        bool HayLlaves(CasaAmigo c) { for (int i = 0; i < S.Monitos.Count; i++) if (S.Monitos[i].EnPie && V2.Dist(S.Monitos[i].Pos.XZ, c.Reja) < 7f && TieneLlaves(S.Monitos[i], c)) return true; return false; }
         /// <summary>Juega como una persona: se demora, a veces le achunta y curado le cuesta más. Manda los mismos mensajes que la interfaz.</summary>
         void ResolverMini(Monito m, Mente b, float dt)
         {
@@ -247,8 +248,8 @@ namespace Cande
                 // los demás se juegan enteros y se manda el puntaje
                 float p = Mate.Uno(mano - 0.15f + S.Azar.Entre(-0.35f, 0.3f)); b.TMini = 3f; S.Mensaje(slot, new MensajeCliente { Tipo = "mini", Txt = m.Mini, A = (int)(p * 100f), N = p > 0.66f ? 1f : p > 0.4f ? 0.5f : 0f }); return;
             }
-            b.TMini = S.Azar.Entre(1f, 2.2f); bool acierta = S.Azar.Prob(mano + (m.ConLlaves ? 0.08f : 0f)); if (acierta) b.Rondas++; else { b.Fallos++; Di(m, b, S.Azar.Uno(Falle), false); }
-            float n = !acierta ? 0f : b.Rondas >= (m.ConLlaves ? 3 : 5) ? 1f : 0.5f; int r = b.Rondas; if (n != 0.5f) b.Rondas = 0; if (n == 1f) b.Fallos = 0;
+            b.TMini = S.Azar.Entre(1f, 2.2f); CasaAmigo c = CasaDe(b); bool llaves = c != null && HayLlaves(c), acierta = S.Azar.Prob(mano + (llaves ? 0.08f : 0f)); if (acierta) b.Rondas++; else { b.Fallos++; Di(m, b, S.Azar.Uno(Falle), false); }
+            float n = !acierta ? 0f : b.Rondas >= (llaves ? 3 : 5) ? 1f : 0.5f; int r = b.Rondas; if (n != 0.5f) b.Rondas = 0; if (n == 1f) b.Fallos = 0;
             S.Mensaje(slot, new MensajeCliente { Tipo = "mini", Txt = m.Mini, A = r, N = n });
         }
     }

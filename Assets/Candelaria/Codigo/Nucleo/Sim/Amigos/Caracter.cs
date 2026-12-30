@@ -14,7 +14,8 @@ namespace Cande
         public float Pajareo = 0.4f, Paseo = 12f, Banca = 0.15f;      // ganas de distraerse, hasta dónde, y de sentarse
         public float HablaCada = 16f, Mano = 0.8f, CansadoBajo;       // Mano: acierto en minijuegos. CansadoBajo: con menos vida que esto ya no corre
         public float SaleTarde;                                       // segundos que se demora en aparecer al partir
-        public bool Directo, EntraUltimo, Vueltas;                    // va derecho a la casa; entra al final; trota en círculos si está aburrido
+        public bool Directo, EntraUltimo, Vueltas;                    // no pasea; entra al final; trota en círculos si está aburrido
+        public int Paradas = 3;                                       // cuántas quiere hacer antes de irse a dormir
         // frases de situación (de su ficha .md); las de siempre van en FichaJugable.Frases
         public string Voy = "", Lejos = "", Quieto = "", Cansado = "", Peligro = "", Reja = "", Pasea = "";
 
@@ -26,7 +27,7 @@ namespace Cande
                 case "explorar": c.Adelanto = 7f; c.Pajareo = 0.9f; c.Paseo = 28f; break;
                 case "rescatar": c.Rescate = 34f; c.Valentia = 0.8f; c.Miedo = 6f; c.Adelanto = -2.5f; c.Pajareo = 0.25f; break;
                 case "comer": c.Comida = 20f; c.DemoraComer = 1.2f; c.Pajareo = 0.5f; break;
-                case "huir": c.Miedo = 13f; c.Valentia = 0.25f; c.Adelanto = 5f; c.Rescate = 14f; c.Pajareo = 0.15f; c.Directo = true; break;
+                case "huir": c.Miedo = 13f; c.Valentia = 0.25f; c.Adelanto = 5f; c.Rescate = 14f; c.Pajareo = 0.15f; c.Directo = true; c.Paradas = 2; break;
             }
             c.Valentia = Mate.Limitar(c.Valentia + (f.Aguante - 3) * 0.07f, 0.1f, 1f);
             c.HablaCada = 25f - f.Labia * 3f; c.Mano = 0.8f + (f.Suerte - 3) * 0.03f; c.Reaccion = 0.65f - f.Velocidad * 0.07f;
