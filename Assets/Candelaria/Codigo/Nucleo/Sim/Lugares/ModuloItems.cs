@@ -210,7 +210,7 @@ namespace Cande
             bool cono = m.Tiene("cono");
             if (cono || m.TieneItem("cabezal_usado"))
             {
-                float quedan = m.Fuerza("cono", 1f) - 1f; if (cono) { m.Sacar("cono"); if (quedan >= 1f) m.Poner("cono", 900f, quedan); } else S.Quitar(m, "cabezal_usado");
+                float quedan = m.Fuerza("cono", 1f) - 1f; if (cono) { m.Sacar("cono"); if (quedan >= 1f) m.Poner("cono", 900f, quedan); } else { S.Quitar(m, "cabezal_usado"); S.Emitir(new Evento { Tipo = TipoEvento.Item, A = m.Id, Txt = "cabezal_usado", N = 2, Pos = m.Pos, Para = -1, Radio = 40 }); }
                 m.Poner("escudo", 0.6f); S.Sonido("golpe", m.Pos); S.Visual("chispas", m.Pos); S.Toast(m, cono ? "El cono te salvó" : "El cabezal aguantó. Era el último", 1); return 0f;
             }
             return dano;

@@ -44,7 +44,7 @@ namespace Cande
             Limpiar(); Seguidores = 23;
             Luz = (((S.Run.Mods & Modificador.Niebla) != 0) ? 0.65f : 1f) * (((S.Run.Mods & Modificador.CorteDeLuz) != 0) ? 0.85f : 1f);
             int j = S.Jugadores;
-            Dureza = j <= 1 ? 0.75f : j == 2 ? 0.87f : j <= 4 ? 1f : 1.1f;
+            Dureza = j <= 1 ? 1.1f : j == 2 ? 1.25f : j <= 4 ? 1.45f : 1.6f;
         }
         public override void TerminarRun() { Limpiar(); }
         void Limpiar() { gente.Clear(); zonas.Clear(); vuelos.Clear(); robos.Clear(); prestamos.Clear(); embajadas.Clear(); hechos.Clear(); RutasPedidas = 0; }

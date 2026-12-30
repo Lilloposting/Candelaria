@@ -96,6 +96,7 @@ namespace Cande
         public void Mensaje(int slot, MensajeCliente m)
         {
             if (m.Tipo == null) return; if (m.Txt == null) m.Txt = "";
+            if (Fase == Fase.Run && (m.Tipo == "frase" || m.Tipo == "baile")) Gesto(MonitoDe(slot), m);
             if (slot <= SlotIA) { if (MonitoDe(slot) != null && AlMensaje != null) AlMensaje(slot, m); return; }
             Asiento a = slot >= 0 && slot < Asientos.Length ? Asientos[slot] : null; if (a == null) return;
             switch (m.Tipo)
@@ -108,6 +109,13 @@ namespace Cande
                 case "casilla": { Monito x = MonitoDe(slot); if (x != null) x.Casilla = Mate.Limitar(m.A, 0, Reglas.Casillas - 1); break; }
             }
             if (AlMensaje != null) AlMensaje(slot, m);
+        }
+        /// <summary>frase(A cuál de las suyas) y baile(A cuál): lo ven los que estén cerca. Bailar dura hasta que se mueva, y no da sueño.</summary>
+        void Gesto(Monito m, MensajeCliente x)
+        {
+            if (m == null || !m.EnPie || m.EsperaGesto > 0f) return; m.EsperaGesto = 1.2f; List<string> f = m.Ficha.Frases;
+            if (x.Tipo == "frase") { if (f.Count > 0) Decir(m, f[(x.A & 0xFFFF) % f.Count]); return; }
+            if (m.Mov.Estado != Estado.DePie && m.Mov.Estado != Estado.Bailando || m.Mini != "" || m.Cargando != 0) return; m.Mov.Estado = Estado.Bailando; m.Mov.T = 0f; Emitir(new Evento { Tipo = TipoEvento.Baile, A = m.Id, N = x.A & 7, Pos = m.Pos, Para = -1, Radio = 60 });
         }
         public int Anfitrion() { for (int i = 0; i < Asientos.Length; i++) if (Asientos[i] != null && !Asientos[i].EsBot) return i; return -1; }
         /// <summary>Desde este número hacia abajo, un "slot" es un amigo de la IA. Así manda mensajes (mini, tienda, baile) como cualquier jugador y MonitoDe lo encuentra.</summary>
@@ -462,10 +470,10 @@ namespace Cande
         {
             TickEfectos(m, dt); if (m.CargadoPor != 0 && m.Mov.Estado != Estado.Cargado) LlevarA(m); if (m.Llego || !m.Vivo) return;
             if (m.Mov.Estado == Estado.Durmiendo) { m.TCaido -= dt; if (m.Reviviendo > 0f) m.Reviviendo = Math.Max(0f, m.Reviviendo - dt * 0.5f); if (m.TCaido <= 0f) Terminar(m, ""); return; }
-            m.Quieto = m.Vel.XZ.Largo > 0.4f && m.Mov.Estado != Estado.EnAuto || m.Mini != "" || m.Usando != 0 ? 0f : m.Quieto + dt;
+            m.Quieto = m.Vel.XZ.Largo > 0.4f && m.Mov.Estado != Estado.EnAuto || m.Mini != "" || m.Usando != 0 || m.Mov.Estado == Estado.Bailando ? 0f : m.Quieto + dt;
             m.Sueno = Math.Min(100f, m.Sueno + Reglas.SuenoPorSeg * dt * Copete.Sueno(m.Curadera) * (m.Mov.Estado == Estado.Sentado ? 1.5f : 1f) * (m.Quieto > Reglas.QuietoDos ? 10f : m.Quieto > Reglas.QuietoUno ? 4f : 1f) * (m.Tiene("volado") ? 1.3f : 1f) * (Run.Hora >= Reglas.HoraSol ? 4f : 1f));
             if (m.Sueno >= 100f && (m.Mov.EnSuelo || m.Mov.Estado == Estado.Sentado) && m.EnPie) { Cabecear(m); return; }
-            if (m.Recarga > 0f) m.Recarga = Math.Max(0f, m.Recarga - dt * Copete.Recarga(m.Curadera)); if (m.EsperaGolpe > 0f) m.EsperaGolpe -= dt; if (m.SinDano > 0f) m.SinDano -= dt;
+            if (m.Recarga > 0f) m.Recarga = Math.Max(0f, m.Recarga - dt * Copete.Recarga(m.Curadera)); if (m.EsperaGolpe > 0f) m.EsperaGolpe -= dt; if (m.EsperaGesto > 0f) m.EsperaGesto -= dt; if (m.SinDano > 0f) m.SinDano -= dt;
             if (m.Curadera > Reglas.CuraderaPiso) m.Curadera = Math.Max(Reglas.CuraderaPiso, m.Curadera - Reglas.CuraderaBajaPorMin / 60f * dt); m.Waja = m.Curadera > Reglas.CuraderaWaja ? m.Waja + dt / Reglas.WajaAguante * (1f + (m.Curadera - Reglas.CuraderaWaja) / 7f) : Math.Max(0f, m.Waja - dt * 0.2f); if (m.Waja >= 1f && m.EnPie && m.Mov.EnSuelo) IrseDeWaja(m); if (m.Curadera > Reglas.CuraderaTambalea) m.TiempoCurado += dt;
             if (m.Apreto(Boton.Linterna)) m.Linterna = !m.Linterna && m.Bateria > 1f; m.Bateria = Math.Max(0f, m.Bateria - (Reglas.BateriaBase + (m.Linterna ? Reglas.BateriaLinterna : 0f)) * dt); if (m.Bateria <= 0f) m.Linterna = false;
             m.Extra = (byte)Mate.Limitar((int)m.Curadera, 0, 100); if (m.Linterna && !m.TieneCelular) m.Linterna = false; m.Marcar(Marca.Linterna, m.Linterna); m.Marcar(Marca.Peste, m.Peste != ""); m.Marcar(Marca.ConLlaves, m.ConLlaves); m.Marcar(Marca.Agachado, m.Ent.Tiene(Boton.Agachar)); m.Marcar(Marca.Cargando, m.Cargando != 0);
@@ -474,6 +482,7 @@ namespace Cande
             else if (m.Mov.EnSuelo && m.Curadera > Reglas.CuraderaTropieza && m.Ent.Tiene(Boton.Correr) && m.Vel.XZ.Largo > 5f && !m.Tiene("maquina") && Azar.Prob(0.045f * dt)) { Flop(m, new V3(m.Vel.X * 0.5f, 2.5f, m.Vel.Z * 0.5f), 1.1f, Reglas.SueltaTropiezo); Sonido("tropiezo", m.Pos); }
 
             if (m.CargadoPor != 0 && m.Mov.Estado != Estado.Cargado) return;
+            if (m.Mov.Estado == Estado.Bailando && (m.Ent.Mover.Largo2 > 0.04f || (m.Ent.Botones & (Boton.Saltar | Boton.Golpe | Boton.Usar)) != 0 && m.Mov.T > 0.3f || m.Mov.T > 9f)) { m.Mov.Estado = Estado.DePie; m.Mov.T = 0f; }
             if (m.CargadoPor != 0) { Monito q = Buscar(m.CargadoPor) as Monito; if (q == null || !q.EnPie) Soltar(m); else { m.Mov.Pos = q.Mov.Pos + new V3(0, 1.15f, 0); m.Mov.Rumbo = q.Mov.Rumbo; m.Mov.Vel = q.Mov.Vel; if (m.Mov.Estado == Estado.Cargado && m.Apreto(Boton.Saltar)) { Soltar(m); m.Mov.Vel = new V3(0, 4f, 0); } return; } }
 
             ParamMov p = Param(m); V3 antes = m.Mov.Pos; float golpe = Movimiento.Paso(ref m.Mov, m.Ent, p, Mundo);

@@ -99,7 +99,9 @@ namespace Cande
                 case Estado.Trepando: e.Mover = Mate.Dir(m.Mov.Rumbo); e.Botones = Boton.Saltar; return e;
                 case Estado.Sentado: if (b.TPega <= 0f || b.DEnemiga < 14f || b.Rescata != 0) { e.Mover = Mate.Dir(m.Mov.Rumbo); Tocar(b, ref e, Boton.Saltar); } return e;
                 case Estado.Cargado: if (b.TTarea > 9f) Tocar(b, ref e, Boton.Saltar); return e;                        // "ya, bájame"
-                case Estado.EnAuto: if (b.Sigue != null && b.Sigue.Mov.Estado != Estado.EnAuto && V3.Dist(b.Sigue.Pos, m.Pos) < 30f) Tocar(b, ref e, Boton.Usar); return e;
+                case Estado.EnAuto:
+                    if (m.Quieto > 9f && S.Tick % 30 == 0 && S.Azar.Prob(0.1f + 0.12f * m.Ficha.Labia)) S.Mensaje(Sala.SlotDe(m), new MensajeCliente { Tipo = "frase", A = S.Azar.Entre(0, 32), Txt = "" });      // le sigue la conversa al chofer: así no se duerme y llegan más
+                    if (b.Sigue != null && b.Sigue.Mov.Estado != Estado.EnAuto && V3.Dist(b.Sigue.Pos, m.Pos) < 30f) Tocar(b, ref e, Boton.Usar); return e;
                 case Estado.Adentro: if (m.Mov.T > 7f && b.DEnemiga > 12f) e.Mover = Mate.Dir(m.Mov.Rumbo); return e;      // ya descansó en el refugio
                 case Estado.DePie: case Estado.Aire: break;
                 default: return e;

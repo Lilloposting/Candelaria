@@ -41,7 +41,7 @@ namespace Cande
         {
             foreach (Viaje v in viajes)
             {
-                if (Asiento(v, m) < 0 || v.En == Etapa.Chocado || v.Contesto > 6.5f) continue; string t = (txt ?? "").ToLowerInvariant(); bool pesado = false; foreach (string p in Pesadeces) pesado |= t.Contains(p);
+                if (Asiento(v, m) < 0) continue; m.Quieto = 0f; /* el que conversa no se duerme */ if (v.En == Etapa.Chocado || v.Contesto > 6.5f) continue; string t = (txt ?? "").ToLowerInvariant(); bool pesado = false; foreach (string p in Pesadeces) pesado |= t.Contains(p);
                 if (pesado) { v.Pesado = true; Decir(v, S.Azar.Uno(Sentidos)); v.Callado = 0f; return; } if (v.Contesto <= 0f) Decir(v, S.Azar.Uno(Contentos)); v.Amable++; v.Contesto = 9f; v.Callado = 0f; return;
             }
         }

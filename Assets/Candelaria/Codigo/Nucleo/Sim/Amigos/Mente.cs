@@ -27,7 +27,7 @@ namespace Cande
         // rescate
         public int Rescata; public float TDemora;
         // dónde duerme: Casa es la que tiene entre manos (-1 = ninguna); ADormir: ya decidió irse a acostar ahí
-        public bool ViveLejos, Ratero; public float Tope = 84f; public int Casa = -1; public bool ADormir, PorUber, PidioUber, Subio, SinUber; public float TReja, TUber, TPlan, TPlantado;
+        public bool ViveLejos, Ratero, Antojo, Terco; public float Tope = 84f; public int Casa = -1; public bool ADormir, PorUber, PidioUber, Subio, SinUber; public float TReja, TUber, TPlan, TPlantado;
         // paradas del camino, plata y a caballito
         public Interactuable Visita; public float TEstar, TRegalo; readonly V2[] vistos = new V2[6]; int nVistos; public int Carga; public float TCarga, TSolo;
         // usar cosas con la E

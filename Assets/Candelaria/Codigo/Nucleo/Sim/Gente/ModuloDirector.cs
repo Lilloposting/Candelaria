@@ -156,7 +156,7 @@ namespace Cande
             if (reintento <= 0f && !sol && S.TFase > 18f && !(jefa != 0 && humanos < 5)) { reintento = 0.5f; Invocar(); }
         }
         /// <summary>Presupuesto por segundo.</summary>
-        float Ritmo() { return 0.07f * (1f + S.TFase / 60f * 0.16f + Avance * 0.9f + Mate.Uno(calma / 45f)) * (0.6f + 0.13f * Math.Min(7, humanos)); }
+        float Ritmo() { return 0.085f * (1f + S.TFase / 60f * 0.16f + Avance * 0.9f + Mate.Uno(calma / 45f)) * (0.6f + 0.13f * Math.Min(7, humanos)); }
         /// <summary>Cuantos sueltos a la vez.</summary>
         int Tope() { return Math.Min(10, 2 + (humanos + 1) / 2 + (int)(S.TFase / 150f)); }
 

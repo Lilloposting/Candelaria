@@ -68,7 +68,7 @@ namespace Cande
         public int Cargando, CargadoPor, CargadoPor2;               // ids de monito (0 = nadie). Dormidos y noqueados se llevan entre dos
         public int Usando; public float TUsando;                   // interactuable que mantiene apretado y cuánto lleva
         public string Aviso = ""; public int AvisoId;              // texto que ve en pantalla
-        public float EsperaGolpe, SinDano;                         // segundos de invulnerabilidad
+        public float EsperaGolpe, EsperaGesto, SinDano;                         // segundos de invulnerabilidad
         public string Mini = "";                                   // minijuego abierto
         public object Mente;                                       // estado privado de la IA
         // estadísticas para los premios

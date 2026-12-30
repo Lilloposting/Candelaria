@@ -11,7 +11,7 @@ namespace Cande.Pruebas
     /// <summary>Cuentas de muchas noches jugadas solo por amigos de la máquina en el pueblo de verdad.</summary>
     sealed class Resumen
     {
-        public int Noches, Gente, Bien, Regular, Mal, Lejos, SuCasa, SinJefa, Colgadas, Pegados, Fuera, Excepciones, Rescates, Levantados, Ticks, Lentos;
+        public int Noches, Gente, Bien, Regular, Mal, Lejos, SuCasa, SinJefa, Colgadas, Pegados, Fuera, Excepciones, Rescates, Levantados, Caidas, Ticks, Lentos;
         public readonly List<float> Minutos = new List<float>(); public readonly List<string> Fallas = new List<string>(), Rarezas = new List<string>(); public double MsTotal, MsPeor; public string DondePeor = ""; public readonly int[] Ms = new int[4000];       // histograma en centésimas de ms
         public readonly SortedDictionary<string, int> Finales = new SortedDictionary<string, int>(), Causas = new SortedDictionary<string, int>(), Poderes = new SortedDictionary<string, int>(), Items = new SortedDictionary<string, int>(), Recogidos = new SortedDictionary<string, int>(), Lugares = new SortedDictionary<string, int>(), Npcs = new SortedDictionary<string, int>(), Tocados = new SortedDictionary<string, int>(), Mods = new SortedDictionary<string, int>(), Avisos = new SortedDictionary<string, int>(), Ubers = new SortedDictionary<string, int>();
         public readonly SortedDictionary<string, int[]> PorAmigo = new SortedDictionary<string, int[]>();          // noches, buenas, suma de paradas
@@ -21,7 +21,7 @@ namespace Cande.Pruebas
         public double Percentil(double p) { long tot = 0, va = 0; foreach (int n in Ms) tot += n; for (int i = 0; i < Ms.Length; i++) { va += Ms[i]; if (va >= tot * p) return i / 100.0; } return 0; }
         public void Sumar(Resumen o)
         {
-            Noches += o.Noches; Gente += o.Gente; Bien += o.Bien; Regular += o.Regular; Mal += o.Mal; Lejos += o.Lejos; SuCasa += o.SuCasa; SinJefa += o.SinJefa; Colgadas += o.Colgadas; Pegados += o.Pegados; Fuera += o.Fuera; Excepciones += o.Excepciones; Rescates += o.Rescates; Levantados += o.Levantados; Ticks += o.Ticks; Lentos += o.Lentos; MsTotal += o.MsTotal; if (o.MsPeor > MsPeor) { MsPeor = o.MsPeor; DondePeor = o.DondePeor; }
+            Noches += o.Noches; Gente += o.Gente; Bien += o.Bien; Regular += o.Regular; Mal += o.Mal; Lejos += o.Lejos; SuCasa += o.SuCasa; SinJefa += o.SinJefa; Colgadas += o.Colgadas; Pegados += o.Pegados; Fuera += o.Fuera; Excepciones += o.Excepciones; Rescates += o.Rescates; Levantados += o.Levantados; Caidas += o.Caidas; Ticks += o.Ticks; Lentos += o.Lentos; MsTotal += o.MsTotal; if (o.MsPeor > MsPeor) { MsPeor = o.MsPeor; DondePeor = o.DondePeor; }
             for (int i = 0; i < Ms.Length; i++) Ms[i] += o.Ms[i]; Minutos.AddRange(o.Minutos); Fallas.AddRange(o.Fallas); Rarezas.AddRange(o.Rarezas); Junta(Finales, o.Finales); Junta(Causas, o.Causas); Junta(Poderes, o.Poderes); Junta(Items, o.Items); Junta(Recogidos, o.Recogidos); Junta(Lugares, o.Lugares); Junta(Npcs, o.Npcs); Junta(Tocados, o.Tocados); Junta(Mods, o.Mods); Junta(Avisos, o.Avisos); Junta(Ubers, o.Ubers);
             foreach (KeyValuePair<string, int[]> x in o.PorAmigo) { int[] v; if (!PorAmigo.TryGetValue(x.Key, out v)) PorAmigo[x.Key] = v = new int[3]; for (int i = 0; i < 3; i++) v[i] += x.Value[i]; }
         }
@@ -35,9 +35,9 @@ namespace Cande.Pruebas
             StringBuilder s = new StringBuilder(); Action<string> l = x => { if (x != null) s.AppendLine(x); };
             l(Noches + " noches, " + Gente + " amigos: excepciones " + Excepciones + ", colgadas " + Colgadas + ", pegados " + Pegados + ", fuera del mundo " + Fuera);
             l("duracion en minutos: p10 " + Min(0.1f).ToString("0.0") + ", mediana " + Min(0.5f).ToString("0.0") + ", p90 " + Min(0.9f).ToString("0.0"));
-            l("durmieron bien " + Porcentaje(Bien).ToString("0.0") + "%, regular " + Porcentaje(Regular).ToString("0.0") + "%, mal " + Porcentaje(Mal).ToString("0.0") + "%; en casa lejos " + Porcentaje(Lejos).ToString("0.0") + "%, en la suya " + Porcentaje(SuCasa).ToString("0.0") + "%; rescates " + Rescates + "; noches sin jefa " + SinJefa);
+            l("durmieron bien " + Porcentaje(Bien).ToString("0.0") + "%, regular " + Porcentaje(Regular).ToString("0.0") + "%, mal " + Porcentaje(Mal).ToString("0.0") + "%; en casa lejos " + Porcentaje(Lejos).ToString("0.0") + "%, en la suya " + Porcentaje(SuCasa).ToString("0.0") + "%; caídas " + Caidas + ", levantados " + Levantados + ", rescates " + Rescates + "; noches sin jefa " + SinJefa);
             l("tick: medio " + (MsTotal / Math.Max(1, Ticks)).ToString("0.000") + " ms, p50 " + Percentil(0.5).ToString("0.00") + ", p99 " + Percentil(0.99).ToString("0.00") + ", p99.9 " + Percentil(0.999).ToString("0.00") + ", peor " + MsPeor.ToString("0.0") + " (" + DondePeor + "), de mas de 6 ms " + Lentos + " de " + Ticks);
-            l(Lista("finales", Finales)); l(Lista("los noqueo", Causas)); l(Lista("poderes", Poderes)); List<string> t = new List<string>(); foreach (FichaJugable x in f.Jugables) t.Add(x.PoderId); l(Faltan("poder", t, Poderes));
+            l(Lista("finales", Finales)); l(Lista("los botaron", Tocados)); l(Lista("los noqueo", Causas)); l(Lista("poderes", Poderes)); List<string> t = new List<string>(); foreach (FichaJugable x in f.Jugables) t.Add(x.PoderId); l(Faltan("poder", t, Poderes));
             l(Lista("items usados", Items)); t.Clear(); foreach (ItemInfo x in CatalogoItems.Todos) if (x.Tipo != "clave" && x.Tipo != "plata" && x.Tipo != "servicio") t.Add(x.Id); l(Faltan("item", t, Items)); l(Lista("recogidos", Recogidos));
             l(Lista("paradas", Lugares)); t.Clear(); foreach (Lugar x in m.Lugares) t.Add(x.Id); l(Faltan("lugar", t, Lugares)); l(Lista("npcs que aparecieron", Npcs)); t.Clear(); foreach (FichaNpc x in f.Npcs) t.Add(x.Id); l(Faltan("npc", t, Npcs)); l(Lista("modificadores", Mods)); l(Lista("avisos", Avisos)); l(Lista("uber", Ubers));
             StringBuilder a = new StringBuilder("por amigo (% bien, paradas): "); foreach (KeyValuePair<string, int[]> x in PorAmigo) a.Append(x.Key + " " + (100 * x.Value[1] / Math.Max(1, x.Value[0])) + "% " + (x.Value[2] / (float)Math.Max(1, x.Value[0])).ToString("0.0") + ", "); l(a.ToString());
@@ -84,7 +84,7 @@ namespace Cande.Pruebas
                 for (; n < tope && s.Fase == Fase.Run; n++)
                 {
                     double t0 = Reloj.Ms(); s.Avanzar(); r.Tiempo(Reloj.Ms() - t0, cual, s.TFase);
-                    for (int i = 0; i < s.Eventos.Count; i++) { Evento e = s.Eventos[i]; if (e.Tipo == TipoEvento.Item) { if (e.N == 2f) Resumen.Uno(r.Items, Cosas.Tipo(e.Txt)); else if (e.N == 1f) Resumen.Uno(r.Recogidos, Cosas.Tipo(e.Txt)); } else if (e.Tipo == TipoEvento.Jefa && e.N == 1f) jefa = true; else if (e.Tipo == TipoEvento.Revivido) r.Levantados++; }
+                    for (int i = 0; i < s.Eventos.Count; i++) { Evento e = s.Eventos[i]; if (e.Tipo == TipoEvento.Item) { if (e.N == 2f) Resumen.Uno(r.Items, Cosas.Tipo(e.Txt)); else if (e.N == 1f) Resumen.Uno(r.Recogidos, Cosas.Tipo(e.Txt)); } else if (e.Tipo == TipoEvento.Jefa && e.N == 1f) jefa = true; else if (e.Tipo == TipoEvento.Revivido) r.Levantados++; else if (e.Tipo == TipoEvento.Caido) { r.Caidas++; Resumen.Uno(r.Tocados, e.Txt); } }
                     if (n % 30 == 0) Mirar(s, m, ia, vistos, marcas, r, cual);
                 }
                 if (s.Fase == Fase.Run) { r.Colgadas++; StringBuilder b = new StringBuilder(cual + " no termina:"); foreach (Monito x in s.Monitos) if (!x.Llego) b.Append(" " + x.Ficha.Id + " " + ia.QueHace(x) + " " + x.Mov.Estado + " " + x.Pos + " sueño " + (int)x.Sueno); r.Fallas.Add(b.ToString()); }
