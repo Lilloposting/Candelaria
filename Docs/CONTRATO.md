@@ -54,11 +54,12 @@ De los poderes. Sonido: tuf, cachipun. Efecto: ja (letras sobre cada una que se 
 El soldadito es un `Npc` de la ficha `maximini` (clase `aliado`, la agrega `Catalogo.AgregarInvocados`), con `Dueno`; aguanta 3 golpes sin importar el daño. El Impreza es un `Auto` con `EstadoAuto = "barre"`. El aceite y el queso los maneja solo ModuloPoderes. `Objeto.Extra`: Paquete = items que quedan, Queso = mordiscos (0 a 3).
 
 ### Mini poderes
+`Conexiones` traduce los `mini_*` a efectos que ya existen (tabla `pintas`); si alguno merece dibujo propio, se saca de ahí.
 Sonidos nuevos: `llanto`, `bombo`, `foto`, `palitroques`, `campana`.
 Visuales nuevos (`A` = de quién es; `N` = segundos que dura y 0 = se acabó, salvo que diga otra cosa). Los que duran se repiten cada 2 s, así que no hay que contar con ver el primero:
 | Clave | A | N |
 |---|---|---|
-| `mini_carga` | dueño, solo para ese jugador | 0..1: medidor de su tarjeta (1 = listo o lleno) |
+| `mini_carga` | dueño, solo para ese jugador | 0..1: medidor de su tarjeta (1 = listo o lleno); es el aro alrededor de la cara en el HUD |
 | `mini_bola` · `mini_palos` | Valde | segundos · palos que lleva en esta rodada |
 | `mini_rabia` · `mini_regador` | Lillo | segundos imparable · segundos girando (el giro ya viene en su `Rumbo`; no girarlo otra vez) |
 | `mini_chorro` | Lillo | alcance en metros; va hacia su `Rumbo` |

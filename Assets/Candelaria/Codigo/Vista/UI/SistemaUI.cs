@@ -123,7 +123,7 @@ namespace Cande.Vista
         void CambiarA(Fase f)
         {
             if (f == fase || raiz == null) return; fase = f; SoltarFoco(); Papelito.Quitar(); Tienda.Cerrar(); Rueda.Cerrar(); Celular.Cerrar(); Mini.Olvidar(); Caido.Cerrar(); if (f != Fase.Run) Pausa.Cerrar();
-            bool hub = f == Fase.Lobby && HubJugable; Lobby.Compacto = hub; if (f == Fase.Lobby) Lobby.Abrir(); else Lobby.Cerrar(); if (f == Fase.Intro) { Puntos.Clear(); Gente.Clear(); Orden.Clear(); Celular.NocheNueva(); Final.Vaciar(); if (!IntroAjena) Intro.Abrir(); } else Intro.Cerrar(); if (f == Fase.Run || hub) { Hud.Cerrar(); Hud.Previa = hub; Hud.Abrir(); Etiquetas.Abrir(); Caido.Vaciar(); if (!hub) Caido.Abrir(); } else { Hud.Cerrar(); Etiquetas.Cerrar(); } if (f == Fase.Final) Final.Abrir(); else Final.Cerrar();
+            bool hub = f == Fase.Lobby && HubJugable; Lobby.Compacto = hub; if (f == Fase.Lobby) { Hud.Olvidar(); Lobby.Abrir(); } else Lobby.Cerrar(); if (f == Fase.Intro) { Puntos.Clear(); Gente.Clear(); Orden.Clear(); Celular.NocheNueva(); Final.Vaciar(); if (!IntroAjena) Intro.Abrir(); } else Intro.Cerrar(); if (f == Fase.Run || hub) { Hud.Cerrar(); Hud.Previa = hub; Hud.Abrir(); Etiquetas.Abrir(); Caido.Vaciar(); if (!hub) Caido.Abrir(); } else { Hud.Cerrar(); Etiquetas.Cerrar(); } if (f == Fase.Final) Final.Abrir(); else Final.Cerrar();
             if (f == Fase.Run || hub) Chat.Abrir(); else Chat.Cerrar();
         }
         public override void AlEvento(in Evento e)

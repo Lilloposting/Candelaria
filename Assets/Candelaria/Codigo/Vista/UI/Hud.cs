@@ -49,7 +49,7 @@ namespace Cande.Vista
 
             // abajo a la izquierda: yo
             vida = new Medidor("vida", "Vida", CVida, 0f); pila = new Medidor("pila", "Pila", CPila, 0f); copete = new Medidor("curadera", "Curadera", CCopete, Reglas.CuraderaWaja, Reglas.CuraderaTambalea, Reglas.CuraderaTropieza, Reglas.CuraderaWaja); sueno = new Medidor("zzz", "Sueño", CSueno, Reglas.SuenoAviso, Reglas.SuenoMinimo, Reglas.SuenoAviso); txtCopete = Ui.Texto("", "yo-copete");
-            cara = Ui.Cara(() => U.MiFicha, 92f, () => U.Mio != null && U.Mio.Mov.Estado == Estado.Flop ? Retrato.Gesto.Botado : golpeVista > 0.4f ? Retrato.Gesto.Asustado : Retrato.Gesto.Normal, () => U.Tiempo, "yo-cara"); txtNombre = Ui.Texto("", "yo-nombre tt"); txtBat = Ui.Texto("", "yo-bat-n"); bateria = new Lienzo(PintarBateria, "yo-bat-l");
+            cara = Ui.Cara(() => U.MiFicha, 92f, () => U.Mio != null && U.Mio.Mov.Estado == Estado.Flop ? Retrato.Gesto.Botado : golpeVista > 0.4f ? Retrato.Gesto.Asustado : Retrato.Gesto.Normal, () => U.Tiempo, "yo-cara"); aroMini = new Lienzo(PintarMini, "todo"); cara.Add(aroMini); txtNombre = Ui.Texto("", "yo-nombre tt"); txtBat = Ui.Texto("", "yo-bat-n"); bateria = new Lienzo(PintarBateria, "yo-bat-l");
             VisualElement yo = Ui.Caja("yo placa", cara, Ui.Caja("yo-col", Ui.Caja("yo-fila", txtNombre, txtCopete, Ui.Caja("yo-bat", bateria, txtBat)), vida.Raiz, pila.Raiz, copete.Raiz, sueno.Raiz, txtOjo = Ui.Texto("", "yo-ojo"))); Ui.Ver(txtOjo, false); peste = new Lienzo((t, w, h) => Iconos.Dibujar(t, "bicho", w * 0.5f, h * 0.5f, 26f, Tinta.Hex("#b9f06a")), "peste-i"); txtPeste = Ui.Texto("", "peste-t tt"); txtPesteSub = Ui.Texto("", "peste-s"); cajaPeste = Ui.Caja("peste", peste, Ui.Caja("", txtPeste, txtPesteSub)); Raiz.Add(Ui.Caja("abajo-izq", cajaPeste, yo)); Ui.Ver(cajaPeste, false);
 
             // abajo al centro: casillas, plata y poder
@@ -76,7 +76,7 @@ namespace Cande.Vista
             FichaJugable f = U.MiFicha; if (f != null) { Ui.Poner(txtNombre, f.Nombre); Ui.Poner(txtPoder, f.PoderNombre); }
             float v01 = y.Vida / Mathf.Max(1f, y.VidaMax); vida.Poner(v01, dt, Mathf.CeilToInt(y.Vida)); pila.Poner(y.Mov.Pila / Reglas.PilaMax, dt, Mathf.RoundToInt(y.Mov.Pila)); copete.Poner(y.Curadera / 100f, dt, Mathf.RoundToInt(y.Curadera)); sueno.Poner(y.Sueno / 100f, dt, Mathf.RoundToInt(y.Sueno)); Ui.Poner(txtCopete, Copete.Nombre(y.Curadera)); Ui.Clase(sueno.Raiz, "med-mal", y.Sueno > Reglas.SuenoAviso);
             string ojo = Previa ? "" : y.Sueno > Reglas.SuenoAviso ? "Te estás quedando dormido: café o bajón" : y.Curadera > Reglas.CuraderaWaja ? "Te vas a ir de waja: toma agua" : ""; if (ojo != ojoPuesto) { ojoPuesto = ojo; Ui.Ver(txtOjo, ojo != ""); Ui.Poner(txtOjo, ojo); } Guiar(r, y);
-            Ui.Clase(vida.Raiz, "med-mal", v01 < 0.3f); Ui.Clase(copete.Raiz, "med-mal", y.Curadera > Reglas.CuraderaWaja); if (Time.frameCount % 3 == 0) cara.Repintar();
+            Ui.Clase(vida.Raiz, "med-mal", v01 < 0.3f); Ui.Clase(copete.Raiz, "med-mal", y.Curadera > Reglas.CuraderaWaja); if (Time.frameCount % 3 == 0) cara.Repintar(); Mini(dt);
             int b = Mathf.CeilToInt(y.Bateria); if (b != batVista) { batVista = b; txtBat.text = b + "%"; bateria.Repintar(); Ui.Clase(txtBat, "mal", b <= 15); }
 
             // casillas
@@ -121,6 +121,7 @@ namespace Cande.Vista
 
         public override void AlEvento(in Evento e)
         {
+            if (e.Tipo == TipoEvento.Efecto && e.Txt == "mini_carga" && U.P != null && (e.Para < 0 || e.Para == U.P.MiSlot)) { if (e.N >= 1f && miniCarga < 1f) tMini = 1f; miniCarga = Mathf.Clamp01(e.N); aroMini.Repintar(); return; }
             if (!Abierta) return; int yo = U.Mio != null ? U.Mio.MonitoId : 0;
             if (e.Tipo == TipoEvento.Dano && e.A == yo) { golpeVista = Mathf.Min(1f, golpeVista + 0.35f + e.N / 40f); cara.Repintar(); }
         }
@@ -145,6 +146,20 @@ namespace Cande.Vista
 
         // ---------- dibujos ----------
         void PintarBateria(Trazos t, float w, float h) { float b = Mathf.Clamp01(batVista / 100f); Tinta c = b <= 0.15f ? CVida : b < 0.35f ? CPila : CBien; t.Marco(0f, 0f, w - 4f, h, 4f, 2f, Crema.Con(0.7f)); t.RectRedondo(w - 3f, h * 0.3f, 3f, h * 0.4f, 1.5f, Crema.Con(0.7f)); if (b > 0f) t.RectRedondo(3.5f, 3.5f, Mathf.Max(2f, (w - 11f) * b), h - 7f, 2f, c); }
+        Lienzo aroMini; float miniCarga = -1f, tMini; string miniDicho = "";
+        /// <summary>De vuelta en el lobby: todavía no se sabe con quién se va a jugar.</summary>
+        internal void Olvidar() { miniCarga = -1f; tMini = 0f; miniDicho = ""; aroMini.Repintar(); }
+        /// <summary>El mini poder propio: un aro alrededor de la cara que se va llenando (evento "mini_carga", 0 a 1). Lleno = listo.</summary>
+        void PintarMini(Trazos t, float w, float h)
+        {
+            if (miniCarga < 0f) return; float c = w * 0.5f, r = Mathf.Min(w, h) * 0.5f - 1f; bool lleno = miniCarga >= 1f; Tinta k = lleno ? new Tinta(126, 208, 127) : new Tinta(111, 180, 255); if (tMini > 0f) t.Anillo(c, c, r + 5f * (1f - tMini), 5f, k.Con(0.5f * tMini));
+            t.Anillo(c, c, r, 4f, new Tinta(14, 12, 18, 190)); if (miniCarga > 0f) t.Arco(c, c, r, 4f, -90f, -90f + 360f * miniCarga, k, false);
+        }
+        /// <summary>La primera vez que se juega con un amigo se explica qué es el aro.</summary>
+        void Mini(float dt)
+        {
+            if (tMini > 0f) { tMini = Mathf.Max(0f, tMini - dt * 1.8f); aroMini.Repintar(); } FichaJugable f = U.MiFicha; if (miniCarga < 0f || f == null || f.Id == miniDicho || Previa) return; miniDicho = f.Id; string[] m = U.MiniPoderDe != null ? U.MiniPoderDe(f.Id) : null; if (m != null && m.Length > 0) U.Toasts.Poner("Mini poder: " + m[0] + ". El aro de tu cara muestra cuándo está listo", 0);
+        }
         void PintarPoder(Trazos t, float w, float h)
         {
             float c = w * 0.5f, r = c - 5f, p = poderListo ? 0.5f + 0.5f * Mathf.Sin(U.Tiempo * 3f) : 0f; if (poderListo) t.Halo(c, c, r + 13f, r + 13f, CPila.Con(0.35f + 0.25f * p + tPoder * 0.4f)); t.Circulo(c, c, r + 2f, new Tinta(14, 12, 18)); t.Elipse(c, c, r - 3f, r - 3f, 0f, poderListo ? Tinta.Hex("#ffce5c") : Tinta.Hex("#3a3640"), poderListo ? Tinta.Hex("#f0922c") : Tinta.Hex("#29262e"));
