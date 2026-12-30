@@ -9,7 +9,7 @@ namespace Cande
         public static string Tipo(string cosa) { if (string.IsNullOrEmpty(cosa)) return ""; int i = cosa.IndexOf(':'); return i < 0 ? cosa : cosa.Substring(0, i); }
         public static string De(string cosa) { if (string.IsNullOrEmpty(cosa)) return ""; int i = cosa.IndexOf(':'); return i < 0 ? "" : cosa.Substring(i + 1); }
         public static bool Personal(string cosa) { string t = Tipo(cosa); return t == Celular || t == Billetera || t == Llaves; }
-        static readonly string[] Chicas = { Celular, Billetera, Llaves, Lucas, "curita", "antibiotico", "mota", "cargador", "petardo", "bocina", "oregano", "suero" };
+        static readonly string[] Chicas = { Celular, Billetera, Llaves, Lucas, "curita", "antibiotico", "mota", "cargador", "petardo", "bocina", "oregano", "suero", "chicles", "perfume", "bolsa_waja", "trencito" };
         /// <summary>Cabe en un bolsillo.</summary>
         public static bool Cabe(string cosa) { return Array.IndexOf(Chicas, Tipo(cosa)) >= 0; }
     }

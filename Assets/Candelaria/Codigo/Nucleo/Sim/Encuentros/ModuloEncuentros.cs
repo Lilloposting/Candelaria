@@ -1,0 +1,125 @@
+using System;
+using System.Collections.Generic;
+
+namespace Cande
+{
+    /// <summary>
+    /// Lo que pasa en el camino. Cada noche reparte 7 u 8 encuentros cerca de las rutas a las casas (ModuloEncuentros.Reparto), los hace aparecer cuando alguien se acerca,
+    /// abre y revisa los minijuegos (aquí), suelta sucesos chicos entremedio (Sucesos.cs) y hace funcionar los items nuevos (ModuloEncuentros.Items).
+    /// Entre runs recuerda qué quedó afuera: eso no se borra.
+    /// </summary>
+    public sealed partial class ModuloEncuentros : Modulo
+    {
+        public const int MaxGente = 12;
+        /// <summary>Multiplica las lucas que se ganan en los encuentros (redondea para arriba). 1 = los números de ENCUENTROS.md.</summary>
+        public static float FactorLucas = 1f;
+
+        /// <summary>Los encuentros de esta noche, en el orden en que se eligieron.</summary>
+        public readonly List<Encuentro> Noche = new List<Encuentro>();
+        public readonly List<Sesion> Sesiones = new List<Sesion>();
+        readonly List<Partida> partidas = new List<Partida>(); readonly List<Auto> restos = new List<Auto>();
+        sealed class Practica { public Juego J; public int Desde; }
+        readonly Dictionary<int, Practica> practicas = new Dictionary<int, Practica>();
+        float sinNada; bool unJugador;
+        /// <summary>Segundos desde que a alguien le pasó algo.</summary>
+        public float SinNada { get { return sinNada; } }
+
+        protected override void AlConectar()
+        {
+            S.AlMensaje += AlMensaje; S.AlAviso += AlAviso; S.AlGolpear += AlGolpear;
+            S.AlHerir += (c, quien, dano, causa) => { if (quien == null) return; for (int i = Sesiones.Count - 1; i >= 0; i--) if (Sesiones[i].M == c) Interrumpir(Sesiones[i]); };
+        }
+        public override void IniciarRun() { sinNada = 0f; CartaLugares.Semilla = S.Run.Semilla; CartaLugares.Hora = S.Run.Hora; RepartirNoche(); PartirSucesos(); PartirItems(); }
+        public override void TerminarRun()
+        {
+            for (int i = Sesiones.Count - 1; i >= 0; i--) if (i < Sesiones.Count) Interrumpir(Sesiones[i]); foreach (KeyValuePair<int, Practica> p in practicas) FinPractica(p.Key, p.Value.J.Tipo, 0f); practicas.Clear();
+            foreach (Encuentro e in Noche) if (e.Paso == Paso.ALaVista) e.Desarmar(); LimpiarSucesos(); Noche.Clear(); Sesiones.Clear(); partidas.Clear(); restos.Clear(); rejas.Clear(); encargos.Clear(); LimpiarItems();
+        }
+
+        public override void Tick(float dt)
+        {
+            CartaLugares.Semilla = S.Run.Semilla; CartaLugares.Hora = S.Run.Hora; if (S.Tick % 30 == 1) unJugador = Jugadores() <= 1;
+            AtajarEmpujones(); TickMinis(dt); TickEncargos(dt);
+            for (int i = 0; i < Noche.Count; i++) Noche[i].Vivir(dt);
+            sinNada += dt; if (Sesiones.Count > 0) sinNada = 0f; TickSucesos(dt); if (sinNada > 90f) Adelantar();
+            TickItems(dt); if (S.Tick % 30 == 7) TickRejas();
+            for (int i = restos.Count - 1; i >= 0; i--) if (restos[i].Borrar || (S.Tick + i) % 30 == 0 && JugadorCerca(restos[i].Pos.XZ, 60f) == null) { restos[i].Borrar = true; restos.RemoveAt(i); }
+        }
+
+        // ---------- ayudas para los encuentros ----------
+        internal void Actividad() { sinNada = 0f; }
+        internal void Olvidar(Auto a) { restos.Add(a); }
+        public int GenteViva { get { int n = 0; for (int i = 0; i < S.Npcs.Count; i++) if (S.Npcs[i].Mente is Encuentro && !S.Npcs[i].Borrar) n++; return n; } }
+        internal bool HayCupo(Encuentro e) { return GenteViva + Math.Min(e.Personajes, 3) <= MaxGente || JugadorCerca(e.Pos, 40f) != null; }
+        int Jugadores() { int n = 0; foreach (Asiento a in S.Asientos) if (a != null && !a.EsBot) n++; return n; }
+        /// <summary>Hay una sola persona jugando.</summary>
+        public bool Solo { get { return unJugador; } }
+        public Monito JugadorCerca(V2 p, float radio) { Monito r = null; float md = radio * radio; foreach (Monito m in S.Monitos) if (m.Jugador >= 0 && m.EnPie) { float d = V2.Dist2(m.Mov.Pos.XZ, p); if (d < md) { md = d; r = m; } } return r; }
+        /// <summary>De pie, con las manos libres y sin nada abierto.</summary>
+        public bool Libre(Monito m) { return m.Jugador >= 0 && m.EnPie && m.Mini == "" && m.CargadoPor == 0 && m.Cargando == 0 && (m.Mov.Estado == Estado.DePie || m.Mov.Estado == Estado.Aire) && !m.Tiene("manos"); }
+        /// <summary>Viene una enemiga detrás de él: ahora no se puede jugar.</summary>
+        public bool Perseguido(Monito m)
+        {
+            foreach (Npc n in S.Npcs) if (n.Hostil && !n.Borrar && !(n.Mente is Encuentro) && n.Objetivo == m.Id && n.Es(Marca.Persiguiendo) && V3.Dist(n.Pos, m.Pos) < 12f) { S.Toast(m, "Ahora no, te vienen siguiendo", 2); return true; }
+            return false;
+        }
+        /// <summary>La ficha pedida o, si el catálogo no la trae, la que más se le parezca.</summary>
+        internal FichaNpc FichaDe(string id)
+        {
+            FichaNpc f = S.Fichas.Npc(id); if (f != null) return f; FichaNpc otra = null;
+            foreach (FichaNpc x in S.Fichas.Npcs) { if (x.Clase == "jefa") continue; if (x.Id == "colado") return x; if (otra == null || otra.Hostil && !x.Hostil) otra = x; } return otra;
+        }
+        /// <summary>El amigo de la máquina que cumpla y esté más cerca.</summary>
+        internal Monito Amigo(V2 p, float radio, Func<Monito, bool> si = null)
+        { Monito r = null; float md = radio; foreach (Monito m in S.Monitos) if (m.Jugador < 0 && m.EnPie && !m.Fantasma && (m.Mov.Estado == Estado.DePie || m.Mov.Estado == Estado.Aire) && m.Cargando == 0 && (si == null || si(m))) { float d = V2.Dist(m.Mov.Pos.XZ, p); if (d < md) { md = d; r = m; } } return r; }
+        internal Monito AmigoLlamado(string ficha, V2 p, float radio) { foreach (Monito m in S.Monitos) if (m.Jugador < 0 && m.Ficha.Id == ficha && m.EnPie && !m.Fantasma && V2.Dist(m.Mov.Pos.XZ, p) < radio) return m; return null; }
+        /// <summary>Alguien del grupo (jugador o máquina) con esa ficha, en pie.</summary>
+        internal Monito DelGrupo(string ficha) { foreach (Monito m in S.Monitos) if (m.Ficha.Id == ficha && !m.Fantasma && m.EnPie) return m; return null; }
+        internal int ConBarra(Monito m, int lucas)
+        {
+            int n = 0; foreach (Monito a in S.Monitos) if (a != m && a.EnPie && !a.Fantasma && V3.Dist(a.Pos, m.Pos) < 5f) { if (a.Jugador >= 0 || Papeles.De(a.Ficha.Id) != Papel.Pasa && Papeles.De(a.Ficha.Id) != Papel.Estorba) n++; }
+            return (int)Math.Ceiling(lucas * FactorLucas * (1f + 0.1f * Math.Min(3, n)) - 0.001f);
+        }
+        internal void DarOBotar(Monito m, string item, int cuantos = 1)
+        {
+            if (cuantos <= 0 || S.Dar(m, item, cuantos)) return;
+            Objeto o = S.CrearObjeto(TipoObjeto.Item, m.Pos + new V3(0, 0.1f, 0), 180f, m.Id, item); o.Cantidad = cuantos; S.Toast(m, "No te cabe: quedó en el suelo", 0);
+        }
+        internal void Telefono(Monito m, string app, string titulo, string texto) { if (m.Jugador >= 0) S.Emitir(new Evento { Tipo = TipoEvento.Telefono, Txt = app + "|" + titulo + "|" + texto, A = m.Id, Para = m.Jugador }); }
+        internal void Cine(Monito m, string clave, float segundos) { if (m.Jugador >= 0) S.Emitir(new Evento { Tipo = TipoEvento.Cine, Txt = clave, A = m.Id, N = segundos, Pos = m.Pos, Para = m.Jugador }); }
+        /// <summary>Les pide a los amigos de la máquina que se queden en un radio de esa entidad (lo cumple ModuloAmigos con el efecto "puesto").</summary>
+        internal void Llamar(Monito a, float segundos, float radio, Entidad junto) { if (a.Jugador < 0) a.Poner("puesto", segundos, radio, junto != null ? junto.Id : 0); }
+
+        readonly List<int> rejas = new List<int>();
+        internal void MoverReja(int casa, bool abierta) { S.Mundo.AbrirReja(casa, abierta); S.Emitir(new Evento { Tipo = TipoEvento.Reja, A = casa, N = abierta ? 2f : 0f, Pos = S.Mundo.Casas[casa].Reja.Con(0f), Para = -1 }); }
+        /// <summary>Cierra la reja cuando ya no quede nadie adentro ni en la pasada: nadie se queda encerrado.</summary>
+        internal void CerrarReja(int casa) { if (!rejas.Contains(casa)) rejas.Add(casa); }
+        internal void DejarAbierta(int casa) { rejas.Remove(casa); }
+        void TickRejas()
+        {
+            for (int i = rejas.Count - 1; i >= 0; i--) { CasaAmigo c = S.Mundo.Casas[rejas[i]]; bool hay = false; foreach (Monito m in S.Monitos) hay |= !m.Fantasma && !m.Llego && (V2.Dist(m.Pos.XZ, c.Reja) < 3f || V2.Dist(m.Pos.XZ, c.Pos) < 16f); if (hay) continue; MoverReja(rejas[i], false); rejas.RemoveAt(i); }
+        }
+        /// <summary>Casa a la que se le puede hacer una fiesta o tocar el timbre: su dueño no anda en el grupo, nadie va para allá y se llega caminando.</summary>
+        internal bool CasaAjena(int i)
+        {
+            CasaAmigo c = S.Mundo.Casas[i]; if (c.Lejos || c.Afuera || T.Casas.Contains(i) || i == S.Run.CasaDestino) return false; foreach (Monito m in S.Monitos) if (string.Equals(m.Ficha.Id, c.Apodo, StringComparison.OrdinalIgnoreCase)) return false; return true;
+        }
+        /// <summary>Casa del último after (casa distinta cada noche); se acuerda entre runs.</summary>
+        internal int UltimoAfter = -1;
+
+        /// <summary>Algo que pasa dentro de un rato, atado a su encuentro. Si se cierra antes, no pasa.</summary>
+        struct Encargo { public float T; public Encuentro E; public Action Que; }
+        readonly List<Encargo> encargos = new List<Encargo>();
+        internal void En(float segundos, Encuentro e, Action que) { encargos.Add(new Encargo { T = segundos, E = e, Que = que }); }
+        void TickEncargos(float dt) { for (int i = encargos.Count - 1; i >= 0; i--) { if (i >= encargos.Count) continue; Encargo x = encargos[i]; x.T -= dt; if (x.T > 0f) { encargos[i] = x; continue; } encargos.RemoveAt(i); if (x.E == null || x.E.Paso == Paso.ALaVista) x.Que(); } }
+
+        void AlAviso(string clave, Entidad quien, string txt)
+        {
+            Monito m = quien as Monito; if (clave == "practicar") { Practicar(m, txt); return; } if (S.Fase != Fase.Run || m == null) return;
+            for (int i = 0; i < Noche.Count; i++) if (Noche[i].Paso == Paso.ALaVista) Noche[i].AlAviso(clave, m, txt);
+            if (clave == "prueba_paco") control.PedidaPorPaco(m); else if (clave == "waja") AlWajear(m); else if (clave == "tomo") AlTomarAlgo(m);
+        }
+        void AlGolpear(Monito quien, Cuerpo a) { for (int i = 0; i < Noche.Count; i++) if (Noche[i].Paso == Paso.ALaVista) Noche[i].AlGolpear(quien, a); for (int i = 0; i < sucesos.Count; i++) if (sucesos[i].Paso == Paso.ALaVista) sucesos[i].AlGolpear(quien, a); }
+        public override float AlDanar(Cuerpo victima, Entidad quien, float dano, string causa) { Npc n = victima as Npc; return n != null && n.Mente is Encuentro ? 0f : dano; }      // la gente de los encuentros se cae y reclama, pero no se muere
+    }
+}
