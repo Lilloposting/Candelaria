@@ -64,15 +64,14 @@ namespace Cande.Editor
         {
             if (otro == null) return; Entrada e = new Entrada(); if (otro.Mia != null && otro.Run.Fase == Fase.Run) { if (desde.Largo < 0.01f) desde = otro.Mia.Pos; V2 d = Mate.Dir(otro.Mundo.BuscarLugar("candelaria").RumboEntrada); e.Mover = d; e.Rumbo = Mate.Rumbo(d); } otro.Actualizar(Mathf.Min(Time.deltaTime, 0.1f), e); Evento v; while (otro.SacarEvento(out v)) { }
         }
-        /// <summary>Hacia la casa propia por la ruta de verdad, a través del piloto automático de SistemaEntrada.</summary>
+        /// <summary>Hacia la casa propia por la ruta de verdad, a través del piloto automático de SistemaEntrada. Corre un rato y camina otro, para no quedarse sin pila.</summary>
         static Entrada Pilotear()
         {
-            IPartida p = Juego.Yo.Partida; if (p == null || p.Mia == null) return new Entrada();
-
-            CasaAmigo c = p.Mundo.BuscarCasa(Var("CANDE_FICHA", "pablo")); if (c == null) return new Entrada(); if (cuadros % 8 == 1) p.Mundo.Ruta(p.Mia.Pos.XZ, c.Acceso, ruta, ModoRuta.Calle); V2 d = c.Acceso - p.Mia.Pos.XZ; foreach (V2 q in ruta) if (V2.Dist(q, p.Mia.Pos.XZ) > 2.5f) { d = q - p.Mia.Pos.XZ; break; }
-            d = d.Normal; return new Entrada { Mover = d, Rumbo = Mate.Rumbo(d), Botones = Boton.Correr, Casilla = p.Yo.Casilla };
+            IPartida p = Juego.Yo.Partida; if (p == null || p.Mia == null) return new Entrada(); CasaAmigo c = p.Mundo.BuscarCasa(Var("CANDE_FICHA", "pablo")); V2 yo = p.Mia.Pos.XZ;
+            if (c != null && (ruta.Count == 0 || Time.time > tRuta && V2.Dist(yo, antes) < 1.5f)) { p.Mundo.Ruta(yo, c.Acceso, ruta, ModoRuta.Calle); punto = 0; } if (Time.time > tRuta) { tRuta = Time.time + 4f; antes = yo; }        // solo busca otra si se quedó pegado
+            while (punto < ruta.Count - 1 && V2.Dist(ruta[punto], yo) < 2f) punto++; if (punto >= ruta.Count) return new Entrada(); V2 d = (ruta[punto] - yo).Normal; return new Entrada { Mover = d, Rumbo = Mate.Rumbo(d), Botones = Time.time % 9f < 5f ? Boton.Correr : Boton.Nada, Casilla = p.Yo.Casilla };
         }
-        static readonly List<V2> ruta = new List<V2>();
+        static readonly List<V2> ruta = new List<V2>(); static int punto; static float tRuta; static V2 antes;
 
         // ---------- fotos ----------
         const int Ancho = 1280, Alto = 720; static readonly List<RenderTexture> laminas = new List<RenderTexture>();
