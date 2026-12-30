@@ -29,6 +29,10 @@ namespace Cande.Vista
     public sealed class Trazos
     {
         public float[] X = new float[1024], Y = new float[1024]; public Tinta[] C = new Tinta[1024]; public ushort[] I = new ushort[4096]; public int Nv, Ni;
+        /// <summary>Coordenadas de textura (0..1, V hacia arriba). Solo valen en los tramos con foto.</summary>
+        public float[] U = new float[1024], Vt = new float[1024];
+        /// <summary>Tramos: desde CorteV/CorteI manda la foto CorteF (-1 = colores planos). Si Nc es 0 es todo plano.</summary>
+        public readonly int[] CorteV = new int[130], CorteI = new int[130], CorteF = new int[130]; public int Nc;
         /// <summary>Ancho de la orilla suave, en unidades de dibujo antes de transformar.</summary>
         public float Pluma = 1f;
         const int Tope = 64000;
@@ -36,7 +40,7 @@ namespace Cande.Vista
         readonly float[] pila = new float[6 * 24]; int np; float esc = 1f;
         float[] px = new float[256], py = new float[256]; int n; bool llena;
 
-        public void Limpiar() { Nv = Ni = 0; a = d = 1f; b = c = e = f = 0f; np = 0; esc = 1f; llena = false; Alfa = 1f; }
+        public void Limpiar() { Nv = Ni = Nc = 0; a = d = 1f; b = c = e = f = 0f; np = 0; esc = 1f; llena = false; Alfa = 1f; }
         /// <summary>Multiplica el alfa de todo lo que se dibuje desde ahora.</summary>
         public float Alfa = 1f;
 
@@ -54,7 +58,7 @@ namespace Cande.Vista
         int V(float x, float y, Tinta t)
         {
             if (Nv >= Tope) { llena = true; return 0; }
-            if (Nv == X.Length) { int m = Nv * 2; Array.Resize(ref X, m); Array.Resize(ref Y, m); Array.Resize(ref C, m); }
+            if (Nv == X.Length) { int m = Nv * 2; Array.Resize(ref X, m); Array.Resize(ref Y, m); Array.Resize(ref C, m); Array.Resize(ref U, m); Array.Resize(ref Vt, m); }
             if (Alfa < 1f) t = t.Con(Alfa); X[Nv] = a * x + c * y + e; Y[Nv] = b * x + d * y + f; C[Nv] = t; return Nv++;
         }
         void Tri(int i, int j, int k)
@@ -95,7 +99,7 @@ namespace Cande.Vista
         }
 
         // ---------- figuras ----------
-        static int Lados(float r, float esc) { return Mate.Limitar((int)(6f + 3.2f * (float)Math.Sqrt(Math.Max(1f, r * esc))), 10, 72); }
+        int Lados(float r, float esc) { return Mate.Limitar((int)(6f + 3.2f * (float)Math.Sqrt(Math.Max(1f, r * esc / Math.Max(0.1f, Pluma)))), 10, 96); }        // en 4K la pluma es más fina y hacen falta más lados
         public void Circulo(float x, float y, float r, Tinta t) { Elipse(x, y, r, r, 0f, t, t); }
         public void Elipse(float x, float y, float rx, float ry, Tinta t) { Elipse(x, y, rx, ry, 0f, t, t); }
         public void Elipse(float x, float y, float rx, float ry, float grados, Tinta arriba, Tinta abajo)
@@ -112,8 +116,20 @@ namespace Cande.Vista
         void Contorno(float x, float y, float w, float h, float r)
         {
             n = 0; r = Math.Min(r, Math.Min(w, h) * 0.5f); if (r < 0.01f) { P(x, y); P(x + w, y); P(x + w, y + h); P(x, y + h); return; }
-            int k = Mate.Limitar((int)(2f + 1.1f * (float)Math.Sqrt(r * esc)), 3, 14); for (int q = 0; q < 4; q++) { float ox = q == 0 || q == 3 ? x + w - r : x + r, oy = q < 2 ? y + h - r : y + r; for (int i = 0; i <= k; i++) { float g = (q + (float)i / k) * Mate.PI * 0.5f; P(ox + Mate.Cos(g) * r, oy + Mate.Sen(g) * r); } }
+            int k = Mate.Limitar((int)(2f + 1.1f * (float)Math.Sqrt(r * esc / Math.Max(0.1f, Pluma))), 3, 24); for (int q = 0; q < 4; q++) { float ox = q == 0 || q == 3 ? x + w - r : x + r, oy = q < 2 ? y + h - r : y + r; for (int i = 0; i <= k; i++) { float g = (q + (float)i / k) * Mate.PI * 0.5f, ax = ox + Mate.Cos(g) * r, ay = oy + Mate.Sen(g) * r; if (n > 0 && Math.Abs(px[n - 1] - ax) + Math.Abs(py[n - 1] - ay) < 0.002f) continue; P(ax, ay); } } if (n > 1 && Math.Abs(px[n - 1] - px[0]) + Math.Abs(py[n - 1] - py[0]) < 0.002f) n--;        // sin puntos repetidos: dejaban una rayita en las píldoras transparentes
         }
+        /// <summary>
+        /// Una foto cuadrada (número que entiende quien sube la malla) recortada en un rectángulo redondo; con r = la mitad del lado es un círculo.
+        /// La foto cubre todo el rectángulo sin deformarse. zoom mayor que 1 acerca; cy corre el centro hacia abajo (fracción de la foto). tinta multiplica.
+        /// </summary>
+        public void Foto(int foto, float x, float y, float w, float h, float r, Tinta tinta, float zoom = 1f, float cy = 0f)
+        {
+            if (w <= 0f || h <= 0f || Nc > 126) return; Contorno(x, y, w, h, r); Corte(foto); float mx = x + w * 0.5f, my = y + h * 0.5f, k = 1f / (Math.Max(w, h) * Math.Max(0.01f, zoom)), o = Orilla * 0.5f; int m = n, ce = Nv; Uv(V(mx, my, tinta), 0.5f, 0.5f - cy); int b0 = Nv; Tinta z = tinta.Con(0f);
+            for (int i = 0; i < m; i++) { int p = i == 0 ? m - 1 : i - 1, j = i + 1 == m ? 0 : i + 1; float nx, ny; Normal(px[p], py[p], px[i], py[i], px[j], py[j], 1f, out nx, out ny); float ax = px[i] - nx * o, ay = py[i] - ny * o, bx = px[i] + nx * o, by = py[i] + ny * o; Uv(V(ax, ay, tinta), 0.5f + (ax - mx) * k, 0.5f - (ay - my) * k - cy); Uv(V(bx, by, z), 0.5f + (bx - mx) * k, 0.5f - (by - my) * k - cy); }
+            for (int i = 0; i < m; i++) { int j = i + 1 == m ? 0 : i + 1, i0 = b0 + i * 2, j0 = b0 + j * 2; Tri(ce, i0, j0); Tri(i0, i0 + 1, j0 + 1); Tri(i0, j0 + 1, j0); } Corte(-1);
+        }
+        void Uv(int i, float u, float v) { U[i] = Mate.Uno(u); Vt[i] = Mate.Uno(v); }
+        void Corte(int foto) { if (Nc == 0 && (Nv > 0 || foto < 0)) { CorteV[0] = CorteI[0] = 0; CorteF[0] = -1; Nc = 1; } if (Nc > 0 && CorteV[Nc - 1] == Nv) { CorteF[Nc - 1] = foto; return; } CorteV[Nc] = Nv; CorteI[Nc] = Ni; CorteF[Nc++] = foto; }
         /// <summary>Borde de un rectángulo redondo, por dentro.</summary>
         public void Marco(float x, float y, float w, float h, float r, float ancho, Tinta t) { Contorno(x + ancho * 0.5f, y + ancho * 0.5f, w - ancho, h - ancho, Math.Max(0f, r - ancho * 0.5f)); Trazar(ancho, t, true); }
         /// <summary>Sombra suave de un rectángulo redondo.</summary>

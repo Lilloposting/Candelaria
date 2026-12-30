@@ -56,7 +56,7 @@ namespace Cande.Vista
         public override void AlEvento(in Evento e) { if (e.Tipo == TipoEvento.Toast) Poner(e.Txt, (int)e.N); }
         public override void Cuadro(float dt)
         {
-            for (int i = vivos.Count - 1; i >= 0; i--) { T1 t = vivos[i]; t.Edad += dt; float q = t.Dura - t.Edad; if (q <= 0f) { t.Raiz.RemoveFromHierarchy(); vivos.RemoveAt(i); continue; } Ui.Alfa(t.Raiz, Mathf.Clamp01(Mathf.Min(t.Edad * 7f, q * 4f))); Ui.Mover(t.Raiz, 0f, -14f * Mathf.Clamp01(1f - t.Edad * 7f)); }
+            if (vivos.Count > 0) Ui.Clase(caja, "toasts-baja", U.Hud.Guiando); for (int i = vivos.Count - 1; i >= 0; i--) { T1 t = vivos[i]; t.Edad += dt; float q = t.Dura - t.Edad; if (q <= 0f) { t.Raiz.RemoveFromHierarchy(); vivos.RemoveAt(i); continue; } Ui.Alfa(t.Raiz, Mathf.Clamp01(Mathf.Min(t.Edad * 7f, q * 4f))); Ui.Mover(t.Raiz, 0f, -14f * Mathf.Clamp01(1f - t.Edad * 7f)); }
             if (U.P != null && J.Aviso != "") { Poner(J.Aviso, 0); J.Aviso = ""; }
         }
     }

@@ -11,16 +11,24 @@ namespace Cande.Vista
         public static string Clave(string item)
         {
             if (string.IsNullOrEmpty(item)) return ""; string s = Textos.Plano(item);
-            for (int i = 0; i < pares.Length; i += 2) if (s.IndexOf(pares[i], StringComparison.Ordinal) >= 0) return pares[i + 1]; return s;
+            for (int i = 0; i < pares.Length; i += 2) if (Calza(s, pares[i])) return pares[i + 1]; return s;
         }
+        // "agua_litro_medio" es agua, "papas_mayo" papas y "ron" no puede calzar dentro de "patron": las cortas van con la palabra entera
+        static bool Calza(string s, string p) { int i = s.IndexOf(p, StringComparison.Ordinal); if (i < 0) return false; return p.Length > 3 || (i == 0 || s[i - 1] == ' ') && (i + p.Length == s.Length || s[i + p.Length] == ' '); }
         static readonly string[] pares = {
             "completo", "completo", "hambur", "hamburguesa", "burger", "hamburguesa", "papas", "papas", "queso", "pan_queso", "agua", "agua", "cafe", "cafe", "piscol", "piscola", "trago", "piscola", "gin", "piscola", "chela", "chela", "cerveza", "chela", "monster", "monster", "energ", "monster",
             "helado", "helado", "cargador", "cargador", "curita", "curita", "parche", "curita", "antibio", "antibiotico", "remedio", "antibiotico", "llave", "llaves", "linterna", "linterna", "bocina", "bocina", "petardo", "petardo", "hielo", "hielo", "pano", "pano", "cono", "cono", "celular", "celular",
-            "parlante", "parlante", "billetera", "billetera", "donut", "donuts", "dona", "donuts", "bebida", "bebida", "empanada", "empanada", "calamar", "papas", "audifono", "audifonos", "pinganillo", "audifonos", "pelota", "pelota", "caja", "caja", "snack", "caja", "barrita", "barrita", "notebook", "notebook", "cable", "cargador", "torta", "torta", "vela", "vela", "carta", "cartas" };
+            "parlante", "parlante", "billetera", "billetera", "donut", "donuts", "dona", "donuts", "bebida", "bebida", "empanada", "empanada", "calamar", "papas", "audifono", "audifonos", "pinganillo", "audifonos", "pelota", "pelota", "caja", "caja", "snack", "caja", "barrita", "barrita", "notebook", "notebook", "turbo", "hamburguesa", "piscina", "caja", "aceite", "aceite", "suero", "suero", "mayo", "mayonesa", "tarrito", "aire", "aire", "aire", "tropical", "piscola", "ron", "botella", "six", "six_pack", "chelas", "six_pack", "promo", "six_pack", "boleta", "papeles", "servilleta", "papeles", "plumon", "plumon", "excusa", "libro", "guion", "libro", "enciclopedia", "libro", "cabezal", "cabezal", "location", "celular", "link", "celular", "tratamiento", "antibiotico", "cura", "antibiotico", "oregano", "mota", "cable", "cargador", "torta", "torta", "vela", "vela", "carta", "cartas" };
 
+        static readonly System.Collections.Generic.Dictionary<string, bool> sabidos = new System.Collections.Generic.Dictionary<string, bool>(); static readonly Trazos prueba = new Trazos(); static bool desconocido;
+        /// <summary>true si esa clave tiene dibujo propio (y no el signo de pregunta).</summary>
+        public static bool Existe(string clave) { bool b; if (string.IsNullOrEmpty(clave)) return false; if (sabidos.TryGetValue(clave, out b)) return b; prueba.Limpiar(); Dibujar(prueba, clave, 0f, 0f, 10f); return sabidos[clave] = !desconocido; }
+        static readonly string[] formas = { "pan", "hamburguesa", "lata", "bebida", "vaso", "piscola", "cono_helado", "helado", "parche", "curita", "frasco", "suero", "llave", "llaves", "trapo", "pano", "rosca", "donuts", "papel", "papeles", "cable", "cargador", "audifono", "audifonos", "computador", "notebook", "casco", "cabezal", "moneda", "lucas", "aguja", "antibiotico" };
+        /// <summary>Un dibujo parecido para las formas de ItemInfo.Icono ("lata", "rosca"…), por si aparece un item que aquí no se conoce.</summary>
+        public static string DeForma(string forma) { for (int i = 0; i < formas.Length; i += 2) if (formas[i] == forma) return formas[i + 1]; return "caja"; }
         public static void Dibujar(Trazos t, string clave, float cx, float cy, float tam, Tinta? tinta = null)
         {
-            t.Guardar(); t.Mover(cx, cy); t.Escalar(tam / 100f); Tinta c = tinta ?? Crema;
+            t.Guardar(); t.Mover(cx, cy); t.Escalar(tam / 100f); Tinta c = tinta ?? Crema; desconocido = false;
             switch (clave)
             {
                 // ---------- items ----------
@@ -60,6 +68,23 @@ namespace Cande.Vista
 
                 case "billetera": t.RectRedondo(-42f, -28f, 84f, 60f, 11f, new Tinta(150, 88, 50), new Tinta(108, 60, 34)); t.RectRedondo(-36f, -36f, 66f, 14f, 4f, new Tinta(126, 196, 120)); t.RectRedondo(-42f, -22f, 84f, 54f, 11f, new Tinta(166, 100, 58), new Tinta(120, 68, 38)); t.RectRedondo(14f, -6f, 32f, 22f, 8f, new Tinta(196, 128, 76)); t.Circulo(27f, 5f, 5f, new Tinta(255, 214, 110)); break;
                 case "mota": t.Curva(0f, 40f, 0f, 20f, 0f, 0f, 0f, -10f, 5f, new Tinta(84, 140, 70)); for (int i = -2; i <= 2; i++) { t.Guardar(); t.Mover(0f, 6f); t.Girar(i * 38f); t.Elipse(0f, -24f, 7f, 23f - Math.Abs(i) * 3f, 0f, new Tinta(140, 206, 100), new Tinta(84, 150, 70)); t.Volver(); } break;
+
+                case "aceite": t.RectRedondo(-7f, -47f, 14f, 16f, 3f, new Tinta(92, 104, 40)); t.Convexo(new Tinta(206, 200, 70), -7f, -32f, 7f, -32f, 17f, -12f, -17f, -12f); t.RectRedondo(-17f, -16f, 34f, 60f, 6f, new Tinta(206, 200, 70), new Tinta(150, 146, 36)); t.RectRedondo(-17f, 0f, 34f, 26f, 2f, Crema); t.Elipse(-3f, 13f, 6f, 8f, new Tinta(112, 128, 48)); t.RectRedondo(-12f, -10f, 5f, 48f, 2.5f, new Tinta(255, 255, 255, 90)); break;
+                case "mayonesa": t.RectRedondo(-24f, -40f, 48f, 15f, 5f, new Tinta(58, 116, 196)); t.RectRedondo(-28f, -27f, 56f, 68f, 13f, new Tinta(255, 250, 226), new Tinta(232, 222, 186)); t.RectRedondo(-28f, -6f, 56f, 28f, 2f, new Tinta(255, 214, 92)); t.Huevo(0f, 8f, 9f, 11f, 2f, -0.12f, Crema, Crema); break;
+                case "suero": t.RectRedondo(-13f, -45f, 26f, 13f, 4f, new Tinta(224, 228, 236)); t.RectRedondo(-22f, -33f, 44f, 76f, 12f, new Tinta(190, 236, 214), new Tinta(120, 196, 172)); t.RectRedondo(-22f, -12f, 44f, 34f, 2f, new Tinta(250, 250, 246)); t.RectRedondo(-4f, -7f, 8f, 24f, 2f, Rojo); t.RectRedondo(-12f, 1f, 24f, 8f, 2f, Rojo); break;
+                case "botella": t.RectRedondo(-8f, -48f, 16f, 26f, 4f, new Tinta(140, 74, 34)); t.Convexo(new Tinta(150, 82, 38), -8f, -24f, 8f, -24f, 20f, -6f, -20f, -6f); t.RectRedondo(-20f, -10f, 40f, 54f, 6f, new Tinta(150, 82, 38), new Tinta(100, 50, 26)); t.RectRedondo(-20f, 4f, 40f, 24f, 2f, Crema); t.RectRedondo(-12f, 11f, 24f, 9f, 3f, Rojo); break;
+                case "six_pack": for (int i = 0; i < 3; i++) { t.RectRedondo(-40f + i * 28f, -36f, 24f, 40f, 7f, new Tinta(255, 206, 76), new Tinta(226, 150, 40)); t.RectRedondo(-38f + i * 28f, -40f, 20f, 7f, 3f, new Tinta(210, 214, 226)); } t.RectRedondo(-46f, -8f, 92f, 48f, 7f, new Tinta(206, 158, 100), new Tinta(166, 116, 66)); t.RectRedondo(-15f, -2f, 30f, 11f, 5.5f, new Tinta(92, 58, 34)); break;
+                case "aire": t.RectRedondo(-8f, -47f, 16f, 11f, 3f, Rojo); t.Linea(6f, -42f, 34f, -46f, 4f, new Tinta(240, 238, 230)); t.RectRedondo(-19f, -36f, 38f, 10f, 5f, new Tinta(210, 214, 226)); t.RectRedondo(-21f, -28f, 42f, 72f, 8f, new Tinta(92, 158, 232), new Tinta(50, 104, 180)); t.RectRedondo(-21f, -6f, 42f, 24f, 2f, Crema); break;
+                case "papeles": t.Girar(-8f); t.Convexo(Crema, new Tinta(224, 212, 184), -28f, -42f, 28f, -42f, 28f, 36f, 14f, 44f, 0f, 36f, -14f, 44f, -28f, 36f); for (int i = 0; i < 4; i++) t.Linea(-18f, -28f + i * 15f, i % 2 == 0 ? 18f : 6f, -28f + i * 15f, 5f, new Tinta(120, 104, 100)); break;
+                case "plumon": t.Girar(40f); t.RectRedondo(-12f, -30f, 24f, 72f, 7f, new Tinta(48, 46, 58), new Tinta(26, 24, 32)); t.RectRedondo(-12f, -4f, 24f, 20f, 2f, Crema); t.Convexo(new Tinta(150, 152, 164), -9f, -32f, 9f, -32f, 5f, -42f, -5f, -42f); t.Convexo(new Tinta(20, 18, 24), -4f, -42f, 4f, -42f, 2f, -50f, -3f, -49f); break;
+                case "libro": t.RectRedondo(-34f, -40f, 66f, 80f, 6f, new Tinta(168, 58, 62), new Tinta(118, 36, 46)); t.RectRedondo(-26f, 28f, 58f, 9f, 2f, Crema); t.RectRedondo(-34f, -40f, 11f, 80f, 5f, new Tinta(104, 30, 40)); t.RectRedondo(-14f, -24f, 38f, 18f, 3f, new Tinta(255, 214, 110)); break;
+                case "cabezal": t.Huevo(0f, -4f, 38f, 40f, 2.4f, 0.05f, Rojo.Claro(0.08f), Rojo.Oscuro(0.25f)); t.Huevo(0f, 8f, 20f, 26f, 2.4f, 0.05f, Noche, Noche); t.RectRedondo(-27f, -30f, 54f, 13f, 6f, Crema); t.RectRedondo(-15f, 30f, 30f, 11f, 5f, Rojo.Oscuro(0.4f)); break;
+
+                // ---------- clima y calle ----------
+                case "lluvia": Nube(t, c, -12f); for (int i = 0; i < 3; i++) { float x = -22f + i * 23f, y = 20f + (i % 2) * 9f; t.Linea(x + 4f, y, x - 3f, y + 15f, 7f, new Tinta(120, 190, 250)); } break;
+                case "niebla": Nube(t, c, -20f); for (int i = 0; i < 3; i++) t.Linea(-38f + (i % 2) * 12f, 14f + i * 13f, 26f + (i % 2) * 12f, 14f + i * 13f, 7f, c.Con(0.9f - i * 0.2f)); break;
+                case "apagon": t.Circulo(0f, -12f, 27f, c); t.Convexo(c, -16f, 8f, 16f, 8f, 11f, 22f, -11f, 22f); t.RectRedondo(-12f, 25f, 24f, 7f, 3f, c); t.RectRedondo(-8f, 35f, 16f, 7f, 3f, c); t.Linea(-34f, 34f, 34f, -40f, 15f, Noche); t.Linea(-34f, 34f, 34f, -40f, 7f, c); break;
+                case "perro": t.Huevo(0f, -4f, 28f, 29f, 2.3f, 0.12f, c, c); t.Guardar(); t.Mover(-27f, -20f); t.Girar(16f); t.Elipse(0f, 9f, 11f, 23f, c.Oscuro(0.35f)); t.Volver(); t.Guardar(); t.Mover(27f, -20f); t.Girar(-16f); t.Elipse(0f, 9f, 11f, 23f, c.Oscuro(0.35f)); t.Volver(); t.Elipse(0f, 15f, 17f, 13f, c.Claro(0.4f)); t.Elipse(0f, 8f, 8f, 6f, Noche); t.Circulo(-11f, -9f, 4.5f, Noche); t.Circulo(11f, -9f, 4.5f, Noche); t.RectRedondo(-5f, 23f, 11f, 17f, 5f, new Tinta(255, 120, 130)); break;
 
                 // ---------- estados y botones ----------
                 case "mano": t.RectRedondo(-20f, -2f, 44f, 40f, 15f, c); for (int i = 0; i < 4; i++) t.RectRedondo(-20f + i * 11.4f, -36f + Math.Abs(i - 1.4f) * 5f, 9.6f, 46f, 4.8f, c); t.Guardar(); t.Mover(-22f, 18f); t.Girar(-46f); t.RectRedondo(-7f, -24f, 12f, 30f, 6f, c); t.Volver(); break;
@@ -111,12 +136,13 @@ namespace Cande.Vista
                 case "paco": t.Convexo(c, 0f, -42f, 34f, -30f, 30f, 14f, 0f, 42f, -30f, 14f, -34f, -30f); t.Estrella(0f, -4f, 5, 18f, 8f, 0f, Noche); break;
                 case "poder": t.Estrella(0f, 0f, 4, 46f, 14f, 0f, c); t.Estrella(28f, -28f, 4, 16f, 5f, 0f, c); break;
                 case "punto": t.Circulo(0f, 0f, 22f, c); break;
-                default: t.RectRedondo(-30f, -30f, 60f, 60f, 14f, c.Con(0.25f)); t.ArcoE(0f, -8f, 11f, 11f, 7f, 190f, 400f, c); t.Linea(5f, 2f, 0f, 9f, 7f, c); t.Circulo(0f, 20f, 4.4f, c); break;
+                default: desconocido = true; t.RectRedondo(-30f, -30f, 60f, 60f, 14f, c.Con(0.25f)); t.ArcoE(0f, -8f, 11f, 11f, 7f, 190f, 400f, c); t.Linea(5f, 2f, 0f, 9f, 7f, c); t.Circulo(0f, 20f, 4.4f, c); break;
             }
             t.Volver();
         }
         static readonly float[] ola = { -36f, -10f, -27f, -17f, -18f, -9f, -9f, -17f, 0f, -9f, 9f, -17f, 18f, -9f, 27f, -17f, 36f, -10f };
         static void Corazon(Trazos t, Tinta c) { t.Circulo(-19f, -14f, 21f, c); t.Circulo(19f, -14f, 21f, c); t.Convexo(c, -36.5f, -2f, 0f, -14f, 36.5f, -2f, 4f, 37f, -4f, 37f); t.Rect(-14f, -20f, 28f, 16f, c); }
+        static void Nube(Trazos t, Tinta c, float y) { t.Circulo(-20f, y, 18f, c); t.Circulo(4f, y - 11f, 23f, c); t.Circulo(25f, y + 1f, 16f, c); t.RectRedondo(-37f, y, 78f, 18f, 9f, c); }
         static void Luna(Trazos t, Tinta c) { for (int i = 0; i < 12; i++) { float q0 = -118f + i * 19.7f, w = 5f + 13f * Mate.Sen((i + 0.5f) / 12f * Mate.PI); t.Arco(4f, 0f, 34f - w * 0.5f, w, q0 + 120f, q0 + 140.4f, c, false); } }
         static void Botella(Trazos t, Tinta a, Tinta b, Tinta eti, Tinta tapa) { t.RectRedondo(-8f, -46f, 16f, 11f, 3f, tapa); t.Convexo(a, -7f, -36f, 7f, -36f, 18f, -18f, -18f, -18f); t.RectRedondo(-18f, -22f, 36f, 66f, 7f, a, b); t.Rect(-18f, -4f, 36f, 24f, eti); t.Circulo(0f, 8f, 7f, b); t.RectRedondo(-12f, -16f, 5f, 52f, 2.5f, new Tinta(255, 255, 255, 90)); }
         static void Lata(Trazos t, Tinta a, Tinta b) { t.RectRedondo(-23f, -40f, 46f, 80f, 9f, a.Claro(0.1f), a.Oscuro(0.2f)); t.RectRedondo(-20f, -44f, 40f, 9f, 4f, new Tinta(206, 210, 222)); t.RectRedondo(-20f, 35f, 40f, 8f, 4f, new Tinta(176, 180, 194)); if (a.R > 100) t.Curva(-22f, 14f, -8f, -16f, 8f, 20f, 22f, -12f, 9f, b); t.RectRedondo(-17f, -32f, 6f, 62f, 3f, new Tinta(255, 255, 255, 70)); }

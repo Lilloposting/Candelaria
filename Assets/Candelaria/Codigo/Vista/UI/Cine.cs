@@ -23,8 +23,8 @@ namespace Cande.Vista
             {
                 case "noche": Partir("noche", s > 0f ? s : 5f, p[1] != "" ? p[1] : "Te quedaste a dormir", p[2] != "" ? p[2] : "Nadie va a preguntar"); break;
                 case "skip": Partir("skip", s > 0f ? s : 2.4f, p[1] != "" ? p[1] : "SKIP CUTSCENE", p[2] != "" ? p[2] : "¿Dónde estoy?"); break;
-                case "final": case "intro": break;
-                default: Partir("", s > 0f ? s : 1.6f, p[1], p[2]); break;
+                case "final": case "intro": case "salida": break;        // la salida es de SistemaSalida: manda "salida|apretaron|total"
+                default: if (p[1] != "" || s > 0f) Partir("", s > 0f ? s : 1.6f, p[1], p[2]); break;
             }
         }
         public override void Cuadro(float dt)
@@ -57,13 +57,15 @@ namespace Cande.Vista
         VisualElement cCaido, cMuerto, cFantasma; Lienzo aro, fondo, dibFin; Label titulo, seg, sub, causa, tFin, txtFant; float tMuerto, reloj, total = 35f, ayuda; string icoFin = "calavera", miDonde = ""; int modo = -1, miId, calidad; bool durmiendo; VisualElement ganado; Label ganado1, ganado2;
         protected override void Armar()
         {
-            fondo = new Lienzo((t, w, h) => { bool f = modo == 2 || durmiendo && modo == 0 || modo == 1 && calidad > 0; Tinta c = f ? new Tinta(70, 130, 200, 74) : new Tinta(140, 14, 22, modo == 1 ? 150 : 104), z = c.Con(0f); float g = w * 0.3f, q = h * 0.34f; t.Degradado(0f, 0f, g, h, c, z, z, c); t.Degradado(w - g, 0f, g, h, z, c, c, z); t.Degradado(0f, 0f, w, q, c, z); t.Degradado(0f, h - q, w, q, z, c); }, "todo"); Raiz.Add(fondo);
+            fondo = new Lienzo((t, w, h) => { bool f = modo == 2 || durmiendo && modo == 0 || modo == 1 && calidad > 0; Tinta c = f ? new Tinta(70, 130, 200, 74) : new Tinta(140, 14, 22, modo == 1 ? 150 : 104), z = c.Con(0f); float g = w * 0.3f, q = h * 0.34f; t.Degradado(0f, 0f, g, h, c, z, z, c); t.Degradado(w - g, 0f, g, h, z, c, c, z); t.Degradado(0f, 0f, w, q, c, z); t.Degradado(0f, h - q, w, q, z, c); if (modo < 2) t.Halo(w * 0.5f, h * 0.47f, 560f, 330f, new Tinta(8, 6, 14, 200)); }, "todo"); Raiz.Add(fondo);
             aro = new Lienzo((t, w, h) => { float c = w * 0.5f, r = c - 8f, k = Mathf.Clamp01(reloj / total); t.Circulo(c, c, r, new Tinta(24, 20, 26, 235)); t.Anillo(c, c, r, 9f, new Tinta(255, 255, 255, 30)); t.Arco(c, c, r, 9f, -90f, -90f + 360f * k, durmiendo ? new Tinta(111, 180, 255) : new Tinta(242, 97, 76)); if (ayuda > 0f) t.Arco(c, c, r - 13f, 9f, -90f, -90f + 360f * ayuda, new Tinta(126, 208, 127)); }, "todo");
             seg = Ui.Texto("", "caido-s tt"); sub = Ui.Texto("", "caido-b"); cCaido = Ui.Caja("caido", titulo = Ui.Texto("TE CAÍSTE", "caido-t tt"), Ui.Caja("caido-a", aro, seg), sub);
             causa = Ui.Texto("", "caido-b"); dibFin = Ui.Icono(() => icoFin, 92f, "", () => calidad == 2 ? new Tinta(126, 208, 127) : calidad == 1 ? new Tinta(253, 180, 58) : new Tinta(255, 138, 112)); ganado1 = Ui.Texto("", "fin-1 tt"); ganado2 = Ui.Texto("", "fin-2"); ganado = Ui.Caja("fin-g", ganado1, ganado2); Ui.Ver(ganado, false); cMuerto = Ui.Caja("caido", dibFin, tFin = Ui.Texto("", "caido-t tt"), causa, ganado);
             VisualElement ay = Ui.Caja("fila fant"); foreach (string[] x in new[] { new[] { "R", "frase", "Tirar una frase" }, new[] { "F", "asustar", "Asustar" }, new[] { "E", "siguiente", "Seguir a otro" } }) ay.Add(Ui.Caja("fila fant-o", Ui.Tecla(x[0]), Ui.Texto(x[2], "fant-t")));
             cFantasma = Ui.Caja("fantasma", Ui.Caja("fila placa", Ui.Icono("fantasma", 34f, "", new Tinta(190, 226, 255)), txtFant = Ui.Texto("", "fant-g tt")), ay); Raiz.Add(cCaido); Raiz.Add(cMuerto); Raiz.Add(cFantasma);
         }
+        /// <summary>0 en el suelo o dormido, 1 terminó mi noche, 2 fantasma, 3 nada. Con 0 y 1 hay letras grandes al medio.</summary>
+        internal int Modo { get { return Abierta && modo >= 0 ? modo : 3; } }
         public void Vaciar() { miDonde = ""; tMuerto = 0f; Ui.Ver(ganado, false); modo = -1; Cerrar(); }
         /// <summary>Terminó mi noche (Muerto o Dormido con N = 2) o conseguí un final (Final: "id|título|recuerdo|estrellas").</summary>
         public override void AlEvento(in Evento e)
@@ -72,7 +74,7 @@ namespace Cande.Vista
             {
                 if (U.P == null || e.Para >= 0 && e.Para != U.P.MiSlot || e.Para < 0) return; string[] p = Textos.Partes(e.Txt, 4); int es; int.TryParse(p[3], out es); ganado1.text = p[1] + (es > 0 ? "  " + new string('★', Mathf.Min(es, 3)) : ""); string[] rec = p[2] != "" && U.RecuerdoDe != null ? U.RecuerdoDe(p[2]) : null; ganado2.text = p[2] == "" ? "" : "Te llevas: " + (rec != null && rec.Length > 0 ? rec[0] + (rec.Length > 1 ? ". " + rec[1] : "") : Textos.Primera(p[2].Replace('_', ' '))); Ui.Ver(ganado, true); if (tMuerto > 0f) tMuerto = 5.5f; else if (modo == 2) U.Toasts.Poner("Final: " + ganado1.text + ". " + ganado2.text, 1); return;
             }
-            if (e.A == 0 || e.A != miId) return; if (e.Tipo == TipoEvento.Muerto) { tFin.text = "Te noquearon"; string c = e.Txt ?? ""; causa.text = c == "" ? "Buenas noches" : Textos.Primera(c); icoFin = "calavera"; calidad = 0; miDonde = "noqueado"; tMuerto = 4f; dibFin.Repintar(); modo = -1; }
+            if (e.A == 0 || e.A != miId) return; if (e.Tipo == TipoEvento.Muerto) { tFin.text = "Te noquearon"; causa.text = Textos.CausaMia(e.Txt); icoFin = "calavera"; calidad = 0; miDonde = "noqueado"; tMuerto = 4f; dibFin.Repintar(); modo = -1; }
             else if (e.Tipo == TipoEvento.Dormido && e.N > 1.5f && miDonde != "noqueado") { miDonde = e.Txt ?? ""; string a = U.Amanecio(miDonde, U.MiFicha, out calidad, out icoFin); tFin.text = calidad == 2 ? "Buenas noches" : miDonde == "preso" ? "En cana" : "Hasta aquí llegaste"; causa.text = Textos.Primera(a.Replace("amaneció ", "vas a amanecer ").Replace("su casa", "tu casa")); tMuerto = 4f; dibFin.Repintar(); modo = -1; Ui.Sonar(calidad == 2 ? "gano" : "fallo"); }
         }
         public override void Cuadro(float dt)

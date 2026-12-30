@@ -36,7 +36,7 @@ namespace Cande.Vista
 
     /// <summary>
     /// Toda la interfaz, con UI Toolkit armado por código. No decide nada: lee J.Partida y manda mensajes.
-    /// El integrador le conecta, si los tiene, CabezaDe, NombreDe, CartaDe, ItemDe, MiniAjeno, AplicarOpciones y Ui.AlSonar.
+    /// Lo que viene de otros módulos (modelos 3D, items, tablas, sonidos) se conecta en EnchufesUI. Todo es opcional: lo que falte tiene respaldo aquí.
     /// </summary>
     public sealed class SistemaUI : Sistema
     {
@@ -47,6 +47,8 @@ namespace Cande.Vista
         public Func<int, Vector3?> CabezaDe;
         /// <summary>Qué vende una tienda (Evento.Tienda.Txt). Sin esto se usa la carta de Textos.</summary>
         public Func<string, List<FichaItem>> CartaDe;
+        /// <summary>Casa → id o nombre de su barrio (CasaAmigo.Barrio en la rama del mapa). Se muestra cuando la calle dice "por confirmar".</summary>
+        public Func<CasaAmigo, string> BarrioDe;
         /// <summary>Nombre, descripción e ícono de un item. Si devuelve null se usa la tabla de Textos.</summary>
         public Func<string, FichaItem?> ItemDe;
         /// <summary>Id de ficha → { nombre, descripción } de su mini poder (tabla MiniPoderes). Sin esto no se muestra.</summary>
@@ -55,6 +57,8 @@ namespace Cande.Vista
         public Func<string, string[]> RecuerdoDe;
         /// <summary>El lobby se juega adentro de la disco (SistemaHub): en vez de la pantalla completa se ve el HUD y un letrero con el código. AbrirGuardarropia muestra la grilla de amigos.</summary>
         public bool HubJugable;
+        /// <summary>Con el hub, otro sistema muestra la pantalla de elegir antes de caer. En false la muestra la interfaz (mientras Yo.MonitoId sea 0) y manda "caer".</summary>
+        public bool ElegirAjeno;
         /// <summary>true si otro sistema (SistemaMinis) dibuja ese minijuego. "reja" siempre es de aquí.</summary>
         public Func<string, bool> MiniAjeno;
         /// <summary>Se llama al cambiar cualquier opción. Sin esto solo se aplica pantalla completa y volumen general.</summary>
@@ -63,8 +67,12 @@ namespace Cande.Vista
         public bool IntroAjena;
         /// <summary>Marcas de la brújula y del mapa. Las de los jugadores (evento Punto) entran solas; cualquiera puede agregar las suyas con PonerPunto.</summary>
         public readonly List<Punto> Puntos = new List<Punto>();
-        /// <summary>Hay algo en 3D detrás del menú: no se dibuja el paisaje.</summary>
+        /// <summary>Hay algo en 3D detrás del menú aunque no esté SistemaPortada: se quita el fondo liso.</summary>
         public bool MenuTransparente;
+        /// <summary>Id de ficha (amigo o personaje) y capa → un modelo 3D suelto, o null si no se puede. Con esto las caras de la interfaz son fotos del monito de verdad; sin esto se dibujan.</summary>
+        public Func<string, int, Modelo3D> ModeloDe;
+        /// <summary>Capa de Unity reservada para el estudio de fotos: la cámara de juego no la debe mirar.</summary>
+        public const int CapaFotos = 31;
         /// <summary>Otro sistema tiene una pantalla abierta: no se leen atajos.</summary>
         public Func<bool> OtroOcupa;
         /// <summary>Capa vacía sobre el HUD para que otros sistemas agreguen lo suyo (minijuegos).</summary>
@@ -77,13 +85,15 @@ namespace Cande.Vista
         internal EstadoPropio Mio { get { return J.Partida != null ? J.Partida.Yo : null; } }
         internal float Tiempo { get; private set; }
         internal float Ancho = 1600f, Alto = 900f;
+        /// <summary>Se ve el pueblo o la disco en 3D detrás de los menús.</summary>
+        internal bool Hay3D { get { return MenuTransparente || SistemaPortada.Yo != null && SistemaPortada.Yo.Activa || P != null && fase == Fase.Lobby && HubJugable; } }
         internal readonly Dictionary<int, Recuerdo> Gente = new Dictionary<int, Recuerdo>(); internal readonly List<Recuerdo> Orden = new List<Recuerdo>();
-        internal Hud Hud; internal Etiquetas Etiquetas; internal Chat Chat; internal Celular Celular; internal Tienda Tienda; internal Rueda Rueda; internal Mini Mini; internal Menu Menu; internal Lobby Lobby; internal Intro Intro; internal Final Final; internal Pausa Pausa; internal Cine Cine; internal Caido Caido; internal Toasts Toasts;
+        internal Hud Hud; internal Etiquetas Etiquetas; internal Chat Chat; internal Celular Celular; internal Tienda Tienda; internal Rueda Rueda; internal Mini Mini; internal Menu Menu; internal Lobby Lobby; internal Intro Intro; internal Final Final; internal Pausa Pausa; internal Cine Cine; internal Caido Caido; internal Toasts Toasts; internal Fotos Fotos;
         readonly List<Pantalla> pantallas = new List<Pantalla>(); PanelSettings ajustes; UIDocument doc; VisualElement raiz; int pantallaAlto; Fase fase = (Fase)255; int focoEn = -1; float suelta; VisualElement focoA;
 
         protected override void Crear()
         {
-            Yo = this; Campo.Olvidar(); Lienzo.ElegirEspacio(); ajustes = Ajustes(); GameObject g = new GameObject("Interfaz"); UnityEngine.Object.DontDestroyOnLoad(g); doc = g.AddComponent<UIDocument>(); doc.panelSettings = ajustes;
+            Yo = this; Campo.Olvidar(); Lienzo.ElegirEspacio(); Fotos = new Fotos(this); if (J.Camara != null) J.Camara.cullingMask &= ~(1 << CapaFotos); ajustes = Ajustes(); GameObject g = new GameObject("Interfaz"); UnityEngine.Object.DontDestroyOnLoad(g); doc = g.AddComponent<UIDocument>(); doc.panelSettings = ajustes;
             VisualElement r = doc.rootVisualElement; if (r == null) { Debug.LogError("UI Toolkit no entregó la raíz"); return; }
             r.style.position = Position.Absolute; r.style.left = 0f; r.style.top = 0f; r.style.right = 0f; r.style.bottom = 0f; r.pickingMode = PickingMode.Ignore;
             raiz = Ui.Caja("raiz"); r.Add(raiz); StyleSheet uss = Resources.Load<StyleSheet>("UI/Estilos"); if (uss != null) raiz.styleSheets.Add(uss); else Debug.LogWarning("Falta Resources/UI/Estilos.uss");
@@ -107,7 +117,7 @@ namespace Cande.Vista
         }
 
         // ---------- ciclo ----------
-        public override void PartidaNueva(IPartida p) { fase = (Fase)255; Gente.Clear(); Orden.Clear(); Menu.Cerrar(); Pausa.Cerrar(); J.EnPausa = false; Chat.Vaciar(); Celular.Vaciar(); Final.Vaciar(); Caido.Vaciar(); if (P != null && P.Run != null) CambiarA(P.Run.Fase); }
+        public override void PartidaNueva(IPartida p) { fase = (Fase)255; Gente.Clear(); Orden.Clear(); prestadaDe = casaDe = null; Menu.Cerrar(); Pausa.Cerrar(); J.EnPausa = false; Chat.Vaciar(); Celular.Vaciar(); Final.Vaciar(); Caido.Vaciar(); if (P != null && P.Run != null) CambiarA(P.Run.Fase); }
         public override void PartidaCerrada() { foreach (Pantalla p in pantallas) if (p != Toasts && p != Cine) p.Cerrar(); Mini.Olvidar(); Cine.Limpiar(); Menu.Abrir(); fase = (Fase)255; Gente.Clear(); Orden.Clear(); }
         public override void FaseNueva(Fase f) { CambiarA(f); }
         void CambiarA(Fase f)
@@ -131,7 +141,7 @@ namespace Cande.Vista
 
         public override void Cuadro(float dt)
         {
-            if (raiz == null) return; Tiempo += dt; Medir(); Recordar(dt);
+            if (raiz == null) return; Tiempo += dt; Medir(); Recordar(dt); Fotos.Cuadro(dt);
             if (focoEn > 0 && --focoEn == 0 && focoA != null) { focoA.Focus(); focoA = null; }
             for (int i = Puntos.Count - 1; i >= 0; i--) if (Puntos[i].Queda >= 0f) { Puntos[i].Queda -= dt; if (Puntos[i].Queda < 0f) Puntos.RemoveAt(i); }
             Atajos(); for (int i = 0; i < pantallas.Count; i++) if (pantallas[i].Abierta) pantallas[i].Cuadro(dt);
@@ -176,7 +186,7 @@ namespace Cande.Vista
             if (Bajo(Key.Tab) && !mini && !Tienda.Abierta) { Rueda.Cerrar(); if (Celular.Abierta) Celular.Cerrar(); else Celular.Abrir(); }
             else if (Bajo(Key.M) && !mini && !Tienda.Abierta) { Rueda.Cerrar(); Celular.Tecla("mapa"); }
             else if ((Entrar || Bajo(Key.T)) && !Tienda.Abierta && !Mini.Abierta && !Celular.Abierta) Chat.Escribir();
-            else if (Bajo(Key.V) && !mini && !Tienda.Abierta && !Celular.Abierta) Rueda.Tecla(false);
+            else if (Bajo(Key.C) && !mini && !Tienda.Abierta && !Celular.Abierta) Rueda.Tecla(false);
             else if (Bajo(Key.H) && !Celular.Abierta && !Tienda.Abierta && !mini && Mio != null) Mandar("guardar", Mio.Casilla >= Reglas.Bolsillos ? Mio.Casilla : Reglas.ManoDer);
             else if (Bajo(Key.P) && !Celular.Abierta && !Tienda.Abierta && !mini) PasarPlata();
             else if (Bajo(Key.B) && !mini && !Tienda.Abierta && !Celular.Abierta) Rueda.Tecla(true);
@@ -184,7 +194,7 @@ namespace Cande.Vista
         void Escapar()
         {
             if (Pausa.Abierta) { Pausa.Atras(); return; } if (P == null) { Menu.Atras(); return; }
-            if (Lobby.Ocupa_) { Lobby.VerGrilla(false); return; } if (Mini.Abierta) { Mini.SoltarSolo(); return; } if (Chat.Escribiendo) { Chat.Dejar(); return; } if (Rueda.Abierta) { Rueda.Cerrar(); return; } if (Tienda.Abierta) { Tienda.Cerrar(); return; } if (Celular.Abierta) { Celular.Atras(); return; }
+            if (Lobby.Ocupa_ && !Lobby.SinCuerpo) { Lobby.VerGrilla(false); return; } if (Mini.Abierta) { Mini.SoltarSolo(); return; } if (Chat.Escribiendo) { Chat.Dejar(); return; } if (Rueda.Abierta) { Rueda.Cerrar(); return; } if (Tienda.Abierta) { Tienda.Cerrar(); return; } if (Celular.Abierta) { Celular.Atras(); return; }
             if (Campo.Escribiendo) { SoltarFoco(); return; } if (OtroOcupa != null && OtroOcupa()) return; Pausa.Abrir();
         }
 
@@ -201,11 +211,12 @@ namespace Cande.Vista
         public Punto PonerPunto(string clave, string nombre, V3 pos, string icono, Tinta color, float segundos = -1f)
         { Punto p = Puntos.Find(x => x.Clave == clave); if (p == null) { p = new Punto { Clave = clave }; Puntos.Add(p); } p.Nombre = nombre ?? ""; p.Pos = pos; p.Icono = icono; p.C = color; p.Queda = segundos; return p; }
         public void QuitarPunto(string clave) { Puntos.RemoveAll(x => x.Clave == clave); }
-        /// <summary>Evento Punto: A = slot o -1 (el plan), B = 1 puesta, 0 borrada, 2 voy, 3 paso, Txt = texto, N = segundos.</summary>
+        /// <summary>Evento Punto: A = slot, 100 + id del monito (amigo de la máquina) o -1 (el plan). B = 1 puesta, 0 borrada; 2 "voy", 3 "paso" y 4 "sugerencia" son de SistemaPlan. Txt = texto, "lugar:id" o "casa:apodo". N = segundos, 0 = no vence.</summary>
         void AlPunto(in Evento e)
         {
-            string k = e.A < 0 ? "plan" : "slot" + e.A; if (e.B == 0) { QuitarPunto(k); return; } if (e.B != 1) return; JugadorRun j = Jugador(e.A); FichaJugable f = j != null && J.Fichas != null ? J.Fichas.Jugable(j.Ficha) : null; Lugar l = null; float md = 30f; if (P != null && P.Mundo != null) foreach (Lugar x in P.Mundo.Lugares) { float d = V2.Dist(x.Entrada, e.Pos.XZ); if (d < md) { md = d; l = x; } }
-            string ic = l != null ? Iconos.DeLugar(l) : "pin"; PonerPunto(k, e.Txt, e.Pos, ic, f != null ? Chat.Legible(Tinta.Hex(f.ColorPelaje)) : new Tinta(126, 230, 140), e.N > 0f ? e.N : -1f); if (e.A >= 0) Ui.Sonar("mensaje");
+            string k = e.A < 0 ? "plan" : "slot" + e.A; if (e.B == 0) { QuitarPunto(k); return; } if (e.B != 1) return; JugadorRun j = e.A < 100 ? Jugador(e.A) : null; Recuerdo r; FichaJugable f = j != null && J.Fichas != null ? J.Fichas.Jugable(j.Ficha) : e.A >= 100 && Gente.TryGetValue(e.A - 100, out r) ? r.Ficha : null; IMundo m = P != null ? P.Mundo : null;
+            string txt = e.Txt ?? "", t = Cosas.Tipo(txt), x = Cosas.De(txt), ic = "pin"; Lugar l = null; CasaAmigo c = null; if (m != null) { if (t == "lugar") l = m.BuscarLugar(x); else if (t == "casa") c = m.BuscarCasa(x); else { float md = 30f; foreach (Lugar q in m.Lugares) { float d = V2.Dist(q.Entrada, e.Pos.XZ); if (d < md) { md = d; l = q; } } foreach (CasaAmigo q in m.Casas) { float d = V2.Dist(q.Reja, e.Pos.XZ); if (d < md) { md = d; c = q; l = null; } } } }
+            if (l != null) { ic = Iconos.DeLugar(l); if (t == "lugar") txt = l.Nombre; } else if (c != null) { ic = "casa"; if (t == "casa") txt = NombreCasa(c); } PonerPunto(k, txt, e.Pos, ic, f != null ? Chat.Legible(Tinta.Hex(f.ColorPelaje)) : new Tinta(126, 230, 140), e.N > 0f ? e.N : -1f); if (e.A >= 0) Ui.Sonar("mensaje");
         }
 
         // ---------- ayudas ----------
@@ -227,15 +238,32 @@ namespace Cande.Vista
         internal FichaItem Item(string id)
         {
             string t = Cosas.Tipo(id), d = Cosas.De(id); if (d != "") { FichaItem f = Textos.Item(t); FichaJugable q = J.Fichas != null ? J.Fichas.Jugable(d) : null; f.Id = id; bool mio = q != null && q == MiFicha; if (!mio) { f.Nombre += " de " + (q != null ? q.Nombre : Textos.Primera(d)); if (t == Cosas.Llaves) f.Descripcion = "Abren su reja"; else if (t == Cosas.Billetera) f.Descripcion = "Pagas con su plata"; } return f; }
-            if (ItemDe != null) { FichaItem? f = ItemDe(id); if (f.HasValue) return f.Value; } return Textos.Item(id); }
-        /// <summary>La casa de mi amigo; si la run trae una casa común, esa.</summary>
-        internal CasaAmigo Destino { get { EstadoRun r = Run; if (r == null || P.Mundo == null) return null; if (r.CasaDestino >= 0 && r.CasaDestino < P.Mundo.Casas.Count) return P.Mundo.Casas[r.CasaDestino]; return CasaDe(MiFicha); } }
+            if (ItemDe != null) { FichaItem? f = ItemDe(id); if (f.HasValue) return Completar(f.Value); } return Textos.Item(id); }
+        /// <summary>Arregla lo que venga de otra tabla: ícono que no existe aquí y lo que quita de sueño.</summary>
+        internal static FichaItem Completar(FichaItem f) { string k = Iconos.Clave(f.Id); f.Icono = Iconos.Existe(k) ? k : Iconos.Existe(f.Icono) ? f.Icono : Iconos.DeForma(f.Icono); f.Descripcion = Textos.ConSueno(f.Id, f.Descripcion); return f; }
+        /// <summary>Adónde apunta la interfaz: la casa común de la run si hay, la mía, o una prestada si mi amigo no tiene casa en el mapa.</summary>
+        internal CasaAmigo Destino { get { EstadoRun r = Run; if (r == null || P.Mundo == null) return null; if (r.CasaDestino >= 0 && r.CasaDestino < P.Mundo.Casas.Count) return P.Mundo.Casas[r.CasaDestino]; FichaJugable f = MiFicha; return CasaDe(f) ?? Prestada(f); } }
+        /// <summary>El destino es mi casa (y no la de un amigo que me recibe).</summary>
+        internal bool EsMiCasa(CasaAmigo c) { return c != null && c == CasaDe(MiFicha); }
+        /// <summary>"Tu casa" o "Donde Lillo".</summary>
+        internal string NombreCasa(CasaAmigo c) { return EsMiCasa(c) ? "Tu casa" : "Donde " + NombreDueno(c); }
+        FichaJugable prestadaDe; IMundo prestadaEn; CasaAmigo prestada;
+        /// <summary>La de su socio si se llega a pie; si no, la más cercana a la disco (pero no a la vuelta) donde se pueda entrar caminando. No cambia mientras se camina.</summary>
+        CasaAmigo Prestada(FichaJugable f)
+        {
+            if (f == null || P == null || P.Mundo == null) return null; if (f == prestadaDe && prestadaEn == P.Mundo) return prestada; prestadaDe = f; prestadaEn = P.Mundo; prestada = null; IMundo m = P.Mundo; CasaAmigo s = J.Fichas != null ? CasaEn(m, J.Fichas.Jugable(f.Socio)) : null;
+            if (s != null && !s.Lejos && !s.Afuera) return prestada = s; Lugar d = m.BuscarLugar("candelaria"); V2 de = d != null ? d.Entrada : new V2(0f, 0f); float mejor = 1e9f; foreach (CasaAmigo c in m.Casas) { if (c.Lejos || c.Afuera) continue; float q = V2.Dist(c.Reja, de); if (q < 250f) q += 5000f; if (q < mejor) { mejor = q; prestada = c; } } return prestada ?? (prestada = s);
+        }
         FichaJugable casaDe; IMundo casaEn; CasaAmigo casaMia;
         internal CasaAmigo CasaDe(FichaJugable f)
         {
-            if (f == null || P == null || P.Mundo == null) return null; if (f == casaDe && casaEn == P.Mundo) return casaMia; casaDe = f; casaEn = P.Mundo; casaMia = P.Mundo.BuscarCasa(f.Id) ?? P.Mundo.BuscarCasa(f.Nombre);
-            if (casaMia == null) foreach (CasaAmigo c in P.Mundo.Casas) if (Dueno(c) == f) { casaMia = c; break; } return casaMia;
+            if (f == null || P == null || P.Mundo == null) return null; if (f == casaDe && casaEn == P.Mundo) return casaMia; casaDe = f; casaEn = P.Mundo; casaMia = CasaEn(P.Mundo, f); return casaMia;
         }
+        CasaAmigo CasaEn(IMundo m, FichaJugable f) { if (f == null) return null; CasaAmigo r = m.BuscarCasa(f.Id) ?? m.BuscarCasa(f.Nombre); if (r == null) foreach (CasaAmigo c in m.Casas) if (Dueno(c) == f) return c; return r; }
+        /// <summary>Calle de una casa; si dice "por confirmar", su barrio.</summary>
+        internal string Direccion(CasaAmigo c) { return Textos.Direccion(c, c != null && BarrioDe != null ? BarrioDe(c) : ""); }
+        /// <summary>Dónde vive, para mostrar: calle, barrio, o que no tiene.</summary>
+        internal string Vive(FichaJugable f) { CasaAmigo c = CasaDe(f); string s = Direccion(c); if (s == "" && f != null) s = Textos.Calle(f.CasaCalle); return s == "" ? "Sin casa fija: duerme donde un amigo" : s + (c != null && (c.Lejos || c.Afuera) ? " · lejos, solo en Uber" : ""); }
         internal bool Tengo(string tipo) { EstadoPropio y = Mio; if (y == null) return false; for (int i = 0; i < y.Items.Length; i++) if (y.Cantidad[i] > 0 && Cosas.Tipo(y.Items[i]) == tipo) return true; return false; }
         internal bool PuedoDormir { get { EstadoPropio y = Mio; return y != null && (y.Sueno >= Reglas.SuenoMinimo || y.Paradas >= Reglas.ParadasMinimas); } }
         /// <summary>"casa:abdo" → "en la casa de Abdo". calidad: 2 bueno, 1 más o menos, 0 malo.</summary>
@@ -244,7 +272,7 @@ namespace Cande.Vista
             string t = Cosas.Tipo(donde), x = Cosas.De(donde); calidad = 0; icono = "luna"; switch (t)
             {
                 case "casa": { calidad = 2; icono = "casa"; CasaAmigo c = P != null && P.Mundo != null ? P.Mundo.BuscarCasa(x) : null; FichaJugable d = Dueno(c) ?? J.Fichas.Jugable(x); return d != null && d == de ? "amaneció en su casa" : "amaneció donde " + (d != null ? d.Nombre : Textos.Primera(x)); }
-                case "mina": calidad = 2; icono = "corazon"; return "amaneció donde una mina"; case "after": calidad = 1; icono = "nota"; return "amaneció en el after"; case "vieja": icono = "bicho"; return "amaneció en el sofá de la vieja en bata"; case "preso": icono = "reja"; return "amaneció en cana"; case "noqueado": icono = "calavera"; return "noqueado en la calle"; case "banca": icono = "banca"; return "amaneció en una banca"; case "mapocho": icono = "agua"; return "se lo llevó el Mapocho";
+                case "mina": calidad = 2; icono = "corazon"; return "amaneció donde una mina"; case "after": calidad = 1; icono = "nota"; return "amaneció en el after"; case "mapocho": icono = "agua"; return "se lo llevó el Mapocho"; case "vieja": icono = "bicho"; return "amaneció en el sofá de la vieja en bata"; case "preso": icono = "reja"; return "amaneció en cana"; case "noqueado": icono = "calavera"; return "noqueado en la calle"; case "banca": icono = "banca"; return "amaneció en una banca";
                 case "lugar": { Lugar l = P != null && P.Mundo != null ? P.Mundo.BuscarLugar(x) : null; icono = Iconos.DeLugar(l); return "amaneció en " + (l != null ? l.Nombre : Textos.Primera(x.Replace('_', ' '))); }
                 case "": case "calle": icono = "arbol"; return "amaneció en la calle"; default: return "amaneció en " + Textos.Primera((x != "" ? x : t).Replace('_', ' '));
             }

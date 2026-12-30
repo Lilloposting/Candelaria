@@ -1,5 +1,6 @@
 // Saca fotos de las pantallas de la interfaz sin Unity.
 // Usa los estilos de Herramientas/ui/Estilos.uss (los de Resources llevan el alfa corregido para espacio lineal).
+// CANDE_CARAS=<carpeta con id.png e id_v.png>: fotos 3D de los amigos (del visor de monitos). CANDE_FONDO=<imagen>: lo que se ve detras. Sin eso, caras dibujadas y fondo liso.
 // node mirar.js <carpeta salida> <personajes.json> <mapa.json o -> <ancho> <alto> escena [escena...]
 const { chromium } = require('playwright'), { spawnSync } = require('child_process'), path = require('path'), fs = require('fs');
 (async () => {

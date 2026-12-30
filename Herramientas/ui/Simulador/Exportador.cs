@@ -49,33 +49,41 @@ namespace Simulador
         {
             string cl = string.Join(" ", v.clases) + (v.enabledSelf ? "" : " dis") + (Focusable.Actual == v ? " foco" : ""), st = ""; foreach (KeyValuePair<string, string> k in v.style.css) st += k.Key + ":" + k.Value + ";"; s.Append("<div id='").Append(id).Append("' class='").Append(cl).Append("' style='").Append(st).Append("'>"); bool oculto = v.style.css.ContainsKey("display") && v.style.css["display"] == "none";
             float[] r = null; if (m != null) m.TryGetValue(id, out r); Image im = v as Image; if (im != null && im.image is Texture2D && !oculto) { Texture2D t = (Texture2D)im.image; s.Append("<img class=d style='left:0;top:0;width:100%;height:100%' src='data:image/png;base64,").Append(Convert.ToBase64String(PngTextura(t))).Append("'>"); }
-            if (v.generateVisualContent != null && !oculto && r != null && r[2] > 0.5f && r[3] > 0.5f) { MeshGenerationContext g = new MeshGenerationContext(); v.generateVisualContent(g); if (g.D != null && g.D.I.Count > 0) { mallas++; vert += g.D.V.Count; Malla(g.D, r, s); } }
+            if (v.generateVisualContent != null && !oculto && r != null && r[2] > 0.5f && r[3] > 0.5f) { MeshGenerationContext g = new MeshGenerationContext(); v.generateVisualContent(g); foreach (MeshWriteData d in g.Todas) if (d.I.Count > 0) { mallas++; vert += d.V.Count; } if (g.Todas.Exists(d => d.I.Count > 0)) Malla(g.Todas, r, s); }
             TextElement tx = v as TextElement; if (tx != null && !string.IsNullOrEmpty(tx.text)) s.Append("<span class=_s>").Append(Esc(tx.text)).Append("</span>"); TextField tf = v as TextField; if (tf != null) s.Append("<div class='unity-base-field__input'><span class='_s unity-text-element'>").Append(Esc(tf.value)).Append(Focusable.Actual == v ? "|" : "").Append("</span></div>");
             bool rollo = v is ScrollView; if (rollo) s.Append("<div class=vp><div>"); IList<VisualElement> h = Hijos(v); for (int i = 0; i < h.Count; i++) El(h[i], id + "." + i, s, m); if (rollo) s.Append("</div></div>"); s.Append("</div>");
         }
 
-        /// <summary>El paisaje del menu como fondo, para ver el HUD sobre algo parecido a la noche del juego.</summary>
-        public static string Paisaje(float w, float h, Cande.FichaJugable[] f)
-        {
-            Cande.Vista.Trazos t = new Cande.Vista.Trazos(); t.Limpiar(); Cande.Vista.Paisaje.Cielo(t, w, h); Cande.Vista.Paisaje.Calle(t, w, h); Cande.Vista.Paisaje.Vivo(t, w, h, 1.7f, 1f, f); MeshWriteData d = new MeshWriteData(); for (int i = 0; i < t.Nv; i++) d.V.Add(new Vertex { position = new Vector3(t.X[i], t.Y[i], 0), tint = new Color32(t.C[i].R, t.C[i].G, t.C[i].B, t.C[i].A) }); for (int i = 0; i < t.Ni; i++) d.I.Add(t.I[i]); StringBuilder s = new StringBuilder(); float e = Escala; Escala = 1f; Malla(d, new float[] { 0, 0, w, h, 0, 0, w, h, 0, 0 }, s); Escala = e; string r = s.ToString(); int a = r.IndexOf("data:"), b = r.IndexOf("'", a); int l = r.IndexOf("left:") + 5, t0 = r.IndexOf("top:") + 4; return "url(" + r.Substring(a, b - a) + ") " + r.Substring(l, r.IndexOf(";", l) - l) + " " + r.Substring(t0, r.IndexOf(";", t0) - t0) + " no-repeat";
-        }
-
         // ---------- mallas ----------
-        static void Malla(MeshWriteData d, float[] r, StringBuilder s)
+        static void Malla(List<MeshWriteData> l, float[] r, StringBuilder s)
         {
-            float x0 = 1e9f, y0 = 1e9f, x1 = -1e9f, y1 = -1e9f; foreach (Vertex q in d.V) { x0 = Math.Min(x0, q.position.x); y0 = Math.Min(y0, q.position.y); x1 = Math.Max(x1, q.position.x); y1 = Math.Max(y1, q.position.y); } x0 = MathF.Floor(Math.Max(x0, -500f)); y0 = MathF.Floor(Math.Max(y0, -500f)); x1 = MathF.Ceiling(Math.Min(x1, r[2] + 500f)); y1 = MathF.Ceiling(Math.Min(y1, r[3] + 500f)); int w = (int)((x1 - x0) * Escala), h = (int)((y1 - y0) * Escala); if (w < 1 || h < 1) return;
-            float[] px = new float[w * h * 4]; for (int i = 0; i + 2 < d.I.Count; i += 3) Tri(px, w, h, d.V[d.I[i]], d.V[d.I[i + 1]], d.V[d.I[i + 2]], x0, y0); byte[] b = new byte[w * h * 4]; for (int i = 0; i < w * h; i++) { float a = px[i * 4 + 3]; if (a <= 0f) continue; for (int c = 0; c < 3; c++) b[i * 4 + c] = (byte)Math.Clamp(px[i * 4 + c] / a * 255f + 0.5f, 0f, 255f); b[i * 4 + 3] = (byte)Math.Clamp(a * 255f + 0.5f, 0f, 255f); }
+            float x0 = 1e9f, y0 = 1e9f, x1 = -1e9f, y1 = -1e9f; foreach (MeshWriteData d in l) foreach (Vertex q in d.V) { x0 = Math.Min(x0, q.position.x); y0 = Math.Min(y0, q.position.y); x1 = Math.Max(x1, q.position.x); y1 = Math.Max(y1, q.position.y); } x0 = MathF.Floor(Math.Max(x0, -500f)); y0 = MathF.Floor(Math.Max(y0, -500f)); x1 = MathF.Ceiling(Math.Min(x1, r[2] + 500f)); y1 = MathF.Ceiling(Math.Min(y1, r[3] + 500f)); int w = (int)((x1 - x0) * Escala), h = (int)((y1 - y0) * Escala); if (w < 1 || h < 1) return;
+            float[] px = new float[w * h * 4]; foreach (MeshWriteData d in l) for (int i = 0; i + 2 < d.I.Count; i += 3) Tri(px, w, h, d.V[d.I[i]], d.V[d.I[i + 1]], d.V[d.I[i + 2]], x0, y0, d.T as RenderTexture); byte[] b = new byte[w * h * 4]; for (int i = 0; i < w * h; i++) { float a = px[i * 4 + 3]; if (a <= 0f) continue; for (int c = 0; c < 3; c++) b[i * 4 + c] = (byte)Math.Clamp(px[i * 4 + c] / a * 255f + 0.5f, 0f, 255f); b[i * 4 + 3] = (byte)Math.Clamp(a * 255f + 0.5f, 0f, 255f); }
             s.Append(string.Format(CultureInfo.InvariantCulture, "<img class=d style='left:{0}px;top:{1}px;width:{2}px;height:{3}px;pointer-events:none' src='data:image/png;base64,", x0 - r[8], y0 - r[9], w / Escala, h / Escala)).Append(Convert.ToBase64String(Png(b, w, h))).Append("'>");
         }
-        static void Tri(float[] p, int w, int h, Vertex a, Vertex b, Vertex c, float ox, float oy)
+        static void Tri(float[] p, int w, int h, Vertex a, Vertex b, Vertex c, float ox, float oy, RenderTexture foto)
         {
             float ax = (a.position.x - ox) * Escala, ay = (a.position.y - oy) * Escala, bx = (b.position.x - ox) * Escala, by = (b.position.y - oy) * Escala, cx = (c.position.x - ox) * Escala, cy = (c.position.y - oy) * Escala; float ar = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax); if (ar < 0f) Malas++; if (ar <= 1e-6f) return;
             int x0 = Math.Max(0, (int)Math.Min(ax, Math.Min(bx, cx))), x1 = Math.Min(w - 1, (int)Math.Max(ax, Math.Max(bx, cx)) + 1), y0 = Math.Max(0, (int)Math.Min(ay, Math.Min(by, cy))), y1 = Math.Min(h - 1, (int)Math.Max(ay, Math.Max(by, cy)) + 1);
             for (int y = y0; y <= y1; y++) for (int x = x0; x <= x1; x++)
                 {
                     float qx = x + 0.5f, qy = y + 0.5f, e0 = (cx - bx) * (qy - by) - (cy - by) * (qx - bx), e1 = (ax - cx) * (qy - cy) - (ay - cy) * (qx - cx), e2 = (bx - ax) * (qy - ay) - (by - ay) * (qx - ax); if (!Den(e0, cx - bx, cy - by) || !Den(e1, ax - cx, ay - cy) || !Den(e2, bx - ax, by - ay)) continue;
-                    float u = e0 / ar, v = e1 / ar, z = e2 / ar, al = (a.tint.a * u + b.tint.a * v + c.tint.a * z) / 255f; if (al <= 0f) continue; al = Math.Min(1f, al); int o = (y * w + x) * 4; float k = 1f - al; p[o] = (a.tint.r * u + b.tint.r * v + c.tint.r * z) / 255f * al + p[o] * k; p[o + 1] = (a.tint.g * u + b.tint.g * v + c.tint.g * z) / 255f * al + p[o + 1] * k; p[o + 2] = (a.tint.b * u + b.tint.b * v + c.tint.b * z) / 255f * al + p[o + 2] * k; p[o + 3] = al + p[o + 3] * k;
+                    float u = e0 / ar, v = e1 / ar, z = e2 / ar, al = (a.tint.a * u + b.tint.a * v + c.tint.a * z) / 255f; if (al <= 0f) continue; al = Math.Min(1f, al); int o = (y * w + x) * 4; float k = 1f - al, tr = 1f, tg = 1f, tb = 1f; if (foto != null) Muestra(foto, a.uv.x * u + b.uv.x * v + c.uv.x * z, a.uv.y * u + b.uv.y * v + c.uv.y * z, ar, a, b, c, out tr, out tg, out tb); p[o] = tr * (a.tint.r * u + b.tint.r * v + c.tint.r * z) / 255f * al + p[o] * k; p[o + 1] = tg * (a.tint.g * u + b.tint.g * v + c.tint.g * z) / 255f * al + p[o + 1] * k; p[o + 2] = tb * (a.tint.b * u + b.tint.b * v + c.tint.b * z) / 255f * al + p[o + 2] * k; p[o + 3] = al + p[o + 3] * k;
                 }
+        }
+        // promedio de los pixeles de la foto que caen en uno de pantalla (lo que hacen los mipmaps); V crece hacia arriba y la fila 0 es la de abajo
+        static void Muestra(RenderTexture t, float u, float v, float ar, Vertex a, Vertex b, Vertex c, out float r, out float g, out float bl)
+        {
+            float au = Math.Abs((b.uv.x - a.uv.x) * (c.uv.y - a.uv.y) - (b.uv.y - a.uv.y) * (c.uv.x - a.uv.x)) * t.width * t.height / ar; int n = Math.Clamp((int)Math.Round(Math.Sqrt(au)), 1, 12); float x = u * t.width - n * 0.5f, y = v * t.height - n * 0.5f; r = g = bl = 0f;
+            for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) { Color32 q = t.datos[Math.Clamp((int)Math.Round(y + j), 0, t.height - 1) * t.width + Math.Clamp((int)Math.Round(x + i), 0, t.width - 1)]; r += q.r; g += q.g; bl += q.b; } float k = 1f / (n * n * 255f); r *= k; g *= k; bl *= k;
+        }
+        /// <summary>Lee un PNG de 8 bits RGB o RGBA sin entrelazar. Fila 0 = la de abajo, como en Unity.</summary>
+        public static Color32[] LeerPng(string ruta, out int w, out int h)
+        {
+            byte[] f = File.ReadAllBytes(ruta); w = h = 0; int bpp = 4, p = 8; MemoryStream z = new MemoryStream(); while (p < f.Length) { int l = f[p] << 24 | f[p + 1] << 16 | f[p + 2] << 8 | f[p + 3]; string t = Encoding.ASCII.GetString(f, p + 4, 4); if (t == "IHDR") { w = f[p + 8] << 24 | f[p + 9] << 16 | f[p + 10] << 8 | f[p + 11]; h = f[p + 12] << 24 | f[p + 13] << 16 | f[p + 14] << 8 | f[p + 15]; bpp = f[p + 17] == 6 ? 4 : 3; } else if (t == "IDAT") z.Write(f, p + 8, l); p += l + 12; }
+            z.Position = 0; MemoryStream m = new MemoryStream(); using (ZLibStream d = new ZLibStream(z, CompressionMode.Decompress)) d.CopyTo(m); byte[] s = m.ToArray(); int an = w * bpp; byte[] an0 = new byte[an]; Color32[] r = new Color32[w * h];
+            for (int y = 0; y < h; y++) { int o = y * (an + 1), fi = s[o++]; byte[] q = new byte[an]; for (int x = 0; x < an; x++) { int a = x >= bpp ? q[x - bpp] : 0, b = an0[x], c = x >= bpp ? an0[x - bpp] : 0, pr = 0; if (fi == 1) pr = a; else if (fi == 2) pr = b; else if (fi == 3) pr = (a + b) / 2; else if (fi == 4) { int e = a + b - c, pa = Math.Abs(e - a), pb = Math.Abs(e - b), pc = Math.Abs(e - c); pr = pa <= pb && pa <= pc ? a : pb <= pc ? b : c; } q[x] = (byte)(s[o + x] + pr); } for (int x = 0; x < w; x++) r[(h - 1 - y) * w + x] = new Color32(q[x * bpp], q[x * bpp + 1], q[x * bpp + 2], 255); an0 = q; }
+            return r;
         }
         public static int Malas;
         static bool Den(float e, float dx, float dy) { return e > 0f || e == 0f && (dy < 0f || dy == 0f && dx > 0f); }

@@ -12,11 +12,12 @@ namespace Cande.Vista
         /// <summary>Barra con número: solo se redibuja si cambió.</summary>
         sealed class Medidor
         {
-            public VisualElement Raiz; readonly Lienzo l; readonly Label num; float v, vis, seg, golpe; readonly float[] marcas; int ult = -1; readonly Tinta c;
-            public Medidor(string icono, string nombre, Tinta c, params float[] marcas) { this.c = c; this.marcas = marcas; l = new Lienzo(Pintar, "med-l"); num = Ui.Texto("", "med-n"); Raiz = Ui.Caja("med", Ui.Icono(icono, 20f, "med-i", c), l, num); Raiz.tooltip = nombre; }
+            public VisualElement Raiz; readonly Lienzo l; readonly Label num; float v, vis, seg, golpe; readonly float[] marcas; int ult = -1; readonly Tinta c; readonly float malo;
+            /// <summary>malo: desde ese porcentaje la barra es mala noticia (curadera, sueño) y el tramo va pintado de rojo. 0 = es buena llena.</summary>
+            public Medidor(string icono, string nombre, Tinta c, float malo, params float[] marcas) { this.c = c; this.malo = malo; this.marcas = marcas; l = new Lienzo(Pintar, "med-l"); num = Ui.Texto("", "med-n"); Label t = Ui.Texto(nombre, "med-t"); t.style.color = Ui.C(c.Claro(0.45f)); Raiz = Ui.Caja("med", Ui.Icono(icono, 20f, "med-i", c), t, l, num); }
             void Pintar(Trazos t, float w, float h)
             {
-                t.RectRedondo(0f, 0f, w, h, h * 0.5f, Hueco); float a = (w - 6f) * Mathf.Clamp01(seg), b = (w - 6f) * Mathf.Clamp01(vis); if (a > b + 1f) t.RectRedondo(3f, 3f, Mathf.Max(h - 6f, a), h - 6f, h * 0.5f, Crema.Con(0.75f));
+                t.RectRedondo(0f, 0f, w, h, h * 0.5f, Hueco); if (malo > 0f) { float m = 3f + (w - 6f) * malo / 100f; t.RectRedondo(m, 3f, w - 3f - m, h - 6f, (h - 6f) * 0.5f, new Tinta(242, 72, 60, 120)); } float a = (w - 6f) * Mathf.Clamp01(seg), b = (w - 6f) * Mathf.Clamp01(vis); if (a > b + 1f) t.RectRedondo(3f, 3f, Mathf.Max(h - 6f, a), h - 6f, h * 0.5f, Crema.Con(0.75f));
                 if (b > 1f) { Tinta q = golpe > 0f ? Tinta.Mezcla(c, Crema, golpe) : c; t.RectRedondo(3f, 3f, Mathf.Max(h - 6f, b), h - 6f, h * 0.5f, q.Claro(0.12f), q.Oscuro(0.16f)); t.RectRedondo(7f, 5f, Mathf.Max(0f, b - 10f), 3f, 1.5f, new Tinta(255, 255, 255, 60)); }
                 for (int i = 0; i < marcas.Length; i++) Marca(t, marcas[i], w, h);
             }
@@ -29,7 +30,7 @@ namespace Cande.Vista
         }
         sealed class Amigo { public VisualElement Raiz; public Label Nombre, Sub; public Lienzo Cara, Vida; public Recuerdo R; public float V = -1f; public int Est = -1; public string Txt, Donde = ""; }
 
-        Lienzo tambaleo, brujula, cara, bateria, poder, aro, flechas, peste, mira; Label txtDestino, txtHora, txtLucas, txtBat, txtPoder, txtRecarga, txtAviso, txtPeste, txtPesteSub, txtNombre, txtItem, txtCopete, txtParadas; VisualElement cajaArriba, cajaHora, cajaParadas, fila, cajaAviso, cajaPeste, cajaMods, cajaAmigos, cajaLucas, cajaItem, abajo;
+        Lienzo tambaleo, brujula, cara, bateria, poder, aro, flechas, peste, mira; Label txtDestino, txtHora, txtLucas, txtBat, txtPoder, txtRecarga, txtAviso, txtPeste, txtPesteSub, txtNombre, txtItem, txtCopete, txtParadas, txtOjo, txtGuia; VisualElement cajaArriba, cajaHora, cajaParadas, fila, cajaAviso, cajaPeste, cajaMods, cajaAmigos, cajaLucas, cajaItem, abajo;
         Medidor vida, pila, copete, sueno; /// <summary>Adentro de la disco, antes de salir: sin hora, casa ni sueño.</summary>
         public bool Previa;
         readonly VisualElement[] casillas = new VisualElement[Reglas.Casillas]; readonly Lienzo[] dibItem = new Lienzo[Reglas.Casillas]; readonly Label[] cant = new Label[Reglas.Casillas]; readonly string[] items = new string[Reglas.Casillas], iconos = new string[Reglas.Casillas]; readonly float[] saltos = new float[Reglas.Casillas];
@@ -40,16 +41,16 @@ namespace Cande.Vista
             tambaleo = new Lienzo(PintarCurado, "todo"); Raiz.Add(tambaleo); flechas = new Lienzo(PintarFlechas, "todo"); Raiz.Add(flechas); mira = new Lienzo((t, w, h) => { t.Circulo(w * 0.5f, h * 0.5f, 3.4f, new Tinta(0, 0, 0, 90)); t.Circulo(w * 0.5f, h * 0.5f, 2.2f, Crema.Con(0.85f)); }, "mira"); Raiz.Add(mira);
 
             // arriba al centro: brújula y destino
-            brujula = new Lienzo(PintarBrujula, "brujula"); txtDestino = Ui.Texto("", "destino tt"); Raiz.Add(cajaArriba = Ui.Caja("arriba", brujula, txtDestino));
+            brujula = new Lienzo(PintarBrujula, "brujula"); txtDestino = Ui.Texto("", "destino tt"); Raiz.Add(cajaArriba = Ui.Caja("arriba", brujula, txtDestino, txtGuia = Ui.Texto("", "guia"))); Ui.Ver(txtGuia, false);
             // arriba a la derecha: hora y modificadores
             txtHora = Ui.Texto("4:07", "hora tt"); cajaMods = Ui.Caja("mods"); Raiz.Add(cajaHora = Ui.Caja("arriba-der", Ui.Caja("placa fila", Ui.Icono("luna", 22f, "", Tinta.Hex("#ffd98a")), txtHora), cajaParadas = Ui.Caja("placa fila mod", Ui.Icono("pin", 20f, "", Tinta.Hex("#ffd98a")), txtParadas = Ui.Texto("", "mod-t")), cajaMods));
             // arriba a la izquierda: los amigos
             cajaAmigos = Ui.Caja("amigos"); Raiz.Add(cajaAmigos);
 
             // abajo a la izquierda: yo
-            vida = new Medidor("vida", "Vida", CVida); pila = new Medidor("pila", "Pila", CPila); copete = new Medidor("curadera", "Curadera", CCopete, Reglas.CuraderaTambalea, Reglas.CuraderaTropieza, Reglas.CuraderaWaja); sueno = new Medidor("zzz", "Sueño", CSueno, Reglas.SuenoMinimo, Reglas.SuenoAviso); txtCopete = Ui.Texto("", "yo-copete");
+            vida = new Medidor("vida", "Vida", CVida, 0f); pila = new Medidor("pila", "Pila", CPila, 0f); copete = new Medidor("curadera", "Curadera", CCopete, Reglas.CuraderaWaja, Reglas.CuraderaTambalea, Reglas.CuraderaTropieza, Reglas.CuraderaWaja); sueno = new Medidor("zzz", "Sueño", CSueno, Reglas.SuenoAviso, Reglas.SuenoMinimo, Reglas.SuenoAviso); txtCopete = Ui.Texto("", "yo-copete");
             cara = Ui.Cara(() => U.MiFicha, 92f, () => U.Mio != null && U.Mio.Mov.Estado == Estado.Flop ? Retrato.Gesto.Botado : golpeVista > 0.4f ? Retrato.Gesto.Asustado : Retrato.Gesto.Normal, () => U.Tiempo, "yo-cara"); txtNombre = Ui.Texto("", "yo-nombre tt"); txtBat = Ui.Texto("", "yo-bat-n"); bateria = new Lienzo(PintarBateria, "yo-bat-l");
-            VisualElement yo = Ui.Caja("yo placa", cara, Ui.Caja("yo-col", Ui.Caja("yo-fila", txtNombre, txtCopete, Ui.Caja("yo-bat", bateria, txtBat)), vida.Raiz, pila.Raiz, copete.Raiz, sueno.Raiz)); peste = new Lienzo((t, w, h) => Iconos.Dibujar(t, "bicho", w * 0.5f, h * 0.5f, 26f, Tinta.Hex("#b9f06a")), "peste-i"); txtPeste = Ui.Texto("", "peste-t tt"); txtPesteSub = Ui.Texto("", "peste-s"); cajaPeste = Ui.Caja("peste", peste, Ui.Caja("", txtPeste, txtPesteSub)); Raiz.Add(Ui.Caja("abajo-izq", cajaPeste, yo)); Ui.Ver(cajaPeste, false);
+            VisualElement yo = Ui.Caja("yo placa", cara, Ui.Caja("yo-col", Ui.Caja("yo-fila", txtNombre, txtCopete, Ui.Caja("yo-bat", bateria, txtBat)), vida.Raiz, pila.Raiz, copete.Raiz, sueno.Raiz, txtOjo = Ui.Texto("", "yo-ojo"))); Ui.Ver(txtOjo, false); peste = new Lienzo((t, w, h) => Iconos.Dibujar(t, "bicho", w * 0.5f, h * 0.5f, 26f, Tinta.Hex("#b9f06a")), "peste-i"); txtPeste = Ui.Texto("", "peste-t tt"); txtPesteSub = Ui.Texto("", "peste-s"); cajaPeste = Ui.Caja("peste", peste, Ui.Caja("", txtPeste, txtPesteSub)); Raiz.Add(Ui.Caja("abajo-izq", cajaPeste, yo)); Ui.Ver(cajaPeste, false);
 
             // abajo al centro: casillas, plata y poder
             abajo = Ui.Movil(Ui.Caja("abajo")); txtItem = Ui.Texto("", "item-t"); cajaItem = Ui.Caja("item-n", txtItem); fila = Ui.Caja("casillas");
@@ -66,7 +67,7 @@ namespace Cande.Vista
             txtAviso = Ui.Texto("", "aviso-t tt"); cajaAviso = Ui.Caja("aviso", Ui.Caja("aviso-e", aro, Ui.Texto(Textos.Tecla("usar"), "aviso-k tt")), txtAviso); Raiz.Add(Ui.Caja("aviso-caja", cajaAviso)); Ui.Ver(cajaAviso, false);
         }
 
-        protected override void AlAbrir() { paradas = -1; Ui.Ver(cajaArriba, !Previa); Ui.Ver(cajaHora, !Previa); Ui.Ver(sueno.Raiz, !Previa); Ui.Ver(cajaAmigos, !Previa); lucas = -1; batVista = -1; minuto = -1; mods = (Modificador)0xFFFF; casilla = -1; aviso = ""; pestePuesta = ""; golpeVista = 0f; for (int i = 0; i < items.Length; i++) items[i] = null; foreach (Amigo a in amigos) a.Raiz.RemoveFromHierarchy(); amigos.Clear(); Ui.Ver(cajaAviso, false); Ui.Ver(cajaPeste, false); }
+        protected override void AlAbrir() { paradas = -1; guiando = false; Ui.Ver(txtGuia, false); Ui.Ver(cajaArriba, !Previa); Ui.Ver(cajaHora, !Previa); Ui.Ver(sueno.Raiz, !Previa); Ui.Ver(cajaAmigos, !Previa); lucas = -1; batVista = -1; minuto = -1; mods = (Modificador)0xFFFF; casilla = -1; aviso = ""; pestePuesta = ""; golpeVista = 0f; for (int i = 0; i < items.Length; i++) items[i] = null; foreach (Amigo a in amigos) a.Raiz.RemoveFromHierarchy(); amigos.Clear(); Ui.Ver(cajaAviso, false); Ui.Ver(cajaPeste, false); }
 
         // ---------- cada cuadro ----------
         public override void Cuadro(float dt)
@@ -74,6 +75,7 @@ namespace Cande.Vista
             EstadoPropio y = U.Mio; EstadoRun r = U.Run; if (y == null || r == null) return; float t = U.Tiempo;
             FichaJugable f = U.MiFicha; if (f != null) { Ui.Poner(txtNombre, f.Nombre); Ui.Poner(txtPoder, f.PoderNombre); }
             float v01 = y.Vida / Mathf.Max(1f, y.VidaMax); vida.Poner(v01, dt, Mathf.CeilToInt(y.Vida)); pila.Poner(y.Mov.Pila / Reglas.PilaMax, dt, Mathf.RoundToInt(y.Mov.Pila)); copete.Poner(y.Curadera / 100f, dt, Mathf.RoundToInt(y.Curadera)); sueno.Poner(y.Sueno / 100f, dt, Mathf.RoundToInt(y.Sueno)); Ui.Poner(txtCopete, Copete.Nombre(y.Curadera)); Ui.Clase(sueno.Raiz, "med-mal", y.Sueno > Reglas.SuenoAviso);
+            string ojo = Previa ? "" : y.Sueno > Reglas.SuenoAviso ? "Te estás quedando dormido: café o bajón" : y.Curadera > Reglas.CuraderaWaja ? "Te vas a ir de waja: toma agua" : ""; if (ojo != ojoPuesto) { ojoPuesto = ojo; Ui.Ver(txtOjo, ojo != ""); Ui.Poner(txtOjo, ojo); } Guiar(r, y);
             Ui.Clase(vida.Raiz, "med-mal", v01 < 0.3f); Ui.Clase(copete.Raiz, "med-mal", y.Curadera > Reglas.CuraderaWaja); if (Time.frameCount % 3 == 0) cara.Repintar();
             int b = Mathf.CeilToInt(y.Bateria); if (b != batVista) { batVista = b; txtBat.text = b + "%"; bateria.Repintar(); Ui.Clase(txtBat, "mal", b <= 15); }
 
@@ -86,13 +88,13 @@ namespace Cande.Vista
             }
             if (y.Casilla != casilla) { casilla = y.Casilla; for (int i = 0; i < casillas.Length; i++) Ui.Clase(casillas[i], "cas-si", i == casilla); MostrarItem(); } if (tItem > 0f) { tItem -= dt; Ui.Alfa(cajaItem, Mathf.Clamp01(tItem * 2f)); }
 
-            bool solo = U.Mini.Abierta, fant = U.P.Mia != null && U.P.Mia.Es(Marca.Fantasma); if (solo || fant) { tItem = 0f; Ui.Alfa(cajaItem, 0f); } Ui.Ver(abajo, !fant); Ui.Ver(mira, !solo && !U.Celular.Abierta);
+            bool solo = U.Mini.Abierta, fant = U.P.Mia != null && U.P.Mia.Es(Marca.Fantasma); if (solo || fant) { tItem = 0f; Ui.Alfa(cajaItem, 0f); } Ui.Ver(abajo, !fant); Ui.Ver(mira, !solo && !U.Celular.Abierta); if (!Previa) Ui.Ver(cajaArriba, !U.Celular.EnMapa);
             // plata, hora, modificadores
             if (y.Plata != lucas) { if (lucas >= 0) tLucas = 1f; lucas = y.Plata; Ui.Clase(cajaLucas, "lucas-cero", lucas <= 0); txtLucas.text = lucas.ToString(); } if (tLucas > 0f) { tLucas = Mathf.Max(0f, tLucas - dt * 2.5f); Ui.Escala(cajaLucas, 1f + 0.14f * tLucas); }
             int m = (int)(r.Hora * 60f); if (m != minuto) { minuto = m; txtHora.text = Textos.Hora(r.Hora); Ui.Clase(txtHora, "mal", r.Hora >= 6.5f); }
             if (r.Mods != mods) { mods = r.Mods; cajaMods.Clear(); foreach (Textos.Mod x in Textos.Mods) if ((mods & x.M) != 0) cajaMods.Add(Ui.Caja("placa fila mod", Ui.Icono(x.Icono, 20f, "", Tinta.Hex("#ffd98a")), Ui.Texto(x.Nombre, "mod-t"))); }
 
-            bool dor = U.PuedoDormir; int pa = y.Paradas * 2 + (dor ? 1 : 0); if (pa != paradas) { paradas = pa; txtParadas.text = (y.Paradas == 1 ? "1 parada" : y.Paradas + " paradas") + (dor ? " · ya puedes dormir" : ""); Ui.Clase(cajaParadas, "mod-bien", dor); }
+            bool dor = U.PuedoDormir; int pa = y.Paradas * 2 + (dor ? 1 : 0); if (pa != paradas) { paradas = pa; txtParadas.text = dor ? (y.Paradas == 1 ? "1 parada" : y.Paradas + " paradas") + " · ya puedes dormir" : "Paradas " + y.Paradas + " de " + Reglas.ParadasMinimas + " para dormir"; Ui.Clase(cajaParadas, "mod-bien", dor); }
             // poder
             recarga = y.Recarga; float total = f != null ? Mathf.Max(1f, f.PoderRecarga) : 40f; bool listo = recarga <= 0f; if (listo && !poderListo) { tPoder = 1f; Ui.Sonar("poder_listo"); } poderListo = listo; tPoder = Mathf.Max(0f, tPoder - dt * 1.6f); relleno = Mathf.Clamp01(1f - recarga / total); int sr = Mathf.CeilToInt(recarga); if (sr != segRec) { segRec = sr; txtRecarga.text = sr > 0 ? sr.ToString() : ""; }
             if (!listo || tPoder > 0f || Time.frameCount % 4 == 0) poder.Repintar();
@@ -105,6 +107,12 @@ namespace Cande.Vista
             Amigos(); U.Celular.CuadroNotis(dt); golpeVista = Mathf.Max(0f, golpeVista - dt * 1.8f); curado = Mate.Amort(curado, Mathf.Clamp01((y.Curadera - 38f) / 62f) * J.Opciones.Curadera, 2f, dt); pesado = Mate.Amort(pesado, Mathf.Clamp01((y.Sueno - Reglas.SuenoAviso + 8f) / 28f), 2f, dt); Parpadear(dt); vidaBaja = v01 < 0.3f && y.Vida > 0f ? 1f - v01 / 0.3f : 0f; if (curado > 0.01f || pesado > 0.01f || golpeVista > 0f || vidaBaja > 0f || pintoCurado) { pintoCurado = curado > 0.01f || pesado > 0.01f || golpeVista > 0f || vidaBaja > 0f; tambaleo.Repintar(); }
             // la interfaz también anda curada
             float k = curado * curado; Ui.Mover(abajo, Mathf.Sin(t * 0.9f) * 7f * k, Mathf.Cos(t * 1.3f) * 5f * k); abajo.style.rotate = new Rotate(new Angle(Mathf.Sin(t * 0.7f) * 1.3f * k));
+        }
+        string ojoPuesto = ""; bool guiando; internal bool Guiando { get { return Abierta && guiando; } }
+        /// <summary>El objetivo en una línea durante el primer minuto, hasta que se entienda solo (hizo las paradas o le dio sueño).</summary>
+        void Guiar(EstadoRun r, EstadoPropio y)
+        {
+            bool si = !Previa && r.TFase > 1.5f && r.TFase < 45f && !U.PuedoDormir; if (si != guiando) { guiando = si; Ui.Ver(txtGuia, si); if (si) txtGuia.text = "Haz " + Reglas.ParadasMinimas + " paradas y anda a acostarte antes de quedarte dormido"; } if (si) Ui.Alfa(txtGuia, Mathf.Clamp01(Mathf.Min((r.TFase - 1.5f) * 2f, (45f - r.TFase) * 1.5f)));
         }
         float relleno = 1f, curado, pesado, vidaBaja; bool pintoCurado;
         static readonly string[] nums = { "0", "×1", "×2", "×3", "×4", "×5", "×6", "×7", "×8", "×9" }; static readonly string[] cifras = new string[100]; static string Cifra(int n) { return n < 0 ? "0" : n >= 100 ? n.ToString() : cifras[n] ?? (cifras[n] = n.ToString()); }
@@ -149,7 +157,7 @@ namespace Cande.Vista
         }
         static bool Hay(string a, string b) { return a.IndexOf(b, StringComparison.Ordinal) >= 0; }
 
-        float distDestino = -1f; int metros = -1; Vector2 miPos;
+        float distDestino = -1f; int metros = -1; CasaAmigo casaPuesta; Vector2 miPos;
         void PintarBrujula(Trazos t, float w, float h)
         {
             t.Sombra(4f, 6f, w - 8f, h - 10f, 14f, 9f, new Tinta(0, 0, 0, 120)); t.RectRedondo(0f, 2f, w, h - 4f, 14f, Fondo.Con(0.93f)); float yaw = U.RumboCamara, medio = w * 0.5f, ancho = 1.95f; float px = (w - 28f) / ancho;
@@ -180,13 +188,13 @@ namespace Cande.Vista
         internal void Ubicar(float dt)
         {
             EntidadVista m = U.P != null ? U.P.Mia : null; if (m != null) miPos = new Vector2(m.Pos.X, m.Pos.Z); brujula.Repintar(); CasaAmigo c = U.Destino;
-            if (c != null) { distDestino = V2.Dist(new V2(miPos.x, miPos.y), c.Reja); int q = (int)(distDestino / 5f); if (q != metros) { metros = q; txtDestino.text = "Tu casa  ·  " + (c.Afuera ? "solo en Uber" : c.Lejos ? Textos.Metros(distDestino) + ", solo en Uber" : Textos.Metros(distDestino)); } } else if (metros != -2) { metros = -2; txtDestino.text = ""; }
-            if (Previa) c = null; bool hay = c != null && distDestino < 60f; for (int i = 0; i < U.Orden.Count; i++) if (U.Orden[i].Pide) hay = true; if (hay || pintoFlechas) { pintoFlechas = hay; flechas.Repintar(); }
+            if (c != null) { distDestino = V2.Dist(new V2(miPos.x, miPos.y), c.Reja); int q = (int)(distDestino / 5f); if (q != metros || c != casaPuesta) { metros = q; casaPuesta = c; txtDestino.text = U.NombreCasa(c) + "  ·  " + (c.Afuera ? "solo en Uber" : c.Lejos ? Textos.Metros(distDestino) + ", solo en Uber" : Textos.Metros(distDestino)); } } else if (metros != -2) { metros = -2; txtDestino.text = ""; }
+            if (Previa) c = null; bool tapa = U.Caido.Modo < 2, hay = !tapa && c != null && distDestino < 60f; if (!tapa) for (int i = 0; i < U.Orden.Count; i++) if (U.Orden[i].Pide) hay = true; if (hay || pintoFlechas) { pintoFlechas = hay; flechas.Repintar(); }
         }
         bool pintoFlechas;
         void PintarFlechas(Trazos t, float w, float h)
         {
-            int yo = U.Mio != null ? U.Mio.MonitoId : 0; float pu = 0.5f + 0.5f * Mathf.Sin(U.Tiempo * 6f);
+            if (U.Caido.Modo < 2) return; int yo = U.Mio != null ? U.Mio.MonitoId : 0; float pu = 0.5f + 0.5f * Mathf.Sin(U.Tiempo * 6f);
             for (int i = 0; i < U.Orden.Count; i++)
             {
                 Recuerdo r = U.Orden[i]; if (r.Id == yo || !r.Pide || r.Ficha == null) continue; bool sue = r.Pose == Estado.Durmiendo; Tinta cr = sue ? CSueno : CVida; float x, y, g; bool fuera = Borde(r.Pos.U() + new Vector3(0f, 1.5f, 0f), w, h, out x, out y, out g);

@@ -23,10 +23,22 @@ namespace Cande.Vista
         {
             Rect r = contentRect; if (!(r.width >= 1f) || !(r.height >= 1f)) return;
             T.Limpiar(); T.Pluma = Pluma; try { pinta(T, r.width, r.height); } catch (Exception e) { if (!aviso) { aviso = true; Debug.LogException(e); } return; }
-            if (T.Ni == 0) return; MeshWriteData d = m.Allocate(T.Nv, T.Ni); Vertex v = new Vertex();
-            for (int i = 0; i < T.Nv; i++) { Tinta c = T.C[i]; v.position = new Vector3(T.X[i] + r.x, T.Y[i] + r.y, Vertex.nearZ); v.tint = new Color32(c.R, c.G, c.B, lineal && c.A > 0 && c.A < 255 ? corrige[((c.R * 77 + c.G * 150 + c.B * 29) >> 11) * 256 + c.A] : c.A); d.SetNextVertex(v); }
-            for (int i = 0; i < T.Ni; i++) d.SetNextIndex(T.I[i]);
+            if (Retrato.Espera) { Retrato.Espera = false; if (!esperan.Contains(this)) esperan.Add(this); }
+            if (T.Ni == 0) return; if (T.Nc == 0) { Subir(m, r, 0, T.Nv, 0, T.Ni, null); return; }
+            for (int c = 0; c < T.Nc; c++) { int v1 = c + 1 < T.Nc ? T.CorteV[c + 1] : T.Nv, i1 = c + 1 < T.Nc ? T.CorteI[c + 1] : T.Ni; Texture t = null; if (T.CorteF[c] >= 0) { t = TexturaDe != null ? TexturaDe(T.CorteF[c]) : null; if (t == null) continue; } if (i1 > T.CorteI[c]) Subir(m, r, T.CorteV[c], v1, T.CorteI[c], i1, t); }
         }
+        void Subir(MeshGenerationContext m, Rect r, int v0, int v1, int i0, int i1, Texture t)
+        {
+            MeshWriteData d = m.Allocate(v1 - v0, i1 - i0, t); Vertex v = new Vertex();        // las fotos son RenderTexture grandes: nunca entran al atlas del panel, así que la UV va directa
+            for (int i = v0; i < v1; i++) { Tinta c = T.C[i]; v.position = new Vector3(T.X[i] + r.x, T.Y[i] + r.y, Vertex.nearZ); if (t != null) v.uv = new Vector2(T.U[i], T.Vt[i]); v.tint = new Color32(c.R, c.G, c.B, lineal && c.A > 0 && c.A < 255 ? corrige[((c.R * 77 + c.G * 150 + c.B * 29) >> 11) * 256 + c.A] : c.A); d.SetNextVertex(v); }
+            for (int i = i0; i < i1; i++) d.SetNextIndex((ushort)(T.I[i] - v0));
+        }
+        /// <summary>Número de foto → textura. Lo pone Fotos.</summary>
+        internal static Func<int, Texture> TexturaDe;
+        // los que dibujaron una cara de respaldo porque su foto todavía no estaba
+        static readonly System.Collections.Generic.List<Lienzo> esperan = new System.Collections.Generic.List<Lienzo>();
+        internal static void LlegoFoto() { for (int i = 0; i < esperan.Count; i++) esperan[i].MarkDirtyRepaint(); esperan.Clear(); }
+        internal static void OlvidarFotos() { esperan.Clear(); TexturaDe = null; }
     }
 
     /// <summary>Botón sin el estilo de Unity. Sirve con mouse, teclado y mando.</summary>
@@ -80,6 +92,9 @@ namespace Cande.Vista
         public static Lienzo Icono(Func<string> clave, float tam, string clases = "", Func<Tinta> c = null) { Lienzo l = new Lienzo((t, w, h) => { string k = clave(); if (!string.IsNullOrEmpty(k)) Iconos.Dibujar(t, k, w * 0.5f, h * 0.5f, Mathf.Min(w, h), c != null ? c() : (Tinta?)null); }, clases); l.style.width = tam; l.style.height = tam; l.style.flexShrink = 0f; return l; }
         public static Lienzo Cara(Func<FichaJugable> f, float tam, Func<Retrato.Gesto> g = null, Func<float> tiempo = null, string clases = "", bool cuerpo = true)
         { Lienzo l = new Lienzo((t, w, h) => Retrato.Dibujar(t, f(), w * 0.5f, h * (cuerpo ? 0.47f : 0.54f), Mathf.Min(w, h) * (cuerpo ? 0.39f : 0.42f), tiempo != null ? tiempo() : 0f, g != null ? g() : Retrato.Gesto.Normal, cuerpo), clases); l.style.width = tam; l.style.height = tam; l.style.flexShrink = 0f; return l; }
+        /// <summary>El amigo de cuerpo casi entero, en 3D y moviéndose. Mientras no esté el modelo se ve su foto. La caja de atrás conviene que tenga el mismo color: Retrato.Fondo.</summary>
+        public static Lienzo Vivo(Func<FichaJugable> f, Func<Retrato.Gesto> g, Func<float> tiempo, string clases = "")
+        { return new Lienzo((t, w, h) => { FichaJugable x = f(); int k = Retrato.VivoDe != null ? Retrato.VivoDe(x) : -1; if (k >= 0) t.Foto(k, 0f, 0f, w, h, 16f, new Tinta(255, 255, 255)); else if (!Retrato.Tarjeta(t, x, w, h, 16f, new Tinta(255, 255, 255))) Retrato.Dibujar(t, x, w * 0.5f, h * 0.52f, h * 0.36f, tiempo(), g()); }, clases); }
         public static void Ver(VisualElement v, bool si) { DisplayStyle d = si ? DisplayStyle.Flex : DisplayStyle.None; if (v.style.display != d) v.style.display = d; }
         public static bool SeVe(VisualElement v) { return v.style.display != DisplayStyle.None; }
         /// <summary>Cambia el texto solo si es otro (cambiarlo obliga a rehacer la malla).</summary>

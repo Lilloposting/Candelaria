@@ -5,7 +5,7 @@ using UnityEngine.UIElements;
 
 namespace Cande.Vista
 {
-    /// <summary>Rueda de frases (V) y de bailes (B). Se elige con el mouse o con los números; soltar la tecla sobre una también la manda.</summary>
+    /// <summary>Rueda de frases (C) y de bailes (B). La V es de SistemaPlan: marca lo que se mira. Se elige con el mouse o con los números; soltar la tecla sobre una también la manda.</summary>
     public sealed class Rueda : Pantalla
     {
         const int N = 8; readonly Boton[] botones = new Boton[N]; readonly Label[] txt = new Label[N]; Label titulo, pie; Lienzo fondo; bool bailes; int pagina, sobre = -1; float tAbre, tTecla; bool suelta; readonly List<string> frases = new List<string>();
@@ -28,7 +28,7 @@ namespace Cande.Vista
         public override void Cuadro(float dt)
         {
             tAbre += dt; Ui.Escala(Raiz[0][0], Mathf.SmoothStep(0.86f, 1f, Mathf.Clamp01(tAbre * 7f))); int n = SistemaUI.Numero(); if (n > 0 && n <= N) { Elegir(n - 1); return; }
-            tTecla += dt; bool ap = SistemaUI.Apretada(bailes ? Key.B : Key.V); if (!ap && !suelta) { suelta = true; if (tTecla > 0.25f && sobre >= 0) Elegir(sobre); }
+            tTecla += dt; bool ap = SistemaUI.Apretada(bailes ? Key.B : Key.C); if (!ap && !suelta) { suelta = true; if (tTecla > 0.25f && sobre >= 0) Elegir(sobre); }
         }
         void Pintar(Trazos t, float w, float h)
         {
