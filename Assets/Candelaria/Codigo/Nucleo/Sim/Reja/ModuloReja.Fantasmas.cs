@@ -3,53 +3,46 @@ using System;
 namespace Cande
 {
     /// <summary>
-    /// Jugadores sin cuerpo: murieron o llegaron y ya no queda ningun amigo libre. Usan su mismo monito con Marca.Fantasma, vuelan cerca de los vivos y penan.
-    /// mensaje fantasma(Txt): "frase", "asustar" o "siguiente" (salta al amigo vivo que sigue).
+    /// Jugadores que ya terminaron su noche: la sala les crea un fantasma (Marca.Fantasma) y aqui se mueve. Vuelan por todo el mapa, hablan y asustan.
+    /// mensaje fantasma(Txt): "frase", "asustar" o "siguiente" (salta al amigo despierto que sigue).
     /// </summary>
     public sealed partial class ModuloReja
     {
-        const float EsperaFantasma = 2f, CorreaFantasma = 40f, RadioSusto = 9f;
-        readonly float[] sinCuerpo = new float[Reglas.MaxJugadores], esperaSusto = new float[Reglas.MaxJugadores], esperaFrase = new float[Reglas.MaxJugadores];
+        const float RadioSusto = 9f, Techo = 14f;
+        readonly float[] esperaSusto = new float[Reglas.MaxJugadores], esperaFrase = new float[Reglas.MaxJugadores];
         int sigueA;
 
-        static bool EnLaCalle(Monito m) { return m.Vivo && !m.Llego; }
+        static bool EnLaCalle(Monito m) { return m.Vivo && !m.Llego && !m.Fantasma; }
         void TickFantasmas(float dt)
         {
-            for (int i = 0; i < S.Monitos.Count; i++) if (S.Monitos[i].Es(Marca.Fantasma) && (EnLaCalle(S.Monitos[i]) || S.Monitos[i].Jugador < 0)) S.Monitos[i].Marcar(Marca.Fantasma, false);      // revivio o quedo sin dueño
             for (int s = 0; s < S.Asientos.Length; s++)
             {
                 if (esperaSusto[s] > 0f) esperaSusto[s] -= dt; if (esperaFrase[s] > 0f) esperaFrase[s] -= dt;
-                Asiento a = S.Asientos[s]; Monito m = a == null || a.EsBot ? null : S.MonitoDe(s);
-                if (a == null || a.EsBot || m != null && EnLaCalle(m)) { sinCuerpo[s] = 0f; continue; }
-                sinCuerpo[s] += dt; if (sinCuerpo[s] < EsperaFantasma) continue;
-                if (HayLibre()) { S.TomarNpc(a); sinCuerpo[s] = 0f; continue; }        // revivieron a alguien: hay cuerpo de nuevo
-                if (m == null) m = CuerpoFantasma(a);
-                if (!m.Es(Marca.Fantasma)) { m.Marcar(Marca.Fantasma, true); S.Toast(m, m.Llego ? "Ya llegaste. Ahora puedes penar a los demás" : "Quedaste de fantasma", 0); }
-                Volar(m, dt);
+                Asiento a = S.Asientos[s]; if (a == null || a.EsBot) continue; Monito m = S.MonitoDe(s);
+                if (m == null) { if (S.TFase > 1f && !S.TomarNpc(a)) LlegaTarde(a); continue; } if (m.Fantasma) Volar(m, dt);
             }
         }
-        bool HayLibre() { for (int i = 0; i < S.Monitos.Count; i++) if (S.Monitos[i].Jugador < 0 && EnLaCalle(S.Monitos[i])) return true; return false; }
-        /// <summary>Entro tarde y no quedaba nadie: se le crea un cuerpo ya muerto. Si lo reviven, juega.</summary>
-        Monito CuerpoFantasma(Asiento a)
+        /// <summary>Entro cuando ya no quedaba ningun amigo libre: mira la noche como fantasma.</summary>
+        void LlegaTarde(Asiento a)
         {
-            Monito m = S.NuevoMonito(S.Fichas.Jugable(a.Ficha) ?? S.Fichas.Jugables[0]); m.Vida = 0f; m.Mov.Estado = Estado.Muerto; m.Causa = "llegó tarde al carrete"; m.Jugador = a.Slot; a.MonitoId = m.Id;
-            Monito v = Vecino(new V3(0, 0, 0)); if (v != null) m.Poner(v.Mov.Pos); De(m); return m;
+            Monito f = S.NuevoMonito(S.Fichas.Jugable(a.Ficha) ?? S.Fichas.Jugables[0]); for (int i = 0; i < f.Items.Length; i++) { f.Items[i] = null; f.Cantidad[i] = 0; }
+            f.Mov.Estado = Estado.Muerto; f.Llego = true; f.Jugador = a.Slot; f.Marcar(Marca.Fantasma, true); a.MonitoId = f.Id;
+            Monito v = Vecino(new V3(0, 0, 0)); f.Poner((v != null ? v.Mov.Pos : new V3(0, 0, 0)) + new V3(0, 1.4f, 0)); S.Toast(f, "Llegaste tarde al carrete: anda a penar un rato", 0);
         }
         Monito Vecino(V3 p) { Monito r = null; float md = 1e9f; for (int i = 0; i < S.Monitos.Count; i++) if (EnLaCalle(S.Monitos[i])) { float d = V3.Dist(S.Monitos[i].Mov.Pos, p); if (d < md) { md = d; r = S.Monitos[i]; } } return r; }
 
         void Volar(Monito m, float dt)
         {
-            V2 q = m.Ent.Mover; if (q.Largo2 > 1f) q = q.Normal; q = q * (m.Ent.Tiene(Boton.Correr) ? 11f : 6.5f);
+            V2 q = m.Ent.Mover; if (q.Largo2 > 1f) q = q.Normal; q = q * (m.Ent.Tiene(Boton.Correr) ? 15f : 7f);
             float vy = m.Ent.Tiene(Boton.Saltar) ? 4f : m.Ent.Tiene(Boton.Agachar) ? -4f : 0f; V3 p = m.Mov.Pos + new V3(q.X, vy, q.Z) * dt;
-            Monito v = Vecino(p); if (v != null) { V2 d = p.XZ - v.Mov.Pos.XZ; if (d.Largo > CorreaFantasma) p = (v.Mov.Pos.XZ + d.Normal * CorreaFantasma).Con(p.Y); }      // siempre cerca de alguien
             p.X = Mate.Limitar(p.X, S.Mundo.Min.X, S.Mundo.Max.X); p.Z = Mate.Limitar(p.Z, S.Mundo.Min.Z, S.Mundo.Max.Z);
-            float suelo = S.Mundo.Suelo(p.X, p.Z, p.Y); p.Y = Mate.Limitar(p.Y, suelo + 0.6f, suelo + 9f);
+            float suelo = S.Mundo.Suelo(p.X, p.Z, p.Y); p.Y = Mate.Limitar(p.Y, suelo + 0.6f, suelo + Techo);
             m.Mov.Pos = p; m.Mov.Vel = q.Con(vy); if (q.Largo2 > 0.1f) m.Mov.Rumbo = Mate.GirarHacia(m.Mov.Rumbo, Mate.Rumbo(q), 8f * dt);
         }
 
         void AccionFantasma(int slot, Monito m, string accion)
         {
-            if (!m.Es(Marca.Fantasma)) return;
+            if (!m.Fantasma) return;
             switch (accion)
             {
                 case "frase": if (esperaFrase[slot] > 0f) return; esperaFrase[slot] = 2.5f; S.DecirUna(m, m.Ficha.Frases); De(m).Mensajes++; break;

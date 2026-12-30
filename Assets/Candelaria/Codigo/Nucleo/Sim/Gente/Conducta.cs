@@ -53,7 +53,9 @@ namespace Cande
         /// <summary>Cuanto dano le entra de verdad.</summary>
         public virtual float AlDano(Entidad quien, float dano) { return N.EstadoIA == Ia.Vencida || N.EstadoIA == Ia.SeVa ? 0f : N.Hostil ? dano : 0f; }
         /// <summary>Se quedo sin vida.</summary>
-        public virtual void AlVencer(Entidad quien) { S.Visual("estrellas", N.Pos, 1.5f, N.Id); if (quien is Monito) S.Run.Vaca += 1; Irse(); }
+        public virtual void AlVencer(Entidad quien) { S.Visual("estrellas", N.Pos, 1.5f, N.Id); if (quien is Monito) BotarLucas(1); Irse(); }
+        /// <summary>Se le caen lucas al suelo: las agarra el que pase.</summary>
+        protected void BotarLucas(int n) { V2 p = S.Mundo.Caminable(Yo + Mate.Dir(S.Azar.Entre(0f, Mate.DosPI)) * 0.8f); S.CrearObjeto(TipoObjeto.Item, p.Con(S.Mundo.Suelo(p.X, p.Z, N.Mov.Pos.Y + 0.5f) + 0.05f), 240f, 0, Cosas.Lucas).Cantidad = n; S.Visual("billetes", N.Pos, n, N.Id); S.Sonido("plata", N.Pos, 0.8f, 20f); }
         /// <summary>Termino de comerse lo que la distraia.</summary>
         protected virtual void AlComer(Objeto o) { }
         /// <summary>El npc ya no esta en la sala: devolver lo que tenga y sacar lo que trajo.</summary>
@@ -170,6 +172,8 @@ namespace Cande
         }
 
         // ---------- ver ----------
+        /// <summary>Lo noquearon y quedo botado en la calle.</summary>
+        protected static bool Noqueado(Monito m) { return m.Mov.Estado == Estado.Muerto && !m.Fantasma; }
         public static bool Blanco(Monito m) { return m.EnPie && !m.Es(Marca.Fantasma) && m.Mov.Estado != Estado.Adentro && m.Mov.Estado != Estado.EnAuto && m.Mov.Estado != Estado.Cargado; }
         protected bool SigueSirviendo(Cuerpo c) { if (c == null || c.Borrar) return false; Monito m = c as Monito; return m == null || Blanco(m); }
         /// <summary>La ve de verdad: distancia, cono (semiangulo), agachado, linterna, niebla y muros. Con labial se ve igual a 40 m.</summary>

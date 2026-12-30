@@ -41,7 +41,7 @@ namespace Cande
             }
             V2 Destino()
             {
-                V2 yo = M.Pos.XZ, mejor = yo, casa; bool hay = P.Casa(out casa); float md = 1e9f;
+                V2 yo = M.Pos.XZ, mejor = yo, casa; bool hay = P.Casa(M, out casa); float md = 1e9f;
                 for (int i = 0; i < 16; i++)
                 {
                     V2 p = S.Mundo.PuntoCalle(S.Azar, yo, Min, Max); float l = V2.Dist(p, yo); if (l < Min * 0.9f || l > Max * 1.05f) continue;

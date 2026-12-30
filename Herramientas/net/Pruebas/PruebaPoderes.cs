@@ -45,7 +45,7 @@ namespace Cande.Pruebas
             public V3 Mover(V3 p, V3 d, float r, float h, out Choque c) { V3 q = b.Mover(p, d, r, h, out c); if (q.Y < Alto && (p.Z - Z) * (q.Z - Z) <= 0f || q.Y < Alto && Math.Abs(q.Z - Z) < r) { float s = p.Z < Z ? -1f : 1f; q.Z = Z + s * (r + 0.001f); c.Muro = true; c.Normal = new V2(0, s); c.Tope = Alto; c.Trepable = true; } return q; }
             public bool Libre(V3 p, float r, float h) { return Math.Abs(p.Z - Z) >= r; } public bool Ve(V3 a, V3 q) { return (a.Z - Z) * (q.Z - Z) > 0f || Math.Min(a.Y, q.Y) > Alto; }
             public bool Ruta(V2 de, V2 a, List<V2> p, ModoRuta m) { return b.Ruta(de, a, p, m); } public V2 Caminable(V2 p) { return p; } public V2 PuntoCalle(Azar az, V2 c, float min, float max) { return b.PuntoCalle(az, c, min, max); } public V2 PuntoAuto(V2 p, out float r) { return b.PuntoAuto(p, out r); } public bool RutaAuto(V2 de, V2 a, List<V2> p) { return b.RutaAuto(de, a, p); }
-            public TipoSuelo Tipo(float x, float z) { return TipoSuelo.Asfalto; } public bool EnRio(float x, float z) { return false; } public void AbrirReja(int c, bool a) { } public bool RejaAbierta(int c) { return false; } public void CortarPuente(int i, bool c) { } public int Puentes { get { return 0; } }
+            public TipoSuelo Tipo(float x, float z) { return TipoSuelo.Asfalto; } public bool EnRio(float x, float z) { return false; } public bool SoloAuto(float x, float z) { return false; } public void AbrirReja(int c, bool a) { } public bool RejaAbierta(int c) { return false; } public void CortarPuente(int i, bool c) { } public int Puentes { get { return 0; } }
         }
 
         sealed class Mesa

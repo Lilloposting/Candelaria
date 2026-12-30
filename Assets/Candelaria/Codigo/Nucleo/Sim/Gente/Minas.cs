@@ -213,19 +213,18 @@ namespace Cande
         }
     }
 
-    /// <summary>Se desliza en zigzag y te cobra la vaquita: 12 lucas menos 2 por cada amigo que se anote. Sin plata, o si no te cree el "manana te transfiero", te embarga el poder 40 s.</summary>
+    /// <summary>Se desliza en zigzag y te cobra la vaquita: 6 lucas entre todos los que se anoten, menos una por cada amigo. Sin plata, o si no te cree el "manana te transfiero", te embarga el poder 40 s.</summary>
     public sealed class ConductaCobra : ConductaMina
     {
-        const string Vaquita = "vaquita"; const int Total = 12; int interes, vueltas; readonly List<Monito> lista = new List<Monito>(); int volverA;
-        /// <summary>Mientras haya jugadores no le cobra a los amigos de la IA: la plata es de todos.</summary>
-        protected override bool Sirve(Monito m) { return volverA != 0 ? m.Id == volverA : (!EsBot(m) || !G.HayJugadores()) && !YaPaso(Hecho.Cobra, m); }
+        const string Vaquita = "vaquita"; const int Total = 6; int interes, vueltas; readonly List<Monito> lista = new List<Monito>(); int volverA;
+        protected override bool Sirve(Monito m) { return volverA != 0 ? m.Id == volverA : !YaPaso(Hecho.Cobra, m); }
         protected override void Iniciar()
         {
             base.Iniciar();
             Ofrecer("anotarse", 6f, 0f, m => En(Vaquita) && !lista.Contains(m) ? "Anotarse en la vaquita" : null, m => { lista.Add(m); S.Decir(m, "Ya, yo pongo"); }, 1);
             Ofrecer("transfiero", 6f, 0.6f, m => En(Vaquita) && m.Id == N.Objetivo ? "\"Mañana te transfiero\"" : null, Excusa, 1);
         }
-        int Cuanto { get { return Math.Max(4, Total + interes - 2 * Math.Max(0, lista.Count - 1)); } }
+        int Cuanto { get { return Math.Max(2, Total + interes - Math.Max(0, lista.Count - 1)); } }
         protected override void Pensar()
         {
             Monito o = ObjM;
@@ -245,7 +244,8 @@ namespace Cande
         }
         void Cobrar(Monito o)
         {
-            if (!S.Gastar(Cuanto)) { S.DecirUna(N, N.Ficha.FrasesAtaque); Embargar(o); return; }
+            int falta = Cuanto, hay = 0; for (int i = 0; i < lista.Count; i++) hay += lista[i].Plata; if (hay < falta) { S.DecirUna(N, N.Ficha.FrasesAtaque); Embargar(o); return; }
+            for (int k = 0; falta > 0; k = (k + 1) % lista.Count) if (lista[k].Plata > 0 && S.Pagar(lista[k], 1)) falta--;          // de a una luca cada uno
             float cura = lista.Count >= 3 ? 30f : 15f; for (int i = 0; i < lista.Count; i++) { Monito m = lista[i]; if (!m.EnPie) continue; m.Recarga = 0f; S.Curar(m, cura); S.Toast(m, "Vaquita completa (" + Cuanto + " lucas): poder listo", 1); }
             S.Sonido("compra", N.Pos); S.Visual("billetes", N.Pos, 2f, N.Id); S.DecirUna(N, N.Ficha.FrasesDerrota); Irse();
         }
@@ -253,7 +253,7 @@ namespace Cande
         void Excusa(Monito m)
         {
             if (!S.Azar.Prob(0.5f + 0.05f * (Labia(m) - 3)) || vueltas >= 2) { Di("¿Mañana? Mañana es hoy."); Embargar(m); return; }
-            Di("Ya... mañana. Lo anoto."); vueltas++; interes += 4; volverA = m.Id; N.Objetivo = 0; Pasar(Ia.Patrulla); N.TEstado = -30f; N.Casa = S.Mundo.PuntoCalle(S.Azar, Yo, 15f, 30f);
+            Di("Ya... mañana. Lo anoto."); vueltas++; interes += 2; volverA = m.Id; N.Objetivo = 0; Pasar(Ia.Patrulla); N.TEstado = -30f; N.Casa = S.Mundo.PuntoCalle(S.Azar, Yo, 15f, 30f);
         }
     }
 
@@ -267,9 +267,10 @@ namespace Cande
             base.Iniciar(); Ofrecer("after", 2.6f, 1.5f, m => En(Invita) && m.Id == N.Objetivo ? "Ir al after en su casa" : null, m =>
             {
                 if (G.HostilCerca(m.Pos.XZ, 8f) != null) { Di("Arregla eso primero"); return; } if (UltimoEnPie(m)) { Di("No, anda a cuidar tu casa. Eres el último."); Irse(); return; }
-                UnaVez(Hecho.After, m); S.Visual("corazones", m.Pos, 1.5f, m.Id); S.Aviso("invita_noche", m, N.Id.ToString()); N.Borrar = true;
+                Aceptar(m);
             }, 2);
         }
+        void Aceptar(Monito m) { UnaVez(Hecho.After, m); S.Visual("corazones", m.Pos, 1.5f, m.Id); S.Aviso("invita_noche", m, N.Id.ToString()); N.Borrar = true; }
         bool UltimoEnPie(Monito m) { for (int i = 0; i < S.Monitos.Count; i++) { Monito o = S.Monitos[i]; if (o != m && o.EnPie) return false; } return true; }
         protected override void Pensar()
         {
@@ -278,7 +279,7 @@ namespace Cande
             {
                 case Ia.Patrulla: Pasear(2f, 14f); Charla(); if (Toca(15) && N.TEstado > 2f) { o = Elegir(N.Ficha.Vision + 4f); if (o != null) { N.Objetivo = o.Id; noes = 0; Pasar(Acompana); } } break;
                 case Acompana: if (Perdio(o)) break; LoVeo = true; IrA(o.Pos.XZ, Math.Max(3.6f, N.Ficha.Velocidad), 1.8f); Charla(3f); if (Dist(o) > 3f) N.TEstado = Math.Max(0f, N.TEstado - dt * 1.2f); sinPillar = Dist(o) > 3f ? sinPillar + dt : 0f; if (sinPillar > 12f) { Pasar(Ia.Patrulla); N.TEstado = -20f; sinPillar = 0f; } else if (N.TEstado > 4f) { Di(noes == 0 ? "¿Y si seguimos en mi casa?" : "Ya, pero una y nos vamos"); Pasar(Invita); } break;
-                case Invita: if (Perdio(o)) break; Mirar(o.Pos.XZ); if (EsBot(o) || N.TEstado > 8f || Dist(o) > 5f) { if (++noes >= 2 || EsBot(o)) { UnaVez(Hecho.After, o); S.DecirUna(N, N.Ficha.FrasesDerrota); Irse(); } else Pasar(Acompana); } break;
+                case Invita: if (Perdio(o)) break; Mirar(o.Pos.XZ); if (EsBot(o) || N.TEstado > 8f || Dist(o) > 5f) { if (EsBot(o) && !UltimoEnPie(o) && S.PuedeDormir(o) && o.Sueno > 30f && S.Azar.Prob(0.45f)) { Aceptar(o); break; } if (++noes >= 2 || EsBot(o)) { UnaVez(Hecho.After, o); S.DecirUna(N, N.Ficha.FrasesDerrota); Irse(); } else Pasar(Acompana); } break;
                 default: Pasar(Ia.Patrulla); break;
             }
         }

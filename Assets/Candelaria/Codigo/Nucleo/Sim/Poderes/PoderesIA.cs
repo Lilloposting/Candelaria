@@ -3,7 +3,7 @@ using System;
 namespace Cande
 {
     // Lo que usa ModuloAmigos para gastar bien el poder. Barato: solo recorre las listas de la sala, sin rutas ni memoria.
-    public sealed partial class ModuloPoderes
+    public sealed partial class ModuloPoderes : IAsesorPoder
     {
         /// <summary>¿Es buen momento para que este amigo apriete el poder? Sigue el "Cuando lo maneja la máquina" de cada ficha. Ya mira la recarga.</summary>
         public bool ConvieneUsar(Monito m)
@@ -47,8 +47,8 @@ namespace Cande
             switch (m.Ficha.PoderId)
             {
                 case "tackle": case "impreza": case "torta_vasca": case "maximini": n = Enemiga(m.Pos, 25f); return n != null ? Hacia(m.Pos, n.Pos) : m.Rumbo;
-                case "queso_senuelo": return Casa(out casa) ? Mate.Rumbo(m.Pos.XZ - casa) : (n = Enemiga(m.Pos, 12f)) != null ? Hacia(m.Pos, n.Pos) : m.Rumbo;      // al lado contrario de la casa
-                case "lanzar_amigo": o = Lanzable(m, 4f); n = o != null ? Enemiga(o.Pos, 12f) : null; return n != null ? Hacia(n.Pos, m.Pos) : Casa(out casa) ? Mate.Rumbo(casa - m.Pos.XZ) : m.Rumbo;
+                case "queso_senuelo": return Casa(m, out casa) ? Mate.Rumbo(m.Pos.XZ - casa) : (n = Enemiga(m.Pos, 12f)) != null ? Hacia(m.Pos, n.Pos) : m.Rumbo;      // al lado contrario de la casa
+                case "lanzar_amigo": o = Lanzable(m, 4f); n = o != null ? Enemiga(o.Pos, 12f) : null; return n != null ? Hacia(n.Pos, m.Pos) : Casa(m, out casa) ? Mate.Rumbo(casa - m.Pos.XZ) : m.Rumbo;
                 case "speedrun": n = Persigue(m, 12f); return n != null && V2.Punto(Mate.Dir(m.Rumbo), n.Pos.XZ - m.Pos.XZ) > 0f ? Hacia(n.Pos, m.Pos) : m.Rumbo;
             }
             return m.Rumbo;

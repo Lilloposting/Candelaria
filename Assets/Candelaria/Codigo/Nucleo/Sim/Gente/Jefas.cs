@@ -65,7 +65,7 @@ namespace Cande
         protected override void AlAturdir() { if (En(Ia.Vencida) || En(Estrellada)) return; S.Danar(N, null, 25f, "aturdida"); if (N.Vida > 0f) Soltar(); }
         void Soltar() { S.Sonido("plata", N.Pos, 0.8f); Pasar(Ia.Cansada); }
         /// <summary>Se sienta a contar las cuarenta llaves: la mejor ventana para entrar.</summary>
-        public override void AlVencer(Entidad quien) { sumas = 0; N.Sacar("aturdido"); N.Objetivo = 0; if (quien is Monito) S.Run.Vaca += 2; S.Toast(-1, "La Hartmann perdió la cuenta de las llaves", 1); S.Visual("estrellas", N.Pos, 2f, N.Id); Pasar(Ia.Vencida); }
+        public override void AlVencer(Entidad quien) { sumas = 0; N.Sacar("aturdido"); N.Objetivo = 0; if (quien is Monito) BotarLucas(2); S.Toast(-1, "La Hartmann perdió la cuenta de las llaves", 1); S.Visual("estrellas", N.Pos, 2f, N.Id); Pasar(Ia.Vencida); }
 
         protected override void Pensar()
         {
@@ -74,7 +74,8 @@ namespace Cande
             {
                 case Aparece: if (N.TEstado > 1.2f) Pasar(Ia.Patrulla); break;
                 case Ia.Patrulla:
-                    cambia -= dt; if (cambia <= 0f) { cambia = S.Azar.Entre(3f, 5f); sentido = -sentido; if (S.Azar.Prob(0.5f)) angulo += S.Azar.Entre(2f, 4f); }      // a veces cruza por la chapa angulo += sentido * dt * 0.3f; LoVeo = false; Charla(8f);
+                    cambia -= dt; if (cambia <= 0f) { cambia = S.Azar.Entre(3f, 5f); sentido = -sentido; if (S.Azar.Prob(0.5f)) angulo += S.Azar.Entre(2f, 4f); }      // a veces cruza por la chapa
+                    angulo += sentido * dt * 0.3f; LoVeo = false; Charla(8f);
                     if (cambia > 0f && Toca(10) || puesto.Largo2 < 0.01f) puesto = S.Mundo.Caminable(N.Casa + Mate.Dir(angulo) * 9f); IrA(puesto, 3.4f, 1f); if (Mirona()) break;
                     if (abriendo > 0f && sinNada > 3f) Pasar(Cierra); break;
                 case Ia.Sospecha: Mirar(Visto, 12f); if (N.TEstado > 0.6f) { oido = 0f; Frase(N.Ficha.FrasesAtaque, 3f); Pasar(Ia.Persigue); } break;
@@ -133,7 +134,7 @@ namespace Cande
         }
         public override float AlDano(Entidad quien, float dano) { if (En(Arregla) && retocada) return 0f; return base.AlDano(quien, dano); }
         /// <summary>Se va a retocar: 40 s de reja libre.</summary>
-        public override void AlVencer(Entidad quien) { N.Objetivo = 0; retocada = true; N.Meta = S.Mundo.PuntoCalle(S.Azar, N.Casa, 35f, 55f); if (quien is Monito) S.Run.Vaca += 3; S.Toast(-1, "La Rena se fue a retocar. ¡Ahora!", 1); Pasar(Ia.Vencida); }
+        public override void AlVencer(Entidad quien) { N.Objetivo = 0; retocada = true; N.Meta = S.Mundo.PuntoCalle(S.Azar, N.Casa, 35f, 55f); if (quien is Monito) BotarLucas(3); S.Toast(-1, "La Rena se fue a retocar. ¡Ahora!", 1); Pasar(Ia.Vencida); }
 
         protected override void Pensar()
         {

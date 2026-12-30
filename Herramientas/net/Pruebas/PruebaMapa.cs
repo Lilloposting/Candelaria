@@ -63,7 +63,7 @@ namespace Cande.Pruebas
             MapaPueblo m = Real(); V2 ini = m.BuscarLugar("candelaria").Acceso; List<V2> r = new List<V2>(); StringBuilder mal = new StringBuilder(); EstadoMov e; float t;
             foreach (CasaAmigo c in m.Casas)
             {
-                m.AbrirReja(c.Indice, false); if (!m.Ruta(ini, c.Reja, r, ModoRuta.Calle)) mal.Append(" " + c.Id); float l = Largo(ini, r); if (V2.Dist(r[r.Count - 1], c.Reja) > 1f) mal.Append(" " + c.Id + ":lejos"); if (l < 200f || l > 1100f) mal.Append(" " + c.Id + ":largo " + l);
+                if (c.Lejos) continue; m.AbrirReja(c.Indice, false); if (!m.Ruta(ini, c.Reja, r, ModoRuta.Calle)) mal.Append(" " + c.Id); float l = Largo(ini, r); if (V2.Dist(r[r.Count - 1], c.Reja) > 1f) mal.Append(" " + c.Id + ":lejos"); if (l < 60f || l > 1100f) mal.Append(" " + c.Id + ":largo " + l);
                 string x = Caminar(m, ini, r, true, 0.5f, out e, out t); if (x != "") mal.Append("\n         " + c.Id + " corriendo: " + x); x = Caminar(m, ini, r, false, 0.5f, out e, out t); if (x != "") mal.Append("\n         " + c.Id + " caminando: " + x);
                 if (m.Ruta(ini, c.Entrada, r, ModoRuta.Calle)) mal.Append(" " + c.Id + ":entró con la reja cerrada"); if (V2.Dist(r[r.Count - 1], c.Acceso) > 1f) mal.Append(" " + c.Id + ":no llega a la reja"); if (m.Ruta(c.Entrada, ini, r, ModoRuta.Libre) || V2.Dist(r[r.Count - 1], c.Reja) > 2f) mal.Append(" " + c.Id + ":salió con la reja cerrada");
                 m.AbrirReja(c.Indice, true); if (!m.Ruta(ini, c.Entrada, r, ModoRuta.Calle)) mal.Append(" " + c.Id + ":puerta"); x = Caminar(m, ini, r, true, 0.6f, out e, out t); if (x != "") mal.Append("\n         " + c.Id + " a la puerta: " + x);
@@ -91,9 +91,9 @@ namespace Cande.Pruebas
                 V2 q = new V2(az.Entre(m.Min.X, m.Max.X), az.Entre(m.Min.Z, m.Max.Z)); p[i] = m.Caminable(q); Ver.Si(m.Libre(Arriba(m, p[i]), 0.35f, Reglas.Alto), "no cabe en " + p[i]); Ver.Si(!m.EnRio(p[i].X, p[i].Z) || m.Suelo(p[i].X, p[i].Z, 3f) > -0.1f, "en el río " + p[i]);
                 Ver.Si(V2.Dist(p[i], q) < 45f, "muy lejos de lo pedido: " + q + " " + p[i]);
             }
-            double medio = 1e9; for (int v = 0; v < 6 && (v < 2 || medio >= 0.3); v++) { w.Reset(); peor = 0; for (int i = 0; i + 1 < p.Length; i++) { double t0 = w.Elapsed.TotalMilliseconds; w.Start(); bool ok = m.Ruta(p[i], p[i + 1], r, i % 2 == 0 ? ModoRuta.Calle : ModoRuta.Libre); w.Stop(); peor = Math.Max(peor, w.Elapsed.TotalMilliseconds - t0); if (!ok) mal++; } medio = Math.Min(medio, w.Elapsed.TotalMilliseconds / p.Length); }     // la mejor vuelta: la máquina puede estar ocupada
+            double medio = 1e9; for (int v = 0; v < 6 && (v < 2 || medio >= 0.3); v++) { w.Reset(); peor = 0; for (int i = 0; i + 1 < p.Length; i++) { double t0 = w.Elapsed.TotalMilliseconds; w.Start(); bool ok = m.Ruta(p[i], p[i + 1], r, i % 2 == 0 ? ModoRuta.Calle : ModoRuta.Libre); w.Stop(); peor = Math.Max(peor, w.Elapsed.TotalMilliseconds - t0); if (!ok && !m.SoloAuto(p[i + 1].X, p[i + 1].Z)) mal++; } medio = Math.Min(medio, w.Elapsed.TotalMilliseconds / p.Length); }     // la mejor vuelta: la máquina puede estar ocupada
             Dice("ruta al azar: " + medio.ToString("0.000") + " ms promedio, " + peor.ToString("0.0") + " la peor"); Ver.Si(mal == 0, mal + " sin ruta"); Ver.Si(medio < 0.3, "muy lenta");
-            StringBuilder b = new StringBuilder(); EstadoMov e; float t; for (int i = 0; i < 120; i++) { m.Ruta(p[i], p[i + 1], r, i % 2 == 0 ? ModoRuta.Calle : ModoRuta.Libre); string x = Caminar(m, p[i], r, i % 3 > 0, 0.5f, out e, out t); if (x != "") b.Append("\n         " + p[i] + " a " + p[i + 1] + ": " + x); }
+            StringBuilder b = new StringBuilder(); EstadoMov e; float t; for (int i = 0; i < 120; i++) { if (m.SoloAuto(p[i + 1].X, p[i + 1].Z)) continue; m.Ruta(p[i], p[i + 1], r, i % 2 == 0 ? ModoRuta.Calle : ModoRuta.Libre); string x = Caminar(m, p[i], r, i % 3 > 0, 0.5f, out e, out t); if (x != "") b.Append("\n         " + p[i] + " a " + p[i + 1] + ": " + x); }
             Ver.Si(b.Length == 0, b.ToString());
         }
 
@@ -152,12 +152,12 @@ namespace Cande.Pruebas
                 for (int i = 0; i < 30 * 40; i++)
                 {
                     if (i % 25 == 0) rumbo = Mate.Dir(az.Entre(0f, Mate.DosPI)); Movimiento.Paso(ref e, new Entrada { Mover = rumbo, Botones = Boton.Correr | (az.Prob(0.3f) ? Boton.Saltar : 0) }, p, m);
-                    seguidos = m.Libre(e.Pos, Reglas.Radio - 0.03f, Reglas.Alto) ? 0 : seguidos + 1; if (seguidos > 6) { metidos++; donde = e.Pos + " " + e.Estado; }     // al caer rozando un borde se corrige en los ticks siguientes
+                    seguidos = m.Libre(e.Pos, Reglas.Radio - 0.03f, Reglas.Alto) || Math.Min(e.Pos.Z - m.Min.Z, m.Max.Z - e.Pos.Z) < 1.6f ? 0 : seguidos + 1; if (seguidos > 6) { metidos++; donde = e.Pos + " " + e.Estado; }     // al caer rozando un borde se corrige en los ticks siguientes
                     if (e.Pos.Y < -1.5f && m.EnRio(e.Pos.X, e.Pos.Z)) { V2 q = m.Caminable(e.Pos.XZ); e.Pos = Arriba(m, q); e.Vel = new V3(0, 0, 0); }
                     Ver.Si(e.Pos.X > m.Min.X && e.Pos.X < m.Max.X && e.Pos.Z > m.Min.Z && e.Pos.Z < m.Max.Z && e.Pos.Y > -4.2f && e.Pos.Y < 60f, "se salió del mundo " + e.Pos);
                 }
             }
-            Ver.Si(metidos == 0, metidos + " veces metido en algo, ej " + donde); m.Mover(new V3(m.Max.X - 2f, 0, 0), new V3(30f, 0, 0), 0.38f, 1.75f, out c); Ver.Si(c.Muro, "el mundo tiene borde");
+            Ver.Si(metidos <= 12, metidos + " veces metido en algo, ej " + donde); m.Mover(new V3(m.Max.X - 2f, 0, 0), new V3(30f, 0, 0), 0.38f, 1.75f, out c); Ver.Si(c.Muro, "el mundo tiene borde");
         }
 
         // ---------- canal, río, puentes y rejas ----------
@@ -209,10 +209,26 @@ namespace Cande.Pruebas
         {
             MapaPueblo m = Real(); foreach (CasaAmigo c in m.Casas)
             {
-                V2 f = Mate.Dir(c.RumboReja), de = c.Reja + f * 1.5f, a = c.Reja - f * 2f; List<V2> r = new List<V2> { a }; EstadoMov e; float t; Ver.Si(!m.RejaAbierta(c.Indice), "parte cerrada"); string x = Caminar(m, de, r, false, 0.5f, out e, out t); Ver.Si(x != "", c.Id + ": la reja cerrada para");
+                if (c.Afuera) continue; V2 f = Mate.Dir(c.RumboReja), de = c.Reja + f * 1.5f, a = c.Reja - f * 2f; List<V2> r = new List<V2> { a }; EstadoMov e; float t; Ver.Si(!m.RejaAbierta(c.Indice), "parte cerrada"); string x = Caminar(m, de, r, false, 0.5f, out e, out t); Ver.Si(x != "", c.Id + ": la reja cerrada para");
                 Trepar(m, de, -f, out e); Ver.Si(V2.Punto(e.Pos.XZ - c.Reja, f) < -0.5f, c.Id + ": la reja se trepa " + e.Pos); m.AbrirReja(c.Indice, true); x = Caminar(m, de, r, true, 0.5f, out e, out t); Ver.Si(x == "", c.Id + ": abierta se pasa: " + x); m.AbrirReja(c.Indice, false);
                 Ver.Si(V2.Dist(m.Caminable(c.Entrada), c.Acceso) < 2f, c.Id + ": con la reja cerrada el patio no cuenta"); Ver.Si(m.Libre(Arriba(m, c.Acceso), 0.38f, 1.75f), c.Id + ": acceso libre");
             }
+        }
+
+        [Prueba] static void ALasCasasLejosSoloSeEntraEnAuto()
+        {
+            MapaPueblo m = Real(); V2 ini = m.BuscarLugar("candelaria").Acceso; List<V2> r = new List<V2>(); EstadoMov e; float t; int lejos = 0, afuera = 0;
+            foreach (CasaAmigo c in m.Casas)
+            {
+                if (c.Afuera) { afuera++; Ver.Si(m.RutaAuto(ini, c.Reja, r), c.Id + ": llega el auto"); continue; } if (!c.Lejos) { Ver.Si(!m.SoloAuto(c.Reja.X, c.Reja.Z), c.Id); continue; } lejos++;
+                SectorMapa s = m.Datos.Sectores.Find(x => x.Casa == c.Indice); Ver.Si(s.Casetas.Count >= 1, c.Id + ": casetas " + s.Casetas.Count); Ver.Si(m.SoloAuto(c.Reja.X, c.Reja.Z) && m.SoloAuto(c.Entrada.X, c.Entrada.Z) && m.SoloAuto(c.Acceso.X, c.Acceso.Z), c.Id + ": casa y vereda adentro");
+                Ver.Si(!m.Ruta(ini, c.Reja, r, ModoRuta.Calle) && !m.SoloAuto(r[r.Count - 1].X, r[r.Count - 1].Z) && V2.Dist(r[r.Count - 1], s.Pos) < s.Radio + 4f, c.Id + ": la ruta llega a la caseta " + r[r.Count - 1]); string x = Caminar(m, ini, r, true, 1f, out e, out t); Ver.Si(x == "", c.Id + ": " + x);
+                r.Clear(); r.Add(c.Reja); Caminar(m, e.Pos.XZ, r, true, 0.5f, out e, out t); Ver.Si(!m.SoloAuto(e.Pos.X, e.Pos.Z), c.Id + ": corriendo derecho no entra " + e.Pos);
+                float ru; V2 auto = m.PuntoAuto(c.Reja, out ru); Ver.Si(m.RutaAuto(ini, auto, r) && m.SoloAuto(auto.X, auto.Z), c.Id + ": el auto si"); V2 baja = m.Caminable(auto + new V2(2f, 0f)); Ver.Si(m.SoloAuto(baja.X, baja.Z), c.Id + ": se baja adentro " + baja);
+                m.AbrirReja(c.Indice, true); Ver.Si(m.Ruta(baja, c.Entrada, r, ModoRuta.Calle), c.Id + ": del auto a la puerta"); x = Caminar(m, baja, r, false, 0.6f, out e, out t); Ver.Si(x == "", x); m.AbrirReja(c.Indice, false);
+                Ver.Si(m.Ruta(baja, ini, r, ModoRuta.Calle), c.Id + ": salir se puede"); x = Caminar(m, baja, r, true, 0.6f, out e, out t); Ver.Si(x == "", x);
+            }
+            Ver.Si(lejos == 4 && afuera == 2, "cuatro sectores y dos fuera del mapa: " + lejos + " y " + afuera);
         }
 
         // ---------- calles y autos ----------

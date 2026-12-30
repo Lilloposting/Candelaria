@@ -6,7 +6,7 @@ namespace Cande
     /// <summary>Rutas a pie y en auto: A* por la red de calles, carriles por la vereda (o por la pista derecha) y estirado del camino. Los tramos raros los resuelve la grilla fina.</summary>
     internal sealed class Rutas
     {
-        struct Arista { public int A, B, Puente; public V2 P, U; public float L, Costo, Medio, Vereda, TPuente; public bool Rodada; }
+        struct Arista { public int A, B, Puente; public V2 P, U; public float L, Costo, Medio, Vereda, TPuente; public bool Rodada; /* tramo dentro de un sector solo para autos */ public SectorMapa Sector; public float S0, S1; public bool LlegaA, LlegaB; /* a cada punta se llega sin pasar por un sector */ }
         /// <summary>Un punto pegado a una calle: metros desde la punta A.</summary>
         struct Enganche { public int Ar; public float T; }
 
@@ -24,25 +24,45 @@ namespace Cande
                 CalleMapa c = d.Calles[e[2]]; V2 v = nodo[e[1]] - nodo[e[0]]; float largo = v.Largo; if (largo < 0.01f) continue;
                 Arista a = new Arista { A = e[0], B = e[1], P = nodo[e[0]], U = v.Normal, L = largo, Costo = largo * (c.Tipo == TipoCalle.Sendero ? 1.25f : 1f), Medio = c.Medio, Vereda = c.Vereda, Rodada = c.Rodada, Puente = -1 };
                 for (int i = 0; i < cortado.Length; i++) if (d.Puentes[i].CalleId == c.Id) { float t; if (Mate.DistSegmento(d.Puentes[i].Pos, a.P, nodo[a.B], out t) < 1.5f) { a.Puente = i; a.TPuente = t * largo; } }
+                foreach (SectorMapa s in d.Sectores) { float t0, t1; if (MapaDatos.Cruza(s, a.P, v, out t0, out t1)) { a.Sector = s; a.S0 = t0 * largo - 0.6f; a.S1 = t1 * largo + 0.6f; } }
                 l.Add(a);
             }
             ar = l.ToArray(); inicio = new int[nodo.Length + 1]; foreach (Arista a in ar) { inicio[a.A + 1]++; inicio[a.B + 1]++; }
             for (int i = 1; i < inicio.Length; i++) inicio[i] += inicio[i - 1]; vecinas = new int[ar.Length * 2]; int[] va = (int[])inicio.Clone();
             for (int i = 0; i < ar.Length; i++) { vecinas[va[ar[i].A]++] = i; vecinas[va[ar[i].B]++] = i; }
-            g = new float[nodo.Length]; viene = new int[nodo.Length]; sello = new int[nodo.Length];
+            g = new float[nodo.Length]; viene = new int[nodo.Length]; sello = new int[nodo.Length]; Alcanzar();
+        }
+        /// <summary>Marca los pedazos de calle que quedaron detras de una casa lejos: ahi no conviene engancharse.</summary>
+        void Alcanzar()
+        {
+            bool[] si = new bool[nodo.Length]; Lugar c = d.Lugares.Find(x => x.Id == "candelaria"); V2 ini = c != null ? c.Acceso : new V2(0, 0); int n0 = 0; for (int i = 1; i < nodo.Length; i++) if (V2.Dist2(nodo[i], ini) < V2.Dist2(nodo[n0], ini)) n0 = i;
+            List<int> pila = new List<int> { n0 }; if (nodo.Length > 0) si[n0] = true; while (pila.Count > 0 && nodo.Length > 0)
+            { int n = pila[pila.Count - 1]; pila.RemoveAt(pila.Count - 1); for (int k = inicio[n]; k < inicio[n + 1]; k++) { Arista a = ar[vecinas[k]]; int o = a.A == n ? a.B : a.A; if (a.Sector == null && !si[o]) { si[o] = true; pila.Add(o); } } }
+            for (int i = 0; i < ar.Length; i++) { ar[i].LlegaA = si[ar[i].A]; ar[i].LlegaB = si[ar[i].B]; }
+        }
+        /// <summary>Esos pedazos dejan de contar como calle en la grilla: el que ande por ahi sale por los patios.</summary>
+        public void BorrarCiegas()
+        {
+            List<V2> l = new List<V2> { new V2(0, 0), new V2(0, 0) }; if (d.Sectores.Count == 0) return;
+            foreach (Arista a in ar) for (int k = 0; k < 2; k++)
+                {
+                    if (k == 0 ? a.LlegaA : a.LlegaB) continue; float t0 = k == 0 || a.Sector == null ? 0f : a.S1, t1 = k == 1 || a.Sector == null ? a.L : a.S0; if (t1 <= t0) continue;
+                    l[0] = a.P + a.U * t0; l[1] = a.P + a.U * t1; nav.Linea(l, a.Medio + a.Vereda + 0.3f, 7 << 4, Navegacion.Patio << 4);
+                }
         }
         /// <summary>Llamar cuando se abre una reja o se corta un puente.</summary>
         public void Olvidar() { rabos.Clear(); }
 
         // ---------- red ----------
-        bool Corta(in Arista a, float t0, float t1) { return a.Puente >= 0 && cortado[a.Puente] && a.TPuente > t0 != a.TPuente > t1; }
+        bool Corta(in Arista a, float t0, float t1, bool autos) { return a.Puente >= 0 && cortado[a.Puente] && a.TPuente > t0 != a.TPuente > t1 || !autos && Vedada(a) && Math.Max(t0, t1) > a.S0 && Math.Min(t0, t1) < a.S1; }
+        bool Vedada(in Arista a) { return a.Sector != null && a.Sector != nav.Abierto; }
         V2 En(Enganche e) { return ar[e.Ar].P + ar[e.Ar].U * e.T; }
         Enganche Pegar(V2 p, bool autos)
         {
             Enganche r = new Enganche { Ar = -1 }; float m = 1e9f, tope = 1e18f;
             for (int i = 0; i < ar.Length; i++)
             {
-                ref Arista a = ref ar[i]; float px = p.X - a.P.X, pz = p.Z - a.P.Z, t = px * a.U.X + pz * a.U.Z; t = t < 0f ? 0f : t > a.L ? a.L : t; px -= a.U.X * t; pz -= a.U.Z * t; float q = px * px + pz * pz;
+                ref Arista a = ref ar[i]; float px = p.X - a.P.X, pz = p.Z - a.P.Z, t = px * a.U.X + pz * a.U.Z; if (!autos && nav.Abierto == null && d.Sectores.Count > 0) { if (a.Sector == null) { if (!a.LlegaA) continue; } else { bool porA = a.LlegaA && a.S0 > 0f, porB = a.LlegaB && a.S1 < a.L; if (!porA && !porB) continue; if (porA && (t < a.S0 || !porB || t - a.S0 < a.S1 - t)) t = Math.Min(t, a.S0); else t = Math.Max(t, a.S1); } } t = t < 0f ? 0f : t > a.L ? a.L : t; px -= a.U.X * t; pz -= a.U.Z * t; float q = px * px + pz * pz;
                 if (q > tope || autos && !a.Rodada) continue; q = (float)Math.Sqrt(q) - (autos ? 0f : a.Medio + a.Vereda); if (q < m) { m = q; r.Ar = i; r.T = t; tope = (m + 10f) * (m + 10f); }     // 10 m: la avenida más ancha
             }
             return r;
@@ -52,16 +72,16 @@ namespace Cande
         {
             tramos.Clear(); eje.Clear(); turno++; cola.Limpiar(); V2 fin = En(a); float mejor = 1e9f; int llega = -2;
             ref Arista x = ref ar[de.Ar]; ref Arista y = ref ar[a.Ar];
-            if (de.Ar == a.Ar && !Corta(x, de.T, a.T)) { mejor = Math.Abs(de.T - a.T); llega = -1; }
-            if (!Corta(x, 0f, de.T)) Abrir(x.A, de.T, -1, fin); if (!Corta(x, de.T, x.L)) Abrir(x.B, x.L - de.T, -1, fin);
-            bool porA = !Corta(y, 0f, a.T), porB = !Corta(y, a.T, y.L);
+            if (de.Ar == a.Ar && !Corta(x, de.T, a.T, autos)) { mejor = Math.Abs(de.T - a.T); llega = -1; }
+            if (!Corta(x, 0f, de.T, autos)) Abrir(x.A, de.T, -1, fin); if (!Corta(x, de.T, x.L, autos)) Abrir(x.B, x.L - de.T, -1, fin);
+            bool porA = !Corta(y, 0f, a.T, autos), porB = !Corta(y, a.T, y.L, autos);
             while (cola.Cuenta > 0)
             {
                 float f; int n = cola.Sacar(out f); if (f >= mejor) break; if (f > g[n] + V2.Dist(nodo[n], fin) + 1e-3f) continue;
                 if (n == y.A && porA && g[n] + a.T < mejor) { mejor = g[n] + a.T; llega = n; } if (n == y.B && porB && g[n] + y.L - a.T < mejor) { mejor = g[n] + y.L - a.T; llega = n; }
                 for (int k = inicio[n]; k < inicio[n + 1]; k++)
                 {
-                    int i = vecinas[k]; ref Arista e = ref ar[i]; if (autos && !e.Rodada || e.Puente >= 0 && cortado[e.Puente]) continue; Abrir(e.A == n ? e.B : e.A, g[n] + e.Costo, i, fin);
+                    int i = vecinas[k]; ref Arista e = ref ar[i]; if (autos ? !e.Rodada : Vedada(e)) continue; if (e.Puente >= 0 && cortado[e.Puente]) continue; Abrir(e.A == n ? e.B : e.A, g[n] + e.Costo, i, fin);
                 }
             }
             if (llega == -2) return false; eje.Add(fin); tramos.Add(a.Ar);

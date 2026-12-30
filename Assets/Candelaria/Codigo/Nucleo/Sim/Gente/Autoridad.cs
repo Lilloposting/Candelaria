@@ -73,13 +73,13 @@ namespace Cande
         }
         void Aprobar(Monito m, bool bien)
         {
-            Pasar(Control); m.Poner("pase", 90f); if (m.TieneItem("mota")) { while (S.Quitar(m, "mota")) { } Di("Esto se queda conmigo"); bien = false; }
+            Pasar(Control); m.Poner("pase", 90f); if (m.TieneItem("mota")) { m.Sacar("pase"); Di("¿Y esto? Acompáñeme"); S.Aviso("pillado", m, "mota"); S.Preso(m); return; }
             if (bien) { Di("Siga no más"); S.Toast(m, "Pasaste el control: 90 s de pase", 1); S.Sonido("reja_acierto", N.Pos, 0.6f); m.Curadera = Math.Max(0f, m.Curadera - 5f); } else { m.Sacar("pase"); Parte(m, "por caminar chueco"); }
         }
         void Parte(Monito m, string por)
         {
-            S.Sonido("sirena", N.Pos, 0.6f); m.Poner("pase", 25f); if (m.Jugador < 0) { m.Poner("quieto", 3f); return; }          // el parte de los amigos de la IA no lo paga el grupo
-            if (S.Gastar(4)) { S.Toast(m, "Parte de 4 lucas " + por, 2); S.Visual("billetes", m.Pos, 1f, m.Id); return; }
+            S.Sonido("sirena", N.Pos, 0.6f); m.Poner("pase", 25f); if (m.Jugador < 0) { m.Poner("quieto", 3f); return; }          // los amigos de la IA no pagan parte: solo esperan
+            int multa = Math.Min(4, m.Plata); if (multa > 0 && S.Pagar(m, multa)) { S.Toast(m, "Parte de " + multa + (multa == 1 ? " luca " : " lucas ") + por, 2); S.Visual("billetes", m.Pos, 1f, m.Id); return; }
             m.Poner("quieto", 7f); m.SinDano = Math.Max(m.SinDano, 7f); S.Toast(m, "Sin plata: 7 s mirando por la ventana del furgón", 2); S.Aviso("patrulla", m);
         }
     }

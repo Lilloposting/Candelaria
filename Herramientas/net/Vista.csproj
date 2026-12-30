@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Chequeo de compilación de la vista sin tener el editor: UnityEngine 2021.3 de NuGet + imitaciones mínimas de los paquetes en Stubs/ (no van al juego). -->
+  <PropertyGroup><TargetFramework>netstandard2.1</TargetFramework><AssemblyName>Cande.Vista</AssemblyName><RootNamespace>Cande.Vista</RootNamespace><DefineConstants>$(DefineConstants);UNITY_2021_3_OR_NEWER;UNITY_6000_0_OR_NEWER;CANDE_ONLINE</DefineConstants></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Codigo)Vista/**/*.cs" /><Compile Include="Stubs/**/*.cs" /><ProjectReference Include="Nucleo.csproj" />
+    <PackageReference Include="UnityEngine.Modules" Version="2021.3.33" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

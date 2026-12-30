@@ -39,7 +39,7 @@ namespace Cande.Pruebas
         public V2 PuntoAuto(V2 p, out float r) { return b.PuntoAuto(p, out r); }
         public bool RutaAuto(V2 a, V2 z, List<V2> p) { return b.RutaAuto(a, z, p); }
         public TipoSuelo Tipo(float x, float z) { return Piso; }
-        public bool EnRio(float x, float z) { return false; }
+        public bool EnRio(float x, float z) { return false; } public bool SoloAuto(float x, float z) { return false; }
         public void AbrirReja(int c, bool a) { b.AbrirReja(c, a); }
         public bool RejaAbierta(int c) { return b.RejaAbierta(c); }
         public readonly bool[] Cortados = new bool[3];

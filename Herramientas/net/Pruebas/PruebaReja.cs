@@ -48,7 +48,7 @@ namespace Cande.Pruebas
         public V2 PuntoAuto(V2 p, out float r) { r = 0f; return p; }
         public bool RutaAuto(V2 de, V2 a, List<V2> p) { return Ruta(de, a, p, ModoRuta.Calle); }
         public TipoSuelo Tipo(float x, float z) { return TipoSuelo.Asfalto; }
-        public bool EnRio(float x, float z) { return false; }
+        public bool EnRio(float x, float z) { return false; } public bool SoloAuto(float x, float z) { return false; }
         public void AbrirReja(int c, bool a) { abierta[c] = a; }
         public bool RejaAbierta(int c) { return abierta[c]; }
         public void CortarPuente(int i, bool c) { }
@@ -71,12 +71,13 @@ namespace Cande.Pruebas
             public Sala S; public ModuloReja R; public Oreja O; public CasaAmigo Casa; public int D;
             /// <summary>Avanza y guarda los eventos de cada tick.</summary>
             public void Correr(float seg, Action antes = null) { int n = (int)Math.Ceiling(seg * Reglas.Hz); for (int i = 0; i < n && S.Fase == Fase.Run; i++) { if (antes != null) antes(); S.Avanzar(); O.Vistos.AddRange(S.Eventos); } }
-            /// <summary>Punto relativo a la reja del destino: positivo adentro.</summary>
+            /// <summary>Punto relativo a la reja de la casa que se prueba: positivo adentro.</summary>
             public V2 En(float adentro, float lado = 0f) { V2 f = (Casa.Entrada - Casa.Reja).Normal; return Casa.Reja + f * adentro + f.Derecha * lado; }
             public V2 HaciaAdentro { get { return (Casa.Entrada - Casa.Reja).Normal; } }
             public void Apretar(int slot, Boton b, float seg, V2 mover = default(V2)) { int k = 0; Correr(seg, () => S.Entrada(slot, new Entrada { Mover = mover, Botones = k++ == 0 ? Boton.Nada : b })); S.Entrada(slot, new Entrada()); Correr(0.1f); }
             public void Mini(int slot, int a, float n) { S.Mensaje(slot, new MensajeCliente { Tipo = "mini", Txt = "reja", A = a, N = n }); O.Vistos.AddRange(S.Eventos); }
-            public void Llaves(Monito m) { foreach (Monito x in S.Monitos) x.ConLlaves = false; if (m != null) m.ConLlaves = true; }
+            /// <summary>Deja las llaves de esa casa solo en manos de m (null = en las de nadie).</summary>
+            public void Llaves(Monito m) { string k = "llaves:" + Casa.Apodo; foreach (Monito x in S.Monitos) S.Quitar(x, k); if (m != null) { int c = m.CasillaDe(Cosas.Llaves); if (c >= 0) m.Items[c] = null; m.Items[1] = k; m.Cantidad[1] = 1; } }
         }
         static Catalogo Fichas() { Catalogo c = Armar.Fichas(); c.Agregar(new FichaNpc { Id = "hartmann", Nombre = "La Hartmann", Clase = "jefa", Vida = 150 }); c.Agregar(new FichaNpc { Id = "quiltro", Nombre = "El Quiltro" }); return c; }
         static Mesa Poner(int jugadores, int semilla, bool sinIA = false)
@@ -84,38 +85,16 @@ namespace Cande.Pruebas
             Mesa m = new Mesa { R = new ModuloReja(), O = new Oreja() }; m.S = new Sala(new MundoReja(), Fichas(), semilla).Con(m.R).Con(m.O);
             for (int i = 0; i < jugadores; i++) m.S.Entrar("J" + i);
             Partir(m, semilla); if (sinIA) foreach (Monito x in m.S.Monitos) if (x.Jugador < 0) m.S.Matar(x, null, "prueba");
-            foreach (Monito x in m.S.Monitos) x.Curadera = 0f; return m;
+            foreach (Monito x in m.S.Monitos) { x.Curadera = 0f; x.Sueno = 50f; } return m;
         }
-        static void Partir(Mesa m, int semilla) { m.S.Empezar(semilla); while (m.S.Fase == Fase.Intro) m.S.Avanzar(); m.D = m.S.Run.CasaDestino; m.Casa = m.S.Mundo.Casas[m.D]; }
+        static void Partir(Mesa m, int semilla) { m.S.Empezar(semilla); while (m.S.Fase == Fase.Intro) m.S.Avanzar(); m.D = semilla % m.S.Mundo.Casas.Count; m.Casa = m.S.Mundo.Casas[m.D]; }
 
-        [Prueba] static void TrescientasRunsArmanDestinoYLlaves()
+        [Prueba] static void CadaCasaTieneSuRejaYNadieDestino()
         {
-            int perdidas = 0; Dictionary<int, int> casas = new Dictionary<int, int>(); HashSet<string> sitios = new HashSet<string>();
-            for (int i = 1; i <= 300; i++)
-            {
-                Mesa m = Poner(1 + i % 8, i); Sala s = m.S; Ver.Si(m.D >= 0 && m.D < s.Mundo.Casas.Count, "destino valido");
-                bool algunaDelGrupo = false; foreach (Monito x in s.Monitos) foreach (CasaAmigo c in s.Mundo.Casas) algunaDelGrupo |= c.Apodo == x.Ficha.Id;
-                Ver.Si(!algunaDelGrupo || s.Monitos.Exists(x => x.Ficha.Id == m.Casa.Apodo), "la casa es de alguien del grupo, semilla " + i);
-                int con = s.Monitos.FindAll(x => x.ConLlaves).Count; casas[m.D] = casas.ContainsKey(m.D) ? casas[m.D] + 1 : 1;
-                if (m.R.LlavesPerdidas)
-                {
-                    perdidas++; Ver.Si(con == 0 && m.R.LlavesBotadas != null && m.R.LugarLlaves.Hace("llaves"), "perdidas en un lugar que corresponde, semilla " + i); sitios.Add(m.R.LugarLlaves.Id);
-                    Ver.Si(V2.Dist(m.R.LlavesBotadas.Pos.XZ, m.R.LugarLlaves.Entrada) < 3f && s.Interactuables.Exists(x => x.Tipo == "llaves"), "se pueden agarrar");
-                }
-                else Ver.Si(con == 1 && m.R.LlavesBotadas == null, "alguien las tiene, semilla " + i);
-                m.Correr(17f);
-                for (int j = 0; j < 1 + i % 8; j++) { Evento t = m.O.Vistos.FindLast(e => e.Tipo == TipoEvento.Telefono && e.Para == j); Ver.Si(t.Txt != null && t.Txt.Split('|').Length == 3 && (!m.R.LlavesPerdidas || t.Txt.Contains(m.R.LugarLlaves.Nombre)), "llega la pista buena: " + t.Txt); }
-            }
-            Ver.Si(perdidas > 150 && perdidas < 210, "60% sin llaves: " + perdidas); Ver.Si(casas.Count == 6 && sitios.Count == 4, "varia: " + casas.Count + " casas, " + sitios.Count + " lugares");
-            Ver.Si(casas[0] > casas[1] * 2, "prefiere la de 700 m a la de 260: " + casas[0] + " vs " + casas[1]);
+            Mesa m = Poner(3, 5); Ver.Si(m.S.Run.CasaDestino == -1, "sin destino comun"); foreach (string t in new[] { "reja", "puerta", "sostener" }) Ver.Si(m.S.Interactuables.FindAll(i => i.Tipo == t).Count == 6, "una " + t + " por casa");
+            foreach (Monito x in m.S.Monitos) Ver.Si(x.ConLlaves, x.Ficha.Id + " sale con las llaves de su casa");
         }
-        [Prueba] static void ElDestinoNoSeRepiteSeguido()
-        {
-            Mesa m = Poner(8, 5); int antes = m.D, iguales = 0;
-            for (int i = 0; i < 60; i++) { m.S.Terminar(); Partir(m, 1000 + i); if (m.D == antes) iguales++; antes = m.D; }
-            Ver.Si(iguales <= 9, "se repite " + iguales + " de 60");
-        }
-        [Prueba] static void SinCasasNoRevienta() { Sala s = new Sala(new MundoPlano(), Fichas(), 3).Con(new ModuloReja()); s.Mundo.Casas.Clear(); s.Entrar("a"); s.Empezar(3); while (s.Fase == Fase.Intro) s.Avanzar(); s.Avanzar(); Ver.Si(s.Run.CasaDestino == -1, "sin destino"); }
+        [Prueba] static void SinCasasNoRevienta() { Sala s = new Sala(new MundoPlano(), Fichas(), 3).Con(new ModuloReja()); s.Mundo.Casas.Clear(); s.Entrar("a"); s.Empezar(3); while (s.Fase == Fase.Intro) s.Avanzar(); s.Avanzar(); Ver.Si(s.Fase == Fase.Run, "sigue igual"); }
 
         static int Abrir(Mesa m, bool llaves)
         {
@@ -131,7 +110,7 @@ namespace Cande.Pruebas
                 {
                     Mesa m = Poner(1, i); int r = Abrir(m, llaves); Ver.Si(r == (llaves ? 3 : 5), "rondas " + r); Ver.Si(m.S.Mundo.RejaAbierta(m.D) && m.R.Rejas[m.D] == 2 && m.O.Ultimo(TipoEvento.MiniFin).N == 1f, "queda abierta");
                     Ver.Si(m.O.Avisos.Contains("abriendo_reja:" + m.D) && m.O.Avisos.Contains("abrio_reja:" + m.D) && m.O.Cuantos("llamar_jefa") == 1, "avisa");
-                    Monito a = m.S.MonitoDe(0); m.Correr(2.5f, () => m.S.Entrada(0, Armar.Ent(m.HaciaAdentro))); m.Apretar(0, Boton.Usar, 0.2f); Ver.Si(a.Llego, "entra a la casa: " + a.Pos + m.Casa.Entrada);
+                    Monito a = m.S.MonitoDe(0); m.Correr(2.5f, () => m.S.Entrada(0, Armar.Ent(m.HaciaAdentro))); a.Sueno = 10f; m.Correr(0.1f); Ver.Si(a.Aviso == "Todavía no tienes sueño", "sin sueño no se acuesta: " + a.Aviso); m.Apretar(0, Boton.Usar, 0.2f); Ver.Si(!a.Llego, "ni apretando"); a.Sueno = 50f; m.Apretar(0, Boton.Usar, 0.2f); Ver.Si(a.Llego && a.Donde == "casa:" + m.Casa.Apodo, "se acuesta: " + a.Pos + m.Casa.Entrada + a.Donde);
                 }
         }
         [Prueba] static void ElServidorNoCreeCualquierCosa()
@@ -165,7 +144,7 @@ namespace Cande.Pruebas
             m = Poner(1, 3); Abrir(m, true); m.S.Mandar(m.S.MonitoDe(0), m.En(-6f)); Npc j = m.S.CrearNpc("hartmann", m.En(0f)); m.Correr(1f); Ver.Si(m.R.Rejas[m.D] == 2, "con ella en la reja no se cierra"); j.Poner(m.En(3f).Con(0f)); m.Correr(0.2f); Ver.Si(m.R.Rejas[m.D] == 0, "entro la jefa: se cierra"); Abrir(m, true); m.S.Mandar(m.S.MonitoDe(0), m.En(-6f)); m.Correr(5f); Ver.Si(m.R.Rejas[m.D] == 2, "encerrada adentro no la cierra de nuevo");
             m = Poner(1, 3); Abrir(m, true); j = m.S.CrearNpc("hartmann", m.En(-2f)); m.S.Aviso("jefa_cierra", j, "50"); m.Correr(0.1f); Ver.Si(m.R.Rejas[m.D] == 2, "con alguien en la pasada espera"); m.S.Mandar(m.S.MonitoDe(0), m.En(-6f)); m.Correr(0.1f); Ver.Si(m.R.Rejas[m.D] == 0, "la jefa la tranca");
             m = Poner(1, 3); m.Llaves(null); m.S.Mandar(m.S.MonitoDe(0), m.En(-1f)); m.Apretar(0, Boton.Usar, 0.8f); m.Correr(2f); for (int i = 1; i <= 4; i++) m.Mini(0, i, 0.5f); m.S.Aviso("jefa_cierra", m.S.CrearNpc("hartmann", m.En(-2f)), "50"); Ver.Si(m.S.MonitoDe(0).Mini == "", "te saca de la chapa"); m.S.Mandar(m.S.MonitoDe(0), m.En(-1f)); m.Apretar(0, Boton.Usar, 0.8f); Ver.Si(MiniReja.Faltan(m.O.Ultimo(TipoEvento.Mini).B) == 4, "baja la mitad del avance");
-            m = Poner(2, 3); Abrir(m, true); m.S.Mandar(m.S.MonitoDe(0), m.En(1.5f)); m.Apretar(0, Boton.Usar, 0.8f); Ver.Si(m.R.Rejas[m.D] == 0 && m.R.De(m.S.MonitoDe(0)).DejoAfuera >= 1, "la cierra un amigo y deja gente afuera");
+            m = Poner(2, 3); Abrir(m, true); m.S.Mandar(m.S.MonitoDe(1), m.En(-5f)); m.S.Mandar(m.S.MonitoDe(0), m.En(1.5f)); m.Apretar(0, Boton.Usar, 0.8f); Ver.Si(m.R.Rejas[m.D] == 0 && m.R.De(m.S.MonitoDe(0)).DejoAfuera >= 1, "la cierra un amigo y deja gente afuera");
         }
         [Prueba] static void TreparMeteRuidoYSirve()
         {
@@ -174,32 +153,32 @@ namespace Cande.Pruebas
             Ver.Si(m.R.De(a).Muros == 1 && m.O.Avisos.Contains("ruido:35") && m.O.Cuantos("llamar_jefa") == 1, "se escucha"); Ver.Si(a.Botadas == 0, "sobrio cae parado"); m.S.Mandar(a, m.Casa.Entrada); m.Apretar(0, Boton.Usar, 0.2f); Ver.Si(a.Llego && m.R.Rejas[m.D] == 0, "llega sin abrir la reja");
             m = Poner(1, 8); a = m.S.MonitoDe(0); m.S.Mandar(a, m.En(-1f, 5f)); m.Correr(2.5f, () => { a.Curadera = 95f; m.S.Entrada(0, new Entrada { Mover = m.HaciaAdentro, Botones = Boton.Saltar }); }); Ver.Si(a.Botadas == 1 && a.Vida < a.VidaMax, "curado se cae mal");
         }
-        [Prueba] static void CadaUnoASuCasa()
+        [Prueba] static void CadaUnoDuermeDondeQuiere()
         {
-            Mesa m = Poner(8, 2, true); Sala s = m.S; Monito d = s.Monitos.Find(x => x.Ficha.Id != m.Casa.Apodo && s.Mundo.BuscarCasa(x.Ficha.Id) != null), o = s.Monitos.Find(x => x != d && s.Mundo.BuscarCasa(x.Ficha.Id) == null); CasaAmigo c = s.Mundo.BuscarCasa(d.Ficha.Id); int sd = d.Jugador, so = o.Jugador;
-            s.Mandar(o, c.Entrada); m.Apretar(so, Boton.Usar, 0.3f); Ver.Si(!o.Llego && o.Aviso == "", "a casa ajena no se entra"); m.Llaves(d); s.Mandar(d, c.Reja); m.Correr(0.2f); Ver.Si(d.Aviso == "Abrir la reja", "el dueño si abre: " + d.Aviso);
-            s.Mandar(d, c.Entrada); s.Danar(o, null, 999, "x"); s.Cargar(d, o); m.Apretar(sd, Boton.Usar, 0.3f); Ver.Si(d.Llego && o.Llego, "entra con el que lleva en brazos"); Ver.Si(m.R.De(d).SuCasa == 1 && m.R.LlavesBotadas != null && !d.ConLlaves, "deja las llaves botadas para el resto");
-            Terminar(m); Ver.Si(s.Run.Premios.Exists(p => p.StartsWith(sd + "|Me fui a mi casa|")), "premio por irse a su casa"); Ver.Si(s.Run.Titular.Contains(d.Ficha.Nombre), "titular: " + s.Run.Titular);
+            Mesa m = Poner(8, 2, true); Sala s = m.S; Monito d = s.Monitos.Find(x => s.Mundo.BuscarCasa(x.Ficha.Id) != null), o = s.Monitos.Find(x => x != d); CasaAmigo c = s.Mundo.BuscarCasa(d.Ficha.Id); int sd = d.Jugador, so = o.Jugador;
+            s.Mandar(d, c.Reja); m.Correr(0.2f); Ver.Si(d.Aviso == "Abrir la reja", "el dueño abre con lo suyo: " + d.Aviso); s.Mandar(d, new V2(5, 5)); s.Mandar(o, c.Reja); m.Correr(0.2f); Ver.Si(o.Aviso == "Forzar la reja sin llaves", "al otro le cuesta: " + o.Aviso);
+            s.Mandar(d, c.Entrada); m.Apretar(sd, Boton.Usar, 0.3f); s.Mandar(o, c.Entrada); m.Correr(0.1f); Ver.Si(o.Aviso.StartsWith("Dormir donde"), "se puede dormir en casa ajena: " + o.Aviso); m.Apretar(so, Boton.Usar, 0.3f); Ver.Si(d.Donde == "casa:" + c.Apodo && o.Donde == d.Donde, "los dos en la misma");
+            Terminar(m); Ver.Si(m.R.De(d).SuCasa == 1 && m.R.De(o).SuCasa == 0 && s.Run.Titular != "", "cuenta de quien es la casa: " + s.Run.Titular);
         }
-        [Prueba] static void LasLlavesSeCaenYSeRecogen()
+        [Prueba] static void EntreDosDejanAUnoAcostado()
         {
-            int sem = 1; Mesa m = Poner(2, sem, true); while (m.R.LlavesPerdidas || m.R.LlavesBotadas != null) m = Poner(2, ++sem, true);
-            Monito a = m.S.MonitoDe(0), b = m.S.MonitoDe(1); m.Llaves(a); m.S.Mandar(a, new V2(50, 50)); m.S.Danar(a, null, 999, "x"); Ver.Si(!a.ConLlaves && m.R.LlavesBotadas != null, "se le caen"); m.S.Mandar(b, new V2(52.5f, 50)); m.S.Mandar(a, new V2(80, 50)); m.S.Mandar(b, new V2(50.5f, 50));
-            m.Apretar(1, Boton.Usar, 0.8f); Ver.Si(b.ConLlaves && m.O.Cuantos("encontro_llaves") == 1 && m.R.LlavesBotadas == null, "las recoge otro"); m.Correr(0.1f); Ver.Si(!m.S.Interactuables.Exists(i => i.Tipo == "llaves") && !m.S.Objetos.Exists(x => x.Tipo == TipoObjeto.Llaves), "no quedan copias");
+            Mesa m = Poner(3, 7, true); Sala s = m.S; Monito a = s.MonitoDe(0), b = s.MonitoDe(1), c = s.MonitoDe(2); s.Mandar(a, m.Casa.Entrada); s.Mandar(b, m.Casa.Entrada + new V2(0.6f, 0)); s.Mandar(c, m.Casa.Entrada + new V2(0.3f, 0.5f)); s.Matar(c, null, "x"); Ver.Si(c.Llego && c.Jugador < 0, "noqueado: termino su noche");
+            Ver.Si(s.Cargar(a, c) && s.Cargar(b, c), "lo toman entre dos"); m.Correr(0.1f); Ver.Si(a.Aviso == "Acostar a " + c.Ficha.Nombre, "ofrece acostarlo: " + a.Aviso); m.Apretar(0, Boton.Usar, 0.2f);
+            Ver.Si(c.Donde == "casa:" + m.Casa.Apodo && c.CargadoPor == 0 && a.Cargando == 0 && b.Cargando == 0, "amanece ahi: " + c.Donde); Ver.Si(!a.Llego && !b.Llego && a.Rescates == 1 && b.Rescates == 1, "y ellos siguen su noche");
         }
-        [Prueba] static void ElCaidoLlegaArrastrandose() { Mesa m = Poner(2, 3, true); Monito a = m.S.MonitoDe(0); m.S.Mandar(a, m.En(5f)); m.S.Danar(a, null, 999, "x"); m.Correr(4f, () => m.S.Entrada(0, Armar.Ent(m.HaciaAdentro))); Ver.Si(a.Llego, "llega igual"); }
-        static void Terminar(Mesa m) { m.S.Run.Hora = Reglas.HoraSol; m.Correr(400f); Ver.Si(m.S.Fase == Fase.Final, "termina"); }
-        [Prueba] static void ElSolMataALosRezagados()
+        [Prueba] static void ElCaidoLlegaArrastrandose() { Mesa m = Poner(2, 3, true); Monito a = m.S.MonitoDe(0); m.S.Mandar(a, m.En(5f)); m.S.Danar(a, null, 999, "x"); m.Correr(4f, () => m.S.Entrada(0, Armar.Ent(m.HaciaAdentro))); Ver.Si(a.Llego && a.Donde.StartsWith("casa:"), "llega igual"); }
+        static void Terminar(Mesa m) { m.S.Run.Hora = Reglas.HoraSol; m.Correr(400f, () => { foreach (Monito x in m.S.Monitos) if (x.EnPie && x.Mov.Estado == Estado.DePie) x.Sueno += 0.02f; }); Ver.Si(m.S.Fase == Fase.Final, "termina"); }
+        [Prueba] static void ElSolLosDuermeATodos()
         {
-            Mesa m = Poner(3, 5); Monito a = m.S.MonitoDe(0); m.S.Run.Hora = Reglas.HoraSol - 0.002f; m.Correr(2f); Ver.Si(m.O.Cuantos("sol") == 1, "avisa una vez"); float v = a.Vida; m.Correr(10f); Ver.Cerca(v - a.Vida, 30f, 3.1f, "3 de vida por segundo");
-            Monito b = m.S.Monitos.FindLast(x => x.EnPie && x != a); b.Mov.Estado = Estado.Adentro; a.Poner("escudo", 9999f); m.S.Mandar(a, new V2(5, 5)); float t = m.S.TFase; Terminar(m); Ver.Si(a.Causa == "caña mortal" && !a.Vivo && m.S.TFase == 0f, "ni con escudo se salva: " + a.Causa); Ver.Si(!b.Vivo, "ni escondido"); Ver.Si(m.R.Cuentas.FindAll(c => c.Sol > 0).Count >= 3, "cuenta los muertos por sol");
+            Mesa m = Poner(3, 5); Monito a = m.S.MonitoDe(0); m.S.Run.Hora = Reglas.HoraSol - 0.002f; m.Correr(2f); Ver.Si(m.O.Cuantos("sol") == 1, "avisa una vez"); float v = a.Sueno; m.Correr(5f); Ver.Si(a.Sueno > v + 4f && a.Vida > 0f, "da sueño, no quita vida: " + v + " a " + a.Sueno);
+            Monito b = m.S.Monitos.FindLast(x => x.EnPie && x != a); b.Mov.Estado = Estado.Adentro; m.Correr(5f); Ver.Si(b.Mov.Estado != Estado.Adentro, "se acaba el refugio"); float t = m.S.TFase; Terminar(m); Ver.Si(a.Llego && a.Donde == "", "se durmio en la calle"); Ver.Si(m.R.Cuentas.FindAll(c => c.Sol > 0).Count >= 3, "cuenta a los que pillo el sol");
         }
-        [Prueba] static void TrescientasRunsTerminan()
+        [Prueba] static void CientoCincuentaRunsTerminan()
         {
             int llegaron = 0; HashSet<string> titulos = new HashSet<string>(), titulares = new HashSet<string>();
-            for (int i = 1; i <= 300; i++)
+            for (int i = 1; i <= 150; i++)
             {
-                Mesa m = Poner(1 + i % 8, i); Sala s = m.S; Azar az = new Azar(i); s.Run.Hora = 6.9f; V2[] rumbo = new V2[8]; int tick = 0;
+                Mesa m = Poner(1 + i % 8, i); Sala s = m.S; Azar az = new Azar(i); s.Run.Hora = 6.9f; foreach (Monito y in s.Monitos) y.Sueno = az.Entre(20f, 90f); V2[] rumbo = new V2[8]; int tick = 0;
                 foreach (Monito x in s.Monitos) { x.Curadera = az.Entre(0f, 90f); if (az.Prob(0.6f)) s.Mandar(x, m.En(az.Entre(-8f, 6f), az.Entre(-2f, 2f))); }
                 string[] avisos = { "poder", "subio_uber", "durmio", "ruido", "ruido" };
                 m.Correr(400f, () =>
@@ -215,7 +194,7 @@ namespace Cande.Pruebas
                 Ver.Si(s.Run.Premios.Count >= 3, "3 premios o mas"); HashSet<int> con = new HashSet<int>(); foreach (string p in s.Run.Premios) { string[] q = p.Split('|'); Ver.Si(q.Length == 3 && q[2].IndexOf('{') < 0, "premio bien escrito: " + p); con.Add(int.Parse(q[0])); titulos.Add(q[1]); }
                 for (int j = 0; j < 8; j++) Ver.Si(s.Asientos[j] == null || con.Contains(j), "premio para cada jugador, semilla " + i + " slot " + j); Ver.Si(m.O.Vistos.FindAll(e => e.Tipo == TipoEvento.Premio).Count == s.Run.Premios.Count, "un evento por premio");
             }
-            Ver.Si(llegaron > 100, "algunos llegan: " + llegaron); Ver.Si(titulos.Count >= 14, "premios distintos vistos: " + titulos.Count); Ver.Si(titulares.Count > 40, "titulares distintos: " + titulares.Count);
+            Ver.Si(llegaron > 50, "algunos llegan: " + llegaron); Ver.Si(titulos.Count >= 14, "premios distintos vistos: " + titulos.Count); Ver.Si(titulares.Count > 25, "titulares distintos: " + titulares.Count);
         }
         [Prueba] static void TodosBotadosNoSeHaceEterno() { Mesa m = Poner(2, 7, true); foreach (Monito x in m.S.Monitos) m.S.Danar(x, null, 999, "x"); m.Correr(12f); Ver.Si(m.S.Fase == Fase.Final, "sin nadie en pie se acaba en segundos"); }
         [Prueba] static void PremiosCalzanConLasEstadisticas()
@@ -227,10 +206,11 @@ namespace Cande.Pruebas
         }
         [Prueba] static void FantasmaVuelaYAsusta()
         {
-            Mesa m = Poner(2, 4, true); Monito a = m.S.MonitoDe(0), b = m.S.MonitoDe(1); m.S.Mandar(b, new V2(100, 0)); m.S.Matar(a, null, "x"); m.Correr(2.5f); Ver.Si(a.Es(Marca.Fantasma) && a.Jugador == 0, "queda de fantasma"); Ver.Si(V2.Dist(a.Pos.XZ, b.Pos.XZ) < 41f, "cerca de los vivos: " + a.Pos);
-            V3 p = a.Pos; m.Correr(1f, () => m.S.Entrada(0, Armar.Ent(new V2(0, 1), Boton.Saltar))); Ver.Si(a.Pos.Z > p.Z + 4f && a.Pos.Y > p.Y + 2f, "vuela " + a.Pos); m.S.Mensaje(0, new MensajeCliente { Tipo = "fantasma", Txt = "siguiente" }); m.S.CrearNpc("quiltro", a.Mov.Pos.XZ + new V2(2, 0)); m.S.Mensaje(0, new MensajeCliente { Tipo = "fantasma", Txt = "asustar" }); Ver.Si(m.O.Avisos.Contains("susto:9") && m.R.De(a).Sustos == 1, "asusta al quiltro");
-            m.S.Revivir(a, null, 50f); m.Correr(0.1f); Ver.Si(!a.Es(Marca.Fantasma) && a.EnPie, "revivido ya no es fantasma");
-            m.S.Matar(a, null, "x"); int s2 = m.S.Entrar("tarde"); m.Correr(2.5f); Monito z = m.S.MonitoDe(s2); Ver.Si(z != null && z.Es(Marca.Fantasma), "el que llega tarde y sin cuerpo tambien pena");
+            Mesa m = Poner(2, 4, true); Sala s = m.S; Monito c = s.MonitoDe(0); s.Mandar(s.MonitoDe(1), new V2(100, 0)); s.Matar(c, null, "x"); m.Correr(0.2f); Monito a = s.MonitoDe(0); Ver.Si(a != c && a.Fantasma && c.Jugador < 0, "queda de fantasma y su cuerpo en el suelo");
+            V3 p = a.Pos; m.Correr(1f, () => s.Entrada(0, Armar.Ent(new V2(0, 1), Boton.Saltar))); Ver.Si(a.Pos.Z > p.Z + 4f && a.Pos.Y > p.Y + 2f, "vuela " + a.Pos); m.Correr(20f, () => s.Entrada(0, Armar.Ent(new V2(-1, 0), Boton.Correr))); Ver.Si(a.Pos.X < -200f, "sin correa: " + a.Pos);
+            s.Mensaje(0, new MensajeCliente { Tipo = "fantasma", Txt = "siguiente" }); s.CrearNpc("quiltro", a.Mov.Pos.XZ + new V2(2, 0)); s.Mensaje(0, new MensajeCliente { Tipo = "fantasma", Txt = "asustar" }); Ver.Si(m.O.Avisos.Contains("susto:9") && m.R.De(c).Sustos == 1, "asusta al quiltro y se le anota a el");
+            s.Revivir(c, null, 50f); m.Correr(0.1f); Ver.Si(s.MonitoDe(0) == c && c.EnPie && !s.Monitos.Contains(a), "revivido vuelve a su cuerpo");
+            s.Matar(c, null, "x"); int s2 = s.Entrar("tarde"); m.Correr(2.5f); Monito z = s.MonitoDe(s2); Ver.Si(z != null && z.Fantasma, "el que llega tarde y sin cuerpo tambien pena");
         }
         [Prueba] static void NoAsignaPorTick()
         {

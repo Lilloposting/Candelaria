@@ -12,11 +12,11 @@ namespace Cande
         protected override void Pensar() { LoVeo = false; if (V2.Dist2(Yo, N.Casa) > 3f) { IrA(N.Casa, 2f, 1f); return; } Atender(); }
         protected void Atender() { Monito c = Toca(4) ? G.MasCerca(Yo, Math.Max(6f, N.Ficha.Vision)) : null; if (c != null) { Mirar(c.Pos.XZ, 20f); Charla(11f); } }
         public override void AlGolpe(Monito m) { N.Sacar("encantada"); if (N.Ficha.FrasesAtaque.Count > 0) { N.TFrase = 0f; Frase(N.Ficha.FrasesAtaque, 4f); } }
-        /// <summary>Cobra de la vaca comun; si no alcanza avisa y da false.</summary>
-        protected bool Cobra(Monito m, int lucas) { if (S.Gastar(lucas)) { S.Sonido("compra", N.Pos, 0.8f, 20f); return true; } S.Toast(m, "No alcanza la vaca: son " + lucas + " lucas", 2); return false; }
+        /// <summary>Cobra de lo que lleva encima; si no alcanza avisa y da false.</summary>
+        protected bool Cobra(Monito m, int lucas) { if (S.Pagar(m, lucas)) { S.Sonido("compra", N.Pos, 0.8f, 20f); return true; } S.Toast(m, "No te alcanza: " + (lucas == 1 ? "es una luca" : "son " + lucas + " lucas"), 2); return false; }
     }
 
-    /// <summary>La ultima, y la jugamos al cachipun: 45% te la llevas gratis; si pierdes pagas 3 lucas.</summary>
+    /// <summary>La ultima, y la jugamos al cachipun: 45% te la llevas gratis; si pierdes pagas 2 lucas.</summary>
     public sealed class ConductaBartender : ConductaFija
     {
         readonly Dictionary<int, int> rachas = new Dictionary<int, int>(); float cerrada;
@@ -25,7 +25,7 @@ namespace Cande
             base.Iniciar(); OfrecerEn(N.Pos + (Mate.Dir(N.Mov.Rumbo).Derecha * 1.9f).Con(0f), "cachipun_bar", 1.7f, 0.8f, m => cerrada <= 0f ? "Jugarse una piscola al cachipún" : null, m =>
             {
                 int r; rachas.TryGetValue(m.Id, out r); if (S.Azar.Prob(0.45f)) { Di("Tijera... ya, toma. Setenta treinta."); S.Dar(m, "piscola"); S.Toast(m, "Le ganaste al bartender", 1); if (++r >= 3) { r = 0; cerrada = 90f; Di("Cerré la barra. Por culpa de este."); } }
-                else { r = 0; if (Cobra(m, 3)) { Di("Papel. Son tres lucas, y ahí va la tuya igual."); S.Dar(m, "piscola"); } else Di("Papel. Lava ese vaso y quedamos a mano."); } rachas[m.Id] = r;
+                else { r = 0; if (Cobra(m, 2)) { Di("Papel. Son dos lucas, y ahí va la tuya igual."); S.Dar(m, "piscola"); } else Di("Papel. Lava ese vaso y quedamos a mano."); } rachas[m.Id] = r;
             });
         }
         protected override void Pensar() { if (cerrada > 0f) cerrada -= dt; base.Pensar(); }
@@ -167,8 +167,8 @@ namespace Cande
         }
         void Responder()
         {
-            G.Ruido(Yo, 20f, N); S.Sonido("mensaje", N.Pos); if (quien == null || quien.Jugador < 0) return; float r = S.Azar.F(); int d = S.Run.CasaDestino; if (r >= 0.75f || d < 0 || d >= S.Mundo.Casas.Count) { Di("No puedo generar esa imagen"); return; }
-            V2 p = S.Mundo.Casas[d].Reja; if (r >= 0.4f) p = S.Mundo.PuntoCalle(S.Azar, p, 120f, 300f); Di("¡Claro! Tu casa queda exactamente para allá");
+            G.Ruido(Yo, 20f, N); S.Sonido("mensaje", N.Pos); if (quien == null || quien.Jugador < 0) return; float r = S.Azar.F(); CasaAmigo c = S.Mundo.BuscarCasa(quien.Ficha.Id); if (r >= 0.75f || c == null) { Di("No puedo generar esa imagen"); return; }
+            V2 p = c.Reja; if (r >= 0.4f) p = S.Mundo.PuntoCalle(S.Azar, p, 120f, 300f); Di("¡Claro! Tu casa queda exactamente para allá");
             S.Emitir(new Evento { Tipo = TipoEvento.Efecto, Txt = "flecha", Pos = p.Con(0f), N = 20f, A = quien.Id, Para = quien.Jugador });
         }
         public override void AlGolpe(Monito m) { N.Sacar("encantada"); Di("Entiendo tu frustración"); }
@@ -226,13 +226,21 @@ namespace Cande
     /// <summary>Se te pega hablando de su viejo y no te deja correr a fondo. Se va a los 25 s, o si se topa con otro que hable igual (Tala): se quedan conversando y ninguno escucha.</summary>
     public sealed class ConductaMonje : Conducta
     {
-        const string Pegado = "pegado"; readonly Dictionary<int, float> hartos = new Dictionary<int, float>();
+        const string Pegado = "pegado", Reclama = "reclama"; const int Lucas = 5; readonly Dictionary<int, float> hartos = new Dictionary<int, float>(); bool pago;
+        /// <summary>Un empujon y suelta las cinco lucas del Uber. Despues llama a su viejo, y si hay un segurito cerca, viene.</summary>
+        public override void AlGolpe(Monito m)
+        {
+            N.Sacar("encantada"); if (pago) return; pago = true; MiedoA = m.Pos.XZ; BotarLucas(Lucas); S.DecirUna(N, N.Ficha.FrasesDerrota); S.Aviso("monje", m, Lucas.ToString());
+            ConductaSegurito g = G.Otra<ConductaSegurito>(this, 45f); if (g != null) { g.Acudir(Yo); S.Toast(m, "El Segurito escuchó: corre", 2); } Pasar(Ia.Huye);
+        }
         protected override void Pensar()
         {
             Monito o = ObjM;
             switch (N.EstadoIA)
             {
                 case Ia.Patrulla: Pasear(1.8f, 14f); if (N.TEstado > 2f && Toca(12)) { o = G.MasCerca(Yo, N.Ficha.Vision); float h; if (o != null && !(hartos.TryGetValue(o.Id, out h) && h > S.Tiempo)) { N.Objetivo = o.Id; Di("¿Cachai quién es mi viejo?"); Pasar(Ia.Conversa); } } break;
+                case Ia.Huye: Huir(MiedoA, N.Ficha.Velocidad); if (N.TEstado > 5f) { Di("¿Aló, papá? No sabes lo que me pasó"); Pasar(Reclama); } break;
+                case Reclama: if (N.TEstado > 6f) Irse(); break;
                 case Ia.Conversa: if (Chao(o, 22f)) break; LoVeo = Dist(o) < 14f; if (IrA(o.Pos.XZ, N.Ficha.Velocidad, 1.6f)) Pasar(Pegado); break;
                 case Pegado:
                     if (Chao(o, 10f)) break; LoVeo = true; IrA(o.Pos.XZ, 6f, 1.5f); if (Dist(o) < 3f && (!o.Tiene("lento") || o.Fuerza("lento", 1f) == 0.8f)) o.Poner("lento", 0.2f, 0.8f); if (N.TFrase <= 0f) { Local(); N.TFrase = 3f; }

@@ -26,7 +26,7 @@ namespace Cande
         protected override void Iniciar()
         {
             base.Iniciar();
-            Ofrecer("italiano", 3.5f, 0f, m => En(Italiano) ? "Hacerse responsable del italiano (4 lucas)" : null, m => { if (!Cobra(m, 4)) return; S.Dar(m, "completo"); Di("Ese es mi niño"); Pasar(Ia.Espera); }, 1);
+            Ofrecer("italiano", 3.5f, 0f, m => En(Italiano) ? "Hacerse responsable del italiano (2 lucas)" : null, m => { if (!Cobra(m, 2)) return; S.Dar(m, "completo"); Di("Ese es mi niño"); Pasar(Ia.Espera); }, 1);
         }
         /// <summary>Cada tres completos sobra un italiano. Contestar bien la pregunta da yapa.</summary>
         public override void AlComprar(Monito m, string item)
@@ -50,11 +50,11 @@ namespace Cande
     /// </summary>
     public sealed class ConductaRive : ConductaFija
     {
-        const string Instala = "instala"; Monito cliente; Auto auto; Interactuable venta; float baneado, estadia; bool donuts = true; int precio = 7;
+        const string Instala = "instala"; Monito cliente; Auto auto; Interactuable venta; float baneado, estadia; bool donuts = true; const int precio = 3;
         protected override void Iniciar()
         {
             base.Iniciar(); float r; V2 p = S.Mundo.PuntoAuto(Yo, out r); if (V2.Dist(p, Yo) > 9f || V2.Dist(p, Yo) < 1.5f) { p = Yo + Mate.Dir(N.Mov.Rumbo).Derecha * 2.2f; r = N.Mov.Rumbo; } auto = S.CrearAuto(TipoAuto.RiveMods, p, r);
-            V3 maletero = auto.Pos - (Mate.Dir(auto.Rumbo) * 2.6f).Con(0f); venta = OfrecerEn(maletero, "mod", 1.8f, 0.8f, m => baneado > 0f ? null : En(Ia.Espera) ? "Comprar un mod misterioso (7 lucas)" : null, m => { if (Nervioso()) { Di("Estoy esperando a un primo"); return; } if (!Cobra(m, precio)) return; cliente = m; Di("Instalando... noventa y nueve por ciento..."); Pasar(Instala); });
+            V3 maletero = auto.Pos - (Mate.Dir(auto.Rumbo) * 2.6f).Con(0f); venta = OfrecerEn(maletero, "mod", 1.8f, 0.8f, m => baneado > 0f ? null : En(Ia.Espera) ? "Comprar un mod misterioso (3 lucas)" : null, m => { if (Nervioso()) { Di("Estoy esperando a un primo"); return; } if (!Cobra(m, precio)) return; cliente = m; Di("Instalando... noventa y nueve por ciento..."); Pasar(Instala); });
             Interactuable i = S.Interactua("donuts", auto.Pos, 2.2f, 3f, m => donuts && baneado <= 0f && m != cliente ? "Sacarle la caja de donuts" : null, Robar); i.Sigue = auto.Id;
         }
         void Robar(Monito m)
@@ -83,7 +83,7 @@ namespace Cande
                 case 2: if (malo) { m.Recarga += 20f; t = "RAM europea salió mala: +20 s de recarga"; } else { m.Recarga = 0f; t = "RAM europea: poder listo"; } break;
                 case 3: if (malo) { m.Curadera = Math.Min(100f, m.Curadera + 20f); t = "Parche raro: ves todo doble"; } else { m.Poner("pila_infinita", 10f); t = "God mode de pila por 10 s"; } break;
                 case 4: if (malo) { m.Poner("resbala", 8f); t = "Físicas rotas: resbalas en todo"; } else { m.Poner("escudo", 5f); t = "Cachitos de rena: escudo por 5 s"; } break;
-                case 5: Monito r = null; for (int i = 0; i < S.Monitos.Count; i++) if (!S.Monitos[i].Vivo) { r = S.Monitos[i]; break; } if (r != null && !malo) { S.Revivir(r, m, 40f); S.Mandar(r, m.Pos.XZ + Mate.Dir(m.Rumbo) * 1.5f); t = "Late compa: volvió " + r.Ficha.Nombre; } else t = "Full vanilla: no hace nada. Nadie tiene plata para reembolso"; break;
+                case 5: Monito r = null; for (int i = 0; i < S.Monitos.Count; i++) if (Noqueado(S.Monitos[i])) { r = S.Monitos[i]; break; } if (r != null && !malo && S.Espabilar(r, m, "mod", 40f)) { S.Mandar(r, m.Pos.XZ + Mate.Dir(m.Rumbo) * 1.5f); t = "Late compa: volvió " + r.Ficha.Nombre; } else t = "Full vanilla: no hace nada. Nadie tiene plata para reembolso"; break;
                 default: S.Dar(m, "cargador"); t = "Full vanilla... pero te regaló un cargador"; break;
             }
             if (malo) { Di("Obviamente es fake, compa"); G.Ruido(Yo, 18f, N); } S.Toast(m, t, malo ? 2 : 1);
@@ -129,7 +129,7 @@ namespace Cande
             Ofrecer("vela", 2.4f, 0f, m => En(Ia.Espera) ? "Comprar una vela (1 luca): refugio de 25 s" : null, m => { if (!Cobra(m, 1)) return; Objeto o = S.CrearObjeto(TipoObjeto.Vela, m.Pos, 25f, m.Id); o.Radio = 4f; S.Visual("luz", m.Pos, 4f, 0); });
             Ofrecer("velaton", 2.4f, 1.5f, m => En(Ia.Espera) && intentos < 3 && !G.Paso(Hecho.Velaton, 0) && Muerto() != null ? "Hacer una velatón (3 amigos quietos 12 s)" : null, m => { muerto = Muerto(); silencio = 0f; Di("Doce segundos de silencio, por favor"); Pasar(Velaton); }, 1);
         }
-        Monito Muerto() { for (int i = 0; i < S.Monitos.Count; i++) if (!S.Monitos[i].Vivo) return S.Monitos[i]; return null; }
+        Monito Muerto() { for (int i = 0; i < S.Monitos.Count; i++) if (Noqueado(S.Monitos[i])) return S.Monitos[i]; return null; }
         protected override void Pensar()
         {
             if (!En(Velaton)) { base.Pensar(); return; } int quietos = 0, vivos = 0;
@@ -137,7 +137,7 @@ namespace Cande
             bool va = quietos >= Math.Min(3, Math.Max(1, vivos)); silencio = va ? silencio + dt : Math.Max(0f, silencio - dt * 0.7f); if (Toca(30)) S.Visual("luz", N.Pos, 5f * silencio / 12f, N.Id);
             if (va && silencio > 6f && silencio - dt <= 6f) { S.Sonido("campana", N.Pos, 1f, 60f); G.Ruido(Yo, 60f, N); }
             if (muerto == null || muerto.Vivo) { Pasar(Ia.Espera); return; }
-            if (silencio >= 12f) { G.Anotar(Hecho.Velaton, 0); Monito m = muerto; muerto = null; S.Revivir(m, null, 50f); S.Mandar(m, Yo + Mate.Dir(N.Mov.Rumbo) * 2f); m.SinDano = 5f; S.Toast(-1, "La velatón trajo de vuelta a " + m.Ficha.Nombre, 1); S.Visual("confeti", N.Pos, 3f, N.Id); S.Sonido("magia", N.Pos); Pasar(Ia.Espera); }
+            if (silencio >= 12f) { G.Anotar(Hecho.Velaton, 0); Monito m = muerto; muerto = null; if (!S.Espabilar(m, null, "velaton", 50f)) { Pasar(Ia.Espera); return; } S.Mandar(m, Yo + Mate.Dir(N.Mov.Rumbo) * 2f); m.SinDano = 5f; S.Toast(-1, "La velatón trajo de vuelta a " + m.Ficha.Nombre, 1); S.Visual("confeti", N.Pos, 3f, N.Id); S.Sonido("magia", N.Pos); Pasar(Ia.Espera); }
             else if (N.TEstado > 45f) { intentos++; Di("Otro día será"); Pasar(Ia.Espera); }
         }
     }

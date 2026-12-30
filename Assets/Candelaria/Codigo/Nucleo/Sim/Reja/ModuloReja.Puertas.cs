@@ -6,44 +6,46 @@ namespace Cande
     /// <summary>Rejas, minijuego, muros y entrada a la casa.</summary>
     public sealed partial class ModuloReja
     {
-        const float DuraAbierta = 30f, AlcanceMini = 3f, EsperaIA = 4f;
+        const float DuraAbierta = 25f, AlcanceMini = 3f, EsperaIA = 4f;
 
         sealed class Puerta
         {
-            public int I; public string Txt = "", TxtEntrar = ""; public CasaAmigo Casa; public V2 Adentro; public V3 Pos; public bool Destino, Llamo, YaCedio, JefaDentro;
+            public int I; public string Txt = "", Donde = "", TxtEntrar = "", TxtDueno = ""; public CasaAmigo Casa; public V2 Adentro; public V3 Pos; public bool Llamo, YaCedio, JefaDentro;
             public Interactuable Sostener;
             public Monito Quien; public int Slot, Avance, Ganadas, UltimaA, Semilla, Sostienen; public bool ConLlaves;
             public float Dif, TMini, TEspera, TAbierta;
         }
 
-        readonly List<Puerta> puertas = new List<Puerta>();       // la primera es la del destino
+        readonly List<Puerta> puertas = new List<Puerta>();
 
-        void Registrar(int i, bool destino)
+        void Registrar(int i)
         {
             CasaAmigo c = S.Mundo.Casas[i]; V2 a = c.Entrada - c.Reja; a = a.Largo2 > 0.5f ? a.Normal : -Mate.Dir(c.RumboReja);
-            Puerta p = new Puerta { I = i, Txt = i.ToString(), Casa = c, Adentro = a, Destino = destino, TxtEntrar = destino ? "Entrar donde " + NombreDueno(c) : "Entrar a mi casa", Pos = c.Reja.Con(S.Mundo.Suelo(c.Reja.X, c.Reja.Z, 3f)) };
+            Puerta p = new Puerta { I = i, Txt = i.ToString(), Donde = "casa:" + c.Apodo.ToLowerInvariant(), Casa = c, Adentro = a, TxtDueno = NombreDueno(c), TxtEntrar = "Dormir donde " + NombreDueno(c), Pos = c.Reja.Con(S.Mundo.Suelo(c.Reja.X, c.Reja.Z, 3f)) };
             puertas.Add(p);
             S.Interactua("reja", p.Pos, 2.2f, 0.5f, m => TextoReja(p, m), m => UsarReja(p, m)).LugarId = c.Id;
             p.Sostener = S.Interactua("sostener", p.Pos, 2.4f, 60f, m => p.Quien != null && p.Quien != m ? "Mantén para sostener la reja" : null, m => { }); p.Sostener.LugarId = c.Id;
-            Interactuable e = S.Interactua("puerta", c.Entrada.Con(S.Mundo.Suelo(c.Entrada.X, c.Entrada.Z, 3f)), 2f, 0f, m => Puede(p, m) ? p.TxtEntrar : null, m => Entrar(p, m)); e.LugarId = c.Id; e.Prioridad = 1;
+            Interactuable e = S.Interactua("puerta", c.Entrada.Con(S.Mundo.Suelo(c.Entrada.X, c.Entrada.Z, 3f)), 2f, 0f, m => TextoPuerta(p, m), m => Entrar(p, m)); e.LugarId = c.Id; e.Prioridad = 1;
         }
-        /// <summary>El destino es de todos; las demas casas, solo de su dueño.</summary>
-        static bool Puede(Puerta p, Monito m) { return p.Destino || EsCasaDe(p.Casa, m.Ficha.Id); }
+        string TextoPuerta(Puerta p, Monito m)
+        {
+            Monito a = m.Cargando != 0 ? S.Buscar(m.Cargando) as Monito : null; if (a != null) return "Acostar a " + a.Ficha.Nombre;
+            return !S.PuedeDormir(m) ? "Todavía no tienes sueño" : EsCasaDe(p.Casa, m.Ficha.Id) ? "Acostarte en tu casa" : p.TxtEntrar;
+        }
         static bool Dentro(Puerta p, V2 q) { return V2.Punto(q - p.Casa.Reja, p.Adentro) > 0.3f && V2.Dist(q, p.Casa.Pos) < Math.Max(p.Casa.Tam.X, p.Casa.Tam.Z) * 0.5f + 14f; }
         void PonerReja(Puerta p, int e) { rejas[p.I] = (byte)e; S.Emitir(new Evento { Tipo = TipoEvento.Reja, A = p.I, N = e, Pos = p.Pos, Para = -1 }); }
         bool HayLlaves(Puerta p)
         {
-            if (!p.Destino || llavesAdentro) return true;                              // las de su casa cada uno las lleva puestas
-            for (int i = 0; i < S.Monitos.Count; i++) { Monito m = S.Monitos[i]; if (m.ConLlaves && m.EnPie && V3.Dist(m.Pos, p.Pos) < 7f) return true; }
+            for (int i = 0; i < S.Monitos.Count; i++) { Monito m = S.Monitos[i]; if (m.EnPie && V3.Dist(m.Pos, p.Pos) < 7f && TieneLlaves(p, m)) return true; }
             return false;
         }
+        static bool TieneLlaves(Puerta p, Monito m) { for (int i = 0; i < m.Items.Length; i++) if (m.Cantidad[i] > 0 && Cosas.Tipo(m.Items[i]) == Cosas.Llaves && EsCasaDe(p.Casa, Cosas.De(m.Items[i]))) return true; return false; }
         void LlamarJefa(Puerta p, Monito m) { if (p.Llamo) return; p.Llamo = true; S.Aviso("llamar_jefa", m, p.Txt); }
         void Ruido(Monito m, string radio) { S.Aviso("ruido", m, radio); }
 
         string TextoReja(Puerta p, Monito m)
         {
-            if (!Puede(p, m)) return null;
-            if (rejas[p.I] == 2) return Dentro(p, m.Pos.XZ) ? "Cerrar la reja" : null;
+            if (m.Cargando != 0) return null; if (rejas[p.I] == 2) return Dentro(p, m.Pos.XZ) ? "Cerrar la reja" : null;
             if (p.Quien != null) return null;
             return HayLlaves(p) ? "Abrir la reja" : "Forzar la reja sin llaves";
         }
@@ -100,15 +102,15 @@ namespace Cande
         }
         void Abrir(Puerta p, Monito m)
         {
-            SoltarMini(p, true); p.Avance = 0; p.YaCedio = true; p.TAbierta = 0f; p.JefaDentro = JefaAdentro(p); PonerReja(p, 2); S.Mundo.AbrirReja(p.I, true); De(m).Abrio++;
-            S.Sonido("reja_abre", p.Pos, 1f, 70f); S.Visual("confeti", p.Pos, 2f, m.Id); S.DecirUna(m, m.Ficha.FrasesReja, 60f); S.Toast(-1, m.Ficha.Nombre + " abrió la reja: ¡adentro!", 1); S.Aviso("abrio_reja", m, p.Txt);
+            SoltarMini(p, true); p.Avance = 0; p.YaCedio = true; p.TAbierta = 0f; p.JefaDentro = JefaAdentro(p); PonerReja(p, 2); S.Mundo.AbrirReja(p.I, true); Cuenta c = De(m); c.Abrio++; if (!p.ConLlaves) c.Forzo++; else if (!EsCasaDe(p.Casa, m.Ficha.Id)) c.Llaves++;
+            S.Sonido("reja_abre", p.Pos, 1f, 70f); S.Visual("confeti", p.Pos, 2f, m.Id); S.DecirUna(m, m.Ficha.FrasesReja, 60f); S.Toast(-1, m.Ficha.Nombre + " abrió la reja de " + p.TxtDueno, 1); S.Aviso("abrio_reja", m, p.Txt);
         }
         void Cerrar(Puerta p, Monito quien)
         {
             S.Mundo.AbrirReja(p.I, false); p.TAbierta = 0f; PonerReja(p, 0); S.Sonido("reja_cierra", p.Pos, 1f, 60f); S.Aviso("cerro_reja", quien, p.Txt); if (quien == null) return;
-            int afuera = 0; foreach (Monito o in S.Monitos) if (o.Vivo && !o.Llego && !Dentro(p, o.Pos.XZ)) afuera++;
-            Cuenta c = De(quien); if (p.Destino && afuera > c.DejoAfuera) c.DejoAfuera = afuera;
-            if (p.Destino && afuera > 0) S.Toast(-1, quien.Ficha.Nombre + " cerró la reja con gente afuera", 2);
+            int afuera = 0; foreach (Monito o in S.Monitos) if (o.EnPie && !o.Fantasma && !Dentro(p, o.Pos.XZ) && V2.Dist(o.Pos.XZ, p.Casa.Reja) < 25f) afuera++;
+            Cuenta c = De(quien); if (afuera > c.DejoAfuera) c.DejoAfuera = afuera;
+            if (afuera > 0) S.Toast(-1, quien.Ficha.Nombre + " cerró la reja con gente afuera", 2);
         }
         /// <summary>Aviso "jefa_cierra" (quien = la jefa, txt = cuanto baja el avance, 0..100): tranca la reja que tiene mas cerca.</summary>
         void PortazoDeJefa(Entidad jefa, string txt)
@@ -126,7 +128,7 @@ namespace Cande
             if (rejas[p.I] != 2) return;
             p.TAbierta += dt; bool jefa = JefaAdentro(p);
             if (jefa && !p.JefaDentro) { p.TAbierta = DuraAbierta; S.Toast(-1, "¡Entró la jefa! La reja se cierra sola", 2); }      // solo cuando cruza: si quedo encerrada, abrirle no es trampa
-            p.JefaDentro = jefa; if (p.TAbierta >= DuraAbierta && Despejada(p)) { Cerrar(p, null); S.Toast(-1, "La reja se cerró", 2); }
+            p.JefaDentro = jefa; if (p.TAbierta >= DuraAbierta && Despejada(p)) { Cerrar(p, null); S.Emitir(new Evento { Tipo = TipoEvento.Toast, Txt = "La reja se cerró", N = 2, Pos = p.Pos, Para = -1, Radio = 40f }); }
         }
         void TickMini(Puerta p, float dt)
         {
@@ -154,22 +156,13 @@ namespace Cande
         // ---------- entrar ----------
         void Entrar(Puerta p, Monito m)
         {
-            if (m.Llego || !m.Vivo || !Puede(p, m)) return; Monito c = m.Cargando != 0 ? S.Buscar(m.Cargando) as Monito : null;
-            if (c != null) { m.Rescates++; DejarPasar(p, c); }
-            if (!p.Destino) { De(m).SuCasa = 1; S.Toast(-1, m.Ficha.Nombre + " se fue a su casa", 0); }
-            DejarPasar(p, m);
-        }
-        void DejarPasar(Puerta p, Monito m)
-        {
-            if (m.ConLlaves) { if (p.Destino) llavesAdentro = true; else BotarLlaves(m); }        // si entra a otra casa, las tira por la reja
-            S.Llegar(m);
-        }
-        /// <summary>Un caido que alcanza la puerta arrastrandose tambien llega.</summary>
-        bool Arrastrado(Monito m)
-        {
-            if (m.CargadoPor != 0) return false;
-            for (int i = 0; i < puertas.Count; i++) if (Puede(puertas[i], m) && V2.Dist(m.Pos.XZ, puertas[i].Casa.Entrada) < 1.6f) { Entrar(puertas[i], m); return true; }
-            return false;
+            if (!m.EnPie) return; Monito a = m.Cargando != 0 ? S.Buscar(m.Cargando) as Monito : null;
+            if (a != null)                                                              // lo deja acostado y sigue con su propia noche
+            {
+                Monito otro = S.Buscar(a.CargadoPor == m.Id ? a.CargadoPor2 : a.CargadoPor) as Monito; m.Rescates++; if (otro != null) otro.Rescates++;
+                S.Reubicar(a, p.Donde); S.Sonido("victoria", m.Pos, 0.6f); S.Toast(-1, m.Ficha.Nombre + " dejó a " + a.Ficha.Nombre + " durmiendo donde " + p.TxtDueno, 1); return;
+            }
+            if (!S.PuedeDormir(m)) { S.Toast(m, "Todavía no tienes sueño: date otra vuelta", 0); return; } S.Llegar(m, p.Donde);
         }
 
         // ---------- muros ----------

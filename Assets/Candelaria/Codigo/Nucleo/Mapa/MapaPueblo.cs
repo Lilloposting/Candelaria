@@ -20,9 +20,9 @@ namespace Cande
             abierta = new bool[d.Casas.Count]; cortado = new bool[cortables]; choques = new Choques(d.Min, d.Max); nav = new Navegacion(d.Min, d.Max, choques) { Cerrada = c => false };
             foreach (CerroMapa c in d.Cerros) { V2 a, b; Terreno.Caja(c.Contorno, out a, out b); cerroMin.Add(a); cerroMax.Add(b); }
             PintarSuelo(); Solidos(); Lugar ini = BuscarLugar("candelaria"); V2 semilla = ini != null ? ini.Acceso : d.Calles.Count > 0 ? d.Calles[0].Puntos[0] : (min + max) * 0.5f; nav.Conectar(semilla);
-            PonerRampas(); nav.Conectar(semilla); nav.PrepararSalidas();
+            PonerRampas(); nav.Conectar(semilla); d.PonerCasetas(); nav.Cercar(d.Sectores, semilla); rutas = new Rutas(d, nav, cortado); rutas.BorrarCiegas(); nav.PrepararSalidas();
             terreno = new Terreno(d); choques.T = terreno; choques.Cerrar(abierta.Length + cortables); for (int i = 0; i < cortables; i++) choques.Llaves[abierta.Length + i] = false;
-            nav.Cerrada = RejaCerrada; rutas = new Rutas(d, nav, cortado);
+            nav.Cerrada = RejaCerrada;
             foreach (BancaMapa b in d.Bancas) bancas.Add(b.Pos.Con(terreno.Altura(b.Pos.X, b.Pos.Z)));
             foreach (CalleMapa c in d.Calles) for (int i = 0; i + 1 < c.Puntos.Count; i++) { V2 v = c.Puntos[i + 1] - c.Puntos[i]; for (float s = 4f; s < v.Largo; s += 9f) { V2 p = c.Puntos[i] + v.Normal * s; if (nav.Sirve(nav.Celda(p))) muestra.Add(p); } }
         }
@@ -50,7 +50,7 @@ namespace Cande
         {
             MapaDatos d = Datos;
             foreach (EdificioMapa e in d.Edificios) Obra(e.Pos, e.Tam, e.Rot, 0f, e.Alto, Duro);
-            foreach (CasaAmigo c in d.Casas) Obra(c.Pos, c.Tam, c.Rot, 0f, c.Alto, Duro);
+            foreach (CasaAmigo c in d.Casas) if (!c.Afuera) Obra(c.Pos, c.Tam, c.Rot, 0f, c.Alto, Duro);
             foreach (BloqueMapa b in d.Bloques)
             {
                 Rasgo r = b.Base > Reglas.Alto ? Rasgo.Pisable : b.Alto <= Reglas.TreparMax ? Trepa : Duro; if (b.Parte == "pilar") r |= Rasgo.Transparente;
@@ -75,7 +75,7 @@ namespace Cande
                     case "contenedor": Obra(o.Pos, new V2(1.1f, 1.9f), o.Rot, 0f, 1.35f, Trepa); break;
                     case "paradero": Obra(MapaDatos.Junto(o.Pos, o.Rot, 0f, -0.72f), new V2(4f, 0.12f), o.Rot, 0f, 2.4f, Duro | Rasgo.Transparente); break;
                 }
-            for (int i = 0; i < d.Casas.Count; i++) { CasaAmigo c = d.Casas[i]; Llave(Solido.Caja(MapaDatos.Junto(c.Reja, c.RumboReja, 0f, -0.15f), c.RumboReja, 1.7f, 0.08f, -3f, 2.2f, Trepa | Rasgo.Transparente, i)); }
+            for (int i = 0; i < d.Casas.Count; i++) { CasaAmigo c = d.Casas[i]; if (!c.Afuera) Llave(Solido.Caja(MapaDatos.Junto(c.Reja, c.RumboReja, 0f, -0.15f), c.RumboReja, 1.7f, 0.08f, -3f, 2.2f, Trepa | Rasgo.Transparente, i)); }
             for (int i = 0; i < d.Puentes.Count; i++)
             {
                 PuenteMapa p = d.Puentes[i]; Solido t = Solido.Caja(p.Pos, p.Rot, p.Ancho * 0.5f, p.Largo * 0.5f, -p.Grosor, 0f, Rasgo.Pisable | Rasgo.Tablero); t.Lomo = p.Lomo; Poner(t);
@@ -158,10 +158,21 @@ namespace Cande
         }
         public V3 Mover(V3 pos, V3 delta, float radio, float alto, out Choque c)
         {
-            V3 p = choques.Mover(pos, delta, radio, alto, out c); float x = Mate.Limitar(p.X, min.X, max.X), z = Mate.Limitar(p.Z, min.Z, max.Z);
+            V3 p = choques.Mover(pos, delta, radio, alto, out c); Barrera(pos, ref p, radio, alto, ref c); float x = Mate.Limitar(p.X, min.X, max.X), z = Mate.Limitar(p.Z, min.Z, max.Z);
             if (x != p.X || z != p.Z) { if (!c.Muro) { c.Muro = true; c.Tope = 1000f; c.Trepable = false; c.Normal = new V2(x - p.X, z - p.Z).Normal; } p.X = x; p.Z = z; }
             return p;
         }
+        /// <summary>De afuera hacia adentro de un sector no se pasa a pie: se resbala por el borde. Salir sí se puede.</summary>
+        void Barrera(V3 de, ref V3 p, float radio, float alto, ref Choque c)
+        {
+            foreach (SectorMapa s in Datos.Sectores)
+            {
+                if (!s.Dentro(p.X, p.Z) || s.Dentro(de.X, de.Z)) continue; V2 n = (p.XZ - s.Pos).Normal, q = s.Pos + n * (s.Radio + 0.01f);
+                if (choques.Hundido(q.X, q.Z, p.Y, radio, alto) > choques.Hundido(de.X, de.Z, de.Y, radio, alto) + 0.01f) q = de.XZ; p.X = q.X; p.Z = q.Z; c.Muro = true; c.Tope = 1000f; c.Trepable = false; c.Normal = n;
+            }
+        }
+        public bool SoloAuto(float x, float z) { return EnSector(new V2(x, z)) != null; }
+        SectorMapa EnSector(V2 p) { foreach (SectorMapa s in Datos.Sectores) if (s.Dentro(p.X, p.Z)) return s; return null; }
         public bool Libre(V3 p, float radio, float alto) { return p.X >= min.X && p.X <= max.X && p.Z >= min.Z && p.Z <= max.Z && choques.Hundido(p.X, p.Z, p.Y, radio, alto) <= 0.005f && Suelo(p.X, p.Z, p.Y) <= p.Y + Reglas.Escalon; }
         public bool Ve(V3 a, V3 b) { return choques.Ve(a, b) && VeTerreno(a, b); }
         /// <summary>El borde del canal y los cerros también tapan.</summary>
@@ -182,11 +193,18 @@ namespace Cande
         /// <summary>Con una reja cerrada de por medio devuelve false y deja la ruta hasta esa reja, por el lado en que uno está.</summary>
         public bool Ruta(V2 de, V2 a, List<V2> puntos, ModoRuta modo)
         {
-            int dd = Encerrado(de), da = Encerrado(a); if (dd == da) return rutas.APie(de, a, puntos, modo);
-            CasaAmigo c = Datos.Casas[dd >= 0 ? dd : da]; rutas.APie(de, dd >= 0 ? MapaDatos.Junto(c.Reja, c.RumboReja, 0f, -1f) : c.Acceso, puntos, modo); return false;
+            SectorMapa sd = EnSector(de), sa = EnSector(a); nav.Abierto = sd; try
+            {
+                if (sa != null && sa != sd)       // a pata no se entra: hasta la caseta más cercana
+                { V2 p = sa.Pos + (de - sa.Pos).Normal * (sa.Radio + 1f); float md = 1e9f; foreach (CasetaMapa k in sa.Casetas) { float x = V2.Dist2(k.Pos, de); if (x < md) { md = x; p = k.Pos + Mate.Dir(k.Rumbo) * 1.5f; } } rutas.APie(de, p, puntos, modo); return false; }
+                int dd = Encerrado(de), da = Encerrado(a); if (dd == da) return rutas.APie(de, a, puntos, modo);
+                CasaAmigo c = Datos.Casas[dd >= 0 ? dd : da]; rutas.APie(de, dd >= 0 ? MapaDatos.Junto(c.Reja, c.RumboReja, 0f, -1f) : c.Acceso, puntos, modo); return false;
+            }
+            finally { nav.Abierto = null; }
         }
         /// <summary>El punto mismo si sirve, o el más cercano desde donde se llega a todo el pueblo. Un patio con la reja cerrada no cuenta: devuelve la vereda de afuera.</summary>
-        public V2 Caminable(V2 p)
+        public V2 Caminable(V2 p) { nav.Abierto = EnSector(p); V2 r = Bueno(p); nav.Abierto = null; return r; }
+        V2 Bueno(V2 p)
         {
             int casa = Encerrado(p); if (casa >= 0) p = Datos.Casas[casa].Acceso;
             int c = nav.Celda(p); if (nav.Sirve(c)) return p.X > min.X && p.X < max.X && p.Z > min.Z && p.Z < max.Z && choques.Hundido(p.X, p.Z, Math.Max(0f, terreno.Altura(p.X, p.Z)), Reglas.Radio, Reglas.Alto) <= 0f ? p : nav.Centro(c);
@@ -194,7 +212,7 @@ namespace Cande
         }
         public V2 PuntoCalle(Azar az, V2 centro, float min, float max)
         {
-            for (int i = 0; i < 30; i++) { V2 p = centro + Mate.Dir(az.Entre(0f, Mate.DosPI)) * (float)Math.Sqrt(az.Entre(min * min, max * max)); if (p.X < this.min.X || p.X > this.max.X || p.Z < this.min.Z || p.Z > this.max.Z) continue; int c = nav.Celda(p); if (nav.Sirve(c) && Navegacion.EsCalle(nav.C[c])) return p; }
+            for (int i = 0; i < 30; i++) { V2 p = centro + Mate.Dir(az.Entre(0f, Mate.DosPI)) * (float)Math.Sqrt(az.Entre(min * min, max * max)); if (p.X < this.min.X || p.X > this.max.X || p.Z < this.min.Z || p.Z > this.max.Z) continue; int c = nav.Celda(p); if (nav.Sirve(c) && Navegacion.EsCalle(nav.C[c])) return nav.Centro(c); }
             int hay = 0; V2 r = new V2(0, 0); float cerca = 1e18f, medio = (min + max) * 0.5f; bool justo = false;      // zona rara: una muestra de calle dentro del anillo, o la más parecida
             foreach (V2 p in muestra) { float l = V2.Dist(p, centro); if (l >= min && l <= max) { if (az.Entre(0, ++hay) == 0) r = p; justo = true; } else if (!justo && Math.Abs(l - medio) < cerca) { cerca = Math.Abs(l - medio); r = p; } }
             return muestra.Count > 0 ? r : Caminable(centro);

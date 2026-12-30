@@ -103,14 +103,17 @@ namespace Cande
             return Partir(new Duelo { N = n, Plantada = f.PoderDuracion }, m, 1.5f);
         }
 
-        /// <summary>Lillo: vuelve el que lleva más rato muerto. Si en la run no murió nadie, uno de los que se quedaron en la disco.</summary>
+        /// <summary>Lillo: vuelve el que lleva más rato noqueado, o alguien que se quedó dormido en la calle. Si no hay, uno de los que se quedaron en la disco.</summary>
         bool Falta1(Monito m, FichaJugable f)
         {
-            if (HayMuerto() == null && !HayPegado()) return EnFalso(m, "somos " + S.Monitos.Count);
+            if (HayMuerto() == null && !HayPegado()) return EnFalso(m, "somos " + Presentes());
             return Partir(new FaltaUno(), m, f.PoderDuracion);
         }
-        Monito HayMuerto() { for (int i = 0; i < muertos.Count; i++) { Monito o = S.Buscar(muertos[i]) as Monito; if (o != null && !o.Vivo) return o; } return null; }
-        bool HayPegado() { return S.Run.Caidos.Count > 0 && S.Monitos.Count < Reglas.MaxGrupo; }
+        Monito HayMuerto() { for (int i = 0; i < muertos.Count; i++) { Monito o = S.Buscar(muertos[i]) as Monito; if (o != null && !o.Vivo && PuedeVolver(o)) return o; }
+            for (int i = 0; i < S.Monitos.Count; i++) { Monito o = S.Monitos[i]; if (o.Llego && !o.Fantasma && o.Mov.Estado == Estado.Durmiendo && PuedeVolver(o)) return o; } return null; }
+        static bool PuedeVolver(Monito o) { return o.Despertadas < Reglas.DespertadasMax; }
+        int Presentes() { int n = 0; for (int i = 0; i < S.Monitos.Count; i++) if (!S.Monitos[i].Fantasma) n++; return n; }
+        bool HayPegado() { return S.Run.Caidos.Count > 0 && Presentes() < Reglas.MaxGrupo; }
         /// <summary>Lo trae al lado de quien lo llamó, con media vida y su poder sin cargar.</summary>
         Monito Traer(Monito quien)
         {
@@ -118,9 +121,10 @@ namespace Cande
             if (o == null)
             {
                 if (!HayPegado()) return null; string c = S.Run.Caidos[0]; int k = c.IndexOf('|'); FichaJugable f = S.Fichas.Jugable(k < 0 ? c : c.Substring(0, k)); S.Run.Caidos.RemoveAt(0); if (f == null) return null;
-                o = S.NuevoMonito(f); S.Run.Total++; o.Mov.Estado = Estado.Muerto;
+                o = S.NuevoMonito(f); S.Run.Total++; o.Mov.Estado = Estado.Muerto; S.Revivir(o, quien, o.VidaMax * 0.5f);
             }
-            S.Revivir(o, quien, o.VidaMax * 0.5f); S.Mandar(o, quien.Pos.XZ + Mira(quien) * 1.2f); o.Mov.Rumbo = quien.Mov.Rumbo; o.Mov.Pila = Reglas.PilaMax;
+            else if (!S.Espabilar(o, quien, "falta_1", o.VidaMax * 0.5f)) return null;
+            S.Mandar(o, quien.Pos.XZ + Mira(quien) * 1.2f); o.Mov.Rumbo = quien.Mov.Rumbo; o.Mov.Pila = Reglas.PilaMax;
             o.Recarga = o.Ficha.PoderId == "paquete_usa" ? 0f : o.Ficha.PoderRecarga; return o;     // Kevin llega con el paquete listo
         }
 

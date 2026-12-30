@@ -10,13 +10,16 @@ namespace Cande
     internal sealed class Navegacion
     {
         public const float Lado = 0.5f, Holgura = 0.42f;
-        public const byte Dura = 1, Barrera = 2, Reja = 4, Pueblo = 8, NoPasa = Dura | Barrera;
+        public const byte Dura = 1, Barrera = 2, Reja = 4, Pueblo = 8, Sector = 128, NoPasa = Dura | Barrera;
         public const int Suelto = 0, Calzada = 1, Vereda = 2, Paso = 3, Canal = 4, Cerro = 5, Patio = 6;
         static readonly float[] costo = { 1.25f, 1.06f, 1f, 1f, 1.3f, 1.5f, 1.05f, 1f };
 
         public readonly byte[] C; public readonly int NX, NZ; readonly V2 min; readonly Choques ch;
         /// <summary>Para las celdas marcadas Reja: si en este momento está cerrada.</summary>
         public Func<int, bool> Cerrada;
+        /// <summary>Sector (casas lejos) por el que ahora se puede caminar, porque alguien parte adentro. Null = ninguno.</summary>
+        public SectorMapa Abierto;
+        bool Vedada(int c) { if (Abierto == null) return true; V2 p = Centro(c); return !Abierto.Dentro(p.X, p.Z); }
         public Navegacion(V2 min, V2 max, Choques ch) { this.min = min; this.ch = ch; NX = (int)Math.Ceiling((max.X - min.X) / Lado); NZ = (int)Math.Ceiling((max.Z - min.Z) / Lado); C = new byte[NX * NZ]; }
         public int CX(float x) { return Mate.Limitar((int)((x - min.X) / Lado), 0, NX - 1); }
         public int CZ(float z) { return Mate.Limitar((int)((z - min.Z) / Lado), 0, NZ - 1); }
@@ -65,7 +68,7 @@ namespace Cande
         }
 
         /// <summary>Marca con Pueblo todo lo que se alcanza a pie desde semilla, con las rejas abiertas. Une tramos de fila: rápido.</summary>
-        public void Conectar(V2 semilla)
+        public void Conectar(V2 semilla, byte tapa = NoPasa)
         {
             List<int> ini = new List<int>(120000), fin = new List<int>(120000), padre = new List<int>(120000); int antes0 = 0, antes1 = 0, buscado = -1, cs = Celda(semilla);
             for (int j = 0; j < NZ; j++)
@@ -73,7 +76,7 @@ namespace Cande
                 int c = j * NX, tope = c + NX, desde = ini.Count, k = antes0;
                 while (c < tope)
                 {
-                    while (c < tope && (C[c] & NoPasa) != 0) c++; if (c >= tope) break; int a = c; while (c < tope && (C[c] & NoPasa) == 0) c++;
+                    while (c < tope && (C[c] & tapa) != 0) c++; if (c >= tope) break; int a = c; while (c < tope && (C[c] & tapa) == 0) c++;
                     int yo = ini.Count; ini.Add(a); fin.Add(c); padre.Add(yo); if (cs >= a && cs < c) buscado = yo;
                     while (k < antes1 && fin[k] <= a - NX) k++;
                     for (int m = k; m < antes1 && ini[m] < c - NX; m++) { int p = Raiz(padre, m), q = Raiz(padre, yo); if (p != q) padre[Math.Max(p, q)] = Math.Min(p, q); }
@@ -82,6 +85,12 @@ namespace Cande
             }
             if (buscado < 0) return; int r = Raiz(padre, buscado);
             for (int i = 0; i < ini.Count; i++) if (Raiz(padre, i) == r) for (int c = ini[i]; c < fin[i]; c++) C[c] |= Pueblo;
+        }
+        /// <summary>Cierra los sectores a la gente de a pie: el pueblo es lo que queda conectado sin pasar por ellos.</summary>
+        public void Cercar(List<SectorMapa> sectores, V2 semilla)
+        {
+            if (sectores.Count == 0) return; foreach (SectorMapa s in sectores) Disco(s.Pos, s.Radio, 0, Sector);
+            for (int c = 0; c < C.Length; c++) if ((C[c] & Sector) == 0) C[c] &= unchecked((byte)~Pueblo); Conectar(semilla, NoPasa | Sector);
         }
         /// <summary>Paso (0..3) que acerca a la calle más próxima caminando, desde cada celda que no es calle; más de 3 = no hay.</summary>
         byte[] salida;
@@ -93,7 +102,7 @@ namespace Cande
             for (int c = 0; c < q.Length; c++) s[c] = tipo[q[c]];
             for (int c = nx; c < s.Length - nx; c++)
             {
-                if (s[c] != falta) continue; byte k = s[c - 1] == calle ? (byte)0 : s[c + 1] == calle ? (byte)1 : s[c - nx] == calle ? (byte)2 : s[c + nx] == calle ? (byte)3 : falta; if (k == falta) continue;
+                if (s[c] != falta) continue; int x = q[c] & Sector; byte k = s[c - 1] == calle && (q[c - 1] & Sector) == x ? (byte)0 : s[c + 1] == calle && (q[c + 1] & Sector) == x ? (byte)1 : s[c - nx] == calle && (q[c - nx] & Sector) == x ? (byte)2 : s[c + nx] == calle && (q[c + nx] & Sector) == x ? (byte)3 : falta; if (k == falta) continue;
                 s[c] = k; if (na == a.Length) Array.Resize(ref a, na * 2); a[na++] = c;
             }
             while (na > 0)
@@ -101,7 +110,7 @@ namespace Cande
                 nb = 0; if (b.Length < na * 4) b = new int[na * 4];
                 for (int i = 0; i < na; i++)
                 {
-                    int c = a[i]; if (s[c + 1] == falta) { s[c + 1] = 0; b[nb++] = c + 1; } if (s[c - 1] == falta) { s[c - 1] = 1; b[nb++] = c - 1; } if (s[c + nx] == falta) { s[c + nx] = 2; b[nb++] = c + nx; } if (s[c - nx] == falta) { s[c - nx] = 3; b[nb++] = c - nx; }
+                    int c = a[i], x = q[c] & Sector; if (s[c + 1] == falta && (q[c + 1] & Sector) == x) { s[c + 1] = 0; b[nb++] = c + 1; } if (s[c - 1] == falta && (q[c - 1] & Sector) == x) { s[c - 1] = 1; b[nb++] = c - 1; } if (s[c + nx] == falta && (q[c + nx] & Sector) == x) { s[c + nx] = 2; b[nb++] = c + nx; } if (s[c - nx] == falta && (q[c - nx] & Sector) == x) { s[c - nx] = 3; b[nb++] = c - nx; }
                 }
                 int[] t = a; a = b; b = t; na = nb;
             }
@@ -116,7 +125,7 @@ namespace Cande
         static int Raiz(List<int> p, int i) { while (p[i] != i) { p[i] = p[p[i]]; i = p[i]; } return i; }
 
         // ---------- preguntas ----------
-        public bool Pasa(int c) { byte b = C[c]; return (b & NoPasa) == 0 && ((b & Reja) == 0 || !Cerrada(c)); }
+        public bool Pasa(int c) { byte b = C[c]; return (b & NoPasa) == 0 && ((b & Reja) == 0 || !Cerrada(c)) && ((b & Sector) == 0 || !Vedada(c)); }
         /// <summary>Se puede estar ahí y desde ahí se llega a todo el pueblo.</summary>
         public bool Sirve(int c) { return (C[c] & Pueblo) != 0 && Pasa(c); }
         /// <summary>Celda buena más cercana a p, o -1. enCanal = además dentro del canal y a la altura de p, para no saltar del fondo a la rampa o al puente.</summary>
@@ -141,7 +150,7 @@ namespace Cande
             float x = (a.X - min.X) / Lado, z = (a.Z - min.Z) / Lado, dx = (b.X - a.X) / Lado, dz = (b.Z - a.Z) / Lado; int n = (int)(Math.Max(Math.Abs(dx), Math.Abs(dz)) * 1.1f) + 1; dx /= n; dz /= n;
             for (int i = 0; i <= n; i++, x += dx, z += dz)
             {
-                byte c = C[(int)z * NX + (int)x]; if ((c & Barrera) != 0) return false; int k = c >> 4 & 7;
+                int cc = (int)z * NX + (int)x; byte c = C[cc]; if ((c & Barrera) != 0 || (c & Sector) != 0 && Vedada(cc)) return false; int k = c >> 4 & 7;
                 if (calle && (k < Calzada || k > Paso) || k == Canal && (c & Dura) != 0) return false;
             }
             return ch.Pasa(a, b, Holgura - 0.01f);

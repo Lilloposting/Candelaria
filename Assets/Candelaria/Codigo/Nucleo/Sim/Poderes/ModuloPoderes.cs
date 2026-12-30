@@ -147,8 +147,13 @@ namespace Cande
         bool LoLevantan(Monito caido) { for (int i = 0; i < S.Monitos.Count; i++) if (S.Monitos[i].Usando == -caido.Id && S.Monitos[i].EnPie) return true; return false; }
         bool EnAceite(Monito m) { return SobreAceite(m.Mov.Pos); }
         bool SobreAceite(V3 p) { for (int i = 0; i < S.Objetos.Count; i++) { Objeto o = S.Objetos[i]; if (o.Tipo == TipoObjeto.Aceite && !o.Borrar && V2.Dist2(o.Pos.XZ, p.XZ) <= o.Radio * o.Radio && Math.Abs(o.Pos.Y - p.Y) < 1.5f) return true; } return false; }
-        /// <summary>La reja de la casa donde se duerme hoy.</summary>
-        bool Casa(out V2 p) { int i = S.Run.CasaDestino; bool hay = i >= 0 && i < S.Mundo.Casas.Count; p = hay ? S.Mundo.Casas[i].Reja : new V2(0f, 0f); return hay; }
+        /// <summary>La reja de su casa; si queda lejos o no tiene, la mas cercana a pata.</summary>
+        bool Casa(Monito m, out V2 p)
+        {
+            CasaAmigo c = S.Mundo.BuscarCasa(m.Ficha.Id); if (c != null && (c.Lejos || c.Afuera)) c = null; float md = 1e9f;
+            if (c == null) for (int i = 0; i < S.Mundo.Casas.Count; i++) { CasaAmigo x = S.Mundo.Casas[i]; float d = V2.Dist2(x.Reja, m.Pos.XZ); if (!x.Lejos && !x.Afuera && d < md) { md = d; c = x; } }
+            p = c != null ? c.Reja : new V2(0f, 0f); return c != null;
+        }
 
         // ---------- encanto: queso, torta y soldadito ----------
         /// <summary>Deja de perseguir y pegar, y se va detrás de esa entidad.</summary>

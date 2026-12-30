@@ -73,11 +73,20 @@ namespace Cande
         int chanclas = 2, atrapadas, dados, tiros; float recarga, sinRuido, viendo, reporte, ventana; V2 punteria;
         public override float Peso { get { return 1.5f; } }
         protected override string Causa { get { return "un chancletazo de la Vieja en Bata"; } }
-        protected override void Iniciar() { Pasar(Duerme); N.TEstado = 5f; }
+        protected override void Iniciar()
+        {
+            Pasar(Duerme); N.TEstado = 5f;
+            Ofrecer("sofa", 2.8f, 1.2f, m => m.Cargando == 0 && NecesitaSofa(m) ? "Aceptarle el sofá" : null, Hospedar);
+            Ofrecer("beso", 2.8f, 1f, m => m.Cargando != 0 ? "Pedirle un beso para despertarlo" : null, m =>
+            { Monito a = S.Buscar(m.Cargando) as Monito; if (a == null || !S.Espabilar(a, m, "beso", a.VidaMax)) return; S.Visual("corazones", a.Pos, 2f, a.Id); Di("Muac. Listo, mijito, arriba"); S.Toast(a, "Te despertó un beso. Algo te pica", 2); S.Aviso("pegar_peste", a, "sifilis"); }, 2);
+        }
+        /// <summary>Con harto sueño, o sin las llaves de su casa.</summary>
+        bool NecesitaSofa(Monito m) { return S.PuedeDormir(m) && (m.Sueno > 72f || !m.ConLlaves); }
+        void Hospedar(Monito m) { Di("Pase, mijito, que le tengo el sofá listo"); S.Aviso("invita_noche", m, "vieja"); }
         protected override void Retomar() { Pasar(Sapea); }
         public override void AlOir(V2 p, float fuerza, Entidad quien) { if (En(Duerme) && N.TEstado > 3f) { if (V2.Dist(p, N.Casa) < 17f) { Visto = p; Di("¿Quién anda?"); S.Visual("luz", N.Pos, Patio, N.Id); Pasar(Luz); } } else sinRuido = 0f; }
         public override void AlGolpe(Monito m) { base.AlGolpe(m); if (N.Vida > 0f) { sinRuido = 0f; Pasar(Sapea); N.Objetivo = m.Id; } }
-        public override void AlVencer(Entidad quien) { N.Vida = N.VidaMax; Di("Me voy a acostar. Pero con un ojo abierto."); if (quien is Monito) S.Run.Vaca += 1; sinRuido = -60f; Pasar(Duerme); }
+        public override void AlVencer(Entidad quien) { N.Vida = N.VidaMax; Di("Me voy a acostar. Pero con un ojo abierto."); if (quien is Monito) BotarLucas(1); sinRuido = -60f; Pasar(Duerme); }
         public void ConChancla() { chanclas = Math.Min(2, chanclas + 1); }
         public void SinChancla() { atrapadas++; if (chanclas == 0 && atrapadas >= 2 && !En(Descalza)) { atrapadas = 0; S.DecirUna(N, N.Ficha.FrasesDerrota); Pasar(Descalza); } }
         /// <summary>Tres chancletazos en 6 s y quedas sentado viendo estrellas.</summary>
@@ -103,7 +112,7 @@ namespace Cande
         }
         void Vigilar()
         {
-            Charla(7f); if (Toca(5)) Elegir(); Cuerpo o = Obj;
+            Charla(7f); if (Toca(5)) Elegir(); Cuerpo o = Obj; if (Toca(30)) { Monito r = G.MasCerca(Yo, 6f); if (r != null && r.Jugador < 0 && r.Sueno > 84f && S.PuedeDormir(r) && S.Azar.Prob(0.3f)) { Hospedar(r); return; } }
             if (o == null) { viendo = 0f; if (V2.Dist2(Yo, N.Casa) > 2f) IrA(N.Casa, 2f, 1f); if (sinRuido > 12f) { Di("Un día voy a dormir"); Pasar(Duerme); } return; }
             sinRuido = 0f; viendo += dt; Visto = o.Pos.XZ; Mirar(Visto); float d = Dist(o);
             if (viendo > 6f && reporte <= 0f) { viendo = 0f; Di("¡Aló, vecinos! ¡Los estoy viendo!"); Pasar(Reporta); return; }

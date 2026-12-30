@@ -114,4 +114,5 @@ InitTestScene*.unity*
 /[Aa]ssets/[Ss]ceneDependencyCache*
 
 # Compilaciones de prueba fuera de Unity
+!/Herramientas/net/*.csproj
 /Herramientas/net/.obj/
