@@ -1,0 +1,10 @@
+Visor de monitos (sin Unity). Sirve para revisar mallas y poses antes de abrir el editor.
+
+  cd Herramientas/net
+  CANDE_OBJ=<carpeta> dotnet run --project VisorMonitos/VisorMonitos.csproj -- ../../Assets/Candelaria/Resources/Datos/personajes.json revisar
+      arma los 68 personajes en 3 niveles, corre todas las poses y gestos, y avisa si algo esta roto.
+  ... -- <personajes.json> <salida> lillo "rena::Persiguiendo:1:3" auto:0:0:chofer_uber,lillo item:completo objeto:3:2 dos:prato:tuto:beals
+      exporta esos pedidos (formato en Exportar.cs) a <salida>/escena.json.
+
+Para mirarlos: en una carpeta con "npm i three@0.170" copiar ver.html y foto.js, dejar la exportacion en ./sal y correr
+  node foto.js foto.png "col=6&noche=0&capas=10"
