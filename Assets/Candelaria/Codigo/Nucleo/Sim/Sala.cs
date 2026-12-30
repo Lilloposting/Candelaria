@@ -56,7 +56,8 @@ namespace Cande
             for (int i = 0; i < Asientos.Length; i++) Asientos[i] = null;
         }
         public Sala Con(Modulo m) { modulos.Add(m); m.Conectar(this); return this; }
-        public T Mod<T>() where T : Modulo { foreach (Modulo m in modulos) if (m is T) return (T)m; return null; }
+        /// <summary>El primer módulo de ese tipo (sirve también con una interfaz), o null.</summary>
+        public T Mod<T>() where T : class { foreach (Modulo m in modulos) { T t = m as T; if (t != null) return t; } return null; }
 
         // ---------- jugadores ----------
         public int Entrar(string nombre, bool bot = false)
@@ -65,9 +66,10 @@ namespace Cande
                 {
                     nombre = (nombre ?? "").Trim(); if (nombre.Length == 0) nombre = "Curado " + (i + 1); if (nombre.Length > 16) nombre = nombre.Substring(0, 16);
                     Asientos[i] = new Asiento { Slot = i, Nombre = nombre, EsBot = bot, Ficha = FichaLibre(null) };
-                    if (Fase == Fase.Run) TomarNpc(Asientos[i]);          // entró tarde: maneja a un amigo que iba solo
+                    if (Fase == Fase.Run && !bot) TomarNpc(Asientos[i]);  // entró tarde: maneja a un amigo que iba solo
                     return i;
                 }
+            if (!bot) for (int i = Asientos.Length - 1; i >= 0; i--) if (Asientos[i].EsBot) { Salir(i); return Entrar(nombre); }   // un bot de relleno le deja el puesto
             return -1;
         }
         public void Salir(int slot)
@@ -91,8 +93,9 @@ namespace Cande
         }
         public void Mensaje(int slot, MensajeCliente m)
         {
-            Asiento a = slot >= 0 && slot < Asientos.Length ? Asientos[slot] : null; if (a == null || m.Tipo == null) return;
-            if (m.Txt == null) m.Txt = "";
+            if (m.Tipo == null) return; if (m.Txt == null) m.Txt = "";
+            if (slot <= SlotIA) { if (MonitoDe(slot) != null && AlMensaje != null) AlMensaje(slot, m); return; }
+            Asiento a = slot >= 0 && slot < Asientos.Length ? Asientos[slot] : null; if (a == null) return;
             switch (m.Tipo)
             {
                 case "elegir": if (Fase != Fase.Run && Fase != Fase.Intro && (a.Ficha == m.Txt || !Ocupada(m.Txt)) && Fichas.Jugable(m.Txt) != null) a.Ficha = m.Txt; break;
@@ -105,7 +108,11 @@ namespace Cande
             if (AlMensaje != null) AlMensaje(slot, m);
         }
         public int Anfitrion() { for (int i = 0; i < Asientos.Length; i++) if (Asientos[i] != null && !Asientos[i].EsBot) return i; return -1; }
-        public Monito MonitoDe(int slot) { foreach (Monito m in Monitos) if (m.Jugador == slot) return m; return null; }
+        /// <summary>Desde este número hacia abajo, un "slot" es un amigo de la IA. Así manda mensajes (mini, tienda, baile) como cualquier jugador y MonitoDe lo encuentra.</summary>
+        public const int SlotIA = -1000;
+        /// <summary>El slot de quien maneja a ese monito, sea jugador o IA. Úsalo para Mensaje, no para Evento.Para.</summary>
+        public static int SlotDe(Monito m) { return m.Jugador >= 0 ? m.Jugador : SlotIA - m.Id; }
+        public Monito MonitoDe(int slot) { if (slot <= SlotIA) { Monito x = Buscar(SlotIA - slot) as Monito; return x != null && x.Jugador < 0 ? x : null; } if (slot < 0) return null; foreach (Monito m in Monitos) if (m.Jugador == slot) return m; return null; }
         public int Jugadores { get { int n = 0; foreach (Asiento a in Asientos) if (a != null) n++; return n; } }
 
         // ---------- fases ----------
@@ -177,7 +184,12 @@ namespace Cande
         { Interactuable i = new Interactuable { Id = sigInter++, Tipo = tipo, Pos = pos, Radio = radio, Segundos = segundos, Texto = texto, Hacer = hacer }; Interactuables.Add(i); return i; }
 
         // ---------- ayudas para módulos ----------
-        public void Emitir(Evento e) { Eventos.Add(e); }
+        public void Emitir(Evento e)
+        {
+            // pantallas para un solo jugador con Para = -1: eran para un amigo de la IA, que no tiene pantalla. Sin esto se le abrirían a todos
+            if (e.Para < 0 && (e.Tipo == TipoEvento.Mini || e.Tipo == TipoEvento.Tienda)) return;
+            Eventos.Add(e);
+        }
         public void Sonido(string clave, V3 pos, float vol = 1f, float radio = 45f) { Emitir(new Evento { Tipo = TipoEvento.Sonido, Txt = clave, Pos = pos, N = vol, Para = -1, Radio = radio }); }
         public void Decir(Entidad quien, string frase, float radio = 40f) { if (!string.IsNullOrEmpty(frase)) Emitir(new Evento { Tipo = TipoEvento.Decir, A = quien.Id, Txt = frase, Pos = quien.Pos, Para = -1, Radio = radio }); }
         public void DecirUna(Entidad quien, IList<string> frases, float radio = 40f) { if (frases != null && frases.Count > 0) Decir(quien, Azar.Uno(frases), radio); }
