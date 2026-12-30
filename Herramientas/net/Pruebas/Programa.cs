@@ -18,7 +18,9 @@ namespace Cande.Pruebas
     {
         public static int Main(string[] args)
         {
+#if !SIN_NOCHES
             if (args.Length > 0 && args[0] == "simular") return Simulador.Consola(args);
+#endif
             string filtro = args.Length > 0 ? args[0].ToLowerInvariant() : ""; int ok = 0, mal = 0;
             foreach (Type t in Assembly.GetExecutingAssembly().GetTypes()) foreach (MethodInfo m in t.GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic))
                 {
