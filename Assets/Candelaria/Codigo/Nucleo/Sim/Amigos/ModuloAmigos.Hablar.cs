@@ -9,6 +9,7 @@ namespace Cande
         const float EntreGlobos = 2.6f; float tHabla;
         static readonly string[] VoyVoy = { "Voy voy", "Aguanta, voy", "Tranqui, te levanto", "Quédate ahí" };
         static readonly string[] Arranca = { "Corran wn", "Ahí viene, ahí viene", "Arranquen", "No no no no", "Chuta" };
+        static readonly string[] YaFue = { "Ya, me aburrí, paso igual", "A la una, a las dos...", "Corramos no más", "No le tengo miedo. Un poco sí" };
         static readonly string[] Esperen = { "Esperen po", "Oe, espérenme", "¿Para dónde se fueron?", "Ya voy, ya voy" };
         static readonly string[] Falle = { "Uf, casi", "Se movió solo", "Era esa, te juro", "Quién hizo esta reja" };
         static readonly string[] Risa = { "JAJAJAJA", "Se cayó el wn", "Ohhh, tremendo", "Jajaja, ¿estás bien?" };

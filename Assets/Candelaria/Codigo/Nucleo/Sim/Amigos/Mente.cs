@@ -13,7 +13,7 @@ namespace Cande
 
         // hacia dónde va. Lo decide Pensar (6 veces por segundo) y lo ejecuta Caminar en cada tick
         public V2 Destino; public float Radio = 1f; public bool Corre, Urgente, Recto, Llego, Agacha, Trepa;
-        public List<V2> Ruta = new List<V2>(48); public int IRuta; public V2 MetaRuta; public bool PideRuta, SinRuta; public float TRuta = 99f; public bool Segura;
+        public List<V2> Ruta = new List<V2>(48); public int IRuta; public V2 MetaRuta; public bool PideRuta, PideDesvio, SinRuta; public float TRuta = 99f; public bool Segura;
         public V2 DirHuida, MiraA; public float TMira, TVaiven, Chueco; public V2 VaivenV;
         public bool Corriendo = true, Parado = true; public float TArranque;
 
@@ -23,7 +23,7 @@ namespace Cande
         // compañía
         public Monito Sigue; public float TElegir, RumboG, Angulo, Lado, TMiraLinterna;
         // peligro
-        public Npc Enemiga, Evita, Objetivo; public float DEnemiga = 1e9f, TPeligro, TReflejo; public bool MePersigue;
+        public Npc Enemiga, Evita, Objetivo; public float DEnemiga = 1e9f, TPeligro, TReflejo, Sustos, TCoraje, TDefensa, TCalma, LadoDesvio = 1f; public bool MePersigue;      // Sustos: veces que arrancó hace poco; TCoraje: se aburrió de arrancar y pasa corriendo; TDefensa: rato que lleva peleando; TCalma: hace cuánto no ve a ninguna
         // rescate
         public int Rescata; public float TDemora;
         // usar cosas con la E
@@ -44,7 +44,7 @@ namespace Cande
         /// <summary>Descuenta todos los relojes.</summary>
         public void Pasa(float dt)
         {
-            TTarea += dt; TRuta += dt; TMira -= dt; TVaiven -= dt; TPausaSalto -= dt; TSaltar -= dt; TElegir -= dt; TApretar -= dt; TPajareo -= dt; TItem -= dt; TPoder -= dt; TCompra -= dt; TBaile -= dt; TPega -= dt; TCallado -= dt; TVenganza -= dt; TPeligro -= dt; TMiraLinterna -= dt; TDemora -= dt;
+            TTarea += dt; TRuta += dt; TMira -= dt; TVaiven -= dt; TPausaSalto -= dt; TSaltar -= dt; TElegir -= dt; TApretar -= dt; TPajareo -= dt; TItem -= dt; TPoder -= dt; TCompra -= dt; TBaile -= dt; TPega -= dt; TCallado -= dt; TVenganza -= dt; TPeligro -= dt; TMiraLinterna -= dt; TDemora -= dt; TCoraje -= dt; if (Sustos > 0f) Sustos -= dt * 0.03f; TDefensa = Tarea == Tarea.Defender ? TDefensa + dt : Math.Max(0f, TDefensa - dt * 0.15f); TCalma = DEnemiga < 18f ? 0f : TCalma + dt;
         }
     }
 }

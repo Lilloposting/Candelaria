@@ -21,7 +21,9 @@ CANDE_OBJ=<carpeta propia> dotnet build Vista.csproj -v q -nologo
 Cada módulo trae su archivo `Herramientas/net/Pruebas/Prueba<Modulo>.cs` con métodos `[Prueba]`.
 
 ## Mensajes del cliente (`Sala.Mensaje`)
-elegir(Txt ficha) · listo(A) · empezar(A semilla) · lobby · chat(Txt) · casilla(A) · frase(A índice) · baile(A) · mini(Txt tipo, A rondas ganadas, N 1 ganó / 0 perdió / 0.5 acierto parcial) · tienda(Txt item, A interactuable) · uber(Txt lugar) · telefono(Txt app) · fantasma(Txt accion)
+elegir(Txt ficha) · listo(A) · empezar(A semilla) · lobby · chat(Txt) · casilla(A) · frase(A índice) · baile(A) · mini(Txt tipo, A rondas ganadas, N 1 ganó / 0 perdió / 0.5 acierto parcial) · tienda(Txt item, A interactuable) · uber(Txt lugar) · telefono(Txt app) · fantasma(Txt accion) · bot(A 1 agrega / 0 saca, Txt ficha opcional; solo el anfitrión, en el lobby)
+
+Los amigos sin jugador mandan los mismos mensajes con su propio slot: `Sala.SlotDe(m)` (de -1000 para abajo). `S.MonitoDe(slot)` los encuentra igual, así que un módulo no necesita saber si contestó una persona o la IA. Los eventos `Mini` y `Tienda` con `Para = -1` se descartan: eran para uno de ellos, que no tiene pantalla.
 
 ## Claves de sonido (Evento.Sonido) y visuales (Evento.Efecto)
 Sonido: paso, tropiezo, golpe, caida, agua, bocina, frenazo, motor, reja_abre, reja_falla, reja_acierto, compra, plata, comer, tomar, eructo, vomito, perro, grito, risa, chancleta, celular, mensaje, sirena, silbato, trueno, magia, poder, jefa, victoria, muerte, cumbia, petardo, vidrio, uber_llega.
@@ -46,6 +48,8 @@ Un módulo puede agregar claves nuevas si las anota aquí.
 | ui | `SistemaUI : Sistema` | Vista/UI |
 | atmosfera | `SistemaAtmosfera`, `SistemaEfectos`, `SistemaAudio : Sistema` | Vista/Atmosfera, Vista/Audio |
 | integración | `SistemaCamara`, `SistemaEntrada`, `Arranque`, `Codigo/Editor` | Vista/Base, Editor |
+
+La IA busca los `Interactuable` por `Tipo`: `llaves`, `reja`, `sostener`, `puerta`, `tienda`, `banca`, `uber`, `pasar`, `cajero`, `pega`, `velaton`, `cargador`, y las cosas del suelo por `Sigue`. Para el poder le pregunta al módulo que implemente `IAsesorPoder`.
 
 Orden de los módulos en la sala: Reja, Director, Encuentros, Lugares, Items, Pestes, Uber, MiniPoderes, Poderes, Gente, Amigos.
 

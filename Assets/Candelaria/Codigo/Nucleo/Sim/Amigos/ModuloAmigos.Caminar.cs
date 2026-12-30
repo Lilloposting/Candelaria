@@ -15,26 +15,26 @@ namespace Cande
             for (int k = 0; k < n; k++)
             {
                 turnoRuta = (turnoRuta + 1) % n; Monito m = S.Monitos[turnoRuta]; Mente b = m.Mente as Mente;
-                if (b != null && b.PideRuta && m.EnPie && LoManejaLaIA(m)) { CalcularRuta(m, b); return; }
+                if (b == null || !b.PideRuta && !b.PideDesvio || !m.EnPie || !LoManejaLaIA(m)) continue; if (b.PideRuta) CalcularRuta(m, b); else Desviar(m, b); return;
             }
         }
         void CalcularRuta(Monito m, Mente b)
         {
             V2 yo = m.Mov.Pos.XZ; ModoRuta modo = b.Urgente || b.C.Directo ? ModoRuta.Libre : ModoRuta.Calle;
-            b.PideRuta = false; b.TRuta = 0f; b.MetaRuta = b.Destino; b.MejorFalta = 1e9f; b.TSinAvance = 0f;
+            b.PideRuta = b.PideDesvio = false; b.TRuta = 0f; b.MetaRuta = b.Destino; b.MejorFalta = 1e9f; b.TSinAvance = 0f;
             bool ok = S.Mundo.Ruta(yo, b.Destino, rutaTmp, modo) && rutaTmp.Count > 0 || S.Mundo.Ruta(S.Mundo.Caminable(yo), S.Mundo.Caminable(b.Destino), rutaTmp, modo) && rutaTmp.Count > 0;
             b.SinRuta = !ok; b.IRuta = 0; if (!ok) { b.Ruta.Clear(); return; }
-            List<V2> t = b.Ruta; b.Ruta = rutaTmp; rutaTmp = t; if (b.Segura) Desviar(b, yo, modo);
+            List<V2> t = b.Ruta; b.Ruta = rutaTmp; rutaTmp = t; float l; b.PideDesvio = b.Segura && EnElCamino(yo, b.Ruta, 60f, out l) != null;      // la vuelta larga se calcula en otro tick
         }
         /// <summary>Si en la próxima cuadra hay una enemiga, prueba dar la vuelta por un costado (uno por intento).</summary>
-        void Desviar(Mente b, V2 yo, ModoRuta modo)
+        void Desviar(Monito m, Mente b)
         {
-            float largo; Npc n = EnElCamino(yo, b.Ruta, 60f, out largo); if (n == null) return;
-            b.Lado = -b.Lado; V2 via = S.Mundo.Caminable(n.Pos.XZ + (n.Pos.XZ - yo).Normal.Derecha * (b.Lado > 0f ? 38f : -38f)); float l1, l2;
+            b.PideDesvio = false; V2 yo = m.Mov.Pos.XZ; ModoRuta modo = b.Urgente || b.C.Directo ? ModoRuta.Libre : ModoRuta.Calle; float largo; Npc n = EnElCamino(yo, b.Ruta, 60f, out largo); if (n == null) return;
+            float lado = b.LadoDesvio, l1, l2; b.LadoDesvio = -lado; V2 via = S.Mundo.Caminable(n.Pos.XZ + (n.Pos.XZ - yo).Normal.Derecha * (lado * 38f));      // si resulta, la próxima vez insiste por el mismo lado
             if (V2.Dist(via, n.Pos.XZ) < 14f || !S.Mundo.Ruta(yo, via, rutaTmp, modo) || !S.Mundo.Ruta(via, b.Destino, rutaTmp2, modo)) return;
-            if (EnElCamino(yo, rutaTmp, 90f, out l1) != null || EnElCamino(via, rutaTmp2, 40f, out l2) != null || l1 + l2 > largo * 1.7f + 40f) return;
+            if (EnElCamino(yo, rutaTmp, 90f, out l1) != null || EnElCamino(via, rutaTmp2, 40f, out l2) != null || l1 + l2 > largo * (b.Tarea == Tarea.Guiar ? 1.55f : 1.3f) + 30f) return;
             for (int i = 0; i < rutaTmp2.Count; i++) rutaTmp.Add(rutaTmp2[i]);
-            List<V2> t = b.Ruta; b.Ruta = rutaTmp; rutaTmp = t;
+            List<V2> t = b.Ruta; b.Ruta = rutaTmp; rutaTmp = t; b.IRuta = 0; b.LadoDesvio = lado;
         }
         /// <summary>Primera enemiga suelta a menos de 9 m de los primeros metros de la ruta. Devuelve también el largo total.</summary>
         Npc EnElCamino(V2 yo, List<V2> r, float hasta, out float largo)
@@ -125,7 +125,7 @@ namespace Cande
         {
             if (m.EsperaGolpe > 0f || m.Cargando != 0 || m.Mov.Pila < Reglas.EmpujonPila) return false; Cuerpo n = null;
             if (b.Objetivo != null && AlAlcance(m, b.Objetivo)) n = b.Objetivo; else if (b.Enemiga != null && (b.MePersigue || b.C.Valentia > 0.5f && b.Enemiga.Objetivo != 0) && AlAlcance(m, b.Enemiga)) n = b.Enemiga;
-            else if (b.Venganza != 0 && b.TVenganza > 0f) { Monito a = S.Buscar(b.Venganza) as Monito; if (a != null && a.EnPie && b.DEnemiga > 20f && AlAlcance(m, a)) { n = a; b.Venganza = 0; } }
+            else if (b.Venganza != 0 && b.TVenganza > 0f) { Monito a = S.Buscar(b.Venganza) as Monito; if (a != null && a.EnPie && a.Mini == "" && a.Usando == 0 && b.DEnemiga > 20f && AlAlcance(m, a)) { n = a; b.Venganza = 0; } }
             if (n == null) { b.TReflejo = 0f; return false; }
             b.TReflejo += dt; if (b.TReflejo < 0.12f + b.C.Reaccion * 0.3f) return false;
             b.TReflejo = 0f; e.Rumbo = Mate.Rumbo(n.Mov.Pos.XZ - m.Mov.Pos.XZ); e.Botones |= Boton.Golpe; return true;
@@ -152,8 +152,9 @@ namespace Cande
                 dir = (Siguiente(b, yo) - yo).Normal; if (falta < 2.5f) mag = Mate.Limitar((falta - b.Radio) * 0.9f + 0.35f, 0.4f, 1f);
             }
             dir = Orilla(m, yo, Esquivar(m, b, yo, dir)); if (dir.Largo2 < 0.01f) { Esperar(m, b, ref e, yo); return; }
-            if (b.Corriendo) { if (m.Mov.Pila < (b.Urgente ? 0.5f : 14f)) b.Corriendo = false; } else if (m.Mov.Pila > (b.Urgente ? 26f : 50f)) b.Corriendo = true;
-            bool corre = b.Corre && b.Corriendo && mag > 0.8f && !b.Agacha && (b.Urgente || m.Curadera < Reglas.CuraderaTropieza) && (b.Tarea == Tarea.Huir || m.Vida > b.C.CansadoBajo && !(m.Curadera > 35f && S.Mundo.EnRio(yo.X, yo.Z)));     // curado, el puente se cruza caminando derechito
+            // bajo PilaMinCorrer el botón solo impide recuperarse: hay que soltarlo y caminar un rato
+            if (b.Corriendo) { if (m.Mov.Pila < Reglas.PilaMinCorrer + 1f) b.Corriendo = false; } else if (m.Mov.Pila > (b.Tarea == Tarea.Huir ? 28f : b.Urgente ? 40f : 55f)) b.Corriendo = true;
+            bool corre = (b.Corre || b.TCoraje > 0f) && b.Corriendo && mag > 0.8f && !b.Agacha && (b.Urgente || m.Curadera < Reglas.CuraderaTropieza) && (b.Tarea == Tarea.Huir || m.Vida > b.C.CansadoBajo && !(m.Curadera > 35f && S.Mundo.EnRio(yo.X, yo.Z)));     // curado, el puente se cruza caminando derechito
             // curado se va para un lado: se da cuenta a medias y corrige
             V2 v = m.Mov.Vel.XZ; if (v.Largo2 > 4f && b.Ultima.Mover.Largo2 > 0.1f && m.Mov.EnSuelo) b.Chueco = Mate.Mezcla(b.Chueco, Mate.Limitar(Mate.DifAngulo(Mate.Rumbo(b.Ultima.Mover), Mate.Rumbo(v)), -0.9f, 0.9f), 0.12f);
             if (Math.Abs(b.Chueco) > 0.05f) dir = Mate.Dir(Mate.Rumbo(dir) - b.Chueco * 0.65f);

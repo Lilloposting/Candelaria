@@ -28,7 +28,7 @@ namespace Cande
                 Npc n = amenazas[i]; if (n.Borrar) continue; float d = V3.Dist(n.Pos, m.Pos); bool mia = n.Objetivo == m.Id;
                 if (oculto && d > 2.5f) continue;
                 float peso = d - (mia ? 8f : 0f); if (peso < mejor) { mejor = peso; b.Enemiga = n; b.DEnemiga = d; } if (mia && d < 20f) b.MePersigue = true;
-                if (!mia && n != b.Objetivo && d < Math.Max(9f, n.Ficha.Vision * 0.75f) && d < dEvita) { dEvita = d; b.Evita = n; }
+                if ((!mia || b.TCoraje > 0f) && n != b.Objetivo && d < Math.Max(9f, n.Ficha.Vision * 0.75f) && d < dEvita) { dEvita = d; b.Evita = n; }
             }
             if (b.TElegir <= 0f || b.Sigue != null && (!b.Sigue.Vivo || b.Sigue.Llego)) { b.TElegir = 1f; ElegirSigue(m, b); }
             if (b.Sigue != null && b.Sigue.Vel.XZ.Largo > 1.2f) b.RumboG = Mate.MezclaAngulo(b.RumboG, Mate.Rumbo(b.Sigue.Vel.XZ), 0.25f);
@@ -83,14 +83,30 @@ namespace Cande
             if (n != null && !m.Tiene("escudo"))
             {
                 float limite = b.MePersigue ? 6f + c.Miedo * 0.6f : n.Objetivo != 0 ? 2.5f : c.Miedo * 0.35f;
-                if (b.DEnemiga < limite) { if (b.TPeligro <= 0f && S.Azar.Prob(0.5f)) Di(m, b, c.Peligro != "" ? c.Peligro : S.Azar.Uno(Arranca), true); b.TPeligro = 1.1f; }
+                if (b.DEnemiga < limite)
+                {
+                    if (b.TPeligro <= 0f && b.TCoraje <= 0f)
+                    {
+                        // la tercera vez que lo corretean en el mismo rato se decide a pasar igual
+                        b.Sustos += 1f; if (b.Sustos > 2.3f) { b.Sustos = 0f; b.TCoraje = 13f; Di(m, b, S.Azar.Uno(YaFue), true); } else if (S.Azar.Prob(0.5f)) Di(m, b, c.Peligro != "" ? c.Peligro : S.Azar.Uno(Arranca), true);
+                    }
+                    b.TPeligro = 1.1f;
+                }
             }
             if (b.TPeligro <= 0f || n == null) return false;
+            if (b.TCoraje > 0f && m.Vida > m.VidaMax * 0.25f) return TomaAire(m, b, n);
             if (b.Rescata != 0 && b.TDemora <= 0f && b.DEnemiga > 6f - 5f * c.Valentia) return false;
             if (m.Id == abre && m.Vida > m.VidaMax * 0.25f || b.Tarea == Tarea.Entrar || abierta && V2.Dist(m.Pos.XZ, casa.Reja) < 14f) return false;
             if (b.Objetivo != null && !b.MePersigue) return false;
             if (b.TItem <= 0f) { b.TItem = 1f; int k = MejorItem(m, false); if (k >= 0) { b.Casilla = (byte)k; b.Aprieta |= Boton.Item; } }
             b.Pasar(Tarea.Huir); b.Cosa = null; b.TComer = -1f; b.PideRuta = false; b.Corre = b.Urgente = true; b.DirHuida = MejorSalida(m, b, n); return true;
+        }
+
+        /// <summary>Antes de pasar corriendo al lado de una enemiga recupera el aire, si ella no está encima.</summary>
+        bool TomaAire(Monito m, Mente b, Npc n)
+        {
+            if (b.TCoraje < 9f || b.DEnemiga < 8f || m.Mov.Pila > 80f) return false;
+            b.Pasar(Tarea.Cuidar); Quedarse(m, b, n.Pos.XZ); Encaminar(m, b); return true;
         }
 
         // ---------- los amigos ----------
@@ -104,7 +120,7 @@ namespace Cande
         bool Defender(Monito m, Mente b)
         {
             Npc n = b.Objetivo; if (n == null || n.Borrar) return false;
-            b.Pasar(Tarea.Defender); if (b.TTarea > 14f) { b.Objetivo = null; return false; }
+            b.Pasar(Tarea.Defender); if (b.TDefensa > 8f) { b.TDefensa = 0f; b.Ignorar(-n.Id, S.Tiempo + 30f); b.Objetivo = null; return false; }      // no hubo caso: que se las arregle
             // por la espalda, para empujarla lejos de la víctima y no encima de ella
             Entidad f = S.Buscar(n.Objetivo); V2 q = n.Pos.XZ + n.Vel.XZ * 0.2f; if (f != null) q = q + (f.Pos.XZ - n.Pos.XZ).Normal * 0.4f;
             Ir(b, q, 0.6f + n.Radio, true, true); return true;
@@ -138,8 +154,8 @@ namespace Cande
         }
         bool Entrar(Monito m, Mente b, V2 afuera)
         {
-            V2 yo = m.Pos.XZ; bool dentro = V2.Punto(yo - casa.Reja, afuera) < -0.3f; bool apurado = b.DEnemiga < 9f && (b.MePersigue || !b.C.EntraUltimo) || b.C.Directo;
-            if (!dentro && !apurado && b.TTarea < (b.C.EntraUltimo ? 22f : 4f + b.C.Valentia * 10f) && QuedanAfuera(m, b.C.EntraUltimo))
+            V2 yo = m.Pos.XZ; bool dentro = V2.Punto(yo - casa.Reja, afuera) < -0.3f; bool guardia = b.C.EntraUltimo || EsElMasValiente(m), apurado = guardia ? m.Vida < m.VidaMax * 0.3f && b.DEnemiga < 9f : b.DEnemiga < 9f || b.C.Directo;
+            if (!dentro && !apurado && b.TTarea < (guardia ? 40f : 4f + b.C.Valentia * 10f) && QuedanAfuera(m, b.C.EntraUltimo))
             {
                 b.Pasar(Tarea.Entrar); Ir(b, casa.Reja + (afuera + afuera.Derecha * (b.Lado > 0f ? 1f : -1f)) * 2.2f, 1f, false); b.MiraA = casa.Reja + afuera * 12f; b.TMira = 0.5f; return true;
             }
@@ -148,10 +164,17 @@ namespace Cande
             if (puerta != null && !puerta.Borrar) { b.IdAviso = puerta.Id; b.Segundos = puerta.Segundos; }
             return true;
         }
+        /// <summary>De los que quedan en la calle, el que aguanta la puerta hasta que entren los jugadores.</summary>
+        bool EsElMasValiente(Monito m)
+        {
+            float v = De(m).C.Valentia; V2 afuera = Mate.Dir(casa.RumboReja);
+            for (int i = 0; i < S.Monitos.Count; i++) { Monito a = S.Monitos[i]; if (a == m || !a.EnPie || !LoManejaLaIA(a) || V2.Punto(a.Pos.XZ - casa.Reja, afuera) < 0f || V2.Dist(a.Pos.XZ, casa.Reja) > 20f) continue; float w = De(a).C.Valentia; if (w > v || w == v && a.Id < m.Id) return false; }
+            return true;
+        }
         bool QuedanAfuera(Monito m, bool todos)
         {
             V2 afuera = Mate.Dir(casa.RumboReja);
-            for (int i = 0; i < S.Monitos.Count; i++) { Monito a = S.Monitos[i]; if (a == m || !a.Vivo || a.Llego || !todos && LoManejaLaIA(a)) continue; V2 v = a.Pos.XZ - casa.Reja; if (v.Largo < 30f && V2.Punto(v, afuera) > -0.3f && !(LoManejaLaIA(a) && De(a).C.EntraUltimo)) return true; }
+            for (int i = 0; i < S.Monitos.Count; i++) { Monito a = S.Monitos[i]; if (a == m || !a.Vivo || a.Llego || !todos && LoManejaLaIA(a)) continue; V2 v = a.Pos.XZ - casa.Reja; if (v.Largo < 45f && V2.Punto(v, afuera) > -0.3f && !(LoManejaLaIA(a) && De(a).C.EntraUltimo)) return true; }
             return false;
         }
 
@@ -296,7 +319,7 @@ namespace Cande
         bool Pajarear(Monito m, Mente b)
         {
             Monito g = b.Sigue; float d = Lejos(m, b); bool solo = AndaSolo(m);
-            if (b.DEnemiga < 18f || d > b.C.Paseo + 8f || solo && guia == m && b.TTarea < 25f) { if (b.Tarea == Tarea.Pajarear || b.Tarea == Tarea.Banca) b.TPajareo = 8f; b.Curioso = new V2(0, 0); b.Cosa = null; return false; }
+            if (b.TCalma < 6f || d > b.C.Paseo + 8f || solo && guia == m && b.TTarea < 25f) { if (b.Tarea == Tarea.Pajarear || b.Tarea == Tarea.Banca) b.TPajareo = 8f; b.Curioso = new V2(0, 0); b.Cosa = null; return false; }
             if (b.Tarea == Tarea.Banca && b.Cosa != null) { if (b.TTarea > 12f) { b.Cosa = null; return false; } Usar(m, b, b.Cosa, false); return true; }
             if (b.Tarea == Tarea.Pajarear)
             {
@@ -305,7 +328,7 @@ namespace Cande
                 else if (b.TTarea < 9f) b.TPega = Math.Max(b.TPega, 1.5f);
                 return true;
             }
-            if (b.TPajareo > 0f || g != null && g.Vel.XZ.Largo > 5f || hayCasa && V2.Dist(m.Pos.XZ, casa.Reja) < 25f) return false;
+            if (b.TPajareo > 0f || m.ConLlaves && !solo || g != null && g.Vel.XZ.Largo > 5f || hayCasa && V2.Dist(m.Pos.XZ, casa.Reja) < 25f) return false;
             b.TPajareo = 3f; if (!S.Azar.Prob(0.3f + b.C.Pajareo * 0.6f)) return false;
             bool quieto = g == null || g.Vel.XZ.Largo < 0.8f; float r = S.Azar.F();
             if (quieto && r < b.C.Banca && !solo)
@@ -354,7 +377,8 @@ namespace Cande
                 if (c.Vueltas && b.DEnemiga > 25f && S.Tiempo % 20f < 6f) b.Angulo += 0.35f;         // trota en círculos mientras esperan
                 lugar = pg + Mate.Dir(b.Angulo) * c.Cerca + b.VaivenV * 0.4f;
             }
-            else { V2 f = Mate.Dir(b.RumboG); float a = c.Adelanto > 0f && vg > 5f ? c.Adelanto * 0.5f : c.Adelanto; lugar = pg + f * a + f.Derecha * b.Lado + b.VaivenV; }
+            // en formación suelta: cada uno a su distancia y a su lado; el de las llaves no se separa
+            else { V2 f = Mate.Dir(b.RumboG); float a = m.ConLlaves ? 0f : c.Adelanto > 0f && vg > 5f ? c.Adelanto * 0.5f : c.Adelanto; lugar = pg + f * a + f.Derecha * b.Lado + b.VaivenV; }
             lugar = SinEstorbar(lugar, pg); if (!Despejado(g.Pos, lugar)) { lugar = pg + (lugar - pg) * 0.45f; if (!Despejado(g.Pos, lugar)) lugar = pg; }
             float falta = V2.Dist(yo, lugar);
             if (b.Parado)
@@ -396,8 +420,8 @@ namespace Cande
             }
             // espera a los que se quedaron atrás, pero no toda la noche
             float atras = 0f; V2 lento = yo; for (int i = 0; i < S.Monitos.Count; i++) { Monito a = S.Monitos[i]; if (a == m || !a.EnPie) continue; Mente o = a.Mente as Mente; if (o == null || o.Sigue != m) continue; float q = V3.Dist(a.Pos, m.Pos); if (q < 90f && q > atras) { atras = q; lento = a.Pos.XZ; } }
-            if (atras > 24f && b.TEspera < 6f && b.DEnemiga > 15f) { b.TEspera += CadaPensar * Reglas.Dt; Quedarse(m, b, lento); return; }
-            if (atras < 14f) b.TEspera = 0f;
+            if (atras > 24f && b.TEspera < 7f && b.DEnemiga > 15f) { b.TEspera += CadaPensar * Reglas.Dt; if (b.TEspera >= 7f) b.TEspera = 12f; Quedarse(m, b, lento); return; }
+            b.TEspera = atras < 14f ? 0f : Math.Max(0f, b.TEspera - CadaPensar * Reglas.Dt * 0.4f);
             if (porLlaves && V2.Dist(yo, meta) < 6f) { b.Cosa = llaves; Usar(m, b, llaves, true); return; }
             Ir(b, meta, 1.4f, m.Mov.Pila > 60f || b.Corre && m.Mov.Pila > 25f);
         }

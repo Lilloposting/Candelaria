@@ -149,7 +149,7 @@ namespace Cande
                 for (int i = 0; i < S.Monitos.Count; i++)
                 {
                     Monito m = S.Monitos[i]; if (m == f || !m.EnPie || !LoManejaLaIA(m) || m.Mini != "" || m.Id == abre || !PuedeMoverse(m)) continue; Mente b = De(m); float d = V3.Dist(m.Pos, n.Pos);
-                    if (b.Objetivo != null || b.Rescata != 0 || b.C.Valentia < 0.3f || m.Vida < m.VidaMax * 0.3f || d > 10f + b.C.Valentia * 12f) continue;
+                    if (b.Objetivo != null || b.Rescata != 0 || b.C.Valentia < 0.3f || b.Ignora(-n.Id, S.Tiempo) || m.Vida < m.VidaMax * 0.3f || d > 10f + b.C.Valentia * 12f) continue;
                     float c = d - b.C.Valentia * 8f; if (c < mc) { mc = c; mejor = m; }
                 }
                 if (mejor == null) return; De(mejor).Objetivo = n;
