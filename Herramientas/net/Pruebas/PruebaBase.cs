@@ -24,6 +24,22 @@ namespace Cande.Pruebas
             Ver.Si(max > 1f && max < 1.5f && aire, "altura del salto " + max); Ver.Si(m.Mov.EnSuelo && m.Mov.Estado == Estado.DePie, "aterriza");
         }
         [Prueba] static void CuraderaDesvia() { Sala s = Armar.Sala(1); Monito m = s.MonitoDe(0); m.Curadera = 75f; float x0 = m.Pos.X, mx = 0; ushort q = 0; Armar.Correr(s, 4f, () => { Entrada e = Armar.Ent(new V2(0, 1)); e.Seq = q++; s.Entrada(0, e); mx = System.Math.Max(mx, System.Math.Abs(m.Pos.X - x0)); }); Ver.Si(mx > 0.4f, "se va de lado " + mx); }
+        [Prueba] static void TodosSeTambalean()
+        {
+            float antes = 0f; foreach (float c in new float[] { 14f, 45f, 90f })
+            {
+                Sala s = Armar.Sala(1); Monito m = s.MonitoDe(0); float lado = 0f, x0 = m.Pos.X; ushort q = 0;
+                Armar.Correr(s, 6f, () => { m.Curadera = c; m.Waja = 0f; Entrada e = Armar.Ent(new V2(0, 1)); e.Seq = q++; s.Entrada(0, e); lado = System.Math.Max(lado, System.Math.Abs(m.Pos.X - x0)); });
+                Ver.Si(lado > antes + 0.1f, "con curadera " + c + " se va de lado " + lado); antes = lado;
+            }
+        }
+        [Prueba] static void UnTragoDaVelocidadYPasarseEsWaja()
+        {
+            Sala s = Armar.Sala(1); Monito m = s.MonitoDe(0); m.Curadera = 30f; float v0 = s.Param(m).Velocidad; s.Tomar(m, 12f, "chela"); Ver.Si(s.Param(m).Velocidad > v0 * 1.2f, "la chela da velocidad"); Ver.Si(m.Curadera > 40f, "sube la curadera");
+            Armar.Correr(s, 15f); Ver.Si(s.Param(m).Velocidad < v0 * 1.1f, "se pasa el empujón"); int tragos = 0; while (m.Wajas == 0 && tragos < 12) { s.Tomar(m, 12f, "chela"); tragos++; Armar.Correr(s, 4f); }
+            Ver.Si(m.Wajas == 1 && tragos >= 3 && tragos <= 9, "se va de waja a los " + tragos + " tragos"); Ver.Si(s.Objetos.Exists(o => o.Tipo == TipoObjeto.Vomito), "deja la waja en el piso"); Armar.Correr(s, 6f); Ver.Si(m.Mov.Estado == Estado.DePie && m.Curadera < 75f, "se para y sigue: " + m.Mov.Estado + " " + m.Curadera);
+        }
+        [Prueba] static void NadieQuedaSobrio() { Sala s = Armar.Sala(1); Monito m = s.MonitoDe(0); m.Curadera = 20f; Armar.Correr(s, 200f); Ver.Cerca(m.Curadera, Reglas.CuraderaPiso, 0.5f, "piso de curadera"); }
         [Prueba] static void EmpujaCaeReviveYMuere()
         {
             Sala s = Armar.Sala(2); Monito a = s.MonitoDe(0), b = s.MonitoDe(1); foreach (Monito o in s.Monitos) if (o != a && o != b) s.Matar(o, null, "x");
