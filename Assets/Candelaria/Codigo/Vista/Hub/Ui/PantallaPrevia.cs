@@ -42,12 +42,13 @@ namespace Cande.Vista
             for (int i = manos.Count - 1; i >= 0; i--) { ManoU m = manos[i]; m.Edad += dt; if (m.Edad > 2.4f) { m.V.RemoveFromHierarchy(); manos.RemoveAt(i); continue; } Vector2 p; bool si = S.APantalla(m.Pos, out p); KitHub.Alfa(m.V, si ? Mathf.Clamp01((2.4f - m.Edad) * 4f) : 0f); KitHub.Mover(m.V, p.x, p.y + Mathf.Sin(m.Edad * 14f) * 7f * Mathf.Exp(-m.Edad * 3f)); KitHub.Escala(m.V, KitHub.Rebote(m.Edad * 4f)); }
         }
 
+        static string Contigo(List<string> l) { l.Add("tú"); return KitHub.Juntar(l); }
         void Datos()
         {
             EstadoRun r = S.Run; if (r == null) return; bool sala = !string.IsNullOrEmpty(r.Codigo); KitHub.Ver(cajaSala, sala); KitHub.Poner(cod, r.Codigo); int h = Perfil.Yo.CuantosHuevos; KitHub.Poner(secretos, h + " de " + MedidasHub.Huevos.Length + " secretos"); JugadorRun yo = S.Jugador(S.MiSlot); bool mio = yo != null && yo.Listo; faltan.Clear(); int i = 0, gente = 0;
             foreach (JugadorRun j in r.Jugadores) { if (j.EsBot || i >= caras.Count) continue; gente++; bool li = j.Listo && j.MonitoId != 0; if (!li && j.Slot != S.MiSlot) faltan.Add(S.NombreDe(j.Slot)); Uno u = caras[i++]; if (u.Ficha != j.Ficha || !u.Hay) { u.Ficha = j.Ficha; FichaJugable f = S.Fichas.Jugable(j.Ficha); u.Cara.Fondo(f != null ? KitHub.Mezcla(KitHub.Rgb(f.ColorPelaje, 0x6A5A7A), 0x15101C, 0.3f) : 0x3B3641u); u.Cara.MarkDirtyRepaint(); } if (u.Listo != li) { u.Listo = li; u.Punto.MarkDirtyRepaint(); } u.Hay = true; KitHub.Ver(u.Raiz, true); KitHub.Clase(u.Raiz, "pr-no", j.MonitoId == 0); }
             for (; i < caras.Count; i++) { caras[i].Hay = false; KitHub.Ver(caras[i].Raiz, false); } KitHub.Ver(caras[0].Raiz.parent, gente > 1); KitHub.Clase(cajaListo, "pr-listo-si", mio);
-            KitHub.Poner(listoT, mio ? faltan.Count == 0 ? "¡Nos vamos!" : "Estás listo" : "Estoy listo"); KitHub.Poner(listoS, mio ? faltan.Count == 0 ? "Se abre la puerta" : (faltan.Count == 1 ? "Falta " : "Faltan ") + KitHub.Juntar(faltan) : faltan.Count == 0 ? gente > 1 ? "Solo faltas tú" : "También con E en la puerta" : "Tampoco " + (faltan.Count > 3 ? "los otros " + faltan.Count : KitHub.Juntar(faltan)));
+            KitHub.Poner(listoT, mio ? faltan.Count == 0 ? "¡Nos vamos!" : "Estás listo" : "Estoy listo"); KitHub.Poner(listoS, mio ? faltan.Count == 0 ? "Se abre la puerta" : (faltan.Count == 1 ? "Falta " : "Faltan ") + KitHub.Juntar(faltan) : faltan.Count == 0 ? gente > 1 ? "Solo faltas tú" : "También con E en la puerta" : "Faltan " + (faltan.Count > 3 ? "otros " + faltan.Count + " y tú" : Contigo(faltan)));
         }
         public override void Cuadro(float dt)
         {

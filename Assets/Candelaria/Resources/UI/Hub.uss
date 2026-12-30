@@ -156,9 +156,9 @@
 .cas-no .cas-n { color: #8b8292; }
 .cas-no .cas-q { color: #8b8292; }
 .cas-pie { margin-top: 12px; justify-content: space-between; min-height: 42px; }
-.mu-p { width: 1420px; }
+.mu-p { width: 1430px; }
 .mu-c { flex-direction: row; }
-.mu-g { width: 968px; flex-direction: row; flex-wrap: wrap; align-content: flex-start; }
+.mu-g { width: 968px; flex-shrink: 0; flex-direction: row; flex-wrap: wrap; align-content: flex-start; }
 .mu-f { width: 121px; height: 176px; padding: 5px; background-color: rgba(0, 0, 0, 0); }
 .mu-f:hover { background-color: rgba(0, 0, 0, 0); scale: 1.05 1.05; }
 .mu-f:focus { background-color: rgba(0, 0, 0, 0); }

@@ -37,7 +37,7 @@ namespace Cande.Vista
         {
             Raiz.Add(new DibujoHub((p, w, h) =>
             {   // velo solo a los lados: el centro queda limpio para ver al monito
-                const int n = 14; float a = Mathf.Min(900f, w * 0.56f), b = Mathf.Min(520f, w * 0.33f); p.Orilla = 0f; for (int i = 0; i < n; i++) { float k = 1f - i / (float)n; p.Rect(a * i / n, 0f, a / n + 0.5f, h, 0x0B0713, 0.80f * Mathf.SmoothStep(0f, 1f, k * 1.5f)); p.Rect(w - b * (i + 1) / n, 0f, b / n + 0.5f, h, 0x0B0713, 0.72f * Mathf.SmoothStep(0f, 1f, k * 1.35f)); }
+                float a = Mathf.Min(960f, w * 0.6f), b = Mathf.Min(560f, w * 0.35f); const int n = 6; for (int i = 0; i < n; i++) { float k0 = 1f - i / (float)n, k1 = 1f - (i + 1) / (float)n; p.Velo(a * i / n, 0f, a / n, h, 0x0B0713, Opaco(k0, 0.84f), Opaco(k1, 0.84f)); p.Velo(w - b * (i + 1) / n, 0f, b / n, h, 0x0B0713, Opaco(k1, 0.76f), Opaco(k0, 0.76f)); }
             }, "hb-todo"));
 
             // izquierda: los 24 y lo que llevas
@@ -56,6 +56,7 @@ namespace Cande.Vista
             mini = KitHub.Caja("el-po", KitHub.Texto("SIEMPRE", "el-po-h tt"), miniN, miniT); Raiz.Add(KitHub.Caja("hb-p el-der", nombre, sub, KitHub.Caja("hb-fila el-casa", CasaIcono(), casa), lejos, at, KitHub.Caja("el-po", KitHub.Texto("PODER · Q", "el-po-h tt"), poder, poderT), mini, ojo));
             caer = new BotonHub("CAER", Aceptar, "hb-ambar el-caer tt"); Raiz.Add(caer);
         }
+        static float Opaco(float k, float max) { return max * Mathf.SmoothStep(0f, 1f, k * 1.5f); }
         static DibujoHub CasaIcono() { return KitHub.Cuadrado(new DibujoHub((p, w, h) => { p.Mover(0f, 0f, 0f, w / 24f); p.Orilla = KitHub.Pixel; p.Poli(0xFDB43A, 12f, 2f, 23f, 12f, 1f, 12f); p.Redondo(4f, 11f, 16f, 11f, 2f, 0xFDB43A); p.Rect(10f, 15f, 4f, 7f, 0x3A1F0C); }), 22f); }
         static int Valor(FichaJugable f, int k) { return Mathf.Clamp(k == 0 ? f.Velocidad : k == 1 ? f.Aguante : k == 2 ? f.Suerte : k == 3 ? f.Higado : f.Labia, 0, 5); }
 

@@ -108,7 +108,7 @@ namespace Cande.Vista
         public static string[] Partes(string s, int n) { string[] r = new string[n]; for (int i = 0; i < n; i++) r[i] = ""; if (s == null) return r; int a = 0; for (int i = 0; i < n; i++) { int b = i == n - 1 ? -1 : s.IndexOf('|', a); if (b < 0) { r[i] = s.Substring(a).Trim(); break; } r[i] = s.Substring(a, b - a).Trim(); a = b + 1; } return r; }
         public static string Primera(string s) { return string.IsNullOrEmpty(s) ? "" : char.ToUpperInvariant(s[0]) + s.Substring(1); }
         /// <summary>"Tala", "Tala y Pepo", "Tala, Pepo y Abdo".</summary>
-        public static string Juntar(IList<string> l) { string r = ""; for (int i = 0; i < l.Count; i++) r += (i == 0 ? "" : i == l.Count - 1 ? " y " : ", ") + l[i]; return r; }
+        public static string Juntar(IList<string> l) { string r = ""; for (int i = 0; i < l.Count; i++) r += (i == 0 ? "" : i < l.Count - 1 ? ", " : l[i].Length > 0 && "iIíÍ".IndexOf(l[i][0]) >= 0 ? " e " : " y ") + l[i]; return r; }
         public static string Cosa(string c) { string t = Cosas.Tipo(c); return t == Cosas.Llaves ? "Llaves" : t == Cosas.Billetera ? "Billetera" : t == Cosas.Celular ? "Celular" : Primera(t); }
     }
 }

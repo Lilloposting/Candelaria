@@ -118,7 +118,7 @@ namespace Cande.Vista
             KitHub.Medir(); if (escenario.Revisar()) fotosAl = true; IPartida p = J.Partida; EstadoRun r = Run; bool lobby = p != null && r != null && fase == Fase.Lobby, final_ = p != null && r != null && fase == Fase.Final;
             if (lobby) { if (!presentado) Presentar(p, r); Lobby(p, dt); } else if (p != null && fase == Fase.Run) { if ((tGente -= dt) <= 0f) { tGente = 0.5f; Anotar(p, r); } } else if (final_) Final(p, r, dt);
             bool ver = lobby || resumen.Abierta; escenario.Ver(ver, origen); if (ver) { escenario.Codigo(r.Codigo); escenario.Corona(Perfil.Yo.D.Salidas.Count >= 24); if (fotosAl && escenario.Listo) { fotosAl = false; escenario.Fotos(Perfil.Yo.D.Tiene); } escenario.Cuadro(dt, p.Entidades, centro); }
-            Munecos(dt, lobby && elegir.Abierta); Teclas(); if (cierra > 0f && (cierra -= dt) <= 0f) charla.Cerrar(); for (int i = 0; i < todas.Count; i++) if (todas[i].Abierta) todas[i].Cuadro(dt);
+            if (previa.Abierta) KitHub.Ver(previa.Raiz, !(elegir.Abierta || muro.Abierta || casilleros.Abierta || vip.Abierta)); Munecos(dt, lobby && elegir.Abierta); Teclas(); if (cierra > 0f && (cierra -= dt) <= 0f) charla.Cerrar(); for (int i = 0; i < todas.Count; i++) if (todas[i].Abierta) todas[i].Cuadro(dt);
             Tapar(elegir.Abierta || resumen.Abierta || muro.Abierta || casilleros.Abierta || vip.Abierta); bool o = Ocupa; if (o) { J.Ocupado = true; ocupe = true; } else if (ocupe) { ocupe = false; J.Ocupado = false; }          // si está la interfaz, ella lo vuelve a calcular con OtroOcupa
             if (tNegro > 0f) { tNegro -= dt; KitHub.Alfa(negro, tNegro > 0.35f ? (tNegro > 1.35f ? (1.5f - tNegro) / 0.15f : 1f) : tNegro / 0.35f); if (tNegro <= 0f) KitHub.Ver(negro, false); } if (tAviso > 0f && (tAviso -= dt) <= 0f) KitHub.Ver(cajaAviso, false);
         }
@@ -142,7 +142,7 @@ namespace Cande.Vista
         /// <summary>El elegido queda en el hueco que dejan los paneles: un poco a la derecha del medio.</summary>
         void CamaraElegir()
         {
-            float asp = J.Camara.aspect, corre = 0.235f * Mathf.Min(1f, asp / 1.6f), f = 40f, dist = 4.35f, medio = dist * Mathf.Tan(f * 0.5f * Mathf.Deg2Rad) * asp; float e = 1f - KitHub.Frena(tCam * 0.9f); Vector3 o = origen + Vitrina + new Vector3(-corre * medio + Mathf.Sin(tCam * 0.21f) * 0.16f, 1.42f + Mathf.Sin(tCam * 0.33f) * 0.05f + e * 0.9f, -dist - e * 1.4f); Transform c = J.Camara.transform; c.position = o; c.rotation = Quaternion.Euler(4.5f + e * 9f, Mathf.Sin(tCam * 0.21f) * -2.1f, Mathf.Sin(tCam * 0.17f) * 0.35f); J.Camara.fieldOfView = f;
+            float asp = J.Camara.aspect, corre = 0.235f * Mathf.Min(1f, asp / 1.6f), f = 40f, dist = 4.75f, medio = dist * Mathf.Tan(f * 0.5f * Mathf.Deg2Rad) * asp; float e = 1f - KitHub.Frena(tCam * 0.9f); Vector3 o = origen + Vitrina + new Vector3(-corre * medio + Mathf.Sin(tCam * 0.21f) * 0.16f, 1.55f + Mathf.Sin(tCam * 0.33f) * 0.05f + e * 0.9f, -dist - e * 1.4f); Transform c = J.Camara.transform; c.position = o; c.rotation = Quaternion.Euler(9.5f + e * 9f, Mathf.Sin(tCam * 0.21f) * -2.1f, Mathf.Sin(tCam * 0.17f) * 0.35f); J.Camara.fieldOfView = f;
         }
         /// <summary>Se acerca a la foto del final de esta noche, que queda en el hueco de la derecha.</summary>
         void CamaraMuro()
@@ -154,7 +154,7 @@ namespace Cande.Vista
 
         // ---------- los que están eligiendo, en 3D ----------
         sealed class Parado { public string Ficha = ""; public MunecoHub M; public float Edad, Baila; public int Cual; }
-        readonly Parado elegido = new Parado(); readonly Parado[] otros = new Parado[Reglas.MaxJugadores]; static readonly Vector3[] Fila = { new Vector3(-0.62f, 0f, 1.7f), new Vector3(0.78f, 0f, 1.5f), new Vector3(0.1f, 0f, 2.9f), new Vector3(1.55f, 0f, 2.7f), new Vector3(-1.2f, 0f, 3.6f), new Vector3(0.85f, 0f, 4.1f), new Vector3(2.2f, 0f, 4.0f), new Vector3(-0.3f, 0f, 4.8f) };
+        readonly Parado elegido = new Parado(); readonly Parado[] otros = new Parado[Reglas.MaxJugadores]; static readonly Vector3[] Fila = { new Vector3(-0.55f, 0f, 2.2f), new Vector3(1.2f, 0f, 2.1f), new Vector3(0.35f, 0f, 3.5f), new Vector3(1.75f, 0f, 3.6f), new Vector3(-0.65f, 0f, 4.4f), new Vector3(1.0f, 0f, 4.9f), new Vector3(2.4f, 0f, 5.0f), new Vector3(0.1f, 0f, 5.6f) };
         void Munecos(float dt, bool si)
         {
             escenario.extras.Clear(); if (!si || CrearMuneco == null) { SoltarMunecos(); return; } Mostrar(elegido, elegir.Mirando, Vitrina, 180f + Mathf.Sin(tCam * 0.6f) * 16f, dt, true); int n = 0; foreach (JugadorRun j in Run.Jugadores)

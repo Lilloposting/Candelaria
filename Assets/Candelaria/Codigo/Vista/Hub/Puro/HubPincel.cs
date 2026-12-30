@@ -50,6 +50,8 @@ namespace Cande.Previa
         public void Poli(uint c, params float[] xy) { n = 0; for (int i = 0; i + 1 < xy.Length; i += 2) P(xy[i], xy[i + 1]); Llenar(c); }
         public void Rect(float x, float y, float w, float h, uint c, float a = 1f) { n = 0; P(x, y); P(x + w, y); P(x + w, y + h); P(x, y + h); Llenar(c, a); }
         public void Degradado(float x, float y, float w, float h, uint arriba, uint abajo) { n = 0; P(x, y); P(x + w, y); P(x + w, y + h); P(x, y + h); Llenar(arriba, 1f, abajo); }
+        /// <summary>Franja de un color cuya opacidad cambia de izquierda a derecha.</summary>
+        public void Velo(float x, float y, float w, float h, uint c, float izq, float der) { float u, v; int b = Nv; A(x, y, out u, out v); Ver(u, v, c, izq); A(x + w, y, out u, out v); Ver(u, v, c, der); A(x + w, y + h, out u, out v); Ver(u, v, c, der); A(x, y + h, out u, out v); Ver(u, v, c, izq); T(b, b + 1, b + 2); T(b, b + 2, b + 3); }
         public void Redondo(float x, float y, float w, float h, float r, uint c, float a = 1f) { n = 0; r = Math.Min(r, Math.Min(w, h) * 0.5f); for (int q = 0; q < 4; q++) { float cx = q == 0 || q == 3 ? x + w - r : x + r, cy = q < 2 ? y + h - r : y + r; for (int i = 0; i <= 6; i++) { float g = (q + i / 6f) * Mate.PI * 0.5f; P(cx + Mate.Cos(g) * r, cy + Mate.Sen(g) * r); } } Llenar(c, a); }
         public void Elipse(float x, float y, float rx, float ry, uint c, float a = 1f, int lados = 28) { n = 0; for (int i = 0; i < lados; i++) { float g = i * Mate.DosPI / lados; P(x + Mate.Cos(g) * rx, y + Mate.Sen(g) * ry); } Llenar(c, a); }
         public void Circulo(float x, float y, float r, uint c, float a = 1f) { Elipse(x, y, r, r, c, a); }
