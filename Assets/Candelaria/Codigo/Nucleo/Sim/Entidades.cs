@@ -19,7 +19,7 @@ namespace Cande
         public bool Es(Marca m) { return (Marcas & m) != 0; }
     }
 
-    /// <summary>Efecto con tiempo. Claves usadas: lento, rapido, invisible, escudo, encantada, marcada, aturdido, sin_frenos, pila_infinita, regenera, veneno, confuso, resbala, quieto; de los poderes: maquina (no tropieza), harto (ya picó en el queso), aceitada, duelo. "encantada" con De = id de lo que sigue (monito, soldadito o queso): no persigue ni pega. Toda clave que parta con "lento" o "rapido" multiplica la velocidad (Rapidez).</summary>
+    /// <summary>Efecto con tiempo. Claves usadas: lento, rapido, invisible, escudo, encantada, marcada, aturdido, sin_frenos, pila_infinita, regenera, veneno, confuso, resbala, quieto, copete, volado, palida; de los poderes: maquina (no tropieza), harto (ya picó en el queso), aceitada, duelo. "encantada" con De = id de lo que sigue (monito, soldadito o queso): no persigue ni pega. Toda clave que parta con "lento" o "rapido" multiplica la velocidad (Rapidez).</summary>
     public struct Efecto { public string Clave; public float Queda, Fuerza; public int De; }
 
     public abstract class Cuerpo : Entidad
@@ -68,7 +68,8 @@ namespace Cande
         public string Mini = "";                                   // minijuego abierto
         public object Mente;                                       // estado privado de la IA
         // estadísticas para los premios
-        public int Rescates, Botadas, Golpes, Compras, Muertes; public float Metros, TiempoCurado, DanoRecibido;
+        public float Waja;                                         // 0..1: al llegar a 1 se va de waja
+        public int Rescates, Botadas, Golpes, Compras, Muertes, Tragos, Wajas; public float Metros, TiempoCurado, DanoRecibido;
         public bool Vivo { get { return Mov.Estado != Estado.Muerto; } }
         public bool EnPie { get { return Mov.Estado != Estado.Muerto && Mov.Estado != Estado.Caido && !Llego; } }
         public bool Apreto(Boton b) { return Ent.Tiene(b) && !EntAntes.Tiene(b); }

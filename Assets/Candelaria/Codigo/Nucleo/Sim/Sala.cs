@@ -150,7 +150,7 @@ namespace Cande
         public Monito NuevoMonito(FichaJugable f)
         {
             Monito m = new Monito { Ficha = f }; m.Mov.Pila = Reglas.PilaMax; m.Mov.EnSuelo = true;
-            m.VidaMax = Reglas.VidaMax * FichaJugable.Mult(f.Aguante, 0.06f); m.Vida = m.VidaMax; m.Curadera = Azar.Entre(45f, 80f) * FichaJugable.Mult(f.Higado, -0.07f); m.Bateria = Azar.Entre(35f, 95f);
+            m.VidaMax = Reglas.VidaMax * FichaJugable.Mult(f.Aguante, 0.06f); m.Vida = m.VidaMax; m.Curadera = Mate.Limitar(Azar.Entre(45f, 78f) * FichaJugable.Mult(f.Higado, -0.07f), 35f, 80f); m.Bateria = Azar.Entre(35f, 95f);
             Registrar(m); Monitos.Add(m); return m;
         }
         /// <summary>Un jugador sin cuerpo pasa a manejar a un amigo de la IA.</summary>
@@ -241,6 +241,20 @@ namespace Cande
         }
         public void Aturdir(Cuerpo c, float segundos) { if (c.Tiene("escudo")) return; c.Poner("aturdido", segundos); }
         public void Empujar(Cuerpo c, V3 impulso) { if (!c.Tiene("escudo")) { c.Mov.Vel = c.Mov.Vel + impulso; if (impulso.Y > 1f) c.Mov.EnSuelo = false; } }
+        /// <summary>Se toma un trago: sube la curadera y da un empujón de velocidad. Lo usan chela, piscola y todo copete.</summary>
+        public void Tomar(Monito m, float grados, string que)
+        {
+            if (!m.EnPie) return; m.Tragos++; m.Curadera = Math.Min(100f, m.Curadera + grados * FichaJugable.Mult(m.Ficha.Higado, -0.1f)); m.Poner("copete", Reglas.CopeteDura, Reglas.CopeteEmpuje);
+            Sonido("tomar", m.Pos); Visual("notas", m.Pos + new V3(0, 1.8f, 0), 1f, m.Id); Aviso("tomo", m, que);
+            if (m.Curadera >= 99f) m.Waja += 0.45f; if (m.Curadera > Reglas.CuraderaWaja) Toast(m, "Te estás yendo de waja", 2);
+        }
+        /// <summary>Se pasó de copete: wajea, se cae, deja el piso resbaloso y se le pasa un poco.</summary>
+        public void IrseDeWaja(Monito m)
+        {
+            if (!m.EnPie) return; m.Waja = 0f; m.Wajas++; m.Curadera = Math.Max(Reglas.CuraderaPiso, m.Curadera - Reglas.WajaBaja); m.Sacar("copete"); m.Poner("lento", 9f, 0.72f);
+            V3 p = m.Pos + (Mate.Dir(m.Rumbo) * 0.9f).Con(0.03f); Objeto o = CrearObjeto(TipoObjeto.Vomito, p, 45f, m.Id); o.Radio = 1.1f; Sonido("vomito", p); Visual("salpicon", p, 1f, m.Id);
+            Emitir(new Evento { Tipo = TipoEvento.Toast, Txt = m.Ficha.Nombre + " se fue de waja", N = 2, Para = -1 }); Flop(m, new V3(0, 1.2f, 0), 2.2f); Aviso("waja", m);
+        }
         /// <summary>Teletransporta con seguridad.</summary>
         public void Mandar(Cuerpo c, V2 p) { p = Mundo.Caminable(p); c.Poner(p.Con(Mundo.Suelo(p.X, p.Z, 40f))); c.Mov.EnSuelo = true; }
         public void Cargar(Monito quien, Monito a) { if (quien.Cargando != 0 || a.CargadoPor != 0 || quien == a) return; quien.Cargando = a.Id; a.CargadoPor = quien.Id; if (a.Mov.Estado != Estado.Caido) a.Mov.Estado = Estado.Cargado; }
@@ -299,7 +313,7 @@ namespace Cande
         public ParamMov Param(Monito m)
         {
             ParamMov p = ParamMov.Normal; p.Curadera = m.Curadera; p.Aguante = FichaJugable.Mult(m.Ficha.Aguante, -0.08f);
-            p.Velocidad = FichaJugable.Mult(m.Ficha.Velocidad, 0.045f) * m.Rapidez() * (m.Cargando != 0 ? 0.62f : 1f) * (m.Peste != "" ? 0.92f : 1f);
+            p.Velocidad = FichaJugable.Mult(m.Ficha.Velocidad, 0.045f) * Movimiento.Animo(m.Curadera) * m.Fuerza("copete", 1f) * (m.Tiene("palida") ? 0.25f : m.Tiene("volado") ? 0.92f : 1f) * m.Rapidez() * (m.Cargando != 0 ? 0.62f : 1f) * (m.Peste != "" ? 0.92f : 1f);
             if (m.Tiene("sin_frenos")) { p.SinFrenos = true; p.PilaInfinita = true; p.Velocidad *= m.Fuerza("sin_frenos", 1.9f); }
             if (m.Tiene("pila_infinita")) p.PilaInfinita = true; p.Resbala = m.Tiene("resbala"); p.Quieto = m.Tiene("quieto") || m.Mini != "" || m.TUsando > 0f && m.Usando != 0; return p;
         }
@@ -307,9 +321,9 @@ namespace Cande
         {
             TickEfectos(m, dt); if (m.Llego || !m.Vivo) return;
             if (m.Recarga > 0f) m.Recarga = Math.Max(0f, m.Recarga - dt); if (m.EsperaGolpe > 0f) m.EsperaGolpe -= dt; if (m.SinDano > 0f) m.SinDano -= dt;
-            m.Curadera = Math.Max(0f, m.Curadera - Reglas.CuraderaBajaPorMin / 60f * dt); if (m.Curadera > Reglas.CuraderaTambalea) m.TiempoCurado += dt;
+            if (m.Curadera > Reglas.CuraderaPiso) m.Curadera = Math.Max(Reglas.CuraderaPiso, m.Curadera - Reglas.CuraderaBajaPorMin / 60f * dt); m.Waja = m.Curadera > Reglas.CuraderaWaja ? m.Waja + dt / Reglas.WajaAguante * (1f + (m.Curadera - Reglas.CuraderaWaja) / 7f) : Math.Max(0f, m.Waja - dt * 0.2f); if (m.Waja >= 1f && m.EnPie && m.Mov.EnSuelo) IrseDeWaja(m); if (m.Curadera > Reglas.CuraderaTambalea) m.TiempoCurado += dt;
             if (m.Apreto(Boton.Linterna)) m.Linterna = !m.Linterna && m.Bateria > 1f; m.Bateria = Math.Max(0f, m.Bateria - (Reglas.BateriaBase + (m.Linterna ? Reglas.BateriaLinterna : 0f)) * dt); if (m.Bateria <= 0f) m.Linterna = false;
-            m.Marcar(Marca.Linterna, m.Linterna); m.Marcar(Marca.Peste, m.Peste != ""); m.Marcar(Marca.ConLlaves, m.ConLlaves); m.Marcar(Marca.Agachado, m.Ent.Tiene(Boton.Agachar)); m.Marcar(Marca.Cargando, m.Cargando != 0);
+            m.Extra = (byte)Mate.Limitar((int)m.Curadera, 0, 100); m.Marcar(Marca.Linterna, m.Linterna); m.Marcar(Marca.Peste, m.Peste != ""); m.Marcar(Marca.ConLlaves, m.ConLlaves); m.Marcar(Marca.Agachado, m.Ent.Tiene(Boton.Agachar)); m.Marcar(Marca.Cargando, m.Cargando != 0);
 
             if (m.Mov.Estado == Estado.Caido) { m.TCaido -= dt; if (m.Reviviendo > 0f && m.Reviviendo < Reglas.TiempoRevivir) m.Reviviendo = Math.Max(0f, m.Reviviendo - dt * 0.5f); if (m.TCaido <= 0f) { Matar(m, null, m.Causa); return; } }
             else if (m.Mov.EnSuelo && m.Curadera > Reglas.CuraderaTropieza && m.Ent.Tiene(Boton.Correr) && m.Vel.XZ.Largo > 5f && !m.Tiene("maquina") && Azar.Prob(0.045f * dt)) { Flop(m, new V3(m.Vel.X * 0.5f, 2.5f, m.Vel.Z * 0.5f), 1.1f); Sonido("tropiezo", m.Pos); }
