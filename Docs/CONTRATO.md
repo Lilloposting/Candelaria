@@ -39,6 +39,7 @@ Un módulo puede agregar claves nuevas si las anota aquí.
 | lugares | `ModuloLugares : Modulo` (tiendas, bancas, noche, farmacia, plata), `ModuloItems : Modulo`, `ModuloPestes : Modulo`, `ModuloUber : Modulo` | Nucleo/Sim/Lugares |
 | reja | `ModuloReja : Modulo` (destino, llaves, minijuego de la reja, muros, llegada, final, premios, sol) | Nucleo/Sim/Reja |
 | mini poderes | `ModuloMiniPoderes : Modulo` y la tabla estática `MiniPoderes` (por id de ficha: nombre, descripción, `EscalaAlto`, `EscalaAncho`, radio) que usa también la vista | Nucleo/Sim/MiniPoderes |
+| hub y finales | `ModuloHub`, `MundoConHub`, `ModuloFinales`, tablas `Finales` y `Recuerdos`; en la vista `SistemaHub`, `Perfil` | Nucleo/Sim/Hub, Vista/Hub |
 | encuentros | `ModuloEncuentros : Modulo` (lo que pasa en el camino: cornetes, COBS, mods, banquita, after…) y `CartaLugares` (qué vende cada lugar) | Nucleo/Sim/Encuentros |
 | minis | `SistemaMinis : Sistema` (todos los minijuegos menos la reja) | Vista/Minis |
 | ciudad | `SistemaCiudad : Sistema` | Vista/Ciudad |
@@ -47,7 +48,7 @@ Un módulo puede agregar claves nuevas si las anota aquí.
 | atmosfera | `SistemaAtmosfera`, `SistemaEfectos`, `SistemaAudio : Sistema` | Vista/Atmosfera, Vista/Audio |
 | integración | `SistemaCamara`, `SistemaEntrada`, `Arranque`, `Codigo/Editor` | Vista/Base, Editor |
 
-Orden de los módulos en la sala: Reja, Director, Encuentros, Lugares, Items, Pestes, Uber, MiniPoderes, Poderes, Gente, Amigos.
+Orden de los módulos en la sala: Hub, Reja, Director, Encuentros, Lugares, Items, Pestes, Uber, MiniPoderes, Poderes, Gente, Amigos, Finales.
 
 ## Avisos internos (`Sala.Aviso(clave, quien, txt)`)
 `ruido` (txt = radio en metros; lo escuchan las enemigas) · `compro` (txt = item) · `encontro_llaves` · `abriendo_reja` / `fallo_reja` / `abrio_reja` (txt = índice de casa) · `subio_uber` / `bajo_uber` · `durmio` · `poder` (txt = poder_id) · `llamar_jefa` (txt = índice de casa) · `sol`.
