@@ -42,7 +42,7 @@ namespace Cande.Amanecer
             {
                 string l = cruda.Trim(); if (l.Length == 0 || l[0] == '#') continue;
                 if (l[0] == '[') { string id = l.Trim('[', ']'); amigos = id == "amigos"; if (!amigos) { m = new Maqueta { Id = id }; r[id] = m; } continue; }
-                if (amigos) { Arg a = Arg.Leer(l); if (rasgos != null) rasgos.Add(new Rasgos { Id = a.Que, Peinado = a.T("pelo", "corto"), Pelo = a.C("c", 0x3A2A20).C, Cosa = a.T("cosa"), CosaC = a.C("cc", 0x2B2B33).C, Ancho = a.N("ancho", 1f), Oreja = a.N("orejas", 1f) }); continue; }
+                if (amigos) { Arg a = Arg.Leer(l); if (rasgos != null) rasgos.Add(new Rasgos { Id = a.Que, Peinado = a.T("pelo", "corto"), Pelo = a.C("c", 0x3A2A20).C, Cosa = a.T("cosa"), CosaC = a.C("cc", 0x2B2B33).C, Ancho = a.N("ancho", 1f), Oreja = a.N("orejas", 1f), ConRopa = a.Si("ropa"), Ropa = a.C("ropa", 0).C, Mangas = !a.Si("sinmangas") }); continue; }
                 if (m == null) continue; int e = l.IndexOf(':'); string c = e > 0 ? l.Substring(0, e) : ""; string v = e > 0 ? l.Substring(e + 1).Trim() : "";
                 if (c == "titulo") m.Titulo = v; else if (c == "bajada") m.Bajada = v; else if (c == "placa") m.Placa = v; else if (c == "sitio") m.Sitios.Add(v); else if (c != "" && Array.IndexOf(Claves, c) >= 0) m.k[c] = v; else m.Lineas.Add(l);
             }
@@ -139,7 +139,7 @@ namespace Cande.Amanecer
         }
         void Sitio(string l, Rasgos r, int i)
         {
-            Arg a = Arg.Leer(l); Fijo.Entra(a.X, a.Y, a.Z, -a.Giro, a.N("cab"), a.N("lad"), a.N("esc", 1f)); bool m = a.Si("manta") || a.Que == "saco"; Dormilon.Poner(Fijo, r, a.Que, i * 0.31f + 0.07f, m ? (Pinta?)a.C("manta", 0x4E7FA8, a.Si("cuadros") ? Mat.Cuadros : a.Si("puntos") ? Mat.Puntos : Mat.Tela) : null, a.N("cama", 1f), i == 0, a.T("zzz", "Z"), a.Si("ko")); Fijo.Sale();
+            Arg a = Arg.Leer(l); Fijo.Entra(a.X, a.Y, a.Z, -a.Giro, a.N("cab"), a.N("lad"), a.N("esc", 1f)); bool m = a.Si("manta") || a.Que == "saco"; if (a.Si("cosa")) r = r.Con(a.T("cosa")); Dormilon.Poner(Fijo, r, a.Que, i * 0.31f + 0.07f, m ? (Pinta?)a.C("manta", 0x4E7FA8, a.Si("cuadros") ? Mat.Cuadros : a.Si("puntos") ? Mat.Puntos : Mat.Tela) : null, a.N("cama", 1f), i == 0, a.T("zzz", "Z"), a.Si("ko")); Fijo.Sale();
         }
 
         void Fondo_(Maqueta m)

@@ -20,7 +20,7 @@ namespace Cande.Amanecer
                 case "cabeza": { s = Mate.Sen(t * 1.9f + f - 0.5f); Marco m = Base; m.O = m.O + new V3(0f, 0.007f * s, 0f); return m.Por(Marco.De(new V3(0, 0, 0), 0f, 1.6f * s, 0f)); }
                 case "despierta": { s = Mate.Uno(1f - Math.Abs(((t * 0.8f + f) % 3f) - 0.2f) * 6f); Marco m = Base; m.O = m.O + new V3(0f, 0.02f * s, 0f); return m.Por(Marco.De(new V3(0, 0, 0), 5f * Mate.Sen(t * 0.9f), 0f, 3f * Mate.Sen(t * 0.7f))); }
                 case "zzz": { float k = t * 0.34f + Fase; k -= (float)Math.Floor(k); float g = Mate.Sen(Mate.PI * Mate.Uno(k * 1.02f)); return Marco.De(Base.O + new V3(0.10f * Mate.Sen(k * 7f + f) + 0.16f * k, 0.85f * k, -0.06f * k), -camara, 0f, -12f + 18f * Mate.Sen(k * 5f), 0.02f + (0.45f + 0.75f * k) * g); }
-                case "vapor": { float k = t * 0.30f + Fase; k -= (float)Math.Floor(k); return Marco.De(Base.O + new V3(0.05f * Mate.Sen(k * 6f + f), 0.42f * k, 0f), 0f, 0f, 0f, 0.05f + (0.5f + 1.1f * k) * Mate.Sen(Mate.PI * k)); }
+                case "vapor": { float k = t * 0.30f + Fase; k -= (float)Math.Floor(k); return Marco.De(Base.O + new V3(0.05f * Mate.Sen(k * 6f + f), 0.30f * k, 0f), -camara, 0f, 0f, 0.02f + 1.1f * Mate.Sen(Mate.PI * k)); }
                 case "orbita": { float a = t * 2.1f + Fase * Mate.DosPI; Marco m = Marco.De(Base.O + new V3(Mate.Sen(a) * 0.36f, 0.05f * Mate.Sen(t * 3f + f), Mate.Cos(a) * 0.36f), t * 160f, 0f, 14f); return m; }
                 case "gira": return Base.Por(Marco.De(new V3(0, 0, 0), t * 34f + Fase * 360f));
                 case "gira_rapido": return Base.Por(Marco.De(new V3(0, 0, 0), t * 420f));
@@ -42,9 +42,10 @@ namespace Cande.Amanecer
     /// <summary>Cómo es cada amigo de lejos: colores de su ficha más el peinado y la cosa que lo distingue.</summary>
     public sealed class Rasgos
     {
-        public string Id = "", Peinado = "corto", Cosa = ""; public uint Piel = 0xC98F5A, Sec = 0xE8D2B0, Pelo = 0x3A2A20, CosaC = 0x2B2B33; public float Ancho = 1f, Oreja = 1f;
+        public string Id = "", Peinado = "corto", Cosa = ""; public uint Piel = 0xC98F5A, Sec = 0xE8D2B0, Pelo = 0x3A2A20, CosaC = 0x2B2B33, Ropa = 0; public bool ConRopa, Mangas = true; public float Ancho = 1f, Oreja = 1f;
         /// <summary>Cosas puestas, separadas por coma.</summary>
         public bool Lleva(string c) { return Array.IndexOf(Cosa.Split(','), c) >= 0; }
+        public Rasgos Con(string cosa) { Rasgos r = (Rasgos)MemberwiseClone(); r.Cosa = r.Cosa == "" ? cosa : r.Cosa + "," + cosa; return r; }
         public static uint Hex(string h, uint def) { uint c; h = (h ?? "").TrimStart('#'); return uint.TryParse(h, System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out c) ? c : def; }
     }
 
@@ -90,10 +91,10 @@ namespace Cande.Amanecer
 
         static void Cuerpo(Barro b, Rasgos r, Pose p, Pinta piel, Pinta sec, Pinta punta, bool tapado)
         {
-            V3 eje = (p.Pecho - p.Cadera).Normal, medio = (p.Pecho + p.Cadera) * 0.5f; float w = r.Ancho; b.Entra(Marco.Mirando(medio, p.Panza.Normal, eje)); Pinta pp = piel, ss = sec;
+            V3 eje = (p.Pecho - p.Cadera).Normal, medio = (p.Pecho + p.Cadera) * 0.5f; float w = r.Ancho; b.Entra(Marco.Mirando(medio, p.Panza.Normal, eje)); Pinta pp = piel, ss = sec, br = piel; if (r.ConRopa) { pp = new Pinta(r.Ropa, Mat.Tela); ss = pp; if (r.Mangas) br = pp; }
             b.Forma(16, 11, (u, v) => { float a = Mate.PI * v, y = -Mate.Cos(a), s = Mate.Sen(a), k = 1f - 0.14f * y; V2 d = Mate.Dir(Mate.DosPI * u); return new V3(d.X * s * 0.205f * k * w, y * 0.345f, d.Z * s * 0.175f * k * (0.5f + 0.5f * w)); }, piel, true, new V3(0, 0, 0), (u, v) => { V2 d = Mate.Dir(Mate.DosPI * u); float y = -Mate.Cos(Mate.PI * v); return d.Z < -0.55f && Math.Abs(y + 0.05f) < 0.78f ? ss : pp; }); b.Sale();
             V3 lado = Barro.Cruz(eje, p.Panza).Normal; if (lado.X < 0f) lado = lado * -1f; V3 ho = p.Pecho + eje * 0.10f; float hw = 0.175f * w;
-            b.Tubo(new[] { ho - lado * hw, p.CodoI, p.ManoI }, 0.060f, 0.050f, piel); b.Tubo(new[] { ho + lado * hw, p.CodoD, p.ManoD }, 0.060f, 0.050f, piel); b.Bola(p.ManoI.X, p.ManoI.Y, p.ManoI.Z, 0.062f, punta, 10, 7); b.Bola(p.ManoD.X, p.ManoD.Y, p.ManoD.Z, 0.062f, punta, 10, 7);
+            b.Tubo(new[] { ho - lado * hw, p.CodoI, p.ManoI }, r.ConRopa && r.Mangas ? 0.070f : 0.060f, 0.050f, br); b.Tubo(new[] { ho + lado * hw, p.CodoD, p.ManoD }, r.ConRopa && r.Mangas ? 0.070f : 0.060f, 0.050f, br); b.Bola(p.ManoI.X, p.ManoI.Y, p.ManoI.Z, 0.062f, punta, 10, 7); b.Bola(p.ManoD.X, p.ManoD.Y, p.ManoD.Z, 0.062f, punta, 10, 7);
             if (tapado) return; V3 hc = p.Cadera - eje * 0.02f; b.Tubo(new[] { hc - lado * 0.10f * w, p.RodI, p.PieI }, 0.084f, 0.062f, piel); b.Tubo(new[] { hc + lado * 0.10f * w, p.RodD, p.PieD }, 0.084f, 0.062f, piel); Pie(b, p.RodI, p.PieI, p.Panza, punta); Pie(b, p.RodD, p.PieD, p.Panza, punta);
         }
         static void Pie(Barro b, V3 rod, V3 pie, V3 panza, Pinta q) { V3 baja = (pie - rod).Normal, al = panza - baja * Barro.Punto(panza, baja); if (al.Largo < 0.1f) al = new V3(0, 0, -1); b.Entra(Marco.Mirando(pie, al.Normal, baja * -1f)); b.Bola(0f, -0.02f, -0.045f, 0.072f, 0.055f, 0.115f, q, 10, 7); b.Sale(); }
@@ -149,7 +150,7 @@ namespace Cande.Amanecer
                 case "ordenado": Casco(b, q, 0.62f, 18f); b.Entra(0.05f, 0.235f, -0.13f, 0f, 0f, -14f); b.Bola(0f, 0f, 0f, 0.18f, 0.055f, 0.10f, q, 12, 7); b.Sale(); break;
                 case "parado": Casco(b, q, 0.63f, 18f); for (int i = 0; i < 6; i++) { float z = -0.17f + i * 0.055f; b.Tubo(new[] { new V3(0f, 0.255f + 0.012f * i, z), new V3(0.004f * (i % 2), 0.36f, z - 0.01f), new V3(0f, 0.415f, z - 0.03f) }, 0.042f, 0.012f, q, 6, 3); } break;
                 case "jockey": { Pinta g = new Pinta(r.CosaC, Mat.Tela); Casco(b, new Pinta(r.Pelo, Mat.Peluche), 0.60f, 20f, 0.99f); b.Entra(0f, 0.09f, 0.02f, 0f, 8f); b.Torno(0f, 0f, 0f, 20, g, 0.287f, 0f, 0.287f, 0.05f, 0.27f, 0.13f, 0.20f, 0.21f, 0.09f, 0.255f, 0f, 0.262f); b.Forma(12, 4, (u, v) => { float a = (u - 0.5f) * 2.1f; return new V3(Mate.Sen(a) * (0.27f + 0.02f * v), 0.018f - 0.035f * v * v, -Mate.Cos(a) * (0.27f + 0.17f * v)); }, g.Por(0.85f), false); b.Bola(0f, 0.262f, 0f, 0.022f, g.Por(0.85f), 8, 5); b.Sale(); break; }
-                case "gorro": { Pinta g = new Pinta(r.CosaC, Mat.Tela); Mechon(b, q, Mate.PI + 0.3f, 0.75f, 0.03f, 0.05f); Mechon(b, q, Mate.PI - 0.3f, 0.8f, 0.03f, 0.05f); b.Entra(0f, 0f, 0.02f, 0f, -72f); b.Bola(0f, 0f, 0f, 0.300f, 0.300f, 0.335f, g, 18, 10, 0f, 0.62f); b.Sale(); List<V3> p = new List<V3>(); for (int i = 0; i <= 16; i++) { float a = Mate.DosPI * i / 16f; p.Add(new V3(Mate.Sen(a) * 0.285f, 0.015f + Mate.Cos(a) * 0.315f, -0.075f - 0.02f * Mate.Cos(a))); } b.Tubo(p, 0.030f, 0.030f, g.Por(1.12f), 7, 1); break; }
+                case "gorro": { Pinta g = new Pinta(r.CosaC, Mat.Tela); Mechon(b, q, Mate.PI + 0.3f, 0.75f, 0.03f, 0.05f); Mechon(b, q, Mate.PI - 0.3f, 0.8f, 0.03f, 0.05f); b.Entra(0f, 0f, 0.02f, 0f, -72f); b.Bola(0f, 0f, 0f, 0.300f, 0.300f, 0.335f, g, 18, 10, 0f, 0.62f); b.Sale(); List<V3> p = new List<V3>(); for (int i = 0; i <= 16; i++) { float a = Mate.DosPI * i / 16f; p.Add(new V3(Mate.Sen(a) * 0.285f, 0.015f + Mate.Cos(a) * 0.315f, -0.075f - 0.02f * Mate.Cos(a))); } b.Tubo(p, 0.024f, 0.024f, g.Por(0.88f), 7, 1); b.Bola(0f, 0.10f, 0.29f, 0.12f, 0.15f, 0.09f, g, 12, 8); for (int s = -1; s <= 1; s += 2) { b.Tubo(new[] { new V3(s * 0.08f, -0.27f, -0.12f), new V3(s * 0.09f, -0.34f, -0.17f), new V3(s * 0.085f, -0.44f, -0.19f) }, 0.009f, 0.009f, g.Por(0.6f), 5, 3); } b.Bola(0f, -0.31f, 0.02f, 0.21f, 0.075f, 0.19f, g.Por(0.94f), 14, 8); break; }
                 default: Casco(b, q, 0.62f, 18f); for (int i = 0; i < 6; i++) Mechon(b, q, Mate.PI - 0.75f + i * 0.3f, 0.86f, 0.055f, 0.036f); break;
             }
         }

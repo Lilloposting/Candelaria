@@ -20,15 +20,15 @@ tala pelo=antenas c=2B211B cosa=audifonos cc=2B2B33 ancho=1.15
 jadre pelo=atras c=2A2430 cosa=bufanda cc=D93A3F
 tfer pelo=ordenado c=6B4527
 lillo pelo=corto c=6B4527
-kevin pelo=mullet c=8A5A2A
+kevin pelo=mullet c=8A5A2A ropa=C8414E
 tuto pelo=chascon c=4A3A22 cosa=audifonos cc=5A5448 ancho=1.15
-ian pelo=ordenado c=6B4527 cosa=antifaz cc=1E2A5A orejas=1.7
+ian pelo=ordenado c=6B4527 cosa=antifaz cc=1E2A5A orejas=1.7 ropa=1E2A5A
 valde pelo=remolino c=1A1A22 ancho=1.15
 vicho pelo=ordenado c=2A1A16
 facuse pelo=parado c=16121A
-ilabaca pelo=gorro c=2A2622 cc=F0EADC
+ilabaca pelo=gorro c=2A2622 cc=E2DAC8 ropa=E2DAC8
 pascal pelo=chascon c=6B4527 ancho=1.25
-oriol pelo=atras c=7A5030 cosa=pinganillo
+oriol pelo=atras c=7A5030 cosa=pinganillo ropa=B8792E sinmangas
 pepo pelo=jockey c=2A2018 cc=D8322E
 pedro pelo=aplastado c=22242C cosa=audifonos,micro cc=22242C
 camilo pelo=corto c=C9A262 cosa=cabezal cc=B3261E
@@ -256,7 +256,7 @@ piso: tablas c=C99A62
 muro: liso c=F2E6C8 c2=EAD9B0
 sitio: cama 1.1@0.44 3.15 0 manta=8A4B2A cama=1.15
 cama 1.1 3.3 0
-letrero 1.1@0.98 4.35 0 t="SE VENDE" alto=0.10 c=FFD84A c2=C8352E
+letrero 1.1@1.35 4.4 0 t="CAMA SE VENDE" alto=0.12 c=FFD84A c2=C8352E
 meson 3.1 4.08 0 w=1.9
 freidora 2.75@0.88 4.0 0 t="CALAMAR"
 olla 3.6@0.88 4.05 0 humo c2=E8B02E
@@ -265,7 +265,7 @@ utensilios 2.8@2.0 4.4 0 w=1.15 n=5
 mesa 2.75 1.75 0 redonda w=0.85 h=0.62
 plato 2.75@0.62 1.75 0 calamar esc=1.35
 silla 3.45 1.75 -90
-letrero 2.75@0.80 1.52 0 t="CUPO: 1" alto=0.075 c=FFFDF4 c2=2A2A33
+letrero 2.62@0.62 1.52 20 pie t="CUPO: 1" alto=0.09 c=FFFDF4 c2=2A2A33
 trofeo 0.45 1.2 75 puno h=0.62 t=INVICTO
 auto 0.95 0.55 90 e=0.30 c=B9BEC6
 letrero 0@1.65 0.8 90 t="AUTO 43 / O ESCUCHO" alto=0.13 c=FFD84A c2=C8352E borde
@@ -282,7 +282,7 @@ sol: fuerza=4.6
 sitio: cama 1.1@0.44 3.15 0 manta=3E7F63 cama=1.15
 cama 1.1 3.3 0 c=E9DFC8
 velador 2.02 4.12 0 c=E9DFC8
-reloj 2.05@1.9 4.4 0 r=0.17 hora=12 t="SE CIERRA A LAS 12"
+reloj 1.1@1.95 4.4 0 r=0.17 hora=12 t="SE CIERRA A LAS 12" alto=0.07
 meson 3.35 4.08 0 w=1.9 c=F6F1E6 llave
 utensilios 3.35@1.98 4.4 0 w=1.8 n=8 t=LILLO
 toalla 4.15@0.80 3.77 0 c=F6F1E6 c2=3E7F63 w=0.26 h=0.42
@@ -311,7 +311,7 @@ sitio: cama 1.1@0.44 3.15 0 manta=C8414E cama=1.15
 cama 1.1 3.3 0 c=F6F1E6
 reloj 2.4@1.95 4.4 0 r=0.17 hora=7.2 t=CHILE
 reloj 3.05@1.95 4.4 0 r=0.17 hora=6.2 t=ALLA
-banderin 1.0@1.75 4.4 0 t="GO CITACION" c=C8414E w=1.0
+banderin 1.0@1.75 4.4 0 t="CITACION" c=C8414E w=1.25
 caja 3.75 3.85 -8 w=0.75 h=0.55 d=0.6 t="DE: KEV"
 caja 3.7@0.55 3.9 10 w=0.55 h=0.4 d=0.45 t="CON TODO"
 caja 2.65 1.45 25 w=0.7 h=0.42 d=0.5 abierta
@@ -368,8 +368,8 @@ queso 3.8@0.09 4.12 0 r=0.17 h=0.12 n=2
 queso 4.05@0.51 4.12 0 cuna esc=0.8
 queso 3.9@0.93 4.12 40 r=0.2 h=0.13 n=2
 queso 3.9@1.35 4.12 0 cuna esc=1.0
-pizarra 2.9@1.5 4.4 0 w=1.2 h=0.85 d=grafo
-letrero 2.9@0.86 4.4 0 t="SIN LOMOS DE TORO" alto=0.07 c=F7C52E c2=2A2A33
+pizarra 2.75@1.6 4.4 0 w=1.2 h=0.85 d=grafo
+letrero 2.75@0.98 4.4 0 t="SIN LOMOS DE TORO" alto=0.07 c=F7C52E c2=2A2A33
 botellon 0.55 1.35 80 h=0.85 t="1.5 L"
 ratonera 0 0.82 90 esc=1.5
 letrero 0@1.75 0.75 90 t="¿SU LOL?" alto=0.20 c=1E2A5A c2=F7C52E borde
@@ -408,17 +408,17 @@ muro: liso c=F2D0C8 c2=F4E4D4
 sitio: estrella 1.15@0.44 3.15 6
 cama 1.1 3.3 0 sabana=C8324B almo=F5F0E6
 notebook 2.55@0.55 2.85 -10 fuego t="DESPEGUE / 3 2 1" alto=0.05 p=2A1A3A esc=1.35
-prenda 2.25@1.95 4.36 0 q=camiseta c=C8324B c2=F5F0E6 t=10
-letrero 3.35@1.85 4.4 0 t="YO APAÑO" alto=0.24 c=C8324B c2=FFF6E0 borde
+prenda 1.1@2.05 4.36 0 q=camiseta c=C8324B c2=F5F0E6 t=10
+letrero 3.35@2.05 4.4 0 t="YO APAÑO" alto=0.20 c=C8324B c2=FFF6E0 borde
 sillon 3.55 3.95 0 w=1.5 c=5A7AA0
 letrero 3.55@0.72 3.62 0 t="ALOJAMIENTO" alto=0.08 carton c2=2A2A33
 encuesta 0@1.6 0.85 90 w=1.25 h=0.85 t="QUIEN VA" op="YO APAÑO:9/PEPO:12/VALDE:0"
 zapatillas 0.55 0.95 70 n=1 talla=1.7 c=F6F1E6
-letrero 0.4@0.52 0.45 75 t="FORMAL" alto=0.09 c=FFFDF4 c2=C8324B
+letrero 0.95 0.55 55 pie t="¿ERA FORMAL?" alto=0.09 c=FFFDF4 c2=C8324B
 pelota 2.05 1.35 0 r=0.15
 pelota 3.6 1.35 40 r=0.13 c=C8324B
-reloj 4.1@1.35 4.4 0 r=0.15 hora=11.33 t="NO ERA A LAS 12"
-maniqui 2.75 4.08 0 q=terno c=2A2A33 c2=C8324B
+reloj 3.95@1.45 4.4 0 r=0.17 hora=11.33 t="NO ERA A LAS 12" alto=0.055
+maniqui 2.4 4.08 0 q=terno c=2A2A33 c2=C8324B
 toalla 0@1.05 1.45 90 c=C8324B c2=F5F0E6 w=0.3 h=0.45
 alfombra 2.75 1.6 0 w=1.7 d=1.0 c=5F9A55 c2=FFFFFF
 
@@ -437,15 +437,15 @@ silla_oficina 2.2 1.15 175 c=3A3D46
 papeles 2.05@0.74 2.05 0 n=4 w=0.6 d=0.35
 taza 3.15@0.74 2.3 0 c=9BE564 t=REU esc=1.3
 notebook 3.05@0.74 1.95 200 t="SIN CHROME" p=2450C8
-pizarra 2.9@1.55 4.4 0 w=1.9 h=1.0 t="ACTA / 1. JUGAR / 2. ¿ES CROSSPLAY? / 3. NEL" alto=0.13 c2=6A2A8A
+pizarra 3.1@1.5 4.4 0 w=1.95 h=1.05 t="ACTA / 1. JUGAR / 2. ¿ES CROSSPLAY? / 3. NEL" alto=0.13 c2=6A2A8A
 gabinete 1.35 4.05 0
 monitor 0.95@0 4.05 0 w=0.6 d=error te="NI CHROME"
 mano 0.5 1.15 70 h=0.95 t=TUF
 corbata 0@1.85 0.35 90 esc=1.4
 corbata 0@1.85 0.6 90 c=9BE564 esc=1.4
 credencial 0@1.95 1.0 90 t=REU esc=1.5
-bola_disco 3.95@2.45 3.75 0 r=0.22 cuerda=0.3
-reloj 4.1@1.75 4.4 0 r=0.17 hora=10 t="LA REU ES A LAS 10"
+bola_disco 1.0@2.45 3.7 0 r=0.2 cuerda=0.12
+reloj 1.2@1.85 4.4 0 r=0.19 hora=10 t="REU A LAS 10" alto=0.08
 lata 1.85@0.74 2.35 0 n=2 c=9BE564 c2=22232A
 
 [ilabaca]
@@ -514,8 +514,8 @@ microfono 3.35@0.74 2.75 20 h=0.2
 jamon 0.55 3.55 80 esc=1.1
 mesa 0.55 3.55 80 w=0.9 d=0.45 h=0.02
 maniqui 1.05 4.05 10 q=chaleco c=B8792E c2=FFD166 luz
-zapatillas 3.35 1.05 -10 n=1 talla=2.1 c=2A2A33
-letrero 3.55@0.10 0.62 -10 t="TALLA 45" alto=0.09 c=FFFDF4 c2=C8352E
+zapatillas 3.35 1.05 15 n=1 talla=2.1 c=2A2A33
+letrero 3.45 0.62 20 pie t="TALLA 45" alto=0.11 c=FFFDF4 c2=C8352E
 maleta 1.35 2.35 35 c=FFD166 t="YA VUELVO"
 letrero 0@1.7 0.85 90 t="VUELO 2230 / CANCELADO / BUENO, PERO FIESTA" alto=0.10 c=101318 c2=FFC83A luz borde
 
@@ -551,44 +551,42 @@ piso: tablas c=7A6A5A
 muro: liso c=8FA8B8 c2=7E98AC
 ventana: izq a=2.9 y=1.35 w=1.6 h=1.6 panos=1 filas=1
 sitio: saco 2.35 2.35 -30 manta=46536B zzz=ZI
-cama 0.55@0.42 2.9 90 w=1.05 cab=12
-acuario 2.55@0.5 4.12 0 w=1.15 h=0.62 n=5 s=5
-acuario 3.85@0.5 4.12 0 w=0.9 h=0.52 n=4 s=9
-comoda 2.55 4.12 0 w=1.2 n=1 c=4A505C
-comoda 3.85 4.12 0 w=1.0 n=1 c=4A505C
-acuario 3.3@1.35 4.2 0 w=1.5 h=0.42 d=0.3 n=6 s=3
-repisa 3.3@1.35 4.4 0 w=1.7
+cama 0.45@0.62 2.9 90 w=1.05 cab=-24
+acuario 3.5@0.36 4.1 0 w=1.45 h=0.72 n=6 s=5
+comoda 3.5 4.12 0 w=1.55 n=1 c=4A505C
+acuario 3.5@1.45 4.2 0 w=1.45 h=0.46 d=0.32 n=6 s=3
+repisa 3.5@1.45 4.4 0 w=1.65
 generador 0.65 1.05 60 t="ANTI / APAGON" cx=0.9 cz=0.35
-tragamonedas 3.85 2.45 -50 t=777 esc=0.95
+tragamonedas 2.2 4.05 12 t=777 esc=0.95
 pizarra 0@1.75 0.75 90 w=1.05 h=0.7 t="CONTACTOS / 1. EL DEL AUTO / 2. EL DEL DISCO / 3. NO PREGUNTE" alto=0.075
 frasco 1.6 0.6 0 r=0.08 h=0.2 c=C8352E c2=B0B4BA t=POROTO
 frasco 1.85 0.7 0 r=0.08 h=0.2 c=E8A02E c2=B0B4BA t=CHOCLO
 frasco 1.7@0.21 0.65 10 r=0.08 h=0.2 c=7FB45A c2=B0B4BA t=ARVEJA
 botellon 2.15 0.65 0 h=0.55 t=AGUA
-hamburguesa 3.0 1.35 20
-letrero 3.15 1.05 0 t="UNA. MIA." alto=0.06 c=FFFDF4 c2=2A2A33
+hamburguesa 3.0 1.35 20 esc=1.4
+letrero 3.45 1.05 30 pie t="UNA. MIA." alto=0.10 c=FFFDF4 c2=2A2A33
 
 [camilo]
 titulo: Buenos días, máquina
 bajada: En su cuerpo son las once y ya entrenó dormido. Muchas grasas.
 placa: MUCHAS GRASAS
-piso: alfombra c=3A3E48
+piso: alfombra c=5A5F6E
 muro: ladrillo c=E0B06A c2=D8A45C
 sitio: cama 1.1@0.44 3.15 0 manta=B3261E cama=1.15
 cama 1.1 3.3 0 c=2A2C34
 saco 2.45 4.0 0 pie t=MAQUINA
 pesas 3.7 3.45 90 c=B3261E
 cuadro 3.45@1.62 4.4 0 w=1.45 h=0.85 d=mapa marco=B3261E
-guantes 0@2.05 0.45 90 colgados
+guantes 1.1@2.15 4.4 0 colgados esc=1.15
 neon 0@1.65 1.05 90 t=GRASAS alto=0.24 c=FFB02E
 maleta 0.6 1.15 65 c=2F6BC0 parches h=0.62
 mochila 0.55 0.5 60 c=3A6A4A parches
 mancuerna 2.35 1.75 15 n=6 c=2A2C34
 vaso 3.0 0.95 0 n=12 fila=6 sep=0.17 r=0.055 h=0.16
-letrero 3.05 0.62 0 t="JESUS SOLO TENIA 12" alto=0.07 carton c2=2A2A33
+letrero 2.9 0.45 20 pie t="JESUS SOLO TENIA 12" alto=0.10 carton c2=2A2A33
 globo 2.05 0.75 0 r=0.17
 botella 4.0 1.35 0 n=1 c=8A4A1E ce=F6EBC8 c2=22232A t=PISCO h=0.4
-letrero 4.05@0 1.1 0 t=REBAJADO alto=0.06 c=FFD84A c2=C8352E
+letrero 4.0 0.95 35 pie t=REBAJADO alto=0.09 c=FFD84A c2=C8352E
 toalla 2.02@0.95 4.36 0 c=F2C14E c2=B3261E
 celular 3.55 1.9 -30 t=CHINA p=C8201E esc=1.2
 
@@ -626,13 +624,13 @@ piso: tablas c=D8AE84
 muro: liso c=F6D3D8 c2=F8E4DC
 sitio: sofa 1.35@0.43 3.6 0
 sillon 1.3 3.8 0 w=2.0 c=E8A0B0
-gato 1.0@0.62 3.36 10 c=F6F1E6
+gato 1.38@0.62 3.24 -10 c=E8923A
 cojin 2.0@0.43 3.65 20 corazon c=D6336C
 guirnalda 2.4@2.25 4.4 0 w=3.4 n=15
 espejo 3.4@1.45 4.4 0 luces
 comoda 3.4 4.12 0 w=1.1 c=F6F1E6
 cepillos 3.05@0.88 4.02 0 n=2 esc=1.3
-letrero 3.5@0.90 3.95 -6 t="EL AZUL ES TUYO" alto=0.045 c=FFE27A c2=2A2A33
+letrero 3.42@0.88 3.95 6 pie t="EL AZUL ES TUYO" alto=0.055 c=FFE27A c2=2A2A33
 cactus 3.8@0.88 4.08 0
 planta 0.45 1.2 0 e=1.35
 planta 4.05 3.0 0 e=1.1 s=8
@@ -642,7 +640,7 @@ mesa 2.55 2.4 0 redonda w=0.75 h=0.4 c=F6F1E6
 desayuno 2.55@0.4 2.4 0 ct=F57AA8 esc=1.05
 cuadro 0@1.6 0.85 90 w=0.6 h=0.75 d=cerros
 alfombra 2.5 1.75 0 redonda w=2.2 c=F2B8C6 c2=FFF6E6
-letrero 3.35 0.95 -15 t="CIERRA AL SALIR / BUENO, LLAMA" alto=0.065 c=FFFDF4 c2=D6336C
+letrero 3.45 0.95 35 pie t="CIERRA AL SALIR / BUENO, LLAMA" alto=0.10 c=FFFDF4 c2=D6336C
 zapatillas 1.55 1.25 40 n=1 talla=1.3 c=2F6BC0 tiradas
 
 [after]
@@ -684,12 +682,12 @@ sitio: sentado 2.55@0.02 1.95 -10
 meson 2.55 3.05 0 w=2.3 d=0.6 c=C8201E c2=F6F1E6
 registradora 2.0@0.88 3.05 0 t="6:58 AM / TOTAL: 0" alto=0.045 ct=8AFF9A p=15241A
 completera 2.95@0.88 3.05 0
-letrero 2.75@2.05 4.4 0 t="COPEC" alto=0.30 c=C8201E c2=FFFFFF luz w=2.4
-estante 1.5 4.2 0 w=1.0 h=1.45 n=3 c=C8CDD4
-papas 1.2@0.09 4.1 0 n=5
-lata 1.5@0.53 4.1 0 n=8 c=D8322E
-botella 1.5@0.98 4.1 0 n=6 c=8FD0E8 c2=2F6BC0 h=0.3 sep=0.14
-bebidas 3.7 4.05 0
+letrero 2.3@2.05 4.4 0 t="COPEC" alto=0.28 c=C8201E c2=FFFFFF luz w=1.9
+estante 1.1 4.2 0 w=1.0 h=1.45 n=3 c=C8CDD4
+papas 0.8@0.09 4.1 0 n=5
+lata 1.1@0.53 4.1 0 n=8 c=D8322E
+botella 1.1@0.98 4.1 0 n=6 c=8FD0E8 c2=2F6BC0 h=0.3 sep=0.14
+bebidas 3.85 4.05 0
 completo 2.05 1.75 30 servilleta esc=1.3
 taza 3.05 1.75 0 humo c=C8201E esc=1.4
 bomba 0.55 0.55 60 t="0 LUCAS"
@@ -710,18 +708,17 @@ sitio: mesa 1.7@0.46 3.3 0
 mesa 1.75 2.6 0 w=1.3 d=0.75 h=0.74 c=F6E9D2
 silla 1.7 3.4 0 c=3A3436 c2=C8453A
 silla 1.45 1.85 175 c=3A3436 c2=C8453A
-silla 3.55 1.35 -160 c=3A3436 c2=C8453A
 papas 2.15@0.74 2.75 0 n=1 esc=1.35
 hamburguesa 2.05@0.74 2.4 0 esc=1.25
 vaso 1.25@0.74 2.45 0 c=F6F1E6 c2=5A2A1E r=0.055 h=0.2
-cajera 3.05 2.35 35 mira=20
+cajera 3.65 2.35 25 mira=-25
 letrero 3.35@1.98 4.4 0 t="PEDIDO 88 / LISTO: 12" alto=0.13 c=101318 c2=FFC83A luz borde
 meson 3.35 4.05 0 w=1.8 h=1.0 c=C8453A c2=3A3436 liso
 registradora 3.05@1.0 4.05 0 t="CERRADO" alto=0.06 p=3A1414
 frasco 3.8@1.0 3.95 0 r=0.13 h=0.30 c=F7B52E c2=C8453A t=CHEDDAR
 cono 2.45 0.85 0 h=0.5
 charco 2.75 1.35 0 w=1.4 d=0.7
-balde 3.75 2.55 0 c=F2C43A
+balde 3.2 2.75 0 c=F2C43A
 letrero 1.5@1.95 4.4 0 t="ME ENCANTA / DORMIR ACA" alto=0.13 c=5A2A1E c2=F2C14E
 peluche 0.55 0.8 60 e=1.5 c=F2C14E
 
@@ -788,9 +785,8 @@ desayuno 1.75@0.42 2.35 0 ct=C9628F esc=1.25
 lampara 0.35 4.05 0 h=1.5 on c=F29AC0
 gato 2.3 1.6 30 sentado c=2A2430 mira=-20
 cuadro 2.05@1.75 4.4 0 w=0.42 h=0.52 d=helado
-cuadro 2.7@1.9 4.4 0 w=0.5 h=0.4 d=cerros
-cuadro 1.0@1.85 4.4 0 w=0.7 h=0.5 d=botella cd=8A2A4A
-neon 3.65@1.85 4.4 0 t="PASE NOMAS" alto=0.17 c=FF5FA2
+cuadro 1.0@1.85 4.4 0 w=0.7 h=0.5 d=cara cd=D6336C
+neon 3.4@1.9 4.4 0 t="PASE NOMAS" alto=0.165 c=FF5FA2
 comoda 3.75 4.12 0 w=1.0 c=6A3A24 abierta
 tacos 3.55@0.88 4.05 0
 vela 3.95@0.88 4.05 0
@@ -811,19 +807,18 @@ ventana: izq a=2.55 y=1.75 w=1.0 h=0.75 panos=6 filas=1 reja
 sol: fuerza=5
 sitio: lado 1.0@0.57 3.2 0
 litera 1.0 3.3 0
-barrotes 3.05 2.6 0 w=2.5 h=2.15 puerta
-barrotes 1.82 3.5 90 w=1.75 h=2.15
-paco 2.55 1.75 -15 cara=0 lleva=taza
-donuts 3.55@0.66 1.55 -15
-mesa 3.55 1.55 0 w=0.95 d=0.6 h=0.66 c=5A7A5A
-silla 3.55 2.15 0
-wc 2.95 4.0 0
-rayas_dias 2.25@1.65 4.4 0 n=7
-letrero 3.6@1.75 4.4 0 t="PIENSE / EN LO QUE HIZO" alto=0.10 c=E9E4D4 c2=3A4A3A borde
+barrotes 1.35 1.95 0 w=2.7 h=1.95 puerta
+barrotes 2.7 3.17 90 w=2.44 h=1.95
+paco 3.55 2.35 35 cara=0 lleva=taza
+donuts 3.5@0.66 1.15 25
+mesa 3.5 1.1 30 w=0.95 d=0.6 h=0.66 c=5A7A5A
+wc 2.2 4.0 0
+rayas_dias 1.55@1.75 4.4 0 n=7
+letrero 3.55@1.75 4.4 0 t="PIENSE / EN LO QUE HIZO" alto=0.10 c=E9E4D4 c2=3A4A3A borde
 letrero 0@1.75 0.8 90 t="UNA LLAMADA. / A PEPO NO." alto=0.12 c=3E6A3E c2=FFFFFF borde
 extintor 0.2@0.55 1.45 90
-completo 3.25@0.66 1.45 0
-libros 3.85@0.66 1.65 20 n=3 t="PARTES"
+completo 3.15@0.66 0.98 20
+libros 3.82@0.66 0.95 20 n=3 t="PARTES"
 zapatillas 1.75 2.3 20 n=1 c=F6F1E6 tiradas
 
 [noqueado]
@@ -857,7 +852,7 @@ placa: ORILLA SUR
 aire: si
 piso: tierra c=A8906A
 sitio: guata 1.95@0.10 1.75 -35
-suelo 2.2 3.35 0 w=4.4 d=2.1 h=0.05 agua c=8A7458
+suelo 2.2 3.33 0 w=4.4 d=2.14 h=0.05 agua c=5F8C8E
 piedras 2.2 2.25 0 n=20 w=4.2 d=0.45 r=0.18
 piedras 2.6 3.4 0 n=7 w=3.4 d=1.2 r=0.22 s=3
 puente 2.2 4.0 0 w=4.4 h=1.45 d=0.7
@@ -866,7 +861,7 @@ pato 2.2@0.06 3.0 40 n=4
 pescado 2.65@0.02 1.35 30 esc=1.4
 senal 0.6 1.35 25 h=1.6 t="NO BAÑARSE / (TARDE)" alto=0.09 c=C8201E
 zapatillas 1.2 0.95 40 n=1 talla=1.2 c=2F6BC0 tiradas
-charco 2.35 1.05 0 w=1.7 d=0.85 c=9A8468
+charco 2.35 1.05 0 w=1.7 d=0.85 c=6F9698
 celular 3.15 1.25 -30 acostado p=101318
 cono 0.85@0.02 2.55 0 h=0.42 lad=24
 piedras 3.8 1.35 0 n=8 w=1.1 d=1.6 s=6
@@ -883,7 +878,7 @@ sol: alto=34 giro=118 fuerza=3.4 c=FFE3B0
 luz: k=0.8
 fondo: cerca=5A7A9A medio=A8C4D4 lejos=FFE6B8
 piso: concreto c=C4BEB0
-sitio: sentado 1.75@0.44 3.0 12
+sitio: sentado 1.75@0.44 3.0 12 cosa=lentes
 suelo 2.2 2.6 0 w=4.4 d=2.0 h=0.09 c=CFC8B8 pastelones
 suelo 2.2 3.98 0 w=4.4 d=0.85 h=0.10 pasto c=6FA054
 solera 2.2 1.56 0 h=0.11
@@ -898,4 +893,3 @@ taza 1.35@0.09 2.45 0 humo c=C8352E esc=1.4
 auto 1.35 0.7 90 e=0.42 c=C8352E
 arbol 3.95@0.1 3.95 0 h=2.0
 arbol 0.5@0.1 3.95 0 h=1.8 c=7FAE4A
-zapatillas 2.75@0.09 2.15 30 n=1 talla=1.2 tiradas c=2A2A33
