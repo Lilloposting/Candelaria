@@ -29,7 +29,15 @@ También cuenta como llegar entrar a **tu propia casa** (la de tu amigo elegido)
 Corte de luz (sin focos ni semáforos) · Lluvia (resbala; Lillo "no lo dejan salir": −20%) · Niebla · Partido en el CDA (hinchas y tercer tiempo) · Control de pacos en Alcalde Délano · Puente cortado · Noche de minas (el doble) · Uber caro · Quiltros · Velatón en la Rotonda Los Trapenses.
 
 ## Uber
-Se pide con el celular (batería + lucas, 4 cupos). Llega en 15–40 s y toca bocina. El chofer decide: 60% te bota en la Copec más cercana del camino, 25% te deja cerca de donde pediste, 10% se pasa y te deja lejos, 5% te deja en otro barrio "por la aplicación". A veces pide cinco estrellas para abrir la puerta. Hay que alcanzar a subirse: si no, se va.
+Se pide con el celular si hay batería y **plata en la vaca**: 2 lucas más 1 por cada 250 m (con *Uber caro*, el doble). Sin plata no viene. 4 cupos. Llega en 15–40 s y toca bocina; hay que alcanzar a subirse, si no, se va (y cobra igual). A veces pide cinco estrellas para abrir la puerta.
+Qué pasa en el viaje, se decide al subirse y nadie lo sabe:
+- **50%** te deja en la Copec más cercana del camino.
+- **18%** llega cerca de donde pediste.
+- **17% choca**: frenazo, volantín y todos salen volando del auto a medio camino (flop, −12 de vida, vidrio y humo). El auto queda botado echando humo y sirve de escondite; el chofer se baja a seguir conversando.
+- **10%** te deja en cualquier otro barrio "porque la aplicación decía".
+- **5%** se pasa de largo dos cuadras contando algo y no hay caso de que pare.
+
+**El chofer no para de hablar puras weas** desde que te subes hasta que te bajas: un globo cada 2 a 3 s, historias sin final, preguntas que contesta él mismo, teorías y consejos de vida. Si alguien le contesta (chat o frase), habla más y maneja más lento. Si todos quedan callados 8 s, pregunta si les molesta la conversación y sigue. Es un personaje inventado: el chiste es lo pesado que es, no de dónde viene.
 
 ## Bancas y skip cutscene
 Sentarse en una banca recupera pila rápido, algo de vida y baja la curadera. Más de 12 s sentado: te quedas dormido. 70% despiertas mejor; 30% *skip cutscene*: despiertas en cualquier parte del pueblo sin acordarte (la banca de Camino del Yunque con Huinganal es la de Abdo).
