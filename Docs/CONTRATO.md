@@ -23,11 +23,15 @@ CANDE_OBJ=<carpeta propia> dotnet build Vista.csproj -v q -nologo
 ```
 Cada módulo trae su archivo `Herramientas/net/Pruebas/Prueba<Modulo>.cs` con métodos `[Prueba]`.
 
+**Armar la sala**: siempre con `FabricaSala.Nueva(mundo, catalogo, semilla)`. Es el único lugar que conoce a todos los módulos y su orden; un módulo nuevo se agrega ahí (y se sacan de `Prestados` las fichas que ahora maneja él).
+**Simulador**: `dotnet run -c Release --project Pruebas.csproj -- simular 200 1` juega 200 noches completas solo con amigos de la máquina en el pueblo real, en todos los núcleos (unos 30 s), e informa duración, finales, causas, uso de cada poder, item, lugar y npc, pegados y tiempo por tick. Correrlo después de cada cambio de números. Metas: mediana 8 a 12 min, duermen bien 45% a 75%, cero excepciones y cero colgadas, tick p99 bajo 6 ms.
+
 ## Mensajes del cliente (`Sala.Mensaje`)
 elegir(Txt ficha) · listo(A) · empezar(A semilla) · lobby · caer · votar(Txt "lugar:<id>" o "casa:<apodo>") · punto(Txt "texto|x|z" en metros, ejes de Unity; vacío = borrar el mío) · responder(A slot del punto, N 1 voy / 0 paso) · casino(Txt juego, A apuesta en dólares, N jugada) · llamar(A slot) · chat(Txt) · casilla(A) · frase(A índice) · baile(A) · mini(Txt tipo, A rondas ganadas, N 1 ganó / 0 perdió / 0.5 acierto parcial) · tienda(Txt item, A interactuable) · uber(Txt lugar) · telefono(Txt app) · fantasma(Txt accion) · like / swipe(A 1 sí, 0 no) · pasar_plata(A entidad, N lucas) · guardar(A mano) · recuerdo(Txt id) · opcion(Txt clave, N valor) · bot(A 1 agrega / 0 saca, Txt ficha opcional; solo el anfitrión, en el lobby)
 
 Los amigos sin jugador mandan los mismos mensajes con su propio slot: `Sala.SlotDe(m)` (de -1000 para abajo). `S.MonitoDe(slot)` los encuentra igual, así que un módulo no necesita saber si contestó una persona o la IA. Los eventos `Mini` y `Tienda` con `Para = -1` se descartan: eran para uno de ellos, que no tiene pantalla.
-La IA busca los `Interactuable` por `Tipo`: `llaves`, `reja`, `sostener`, `puerta`, `tienda`, `banca`, `uber`, `pasar`, `cajero`, `pega`, `velaton`, `cargador`, y las cosas del suelo por `Sigue`. Para el poder le pregunta al módulo que implemente `IAsesorPoder`.
+La IA busca los `Interactuable` por `Tipo`: `llaves`, `reja`, `sostener`, `puerta`, `tienda`, `banca`, `uber`, `pasar`, `cajero`, `pega`, `velaton`, `cargador`, `visita`, `refugio`, `apuesta`, y las cosas del suelo por `Sigue`. Para el poder le pregunta al módulo que implemente `IAsesorPoder`.
+`frase` y `baile` los atiende la sala: evento `Decir` y evento `Baile` con `Estado.Bailando`, que dura 9 s o hasta moverse; bailar no da sueño. Una por cada 1,2 s.
 
 ## Claves de sonido (Evento.Sonido) y visuales (Evento.Efecto)
 Sonido: paso, tropiezo, golpe, caida, agua, bocina, frenazo, motor, reja_abre, reja_falla, reja_acierto, compra, plata, comer, tomar, eructo, vomito, perro, grito, risa, chancleta, celular, mensaje, sirena, silbato, trueno, magia, poder, jefa, victoria, muerte, cumbia, petardo, vidrio, uber_llega.
@@ -42,13 +46,13 @@ El soldadito es un `Npc` de la ficha `maximini` (clase `aliado`, la agrega `Cata
 ## Quién hace cada cosa (nombres fijos: los demás los van a usar)
 | Módulo | Clases públicas | Carpeta |
 |---|---|---|
-| mapa | `MapaPueblo : IMundo` con `static MapaPueblo Leer(string json)` y `MapaDatos Datos` (calles, agua, cerros, edificios, props, ya en ejes de Unity). Además: `AlturaTerreno(x, z)` para hacer mallas, `Datos.Rampas` (bajadas al canal, las pone el cargador), `Datos.Bloques` (lo que choca de cada lugar: bencineras y domos no son un cajón), `PuenteCortado(i)`; `Puentes` cuenta solo los que se cortan. `Ruta` false = reja cerrada u otro corte, con los puntos hasta donde se llega | Nucleo/Mapa |
+| mapa | `MapaPueblo : IMundo` con `static MapaPueblo Leer(string json)` y `MapaDatos Datos` (calles, agua, cerros, edificios, props, ya en ejes de Unity). Además: `AlturaTerreno(x, z)` para hacer mallas, `Datos.Rampas` (bajadas al canal, las pone el cargador), `Datos.Bloques` (lo que choca de cada lugar: bencineras y domos no son un cajón), `PuenteCortado(i)`; `Puentes` cuenta solo los que se cortan. `Datos.Sectores` = barrios de las casas lejos (contorno y casetas con su garita y barrera): a pata `Mover` no deja entrar, salir sí; `Ruta` hacia adentro devuelve false y llega hasta la caseta. `CasaAmigo.EsDe(ficha)` y `Amigos`: en una casa puede vivir más de uno. `Ruta` false = reja cerrada u otro corte, con los puntos hasta donde se llega | Nucleo/Mapa |
 | red | `ServidorPartida(Sala, ITransporteServidor)` con `Actualizar(float dt)`; `ClientePartida(ITransporteCliente, IMundo, Catalogo) : IPartida`; `PartidaLocal : IPartida` (sala + cliente en memoria, y opcionalmente un transporte para invitados); `TransporteMemoria` (latencia, pérdida, desorden simulados); en Vista/RedUnity `OnlineUnity : IOnline` | Nucleo/Red, Vista/RedUnity |
 | poderes | `ModuloPoderes : Modulo` (los 24, por `Ficha.PoderId`; `bool ConvieneUsar(Monito)` para la IA, que al apretar queda apuntada sola con `RumboPoder`) | Nucleo/Sim/Poderes |
 | amigos | `ModuloAmigos : Modulo` (IA de los amigos: escribe `Monito.Ent`) | Nucleo/Sim/Amigos |
 | gente | `ModuloGente : Modulo` (enemigas, minas, jefas, ambiente), `ModuloDirector : Modulo` (qué aparece, dónde y cuándo; modificadores) | Nucleo/Sim/Gente |
 | lugares | `ModuloLugares : Modulo` (tiendas, bancas, noche, farmacia, plata), `ModuloItems : Modulo`, `ModuloPestes : Modulo`, `ModuloUber : Modulo` | Nucleo/Sim/Lugares |
-| reja | `ModuloReja : Modulo` (destino, llaves, minijuego de la reja, muros, llegada, final, premios, sol) | Nucleo/Sim/Reja |
+| reja | `ModuloReja : Modulo` (rejas y llaves de todas las casas, minijuego de la reja, muros, acostarse, fantasmas, premios y titular, sol) | Nucleo/Sim/Reja |
 | mini poderes | `ModuloMiniPoderes : Modulo` y la tabla estática `MiniPoderes` (por id de ficha: nombre, descripción, `EscalaAlto`, `EscalaAncho`, radio) que usa también la vista | Nucleo/Sim/MiniPoderes |
 | hub y finales | `ModuloHub`, `MundoConHub`, `ModuloFinales`, tablas `Finales` y `Recuerdos`; en la vista `SistemaHub`, `Perfil` | Nucleo/Sim/Hub, Vista/Hub |
 | paradas | `MundoConInteriores`, `ModuloParadas`; en la vista `SistemaInteriores` | Nucleo/Sim/Paradas, Vista/Interiores |
@@ -64,7 +68,7 @@ El soldadito es un `Npc` de la ficha `maximini` (clase `aliado`, la agrega `Cata
 Orden de los módulos en la sala: Hub, Reja, Director, Encuentros, Lugares, Items, Pestes, Uber, MiniPoderes, Poderes, Gente, Amigos, Finales.
 
 ## Avisos internos (`Sala.Aviso(clave, quien, txt)`)
-`ruido` (txt = radio en metros; lo escuchan las enemigas) · `compro` (txt = item) · `encontro_llaves` · `abriendo_reja` / `fallo_reja` / `abrio_reja` (txt = índice de casa) · `subio_uber` / `bajo_uber` · `durmio` · `poder` (txt = poder_id) · `llamar_jefa` (txt = índice de casa) · `sol`.
+`ruido` (txt = radio en metros; lo escuchan las enemigas) · `compro` (txt = item) · `monje` (le pegaron, txt = lucas que soltó) · `parada` (txt = lugar) · `espabilo` (txt = cómo) · `salvado` (txt = dónde lo acostaron) · `abriendo_reja` / `fallo_reja` / `abrio_reja` (txt = índice de casa) · `subio_uber` / `bajo_uber` · `durmio` · `poder` (txt = poder_id) · `llamar_jefa` (txt = índice de casa) · `sol`.
 `tomo` (txt = trago) · `waja` · `volado`.
 La vista inclina el cuerpo con `Movimiento.Tambaleo(curadera)`: la propia sale de `Yo.Curadera`; la de los demás monitos viaja en `Extra` (0..100).
 Favores: lo que pide un npc viaja como evento `Efecto` Txt = "antojo:<item>", A = npc, N = segundos (0 = ya no quiere).
@@ -75,10 +79,12 @@ La sala abre uno con el evento `Mini` para un jugador: `Txt = "tipo|título|inst
 
 ## Gente y director
 - Un `Npc` sin `Mente` y sin `Dueno` recibe su conducta de `ModuloGente` según `Ficha.Id` (sin caso propio: la enemiga común si es hostil, si no se queda en su puesto). El módulo que quiera manejar uno por su cuenta le pone `Mente` o `Dueno` apenas lo crea.
-- `ModuloDirector.Mios` son las fichas que el director coloca o suelta; las de los encuentros no están. Si otro módulo quiere una (por ejemplo `rive_mods`), la saca de ahí antes de partir la run. `Fijos` = modificadores elegidos a mano (null = al azar). `Tension` 0..1, `Presupuesto`, `Respiro`, `Avance` y `JefaId` son de solo lectura.
+- `ModuloDirector.Mios` son las fichas que el director coloca o suelta; las de los encuentros las agrega `FabricaSala` mientras falta su módulo. Si otro módulo quiere una (por ejemplo `rive_mods`), la saca de ahí antes de partir la run. `Fijos` = modificadores elegidos a mano (null = al azar). `Tension` 0..1, `Presupuesto`, `Respiro`, `Avance` y `JefaId` son de solo lectura.
 - `Npc.EstadoIA`: patrulla, sospecha, persigue, avisa, ataca, cansada, vuelve, huye, vencida, se_va y los propios de cada una. `Npc.Objetivo` = a quién persigue o atiende; 0 = a nadie. Marcas: `Persiguiendo`, `Furiosa` (la reja falló, 6 s), `Brillo` (nariz de la Rena prendida, influencer en vivo, la ex con un poder ajeno).
-- Escucha: `ruido` · `susto` (txt = radio: las comunes arrancan) · `poder` · `compro` · `abriendo_reja` · `fallo_reja` · `llamar_jefa` · `encontro_llaves` · `bajo_uber` · `sol`. Los sonidos `petardo` y `bocina` además espantan (13 y 10 m), y `grito` y `vidrio` se oyen a 22 m, los haga quien los haga.
+- Escucha: `ruido` · `susto` (txt = radio: las comunes arrancan) · `poder` · `compro` · `abriendo_reja` · `fallo_reja` · `llamar_jefa` · `robo` · `monje` · `bajo_uber` · `sol`. Los sonidos `petardo` y `bocina` además espantan (13 y 10 m), y `grito` y `vidrio` se oyen a 22 m, los haga quien los haga.
 - Avisa: `invita_noche` (quien ya aceptó, txt = id del npc) · `jefa_cierra` (quien = la jefa, txt = cuánto baja el avance) · `patrulla` (a quién suben al furgón).
+- La jefa llega cuando alguien toca una reja o trepa un muro de casa, y una vez por noche sola, si el grupo lleva más de 70 s sin apuros después de los 200 s.
+- El monje suelta 5 lucas con el primer empujón. La vieja en bata ofrece el sofá (`invita_noche` con txt = `vieja`) con más de 72 de sueño o sin llaves, y despierta de un beso al que le lleven a caballito (`S.Espabilar` + sífilis). Los pacos que pillan mota: `S.Preso`.
 - Efectos: `pase` (los pacos no lo paran), `respeto` (−10% de daño), `embajador` (poder al doble, mientras reparte flyers), `susto` (npc que huye). El poder robado se ve como `Recarga`; el cambiado es una copia de `Ficha` con otro `PoderId` (mismo `Id` e `Indice`).
 - Item nuevo `chancla`: se tira y vuelve a la mano; lo maneja `ModuloGente.UsarItem`. En vuelo es un `Objeto` `Proyectil` con `Item = "chancla"` (`Extra` 1 = botada en el suelo).
 - Sonidos nuevos: `pisoton`, `campana`, `musiquita` (N = velocidad 0.35..1: más lenta mientras más cerca viene la jefa).
@@ -88,7 +94,9 @@ La sala abre uno con el evento `Mini` para un jugador: `Txt = "tipo|título|inst
 - **Avisos que escucha**: `invita_noche` (quien = monito que ya aceptó; txt = `after` o `vieja` si es ahí, cualquier otra cosa = donde una mina; revisa el sueño, hace el fundido y termina con `S.Llegar`) · `pegar_peste` (txt = ladillas, gonorrea, sifilis o vacío = al azar) · `curar_peste` · `descuento` (la próxima compra, a mitad de precio) · `waja` · `se_cayo`.
 - **Avisos que manda**: `compro` y `robo` (txt = item) · `pillado` (txt = lugar; justo antes de `S.Preso`) · `skip` (la banquita de Abdo lo mandó a otra parte) · `helado_caido` · `subio_uber` · `bajo_uber` (txt = llego, copec, choque, otro_barrio, se_paso, o vacío si se bajó antes) · `se_robaron` (quien = npc, txt = cosa) · `ruido`.
 - **Mensajes que atiende**: `tienda` (Txt = item o `robar:item`, A = interactuable) · `pasar_plata` · `guardar` · `uber` (Txt = lugar, apodo de casa, vacío = la propia, o `cancelar`) · `chat` y `frase` arriba del Uber.
-- **`Interactuable.Tipo`**: tienda, cajero, pega, reparto, apuesta, cargador, refugio, velaton, banca, recoger, pasar, uber, escondite.
+- **`Interactuable.Tipo`**: tienda, cajero, pega, reparto, apuesta, cargador, refugio, velaton, banca, visita, recoger, pasar, uber, escondite. `visita` está en todo lugar que no vende nada: una vez por persona, cuenta como parada; en los de `peligro` a veces te sacan volando.
+- Todos los puestos de un lugar llevan su `LugarId`.
+- **Paradas y sueño**: cada lugar nuevo quita `Reglas.ParadaDespierta`. En el Uber, el que contesta (`chat` o `frase`) no cuenta como quieto; el que va callado se duerme.
 - **Efectos nuevos**: valiente (−25% de daño), cono (Fuerza = golpes que aguanta), pase (pacos y guardias lo dejan pasar), bailando, reu, no_resbala (nada lo hace patinar), encandilo, mano_firme, ya_se_escondio.
 - **Objetos**: cualquiera de `TipoObjeto.Item` se puede recoger, lo cree quien lo cree. `Item = "lucas"` con `Cantidad` se va solo a la billetera al pasar por encima. En Item y Proyectil, `Extra` = `CatalogoItems.Variante(id)`; `Marca.Brillo` = cosa personal botada, o algo prendido o sonando. Correr sobre Charco, Vomito o Helado bota a los monitos.
 - **Auto.Extra** = 3: chocado, echando humo.
@@ -96,10 +104,10 @@ La sala abre uno con el evento `Mini` para un jugador: `Txt = "tipo|título|inst
 - **Tablas para la interfaz**: `CatalogoItems.Todos`, `Buscar`, `Nombre(cosa, fichas)`, `DeVariante`, `Inicial(ficha)`, `Ofertas(lugarId, mundo)` (la lista de precios del evento `Tienda`; `CatalogoItems.Carta` permite enchufar otra) y `PrecioPara(precio, curadera)`. `ModuloUber.Punto` y `ModuloUber.Tarifa` dan destino y precio antes de pedir.
 
 ## Reja
-- `Interactuable.Tipo`: `reja` (abrir, forzar o cerrar), `sostener` (apretado mientras otro abre), `puerta` (entrar), `llaves` (sigue al objeto `Llaves`). `LugarId` = id de la casa o del lugar.
+- `Interactuable.Tipo`: `reja` (abrir, forzar o cerrar), `sostener` (apretado mientras otro abre), `puerta` (acostarse, o dejar acostado al que se lleva a caballito). `LugarId` = id de la casa. Hay una de cada una en todas las casas, menos las de fuera del mapa. Con las llaves del dueño en el grupo son 3 aciertos; si no, 5.
 - Evento `Mini` con `Txt = "reja"`: `A` = casa, `N` = dificultad 0..1, `B` = semilla. Todo lo que se dibuja sale de `MiniReja` (`Faltan(B)` rondas que quedan, `Aguja`, `Centro`, `Zona`, `Acierta`). Si llega otro `Mini` con el juego abierto, solo se pone al día la dificultad y las rondas que faltan. Cierra con `MiniFin`.
 - Respuesta `mini("reja", A = aciertos, N)`: 0.5 acierto, 1 acierto final, 0 fallo, -1 soltarla sin castigo. La sala lleva su propia cuenta.
-- Avisos: `llamar_jefa` sale una vez por casa (alguien a menos de 50 m del destino, o al tocar la reja o trepar en cualquier casa) · `cerro_reja` (txt = casa) · `susto` (un fantasma, txt = radio) · escucha `jefa_cierra` (quien = la jefa, txt = cuánto baja el avance, 0..100).
-- Mensaje `fantasma`: `frase`, `asustar`, `siguiente`. El fantasma es su mismo monito con `Marca.Fantasma`; vuela con Mover, Saltar sube y Agachar baja.
+- Avisos: `llamar_jefa` sale una vez por casa, al tocar la reja o trepar · `cerro_reja` (txt = casa) · `susto` (un fantasma, txt = radio) · escucha `jefa_cierra` (quien = la jefa, txt = cuánto baja el avance, 0..100).
+- Mensaje `fantasma`: `frase`, `asustar`, `siguiente`. El fantasma es otra entidad con `Marca.Fantasma` (la crea la sala, el cuerpo queda donde durmió: `S.CuerpoDe(slot)`); vuela por todo el mapa con Mover, Saltar sube y Agachar baja.
 - `Run.Premios` y evento `Premio`: slot -1 = un amigo de la IA; el detalle siempre trae el nombre.
 - Sonidos nuevos: `trepar`, `reja_cierra`.

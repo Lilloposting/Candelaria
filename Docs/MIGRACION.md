@@ -1,5 +1,7 @@
 # De las reglas viejas a las nuevas (30-12)
 
+> **Hecho en `mod/integracion`:** puntos 1 a 10, 12 a 17 y 19 (menos los despertares que son de Ola 2). Quedan: Instagram, Tinder y casino (11 y 20, Ola 2), y unir encuentros, mini poderes, hub y paradas (18).
+
 El dueño cambió el corazón del juego cuando los módulos ya estaban en camino. La base (`Sala`, `Entidades`, `Reglas`, `Cosas`, `Contrato`, `IMundo`) ya trae lo nuevo. **Quien une módulos aplica esta lista**; `DISENO.md` y `FINALES.md` mandan.
 
 1. **No hay un destino común.** Cada uno tiene su casa (`Mundo.BuscarCasa(m.Ficha.Id)`) y puede dormir en cualquiera. `Run.CasaDestino` queda en −1; lo que lo use pasa a "la casa de cada uno" (director: usar la dirección promedio del grupo).
