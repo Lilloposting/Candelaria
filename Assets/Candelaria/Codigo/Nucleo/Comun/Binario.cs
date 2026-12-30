@@ -29,8 +29,8 @@ namespace Cande
         public void Uno8(float v) { Byte((int)Math.Round(Mate.Uno(v) * 255f)); }
         public void Texto(string s)
         {
-            byte[] t = Encoding.UTF8.GetBytes(s ?? ""); int k = Math.Min(t.Length, 65535);
-            U16(k); Cabe(k); System.Buffer.BlockCopy(t, 0, b, n, k); n += k;
+            s = s ?? ""; if (s.Length > 20000) s = s.Substring(0, 20000);
+            int k = Encoding.UTF8.GetByteCount(s); U16(k); Cabe(k); Encoding.UTF8.GetBytes(s, 0, s.Length, b, n); n += k;   // sin asignar memoria
         }
         public void Bytes(byte[] d, int de, int largo) { Cabe(largo); System.Buffer.BlockCopy(d, de, b, n, largo); n += largo; }
         public byte[] Copia() { byte[] r = new byte[n]; System.Buffer.BlockCopy(b, 0, r, 0, n); return r; }

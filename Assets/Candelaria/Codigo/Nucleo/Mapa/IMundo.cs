@@ -70,6 +70,8 @@ namespace Cande
         void AbrirReja(int casa, bool abierta);
         bool RejaAbierta(int casa);
         void CortarPuente(int indice, bool cortado);
+        /// <summary>La red lo lee en el anfitrión para cortar los mismos puentes en cada invitado.</summary>
+        bool PuenteCortado(int indice) { return false; }
         int Puentes { get; }
     }
 
