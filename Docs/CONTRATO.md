@@ -33,7 +33,7 @@ Un módulo puede agregar claves nuevas si las anota aquí.
 ## Quién hace cada cosa (nombres fijos: los demás los van a usar)
 | Módulo | Clases públicas | Carpeta |
 |---|---|---|
-| mapa | `MapaPueblo : IMundo` con `static MapaPueblo Leer(string json)` y `MapaDatos Datos` (calles, agua, cerros, edificios, props, ya en ejes de Unity) | Nucleo/Mapa |
+| mapa | `MapaPueblo : IMundo` con `static MapaPueblo Leer(string json)` y `MapaDatos Datos` (calles, agua, cerros, edificios, props, ya en ejes de Unity). Además: `AlturaTerreno(x, z)` para hacer mallas, `Datos.Rampas` (bajadas al canal, las pone el cargador), `Datos.Bloques` (lo que choca de cada lugar: bencineras y domos no son un cajón), `PuenteCortado(i)`; `Puentes` cuenta solo los que se cortan. `Ruta` false = reja cerrada u otro corte, con los puntos hasta donde se llega | Nucleo/Mapa |
 | red | `ServidorPartida(Sala, ITransporteServidor)` con `Actualizar(float dt)`; `ClientePartida(ITransporteCliente, IMundo, Catalogo) : IPartida`; `PartidaLocal : IPartida` (sala + cliente en memoria, y opcionalmente un transporte para invitados); `TransporteMemoria` (latencia, pérdida, desorden simulados); en Vista/RedUnity `OnlineUnity : IOnline` | Nucleo/Red, Vista/RedUnity |
 | poderes | `ModuloPoderes : Modulo` (los 24, por `Ficha.PoderId`) | Nucleo/Sim/Poderes |
 | amigos | `ModuloAmigos : Modulo` (IA de los amigos: escribe `Monito.Ent`) | Nucleo/Sim/Amigos |

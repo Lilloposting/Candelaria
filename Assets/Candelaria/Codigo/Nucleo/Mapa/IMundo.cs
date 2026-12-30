@@ -19,8 +19,11 @@ namespace Cande
     public sealed class Lugar
     {
         public int Indice;
-        public string Id = "", Nombre = "", Tipo = "", Calle = "", Funcion = "", Gag = "", Color = "#c0876d";
-        public V2 Pos, Tam, Entrada; public float Rot, Alto = 5f;
+        public string Id = "", Nombre = "", Tipo = "", Calle = "", Funcion = "", Gag = "", Color = "#c0876d", Barrio = "", Antes = "";
+        /// <summary>Acceso = punto de la vereda frente a la entrada.</summary>
+        public V2 Pos, Tam, Entrada, Acceso; public float Rot, Alto = 5f;
+        /// <summary>false = es un sitio abierto (cancha, plaza, cerro): se puede pasar por encima.</summary>
+        public bool Construccion = true; public List<string> Locales = new List<string>();
         /// <summary>Rumbo mirando desde la entrada hacia la calle.</summary>
         public float RumboEntrada;
         public List<string> Funciones = new List<string>();
@@ -31,8 +34,9 @@ namespace Cande
     public sealed class CasaAmigo
     {
         public int Indice;
-        public string Id = "", Apodo = "", Calle = "", Color = "#e9d8b8";
-        public V2 Pos, Tam, Entrada, Reja; public float Rot, Alto = 5f, RumboReja;
+        public string Id = "", Apodo = "", Calle = "", Color = "#e9d8b8", Barrio = "", Forma = "casa", Gag = "";
+        /// <summary>Entrada = puerta de la casa (adentro del lote). Reja = medio del portón. Acceso = vereda frente al portón.</summary>
+        public V2 Pos, Tam, Entrada, Reja, Acceso; public float Rot, Alto = 5f, RumboReja; public LoteMapa Lote;
         /// <summary>Queda lejos: la caseta solo deja pasar autos, se llega en Uber.</summary>
         public bool Lejos;
         /// <summary>Fuera del mapa (Chicureo, Escuela Militar): el Uber sale por una salida y ahí termina la noche.</summary>
@@ -59,7 +63,7 @@ namespace Cande
         bool Libre(V3 p, float radio, float alto);
         /// <summary>Hay línea de vista entre dos puntos.</summary>
         bool Ve(V3 a, V3 b);
-        /// <summary>Ruta caminable, sin el punto inicial. Devuelve false si no hay. Barata: se puede llamar decenas de veces por segundo.</summary>
+        /// <summary>Ruta caminable, sin el punto inicial. Devuelve false si no hay (por ejemplo, reja cerrada), y en ese caso los puntos llegan hasta donde se puede. Barata: se puede llamar decenas de veces por segundo.</summary>
         bool Ruta(V2 de, V2 a, List<V2> puntos, ModoRuta modo);
         /// <summary>Punto caminable más cercano.</summary>
         V2 Caminable(V2 p);
@@ -89,7 +93,7 @@ namespace Cande
             lug.Add(new Lugar { Indice = 1, Id = "copec_pronto", Nombre = "Pronto Copec", Tipo = "bencinera", Pos = new V2(60, 20), Tam = new V2(18, 12), Entrada = new V2(60, 28), Funcion = "compra" });
             lug.Add(new Lugar { Indice = 2, Id = "farmacia", Nombre = "Farmacia", Tipo = "salud", Pos = new V2(-50, 20), Tam = new V2(12, 10), Entrada = new V2(-50, 27), Funcion = "farmacia" });
             cas.Add(new CasaAmigo { Indice = 0, Id = "casa_lillo", Apodo = "lillo", Calle = "Playa de Aro", Pos = new V2(0, 150), Tam = new V2(12, 10), Entrada = new V2(0, 143), Reja = new V2(0, 136), RumboReja = Mate.PI });
-            ban.Add(new V3(20, 0, 60));
+            ban.Add(new V3(20, 0, 60)); foreach (Lugar l in lug) l.Acceso = l.Entrada; foreach (CasaAmigo c in cas) c.Acceso = c.Reja;
         }
         public IList<Lugar> Lugares { get { return lug; } }
         public IList<CasaAmigo> Casas { get { return cas; } }

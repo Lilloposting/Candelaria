@@ -312,7 +312,7 @@ namespace Cande
             Emitir(new Evento { Tipo = TipoEvento.Toast, Txt = m.Ficha.Nombre + " se fue de waja", N = 2, Para = -1 }); Flop(m, new V3(0, 1.2f, 0), 2.2f, Reglas.SueltaWaja); Aviso("waja", m);
         }
         /// <summary>Teletransporta con seguridad.</summary>
-        public void Mandar(Cuerpo c, V2 p) { p = Mundo.Caminable(p); c.Poner(p.Con(Mundo.Suelo(p.X, p.Z, 40f))); c.Mov.EnSuelo = true; }
+        public void Mandar(Cuerpo c, V2 p) { p = Mundo.Caminable(p); c.Poner(p.Con(Mundo.Suelo(p.X, p.Z, 2f))); c.Mov.EnSuelo = true; }
         /// <summary>Se puede llevar a caballito: caído, dormido o noqueado, con a lo más un amigo cargándolo.</summary>
         public bool SePuedeCargar(Monito quien, Monito a) { return quien != a && quien.EnPie && quien.Cargando == 0 && !a.Fantasma && (a.CargadoPor == 0 || a.CargadoPor2 == 0) && (a.Mov.Estado == Estado.Caido || a.Mov.Estado == Estado.Durmiendo || a.Mov.Estado == Estado.Muerto); }
         /// <summary>Lo toma en brazos con las DOS manos: lo que llevaba en ellas va al bolsillo si cabe; si no, queda en el suelo.</summary>
