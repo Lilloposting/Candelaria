@@ -18,16 +18,16 @@ namespace Cande
         { for (int i = 0; i < todos.Count; i++) { Est o = todos[i]; if (o == e || o.Compas <= 0f) continue; o.Compas = 0f; o.M.Poner("lento_compas", 1.2f, 0.8f); S.Visual("notas", o.M.Pos, 0f, o.M.Id); } e.Va = false; Muestra("mini_compas", e.M, 0f); }
 
         // ---------- vicho: Yo te llevo ----------
-        /// <summary>Arma la fila: cada uno se cuelga del que tiene adelante. Va = lleva a alguien.</summary>
+        /// <summary>Arma la fila: cada uno se cuelga del que tiene adelante y toma su velocidad. Va = lleva a alguien. Para subirse hay que ir bien atrás; el que ya va, aguanta un poco más lejos y más de lado.</summary>
         void Tren(Est e)
         {
             Monito cola = e.M; e.Va = false; V2 v = cola.Mov.Vel.XZ; if (cola.Mov.Estado != Estado.DePie || v.Largo < MiniPoderes.TrenRapidez) return; V2 d = v.Normal; e.TickTren = S.Tick;
             for (int vagon = 0; vagon < Reglas.MaxGrupo; vagon++)
             {
-                Est sig = null; float md = MiniPoderes.TrenRadio;
+                Est sig = null; float md = 99f;
                 for (int i = 0; i < todos.Count; i++)
-                { Est o = todos[i]; if (o.TickTren == S.Tick || !Suelto(o.M)) continue; V2 r = o.M.Pos.XZ - cola.Pos.XZ; float l = r.Largo; if (l >= md || V2.Punto(r, d) > -0.35f * l || V2.Punto(o.M.Mov.Vel.XZ, d) < 1f) continue; md = l; sig = o; }
-                if (sig == null) break; sig.TickTren = S.Tick; sig.Tren = 0.35f; sig.Vagon = vagon; cola = sig.M; e.Va = true;
+                { Est o = todos[i]; if (o.TickTren == S.Tick || !Suelto(o.M)) continue; V2 r = o.M.Pos.XZ - cola.Pos.XZ; float l = r.Largo; bool va = o.Tren > 0f; if (l >= md || l > (va ? MiniPoderes.TrenSuelta : MiniPoderes.TrenRadio) || V2.Punto(r, d) >= (va ? -0.05f : -0.35f) * l || V2.Punto(o.M.Mov.Vel.XZ, d) < 1f) continue; md = l; sig = o; }
+                if (sig == null) break; sig.TickTren = S.Tick; sig.Tren = 0.35f; sig.Vagon = vagon; e.Va = true; sig.Pegado = md < MiniPoderes.TrenPegado; sig.Tira = S.Param(cola).Velocidad; cola = sig.M;
             }
             if (e.Va) Repite(e, "mini_tren");
         }
@@ -44,7 +44,8 @@ namespace Cande
             for (int i = 0; i < todos.Count; i++) if (todos[i] != e && EnLinea(todos[i].M) && V3.Dist(todos[i].M.Pos, m.Pos) < MiniPoderes.LineaRadio) todos[i].Linea = 0.3f;
             Repite(e, "mini_linea");
         }
-        static bool EnLinea(Monito m) { return m.Mov.Estado == Estado.DePie && !m.Ent.Tiene(Boton.Correr) && m.Mov.Vel.XZ.Largo < 4.8f; }
+        /// <summary>Hay que ir caminando: parados en la reja o reviviendo a alguien no hay línea.</summary>
+        static bool EnLinea(Monito m) { float v = m.Mov.Vel.XZ.Largo; return m.Mov.Estado == Estado.DePie && !m.Ent.Tiene(Boton.Correr) && v > MiniPoderes.LineaAnda && v < 4.8f; }
         /// <summary>A nadie de la línea lo botan y la que choca rebota. Una jefa rebota una vez; a la segunda pasa.</summary>
         bool AguantaLinea(Est e, Entidad quien, bool jefa)
         { if (jefa) { if (lineaJefa > 0f) return false; lineaJefa = MiniPoderes.LineaJefa; } e.TickTapa = S.Tick; S.Visual("polvo", e.M.Pos, 1f, e.M.Id); Rebotar(quien, e.M, MiniPoderes.LineaRebote); return true; }
@@ -76,21 +77,30 @@ namespace Cande
         }
 
         // ---------- pepo: Llego en 5 ----------
-        /// <summary>Cuenta = segundos perdido. Un jugador tiene que quedarse quieto (así no se teletransporta sin querer); la máquina, no.</summary>
+        /// <summary>Cuenta = segundos borrándose, N = a quién llega, Va = quedó atrás. Un jugador se agacha quieto (así no salta sin querer mientras espera el Uber o mira una tienda); a la máquina le sale sola.</summary>
         void LlegoEn5(Est e, float dt)
         {
-            Monito m = e.M; bool libre = e.Espera <= 0f && m.Mov.Estado == Estado.DePie && m.Mov.EnSuelo && m.Mini == "" && m.Cargando == 0 && m.Usando == 0 && (m.Jugador < 0 || m.Ent.Mover.Largo2 < 0.02f);
-            if (!libre) { if (e.Cuenta > 3f) Muestra("mini_punteado", m, 0f); e.Cuenta = 0f; return; }
-            if (Toca(e, 6))
-            {
-                Monito a = null; float md = 1e9f; for (int i = 0; i < S.Monitos.Count; i++) { Monito o = S.Monitos[i]; if (o == m || !Suelto(o)) continue; float d = V3.Dist(o.Pos, m.Pos); if (d < md) { md = d; a = o; } }
-                e.Va = a != null && md > MiniPoderes.PepoLejos && S.NpcCerca(m.Pos, MiniPoderes.PepoSinPeligro, esMala) == null; e.N = a != null ? a.Id : 0;
-            }
-            if (!e.Va) { e.Cuenta = 0f; return; } float antes = e.Cuenta; e.Cuenta += dt; if (antes <= 3f && e.Cuenta > 3f) Muestra("mini_punteado", m, 2f); if (e.Cuenta < MiniPoderes.PepoTarda) return;
-            Monito amigo = S.Buscar(e.N) as Monito; e.Cuenta = 0f; e.Va = false; if (amigo == null || !Suelto(amigo)) return; e.Espera = e.P.Espera; bool mal = S.Azar.Prob(MiniPoderes.PepoFalla);
-            S.Visual("teleport", m.Pos, 1f, m.Id); S.Mandar(m, mal ? S.Mundo.PuntoCalle(S.Azar, amigo.Pos.XZ, 25f, 40f) : S.Mundo.PuntoCalle(S.Azar, amigo.Pos.XZ, 5f, 9f)); m.SincPos();
+            Monito m = e.M; bool puede = e.Espera <= 0f && m.Mov.Estado == Estado.DePie && m.Mov.EnSuelo && m.Mini == "" && m.Cargando == 0 && m.Usando == 0 && !m.Tiene("espera_uber"), jugador = m.Jugador >= 0;
+            if (!puede) e.Va = false; else if (Toca(e, 6)) e.Va = Atras(e);
+            if (e.Va && jugador && !e.Avisado) { e.Avisado = true; S.Toast(m, "Quedaste atrás. Agáchate quieto y llegas en 5"); }
+            if (!e.Va || jugador && (m.Ent.Mover.Largo2 > 0.02f || !m.Ent.Tiene(Boton.Agachar))) { if (e.Cuenta > 3f) Muestra("mini_punteado", m, 0f); e.Cuenta = 0f; return; }
+            float antes = e.Cuenta; e.Cuenta += dt; if (antes <= 3f && e.Cuenta > 3f) Muestra("mini_punteado", m, 2f); if (e.Cuenta < MiniPoderes.PepoTarda) return;
+            Monito amigo = S.Buscar(e.N) as Monito; e.Cuenta = 0f; e.Va = false; bool mal = S.Azar.Prob(MiniPoderes.PepoFalla); V2 p;
+            if (amigo == null || !Suelto(amigo) || !Arbusto(amigo.Pos.XZ, mal ? 25f : 5f, mal ? 40f : 9f, out p)) { e.Espera = MiniPoderes.PepoReintenta; Muestra("mini_punteado", m, 0f); return; }
+            e.Espera = e.P.Espera; e.Avisado = false; S.Visual("teleport", m.Pos, 1f, m.Id); S.Mandar(m, p); m.SincPos();
             S.Visual("polvo", m.Pos, 1.5f, m.Id); Muestra("mini_aparece", m, mal ? 0f : 1f); S.Decir(m, mal ? "pta, me equivoqué de cuadra" : "abreeee");
         }
+        /// <summary>Está lejos de todos, sin enemigas, y hay alguien a quien se llega a pata. A los sectores con caseta solo se entra en Uber, así que ni entra ni sale de ahí con esto.</summary>
+        bool Atras(Est e)
+        {
+            Monito m = e.M; float cerca = 1e9f, md = 1e9f; e.N = 0; if (S.Mundo.SoloAuto(m.Pos.X, m.Pos.Z)) return false;
+            for (int i = 0; i < S.Monitos.Count; i++)
+            { Monito o = S.Monitos[i]; if (o == m || !Suelto(o)) continue; float d = V2.Dist(o.Pos.XZ, m.Pos.XZ); cerca = Math.Min(cerca, d); if (d < md && !S.Mundo.SoloAuto(o.Pos.X, o.Pos.Z)) { md = d; e.N = o.Id; } }
+            return e.N != 0 && cerca > MiniPoderes.PepoLejos && S.NpcCerca(m.Pos, MiniPoderes.PepoSinPeligro, esMala) == null;
+        }
+        /// <summary>Un punto en la calle a esa distancia, de este lado de la caseta. False si no hay.</summary>
+        bool Arbusto(V2 c, float min, float max, out V2 p)
+        { p = c; for (int i = 0; i < MiniPoderes.PepoIntentos; i++) { p = S.Mundo.Caminable(S.Mundo.PuntoCalle(S.Azar, c, min, max)); if (!S.Mundo.SoloAuto(p.X, p.Z) && !S.Mundo.EnRio(p.X, p.Z)) return true; } return false; }
 
         // ---------- pedro: El pez avisa ----------
         /// <summary>Una enemiga que no estaba cerca se acercó. T = lo que le dura el susto.</summary>

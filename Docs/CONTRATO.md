@@ -37,7 +37,7 @@ Visuales nuevos (`A` = de quién es; `N` = segundos que dura y 0 = se acabó, sa
 |---|---|---|
 | `mini_carga` | dueño, solo para ese jugador | 0..1: medidor de su tarjeta (1 = listo o lleno) |
 | `mini_bola` · `mini_palos` | Valde | segundos · palos que lleva en esta rodada |
-| `mini_rabia` · `mini_regador` | Lillo | segundos imparable · segundos girando |
+| `mini_rabia` · `mini_regador` | Lillo | segundos imparable · segundos girando (el giro ya viene en su `Rumbo`; no girarlo otra vez) |
 | `mini_chorro` | Lillo | alcance en metros; va hacia su `Rumbo` |
 | `mini_lata` · `mini_rebote` | Tala | segundos hablando · una vez |
 | `mini_solo` · `mini_cono` | Ian | 1 solo, 0 acompañado · 1 llega, 0 se va, −1 lo aplastaron |
@@ -59,10 +59,13 @@ Los charcos de Abdo son `Objeto` `Charco` con `Item = "lagrimas"`; los de Lillo,
 
 ## Ganchos de `Modulo` (los estrenan los mini poderes, sirven para todos: recuerdos, items, poderes)
 - `AlMover(m, ref ParamMov p)`: último toque a cómo se mueve. Solo lee estado: la red lo llama también para mandar el resultado al cliente, que predice con él. No tocar `p.Curadera`, porque la interfaz la lee de ahí.
-- `ParamMov.Modo` (`ModoMov`, un byte, **viaja por la red**): rueda, cerro, trepador, caminante, pesado, firme. Lo entiende `Movimiento.Paso`, igual en la sala y en el cliente.
+- `ParamMov.Modo` (`ModoMov`, un byte entero, **viaja por la red**): rueda, cerro, trepador, caminante, pesado, firme, gira. Lo entiende `Movimiento.Paso`, igual en la sala y en el cliente.
 - `AlFlop(c, causa, ref impulso, ref segundos, ref suelta)`: false = no se cae. `S.Flop(c, impulso, segundos, suelta, causa)` devuelve si se cayó. Causas: `empujon`, `tropiezo`, `waja`, `caida`, o vacía. Quien haga tropezar a alguien (charco, hielo, lomo de toro) pasa `causa: "tropiezo"`.
 - `AlEmpujar(c, ref impulso)`: false = ni se inmuta. `AlPegar(quien, a, ref impulso, ref flop)`: el empujón ya conectado. `Golpe(m, dir)`: true = este módulo hizo el empujón a su manera.
+- `AlAturdir(c, ref segundos)`: false = no queda viendo estrellas. Lo pregunta `S.Aturdir`; poner el efecto `aturdido` a mano se lo salta.
+- El módulo que hace el empujón a su manera (`Golpe` = true) avisa con `S.Conecto(m, a)` por cada alcanzado, para que suene `AlGolpear`. `S.AlAlcance(m, dir)` dice a quién le llegaría el empujón normal.
 - Evento `S.AlBotar(cuerpo, causa)`: alguien se cayó de verdad.
+- Efecto `espera_uber`: lo pone `ModuloUber` al que pidió uno, mientras dure la espera. Pepo no se borra con eso puesto.
 - `Monito.Visible`: multiplica la distancia a la que lo ven y lo pierden las enemigas. La sala lo deja en 1 en cada tick y cada módulo lo multiplica en su `Tick`.
 - Todo efecto cuya clave parta con `lento` o `rapido` multiplica la velocidad (`Cuerpo.Rapidez`), así uno no pisa al otro.
 

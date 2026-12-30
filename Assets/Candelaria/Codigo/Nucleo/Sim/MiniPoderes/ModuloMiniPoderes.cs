@@ -14,9 +14,9 @@ namespace Cande
         {
             public Monito M; public MiniPoder P;
             public float Espera, T, Cuenta, Eco, Seg; public int N; public V3 Impulso; public bool Va;
-            public int Quien, TickQuien = -9, TickTapa = -9;             // quién le pegó recién, y cuándo paró un golpe (la caída del mismo tick no corre)
-            public Estado Antes; public float RapidezAntes, Giro, Rumbo0, Rodo; public bool Rodaba;
-            public float Compas, Tren, Linea, Contagio; public int Vagon, TickTren = -9;     // lo que le dan los demás, en segundos
+            public int Quien, TickQuien = -9, TickTapa = -9, TickBota = -9;             // quién le pegó recién, cuándo paró un golpe (la caída del mismo tick no corre) y cuándo se cayó
+            public Estado Antes; public float RapidezAntes, Giro, Rodo; public bool Rodaba;
+            public float Compas, Tren, Linea, Contagio; public int Vagon, TickTren = -9; public float Tira; public bool Pegado, Avisado;     // lo que le dan los demás, en segundos. Tira = velocidad del que lleva adelante en el trencito
             public int Carga = -1, Slot = -1;                             // última carga mostrada en la interfaz
         }
 
@@ -55,7 +55,7 @@ namespace Cande
                     case Mini.SinAmigos: Solo(e, dt); break;
                     case Mini.Lloroso: Llanto(e, dt); break;
                     case Mini.Imparable: Rabioso(e, dt); break;
-                    case Mini.Rueda: RodarSolo(e, dt); break;
+                    case Mini.Rueda: RodarSolo(e, dt); if (e.Rodaba) m.Visible *= MiniPoderes.BolaVisible; break;      // va con la marca de agachado, pero no va escondido
                     case Mini.Cerro: if (Toca(e, 5)) Cerro(e); break;
                     case Mini.Touch: Touch(e, dt); break;
                     case Mini.Empanizado: if (e.T > 0f) { e.T -= dt; if (e.T <= 0f) Muestra("mini_costra", m, 0f); } break;
@@ -88,24 +88,27 @@ namespace Cande
         /// <summary>Solo lee el estado: la red también lo llama para mandarle el resultado al cliente.</summary>
         public override void AlMover(Monito m, ref ParamMov p)
         {
-            Est e; if (!porId.TryGetValue(m.Id, out e)) return; float k = 1f;
+            Est e; if (!porId.TryGetValue(m.Id, out e)) return; float k = 1f, propia = p.Velocidad;
             switch (e.P.Cual)
             {
                 case Mini.Musculoso: p.Modo |= ModoMov.Trepador; break;
                 case Mini.Obeso: p.Modo |= ModoMov.Pesado; break;
                 case Mini.SinAmigos: if (e.Va) k *= MiniPoderes.SoloVel; break;
-                case Mini.Imparable: if (e.T > 0f) { k *= MiniPoderes.RabiaVel; p.PilaInfinita = true; } if (e.Giro > 0f) p.Quieto = true; break;
-                case Mini.Rueda: p.Modo |= ModoMov.Rueda; if (e.Va) p.Modo |= ModoMov.RuedaSola; break;
+                case Mini.Imparable: if (e.T > 0f) { k *= MiniPoderes.RabiaVel; p.PilaInfinita = true; } if (e.Giro > 0f) { p.Quieto = true; p.Modo |= ModoMov.Gira; } break;
+                case Mini.Rueda: if (m.Cargando != 0) break; p.Modo |= ModoMov.Rueda; if (e.Va) p.Modo |= ModoMov.RuedaSola; break;
                 case Mini.Cerro: p.Modo |= ModoMov.Cerro | ModoMov.Trepador; break;
                 case Mini.Caminante: p.Modo |= ModoMov.Caminante; break;
+                case Mini.Tren: if (e.Va) { k *= MiniPoderes.TrenVel; p.Aguante *= MiniPoderes.TrenPila; } break;
                 case Mini.UltimaHora: if (e.T > 0f && e.Va) k *= MiniPoderes.NoticiaVel; break;
                 case Mini.Pez: if (e.T > 0f) k *= MiniPoderes.PezVel; break;
             }
             if (e.Contagio > 0f) p.Modo |= ModoMov.Cerro | ModoMov.Trepador;
             if (e.Compas > 0f) { p.Modo |= ModoMov.Firme; k *= MiniPoderes.CompasVel; }
-            if (e.Tren > 0f) { k *= MiniPoderes.TrenVel; p.Aguante *= MiniPoderes.TrenPila; }
             if (e.Linea > 0f) k *= MiniPoderes.LineaVel;
-            p.Velocidad *= Mate.Limitar(k, MiniPoderes.VelMin, MiniPoderes.VelMax);
+            p.Velocidad = propia * Mate.Limitar(k, MiniPoderes.VelMin, MiniPoderes.VelMax); if (e.Tren <= 0f) return;
+            // en el trencito: 12% más, sin quedarse abajo y sin pasar por encima al de adelante. Nunca va más lento que sin tren
+            p.Aguante *= MiniPoderes.TrenPila; float con = propia * Mate.Limitar(k * MiniPoderes.TrenVel, MiniPoderes.VelMin, MiniPoderes.VelMax);
+            con = e.Pegado ? Math.Min(con, e.Tira * MiniPoderes.TrenAfloja) : Math.Max(con, Math.Min(e.Tira, propia * MiniPoderes.VelMax)); p.Velocidad = Math.Max(p.Velocidad, con);
         }
 
         public override float AlDanar(Cuerpo v, Entidad quien, float dano, string causa)
@@ -125,7 +128,7 @@ namespace Cande
             Monito m = c as Monito; if (m == null) return true; Est e = De(m); Mini mini = e.P.Cual;
             if (causa == "tropiezo" || causa == "waja" || causa == "caida")                      // se cayó solo: el piso les gana a casi todos
             {
-                if (mini == Mini.Imparable && (causa == "waja" || e.T > 0f || e.Giro > 0f)) return false;
+                if (mini == Mini.Imparable && (causa == "waja" && Suelto(m) || e.T > 0f || e.Giro > 0f)) return false;
                 if (mini == Mini.Rueda && e.Rodaba && causa == "tropiezo") return false;
                 if (mini == Mini.Caminante && causa == "tropiezo" && !m.Ent.Tiene(Boton.Correr)) return false;
             }
@@ -148,7 +151,7 @@ namespace Cande
                 }
             }
             if (mini == Mini.Piscola) { segundos = Math.Max(0.5f, segundos * MiniPoderes.PiscolaSuelo); suelta = 0f; Muestra("mini_vaso", m, segundos); }
-            return true;
+            e.TickBota = S.Tick; return true;
         }
 
         public override bool AlEmpujar(Cuerpo c, ref V3 impulso)
@@ -159,6 +162,10 @@ namespace Cande
             switch (e.P.Cual) { case Mini.Imparable: if (e.T > 0f || e.Giro > 0f) k = 0.15f; break; case Mini.Enorme: k = 0.4f; break; case Mini.Obeso: k = 0.35f; break; case Mini.Rueda: if (e.Rodaba) k = 0.5f; break; }
             if (e.Linea > 0f) k *= 0.3f; impulso = impulso * k; return true;
         }
+
+        /// <summary>El golpe que se paró tampoco lo deja viendo estrellas (el chancletazo a distancia), y a Lillo con rabia o regando no lo aturde nada.</summary>
+        public override bool AlAturdir(Cuerpo c, ref float segundos)
+        { Monito m = c as Monito; if (m == null) return true; Est e = De(m); return e.TickTapa != S.Tick && !(e.P.Cual == Mini.Imparable && (e.T > 0f || e.Giro > 0f)); }
 
         public override bool Golpe(Monito m, V2 dir)
         {
@@ -182,14 +189,19 @@ namespace Cande
                     break;
                 case Mini.Guantes: e.Va = false; Gancho(e, a, mala, jefa, ref impulso, ref flop); break;
             }
-            Monito am = a as Monito; if (am == null) return; Est v = De(am); v.Quien = quien.Id; v.TickQuien = S.Tick;       // un amigo webeando también cuenta
-            if (v.P.Cual == Mini.Imparable) Rabia(v, MiniPoderes.RabiaBotada); else if (v.P.Cual == Mini.Lloroso) Llorar(v); else if (v.P.Cual == Mini.Stickers) Stickers(v, quien);
+            if (a is Monito) Webeo(De((Monito)a), quien);
+        }
+        /// <summary>Un amigo webeando también cuenta como golpe, pero no como para que lo consuelen con vida.</summary>
+        void Webeo(Est v, Monito quien)
+        {
+            v.Quien = quien.Id; v.TickQuien = S.Tick;
+            if (v.P.Cual == Mini.Imparable) Rabia(v, MiniPoderes.RabiaBotada); else if (v.P.Cual == Mini.Lloroso) Llorar(v, false); else if (v.P.Cual == Mini.Stickers) Stickers(v, quien);
         }
 
         void AlHerir(Cuerpo c, Entidad quien, float dano, string causa)
         {
             Monito m = c as Monito; if (m == null || quien == null || quien == c || S.Fase != Fase.Run) return; Est e = De(m);
-            if (e.P.Cual == Mini.Stickers) Stickers(e, quien as Cuerpo); else if (e.P.Cual == Mini.Lloroso) Llorar(e); else if (e.P.Cual == Mini.Imparable) Rabia(e, MiniPoderes.RabiaGolpe);
+            if (e.P.Cual == Mini.Stickers) Stickers(e, quien as Cuerpo); else if (e.P.Cual == Mini.Lloroso) Llorar(e, !(quien is Monito)); else if (e.P.Cual == Mini.Imparable) Rabia(e, MiniPoderes.RabiaGolpe);
         }
         void AlBotar(Cuerpo c, string causa)
         {
@@ -208,7 +220,7 @@ namespace Cande
                 Est e = todos[i];
                 if (e.M == m) { Apagar(e); if (e.P.Cual == Mini.A50) A50(e); continue; }
                 if (!e.M.EnPie) continue; float d = V3.Dist(e.M.Pos, m.Pos);
-                if (e.P.Cual == Mini.Foto) Foto(e, m); else if (e.P.Cual == Mini.Lloroso) { if (d < MiniPoderes.LlantoAmigo) Llorar(e); }
+                if (e.P.Cual == Mini.Foto) Foto(e, m); else if (e.P.Cual == Mini.Lloroso) { if (d < MiniPoderes.LlantoAmigo) Llorar(e, true); }
                 else if (e.P.Cual == Mini.Imparable) { if (d < MiniPoderes.LlantoAmigo) Rabia(e, MiniPoderes.RabiaAmigo); } else if (e.P.Cual == Mini.UltimaHora && d < MiniPoderes.NoticiaRadio) DarNoticia(e, m);
             }
         }
@@ -217,7 +229,7 @@ namespace Cande
         void AlAviso(string clave, Entidad quien, string txt)
         {
             Monito m = quien as Monito; if (m == null || m.Fantasma || clave != "tomo" && clave != "waja" && clave != "se_cayo") return; Est e = De(m);
-            if (clave == "se_cayo") { if (e.P.Cual == Mini.A50 && txt == Cosas.Celular + ":" + m.Ficha.Id) e.T = MiniPoderes.A50Vuelve; }
+            if (clave == "se_cayo") { if (e.P.Cual == Mini.A50 && e.TickBota == S.Tick && txt == Cosas.Celular + ":" + m.Ficha.Id) e.T = MiniPoderes.A50Vuelve; }      // solo si lo botaron: el que dejó en el suelo para cargar a alguien o pasárselo a otro, ahí se queda
             else if (clave == "waja") { if (e.P.Cual == Mini.Imparable) Regar(e); }
             else if (e.P.Cual == Mini.Piscola && m.Tiene("copete")) { m.Poner("copete", Reglas.CopeteDura * MiniPoderes.PiscolaDura, m.Fuerza("copete", 1f)); Muestra("mini_vaso", m, 1f); }
         }

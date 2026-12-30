@@ -17,11 +17,12 @@ namespace Cande
         Nada = 0,
         Rueda = 1,         // corriendo agachado se hace bolita: dobla poco, no frena y vuela en bajada
         RuedaSola = 2,     // la hace rodar sin agacharse (amigos de la máquina)
-        Cerro = 4,         // en subida corre más y no gasta pila
+        Cerro = 4,         // en subida corre más y no gasta pila; en pasto y tierra, la mitad de las dos cosas
         Trepador = 8,      // trepa más rápido y con menos pila
         Caminante = 16,    // caminando va más rápido y más derecho
         Pesado = 32,       // le cuesta partir y le cuesta parar
-        Firme = 64         // casi no se tambalea
+        Firme = 64,        // casi no se tambalea
+        Gira = 128         // clavado en el suelo dando vueltas (la waja en círculo de Lillo)
     }
 
     /// <summary>Lo que cambia cómo se mueve: atributos, efectos y curadera. La sala lo calcula y lo manda en EstadoPropio.</summary>
@@ -69,15 +70,16 @@ namespace Cande
 
             if (m.Estado == Estado.Trepando) return Trepar(ref m, e, p, mundo);
 
-            bool agachado = e.Tiene(Boton.Agachar) && m.Estado == Estado.DePie;
-            bool corre = e.Tiene(Boton.Correr) && !agachado && quiere.Largo2 > 0.1f && m.Estado != Estado.Caido && (p.PilaInfinita || m.Pila > (m.EsperaPila > 0f ? Reglas.PilaMinCorrer : 0f));
+            bool bolita = m.Estado == Estado.DePie && (p.Modo & ModoMov.Rueda) != 0 && e.Tiene(Boton.Correr) && e.Tiene(Boton.Agachar);      // aprieta las dos: rueda, y si se le acabó la pila camina hasta juntar; no se queda gateando
+            bool agachado = e.Tiene(Boton.Agachar) && m.Estado == Estado.DePie && !bolita;
+            bool corre = e.Tiene(Boton.Correr) && !agachado && !bolita && quiere.Largo2 > 0.1f && m.Estado != Estado.Caido && (p.PilaInfinita || m.Pila > (m.EsperaPila > 0f ? Reglas.PilaMinCorrer : 0f));
             float tope = m.Estado == Estado.Caido ? 0.7f : agachado ? Reglas.Agachado : corre ? Reglas.Correr : Reglas.Caminar;
             tope *= p.Velocidad <= 0f ? 1f : p.Velocidad;
-            bool rueda = false, sube = false; float cuesta = 0f;
+            bool rueda = false, sube = false, campo = false; float cuesta = 0f;
             if (p.Modo != ModoMov.Nada && control)
             {
                 rueda = Rueda(m, e, p); if ((p.Modo & (ModoMov.Rueda | ModoMov.Cerro)) != 0 && m.EnSuelo) cuesta = Cuesta(m.Pos, rueda || quiere.Largo2 < 0.01f ? m.Vel.XZ : quiere, mundo);
-                sube = (p.Modo & ModoMov.Cerro) != 0 && cuesta > Reglas.SubidaMin; if (sube) tope *= Reglas.CerroVel; if (rueda) corre = false; if ((p.Modo & ModoMov.Caminante) != 0 && !corre && !agachado) tope *= Reglas.CaminanteVel;
+                sube = (p.Modo & ModoMov.Cerro) != 0 && cuesta > Reglas.SubidaMin; if (sube) tope *= Reglas.CerroVel; else if ((p.Modo & ModoMov.Cerro) != 0 && m.EnSuelo && Campo(mundo.Tipo(m.Pos.X, m.Pos.Z))) { campo = true; tope *= Reglas.CampoVel; } if (rueda) corre = false; if ((p.Modo & ModoMov.Caminante) != 0 && !corre && !agachado) tope *= Reglas.CaminanteVel;
             }
 
             V2 v = m.Vel.XZ;
@@ -95,9 +97,9 @@ namespace Cande
             }
 
             // pila
-            if (rueda) { if (!p.PilaInfinita && cuesta > -Reglas.SubidaMin) m.Pila = Math.Max(0f, m.Pila - Reglas.PilaCorrer * p.Aguante * dt); m.EsperaPila = Reglas.PilaEspera; }
+            if (rueda) { if (!p.PilaInfinita && cuesta > -Reglas.BajadaMin) m.Pila = Math.Max(0f, m.Pila - Reglas.PilaCorrer * p.Aguante * dt); m.EsperaPila = Reglas.PilaEspera; }
             else if (corre && sube) m.EsperaPila = Reglas.PilaEspera;
-            else if (corre && !p.PilaInfinita) { m.Pila = Math.Max(0f, m.Pila - Reglas.PilaCorrer * p.Aguante * dt); m.EsperaPila = Reglas.PilaEspera; }
+            else if (corre && !p.PilaInfinita) { m.Pila = Math.Max(0f, m.Pila - Reglas.PilaCorrer * p.Aguante * (campo ? Reglas.CampoPila : 1f) * dt); m.EsperaPila = Reglas.PilaEspera; }
             else if (m.EsperaPila > 0f) m.EsperaPila = Math.Max(0f, m.EsperaPila - dt);
             else m.Pila = Math.Min(Reglas.PilaMax, m.Pila + Reglas.PilaSube * dt);
 
@@ -131,16 +133,18 @@ namespace Cande
             }
             m.Pos = pos; m.Vel = new V3(v.X, vy, v.Z);
             if (control && !p.Quieto || m.Estado == Estado.Caido) m.Rumbo = quiere.Largo2 > 0.02f ? Mate.GirarHacia(m.Rumbo, Mate.Rumbo(quiere), 12f * dt) : m.Rumbo;
-            if (rueda && v.Largo2 > 0.5f) m.Rumbo = Mate.Rumbo(v);
+            if (rueda && v.Largo2 > 0.5f) m.Rumbo = Mate.Rumbo(v); if (control && (p.Modo & ModoMov.Gira) != 0) m.Rumbo = Mate.Angulo(m.Rumbo + Reglas.GiroVel * dt);
             m.Antes = e.Botones; return impacto;
         }
 
         static float Firmeza(in Entrada e, in ParamMov p) { return (p.Modo & ModoMov.Firme) != 0 ? Reglas.FirmeTambaleo : (p.Modo & ModoMov.Caminante) != 0 && !e.Tiene(Boton.Correr) ? Reglas.CaminanteTambaleo : 1f; }
-        /// <summary>Va hecho bolita: tiene la maña, aprieta correr y agacharse a la vez y le queda pila.</summary>
+        /// <summary>Pasto o tierra: para Risv también es cerro.</summary>
+        public static bool Campo(TipoSuelo t) { return t == TipoSuelo.Pasto || t == TipoSuelo.Tierra; }
+        /// <summary>Va hecho bolita: tiene la maña, aprieta correr y agacharse a la vez y le queda pila. Para partir pide RodarPila; ya andando, sigue hasta que se le acaba.</summary>
         public static bool Rueda(in EstadoMov m, in Entrada e, in ParamMov p)
         {
             return (p.Modo & ModoMov.Rueda) != 0 && m.Estado == Estado.DePie && !p.Quieto && !p.SinFrenos && e.Tiene(Boton.Correr) && (e.Tiene(Boton.Agachar) || (p.Modo & ModoMov.RuedaSola) != 0)
-                && (e.Mover.Largo2 > 0.1f || m.Vel.XZ.Largo2 > 4f) && (p.PilaInfinita || m.Pila > (m.EsperaPila > 0f ? 0f : Reglas.PilaMinCorrer));
+                && (e.Mover.Largo2 > 0.1f || m.Vel.XZ.Largo2 > 4f) && (p.PilaInfinita || m.Pila > (m.EsperaPila > 0f ? 0f : Reglas.RodarPila));
         }
         /// <summary>Pendiente del suelo hacia dir: 0,6 = sube 60 cm por metro; negativa en bajada. Un escalón suelto no cuenta como cerro.</summary>
         public static float Cuesta(V3 pos, V2 dir, IMundo mundo)
@@ -152,8 +156,8 @@ namespace Cande
         {
             const float dt = Reglas.Dt; float r = v.Largo, mira = r > 0.5f ? Mate.Rumbo(v) : rumbo, llano = Reglas.RodarLlano * (p.Velocidad <= 0f ? 1f : p.Velocidad);
             if (quiere.Largo2 > 0.05f) mira = Mate.GirarHacia(mira, Mate.Rumbo(quiere), Reglas.RodarGiro / Math.Max(3f, r) * dt);
-            float a = -cuesta * Reglas.Gravedad * 0.6f + (r < llano ? Reglas.RodarAcel : (llano - r) * Reglas.RodarRoce);
-            return Mate.Dir(mira) * Mate.Limitar(r + a * dt, 1.5f, Reglas.RodarMax);
+            float a = -cuesta * Reglas.Gravedad * (cuesta < 0f ? Reglas.RodarBaja : Reglas.RodarSube) + (r < llano ? Reglas.RodarAcel : (llano - r) * Reglas.RodarRoce);
+            return Mate.Dir(mira) * Mate.Limitar(r + a * dt, 1.5f, Reglas.RodarMax * Math.Min(1f, p.Velocidad <= 0f ? 1f : p.Velocidad));      // lo que lo frena, lo frena también en bajada
         }
 
         static float Trepar(ref EstadoMov m, in Entrada e, in ParamMov p, IMundo mundo)

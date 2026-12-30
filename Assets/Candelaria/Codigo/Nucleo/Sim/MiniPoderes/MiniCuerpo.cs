@@ -45,9 +45,12 @@ namespace Cande
             Monito m = e.M; if (m.Jugador >= 0) { e.Va = false; return; }
             V2 v = m.Mov.Vel.XZ; bool corre = m.Mov.Estado == Estado.DePie && m.Mov.EnSuelo && m.Ent.Tiene(Boton.Correr) && m.Ent.Mover.Largo2 > 0.2f && v.Largo > 4.2f;
             if (e.Va) { e.T -= dt; if (e.T <= 0f || !corre || m.Mov.Pila < 12f || !Despejado(m, v.Normal, 4f)) { e.Va = false; e.Espera = 7f; } return; }
-            if (e.Espera > 0f || !corre || !Toca(e, 6) || m.Mov.Pila < 35f || V2.Punto(v.Normal, m.Ent.Mover.Normal) < 0.94f || !Despejado(m, v.Normal, 9f)) return;
-            if (Movimiento.Cuesta(m.Mov.Pos, v, S.Mundo) < -Reglas.SubidaMin || S.NpcCerca(m.Pos, 8f, esMala) != null) { e.Va = true; e.T = 3f; }
+            if (e.Espera > 0f || !corre || !Toca(e, 6) || m.Mov.Pila < Reglas.RodarPila || m.Cargando != 0 || V2.Punto(v.Normal, m.Ent.Mover.Normal) < 0.94f || !Despejado(m, v.Normal, 9f)) return;
+            if (Baja(m, v.Normal) || S.NpcCerca(m.Pos, 8f, esMala) != null) { e.Va = true; e.T = 3f; }
         }
+        /// <summary>De aquí a 4 m el suelo baja más que una solera, y parejo: el borde del canal no es una bajada.</summary>
+        bool Baja(Monito m, V2 d)
+        { V3 p = m.Mov.Pos; float medio = p.Y - S.Mundo.Suelo(p.X + d.X * 2f, p.Z + d.Z * 2f, p.Y), final = p.Y - S.Mundo.Suelo(p.X + d.X * 4f, p.Z + d.Z * 4f, p.Y); return final > 0.22f && final < 2.6f && Math.Abs(final * 0.5f - medio) < 0.12f + final * 0.15f; }
         bool Despejado(Monito m, V2 d, float metros)
         {
             V3 ojo = m.Mov.Pos + new V3(0, 0.7f, 0); V2 f = ojo.XZ + d * metros; float y = S.Mundo.Suelo(f.X, f.Z, m.Mov.Pos.Y + metros * 0.5f); if (!S.Mundo.Ve(ojo, f.Con(y + 0.7f))) return false;
@@ -65,6 +68,7 @@ namespace Cande
                 if (r > 4f) Bolos(e, v.Normal, r);
             }
             else if (e.Rodaba) { if (e.N >= MiniPoderes.Chuza) Chuza(e); Muestra("mini_bola", m, 0f); }
+            if (!rueda && m.Cargando == 0 && m.Ent.Tiene(Boton.Correr)) m.Marcar(Marca.Agachado, false);      // con las dos teclas y sin pila va caminando: la vista no lo dibuja hecho bolita
             e.Rodaba = rueda; e.RapidezAntes = r;
         }
         void Bolos(Est e, V2 d, float r)
@@ -116,20 +120,20 @@ namespace Cande
         }
 
         // ---------- risv: ¿Cerro ahora? ----------
-        /// <summary>Lo suyo está en ModoMov. Aquí contagia a los que van con él mientras sube.</summary>
+        /// <summary>Lo suyo está en ModoMov. Aquí contagia a los que van con él mientras sube o va por el pasto. T = para volver a decirlo.</summary>
         void Cerro(Est e)
         {
-            Monito m = e.M; if (m.Mov.Estado != Estado.Trepando && (m.Mov.Estado != Estado.DePie || m.Mov.Vel.XZ.Largo < 1.5f || Movimiento.Cuesta(m.Mov.Pos, m.Mov.Vel.XZ, S.Mundo) < Reglas.SubidaMin)) return;
-            if (e.Eco <= 0f) { e.Eco = 6f; Muestra("mini_cerro", m, MiniPoderes.CerroDura); S.Decir(m, "¿Cerro ahora?"); }
+            Monito m = e.M; if (e.T > 0f) e.T -= 5f * Reglas.Dt; if (m.Mov.Estado != Estado.Trepando && (m.Mov.Estado != Estado.DePie || m.Mov.Vel.XZ.Largo < 1.5f || Movimiento.Cuesta(m.Mov.Pos, m.Mov.Vel.XZ, S.Mundo) < Reglas.SubidaMin && !Movimiento.Campo(S.Mundo.Tipo(m.Pos.X, m.Pos.Z)))) return;
+            if (e.Eco <= 0f) { e.Eco = 6f; Muestra("mini_cerro", m, MiniPoderes.CerroDura); if (e.T <= 0f) { e.T = MiniPoderes.CerroFrase; S.Decir(m, "¿Cerro ahora?"); } }
             for (int i = 0; i < todos.Count; i++) if (todos[i] != e && todos[i].M.EnPie && V3.Dist(todos[i].M.Pos, m.Pos) < MiniPoderes.CerroRadio) todos[i].Contagio = MiniPoderes.CerroDura;
         }
 
         // ---------- ilabaca: la batería del A50 ----------
-        /// <summary>Le devuelve la mitad de lo que gastó en el tick. Un cobro grande (pedir Uber) no cuenta. Cuenta = batería anterior, T = lo que tarda en volver el celular que se le cayó.</summary>
+        /// <summary>Le devuelve la mitad de lo que gastó en el tick. Un cobro grande (pedir Uber) no cuenta. Cuenta = batería anterior, T = lo que tarda en volver el celular que se le cayó; con un amigo en brazos espera.</summary>
         void Bateria(Est e, float dt)
         {
             Monito m = e.M; float g = e.Cuenta - m.Bateria; if (g > 0f && g < 0.05f) m.Bateria += g * MiniPoderes.A50Bateria; e.Cuenta = m.Bateria;
-            if (e.T <= 0f) return; e.T -= dt; if (e.T > 0f) return; string mio = Cosas.Celular + ":" + m.Ficha.Id;
+            if (e.T <= 0f || m.Cargando != 0) return; e.T -= dt; if (e.T > 0f) return; string mio = Cosas.Celular + ":" + m.Ficha.Id;
             for (int i = 0; i < S.Objetos.Count; i++) { Objeto o = S.Objetos[i]; if (!o.Borrar && o.Item == mio && o.Dueno == m.Id) { if (S.Recoger(m, o)) S.Visual("mini_a50", o.Pos, 0f, m.Id); return; } }
         }
     }

@@ -35,7 +35,7 @@ namespace Cande
         {
             if (e.T <= 0f) return; Monito m = e.M; Estado s = m.Mov.Estado;
             if (s == Estado.Sentado || s == Estado.EnAuto || s == Estado.Adentro || s == Estado.Trepando || s == Estado.Cargado || s == Estado.Durmiendo)
-            { e.T = 0f; Muestra("mini_touch", m, 0f); S.Toast(m, "Llegaste tarde a tu propia caída. Te salvaste", 1); return; }
+            { e.T = 0f; Muestra("mini_touch", m, 0f); if (s != Estado.Durmiendo && s != Estado.Cargado) S.Toast(m, "Llegaste tarde a tu propia caída. Te salvaste", 1); return; }
             e.T -= dt; if (e.T > 0f) return; e.T = 0f; S.Sonido("golpe", m.Pos); S.Visual("estrellas", m.Pos, 1f, m.Id); if (S.Flop(m, e.Impulso, e.Seg, causa: "touch")) S.Decir(m, "Me atrasé un touch");
         }
 
@@ -48,10 +48,10 @@ namespace Cande
         }
 
         // ---------- abdo: Lloroso ----------
-        /// <summary>T = cuánto le queda de llanto, Cuenta = para el próximo charco, N = charcos, Seg = abrazo.</summary>
-        void Llorar(Est e)
+        /// <summary>T = cuánto le queda de llanto, Cuenta = para el próximo charco, N = charcos, Seg = abrazo, Va = el abrazo cura (le pegó alguien de afuera o cayó un amigo; si lo webeó un amigo, solo se calma).</summary>
+        void Llorar(Est e, bool cura)
         {
-            Monito m = e.M; if (e.T > 0f || e.Espera > 0f || !m.EnPie) return; e.T = MiniPoderes.LlantoDura; e.Espera = e.P.Espera; e.Cuenta = 0f; e.N = 0; e.Seg = 0f;
+            Monito m = e.M; if (e.T > 0f) { e.Va |= cura; return; } if (e.Espera > 0f || !m.EnPie) return; e.Va = cura; e.T = MiniPoderes.LlantoDura; e.Espera = e.P.Espera; e.Cuenta = 0f; e.N = 0; e.Seg = 0f;
             S.Sonido("llanto", m.Pos); Muestra("mini_llanto", m, e.T); S.Decir(m, "siempre me pasa algo :(");
             Npc n = S.NpcCerca(m.Pos, MiniPoderes.PenaRadio, esMala); if (n == null) return;
             if (EsJefa(n)) n.Poner("lento_pena", MiniPoderes.PenaDura, 0.5f); else { n.Poner("quieto", MiniPoderes.PenaDura); n.Poner("lento_pena", MiniPoderes.PenaDura, 0.3f); } Muestra("mini_pena", n, MiniPoderes.PenaDura);
@@ -62,7 +62,7 @@ namespace Cande
             if (e.Cuenta <= 0f && e.N < 4 && m.Mov.EnSuelo && m.Mov.Estado == Estado.DePie)
             { e.N++; e.Cuenta = MiniPoderes.LlantoCharco; Objeto o = S.CrearObjeto(TipoObjeto.Charco, m.Mov.Pos + new V3(0, 0.02f, 0), MiniPoderes.LlantoCharcoDura, m.Id, "lagrimas"); o.Radio = 0.9f + e.N * 0.1f; }
             Monito a = MiniPoderes.LlantoDura - e.T > 1.2f ? Cercano(m, MiniPoderes.ConsueloRadio) : null; e.Seg = a != null ? e.Seg + dt : 0f; if (e.Seg < 0.7f) return;
-            e.T = 0f; S.Curar(m, MiniPoderes.ConsueloVida); S.Curar(a, MiniPoderes.ConsueloVida); S.Visual("corazones", m.Pos, 1.5f, m.Id); Muestra("mini_llanto", m, 0f);
+            e.T = 0f; if (e.Va) { S.Curar(m, MiniPoderes.ConsueloVida); S.Curar(a, MiniPoderes.ConsueloVida); } S.Visual("corazones", m.Pos, 1.5f, m.Id); Muestra("mini_llanto", m, 0f);
         }
         Monito Cercano(Monito m, float radio) { Monito r = null; float md = radio; for (int i = 0; i < S.Monitos.Count; i++) { Monito o = S.Monitos[i]; if (o == m || !Suelto(o)) continue; float d = V3.Dist(o.Pos, m.Pos); if (d < md) { md = d; r = o; } } return r; }
 
@@ -84,14 +84,14 @@ namespace Cande
             for (int i = 0; i < S.Npcs.Count; i++) if (Mala(S.Npcs[i]) && Delante(m, S.Npcs[i], d, 3f)) { Botar(S.Npcs[i], d, 4f, 1.1f, m, 6f, "la barrió Lillo de guata"); break; }
             if (S.Flop(m, (d * 6f).Con(1.8f), S.Mundo.Tipo(m.Pos.X, m.Pos.Z) == TipoSuelo.Pasto ? Reglas.FlopMin : 1.3f, Reglas.SueltaTropiezo, "caida")) S.Decir(m, "Perdí contra el piso");
         }
-        /// <summary>En vez de caerse, abre los brazos y riega en redondo.</summary>
+        /// <summary>En vez de caerse, abre los brazos y riega en redondo. Sentado o en un auto wajea como cualquiera. El giro lo hace Movimiento (ModoMov.Gira), así el cliente lo ve parejo.</summary>
         void Regar(Est e)
         {
-            Monito m = e.M; e.Giro = MiniPoderes.RegadorDura; e.Rumbo0 = m.Mov.Rumbo; e.N = 0; Muestra("mini_regador", m, e.Giro); S.Sonido("vomito", m.Pos); S.Aviso("ruido", m, "14");
+            Monito m = e.M; if (!Suelto(m)) return; m.Sacar("aturdido"); e.Giro = MiniPoderes.RegadorDura; e.N = 0; Muestra("mini_regador", m, e.Giro); S.Sonido("vomito", m.Pos); S.Aviso("ruido", m, "14");
         }
         void Girar(Est e, float dt)
         {
-            Monito m = e.M; if (!m.EnPie) { e.Giro = 0f; return; } e.Giro -= dt; float a = Mate.Angulo(e.Rumbo0 + (1f - e.Giro / MiniPoderes.RegadorDura) * Mate.DosPI * 2f); m.Mov.Rumbo = a;
+            Monito m = e.M; if (!Suelto(m)) { e.Giro = 0f; Muestra("mini_regador", m, 0f); return; } e.Giro -= dt; m.EsperaGolpe = Math.Max(m.EsperaGolpe, 0.1f); float a = m.Mov.Rumbo;
             if (e.N < 6 && (1f - e.Giro / MiniPoderes.RegadorDura) * 12f > e.N)
             { e.N++; V2 p = m.Pos.XZ + Mate.Dir(a) * 2.6f; Objeto o = S.CrearObjeto(TipoObjeto.Vomito, p.Con(S.Mundo.Suelo(p.X, p.Z, m.Pos.Y) + 0.03f), 20f, m.Id, "regador"); o.Radio = 0.9f; S.Visual("salpicon", o.Pos, 1f, m.Id); }
             for (int i = 0; i < S.Npcs.Count; i++) { Npc n = S.Npcs[i]; if (!Mala(n) || !Salpica(m, n, a)) continue; Botar(n, Hacia(m, n), 5f, 1.5f, m, MiniPoderes.RegadorDano, "la regó Lillo"); }
@@ -100,15 +100,15 @@ namespace Cande
         }
         static bool Salpica(Monito m, Cuerpo c, float a)
         { if (c.Tiene("mini_regado") || V3.Dist(c.Pos, m.Pos) > MiniPoderes.RegadorRadio + c.Radio || Math.Abs(Mate.DifAngulo(a, Mate.Rumbo(Hacia(m, c)))) > 0.5f) return false; c.Poner("mini_regado", MiniPoderes.RegadorDura); return true; }
-        /// <summary>Con más de 70 de curadera el empujón es un chorro. Cada uno le baja la curadera, así que se le acaba solo.</summary>
+        /// <summary>Con más de 70 de curadera el empujón es un chorro. Cada uno le baja la curadera, así que se le acaba solo. Pega lo mismo que un empujón, porque avisa a los mismos (S.Conecto). Al que no es enemigo (el Monje, un paco, la patota) lo empuja con las manos.</summary>
         bool Chorro(Est e, V2 d)
         {
-            Monito m = e.M; if (m.Curadera < MiniPoderes.ChorroCuradera || e.Giro > 0f) return false;
-            m.EsperaGolpe = MiniPoderes.ChorroEspera; m.Curadera = Math.Max(Reglas.CuraderaPiso, m.Curadera - MiniPoderes.ChorroGasta); m.Waja = Math.Max(0f, m.Waja - 0.35f); int primero = 0; float k = e.T > 0f ? 2f : 1f;
+            Monito m = e.M; if (m.Curadera < MiniPoderes.ChorroCuradera) return false; Npc tranqui = S.AlAlcance(m, d) as Npc; if (tranqui != null && !Mala(tranqui)) return false;
+            m.EsperaGolpe = MiniPoderes.ChorroEspera; m.Curadera = Math.Max(Reglas.CuraderaPiso, m.Curadera - MiniPoderes.ChorroGasta); m.Waja = Math.Max(0f, m.Waja - 0.35f); int primero = 0; float extra = e.T > 0f ? MiniPoderes.RabiaExtra : 0f;
             for (int i = 0; i < S.Npcs.Count; i++)
             { Npc n = S.Npcs[i]; if (!Mala(n) || !Alcanza(m, n, d)) continue; if (primero == 0) primero = n.Id; bool mojada = n.Tiene("mini_mojada"); if (!mojada) n.Poner("mini_mojada", 3f); n.Poner("lento_waja", 3f, 0.75f);      // a la misma la bota una vez cada 3 s; entremedio solo la corre
-              if (mojada) { S.Danar(n, m, MiniPoderes.ChorroDano * k * 0.5f, "un chorro de waja"); S.Empujar(n, (d * 4f).Con(0.5f)); } else Botar(n, d, 5f, 1f, m, MiniPoderes.ChorroDano * k, "un chorro de waja"); }
-            for (int i = 0; i < S.Monitos.Count; i++) { Monito o = S.Monitos[i]; if (o == m || !Suelto(o) || !Alcanza(m, o, d)) continue; if (primero == 0) primero = o.Id; S.Flop(o, (d * 4f).Con(2f), Reglas.FlopMin, causa: "empujon"); }
+              if (mojada) { S.Danar(n, m, extra, "un chorro de waja"); S.Empujar(n, (d * 4f).Con(0.5f)); } else Botar(n, d, 5f, 1f, m, extra, "un chorro de waja"); S.Conecto(m, n); }
+            for (int i = 0; i < S.Monitos.Count; i++) { Monito o = S.Monitos[i]; if (o == m || !Suelto(o) || !Alcanza(m, o, d)) continue; if (primero == 0) primero = o.Id; Webeo(De(o), m); S.Flop(o, (d * 4f).Con(2f), Reglas.FlopMin, causa: "empujon"); S.Conecto(m, o); }
             V2 f = m.Pos.XZ + d * (MiniPoderes.ChorroAlcance * 0.6f); Objeto c = S.CrearObjeto(TipoObjeto.Vomito, f.Con(S.Mundo.Suelo(f.X, f.Z, m.Pos.Y) + 0.03f), 12f, m.Id, "chorro"); c.Radio = 0.8f;
             if (primero != 0) m.Golpes++; S.Emitir(new Evento { Tipo = TipoEvento.Golpe, A = m.Id, B = primero, Pos = m.Pos, Para = -1, Radio = Reglas.RangoRelevante });
             S.Sonido("vomito", m.Pos); Muestra("mini_chorro", m, MiniPoderes.ChorroAlcance); S.Visual("salpicon", c.Pos, 1f, m.Id); S.Aviso("ruido", m, "12"); return true;

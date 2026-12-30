@@ -298,7 +298,7 @@ namespace Cande
             c.Mov.Estado = Estado.Flop; c.Mov.T = -segundos; c.Mov.Vel = c.Mov.Vel * 0.3f + impulso; c.Mov.EnSuelo = false;
             Emitir(new Evento { Tipo = TipoEvento.Flop, A = c.Id, N = segundos, Pos = c.Pos, Para = -1, Radio = Reglas.RangoRelevante }); if (AlBotar != null) AlBotar(c, causa); return true;
         }
-        public void Aturdir(Cuerpo c, float segundos) { if (c.Tiene("escudo")) return; c.Poner("aturdido", segundos); }
+        public void Aturdir(Cuerpo c, float segundos) { if (c.Tiene("escudo")) return; foreach (Modulo x in modulos) if (!x.AlAturdir(c, ref segundos)) return; c.Poner("aturdido", segundos); }
         public void Empujar(Cuerpo c, V3 impulso)
         {
             if (c.Tiene("escudo")) return; foreach (Modulo x in modulos) if (!x.AlEmpujar(c, ref impulso)) return;
@@ -490,15 +490,23 @@ namespace Cande
         {
             m.EsperaGolpe = Reglas.EmpujonRecarga; m.Mov.Pila = Math.Max(0f, m.Mov.Pila - Reglas.EmpujonPila); V2 d = Mate.Dir(m.Ent.Rumbo); m.Mov.Rumbo = m.Ent.Rumbo;
             foreach (Modulo x in modulos) if (x.Golpe(m, d)) return;
-            Cuerpo mejor = null; float md = Reglas.EmpujonAlcance;
-            foreach (Npc n in Npcs) { V2 v = n.Pos.XZ - m.Pos.XZ; float l = v.Largo - n.Radio; if (l < md && V2.Punto(v.Normal, d) > 0.35f && Math.Abs(n.Pos.Y - m.Pos.Y) < 1.5f) { md = l; mejor = n; } }
-            if (mejor == null) foreach (Monito o in Monitos) if (o != m && o.EnPie && o.Mov.Estado != Estado.Adentro) { V2 v = o.Pos.XZ - m.Pos.XZ; float l = v.Largo - o.Radio; if (l < md && V2.Punto(v.Normal, d) > 0.35f && Math.Abs(o.Pos.Y - m.Pos.Y) < 1.5f) { md = l; mejor = o; } }
+            Cuerpo mejor = AlAlcance(m, d);
             Emitir(new Evento { Tipo = TipoEvento.Golpe, A = m.Id, B = mejor != null ? mejor.Id : 0, Pos = m.Pos, Para = -1, Radio = Reglas.RangoRelevante });
             if (mejor == null) return; m.Golpes++; Sonido("golpe", mejor.Pos); V3 imp = (d * (Reglas.EmpujonFuerza * Copete.Empuje(m.Curadera))).Con(2.2f); Despabilar(m, 2f);
             float flop = mejor is Monito ? 0.9f : 0f; foreach (Modulo x in modulos) x.AlPegar(m, mejor, ref imp, ref flop);
             if (flop > 0f) Flop(mejor, imp, flop, causa: "empujon"); else Empujar(mejor, imp);
-            if (AlGolpear != null) AlGolpear(m, mejor);
+            Conecto(m, mejor);
         }
+        /// <summary>A quién le llegaría el empujón de m hacia d: el personaje más cercano y, si no hay, el amigo más cercano. null = al aire.</summary>
+        public Cuerpo AlAlcance(Monito m, V2 d)
+        {
+            Cuerpo mejor = null; float md = Reglas.EmpujonAlcance;
+            foreach (Npc n in Npcs) { V2 v = n.Pos.XZ - m.Pos.XZ; float l = v.Largo - n.Radio; if (l < md && V2.Punto(v.Normal, d) > 0.35f && Math.Abs(n.Pos.Y - m.Pos.Y) < 1.5f) { md = l; mejor = n; } }
+            if (mejor == null) foreach (Monito o in Monitos) if (o != m && o.EnPie && o.Mov.Estado != Estado.Adentro) { V2 v = o.Pos.XZ - m.Pos.XZ; float l = v.Largo - o.Radio; if (l < md && V2.Punto(v.Normal, d) > 0.35f && Math.Abs(o.Pos.Y - m.Pos.Y) < 1.5f) { md = l; mejor = o; } }
+            return mejor;
+        }
+        /// <summary>Avisa a todos (AlGolpear) que m le pegó a ese. El módulo que hace el empujón a su manera (Modulo.Golpe) lo llama por cada alcanzado.</summary>
+        public void Conecto(Monito m, Cuerpo a) { if (AlGolpear != null) AlGolpear(m, a); }
         void Usar(Monito m, float dt)
         {
             // revivir y levantar amigos tiene prioridad sobre todo lo demás

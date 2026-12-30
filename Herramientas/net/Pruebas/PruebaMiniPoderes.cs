@@ -4,10 +4,10 @@ using System.Text;
 
 namespace Cande.Pruebas
 {
-    /// <summary>Plano con lo que le falta a MundoPlano: una loma (sube hacia el norte desde z = 20, a 0,6 por metro, hasta z = 60) y un muro trepable de 2,4 m en x = 100.</summary>
+    /// <summary>Plano con lo que le falta a MundoPlano: una loma (sube hacia el norte desde z = 20, a Pendiente por metro, hasta z = 60), un muro trepable de 2,4 m en x = 100, una caseta en z = 100 (al norte, solo en auto) y una zanja como el canal entre z = 44 y 48.</summary>
     sealed class MundoLoma : IMundo
     {
-        readonly MundoPlano p = new MundoPlano(); public bool Loma, Muro;
+        readonly MundoPlano p = new MundoPlano(); public bool Loma, Muro, Caseta, Zanja; public float Pendiente = 0.6f; public TipoSuelo Piso = TipoSuelo.Asfalto;
         public IList<Lugar> Lugares { get { return p.Lugares; } }
         public IList<CasaAmigo> Casas { get { return p.Casas; } }
         public IList<V3> Bancas { get { return p.Bancas; } }
@@ -15,11 +15,12 @@ namespace Cande.Pruebas
         public V2 Max { get { return p.Max; } }
         public Lugar BuscarLugar(string id) { return p.BuscarLugar(id); }
         public CasaAmigo BuscarCasa(string a) { return p.BuscarCasa(a); }
-        public float Suelo(float x, float z, float y) { if (Muro && x > 100f && x < 100.3f && y > 1.9f) return 2.4f; return Loma ? Mate.Limitar(z - 20f, 0f, 40f) * 0.6f : 0f; }
+        public float Suelo(float x, float z, float y) { if (Muro && x > 100f && x < 100.3f && y > 1.9f) return 2.4f; if (Zanja && z < 48f && z > 44f) return -1.6f; return Loma ? Mate.Limitar(z - 20f, 0f, 40f) * Pendiente : 0f; }
         public V3 Mover(V3 a, V3 d, float r, float h, out Choque c)
         {
             V3 q = p.Mover(a, d, r, h, out c);
             if (Muro && q.Y < 2.35f && a.X < 100f && q.X > 100f - r) { q.X = 100f - r; c.Muro = c.Trepable = true; c.Normal = new V2(-1, 0); c.Tope = 2.4f; }
+            if (Caseta && SoloAuto(a.X, a.Z) != SoloAuto(q.X, q.Z)) { q = a; c.Muro = true; c.Normal = new V2(0, SoloAuto(a.X, a.Z) ? 1 : -1); c.Tope = 9f; }
             return q;
         }
         public bool Libre(V3 a, float r, float h) { return true; }
@@ -29,8 +30,8 @@ namespace Cande.Pruebas
         public V2 PuntoCalle(Azar az, V2 c, float min, float max) { return p.PuntoCalle(az, c, min, max); }
         public V2 PuntoAuto(V2 a, out float r) { return p.PuntoAuto(a, out r); }
         public bool RutaAuto(V2 de, V2 a, List<V2> l) { return p.RutaAuto(de, a, l); }
-        public TipoSuelo Tipo(float x, float z) { return TipoSuelo.Asfalto; }
-        public bool SoloAuto(float x, float z) { return false; }
+        public TipoSuelo Tipo(float x, float z) { return Piso; }
+        public bool SoloAuto(float x, float z) { return Caseta && z > 100f; }
         public bool EnRio(float x, float z) { return false; }
         public void AbrirReja(int c, bool a) { p.AbrirReja(c, a); }
         public bool RejaAbierta(int c) { return p.RejaAbierta(c); }
@@ -101,7 +102,7 @@ namespace Cande.Pruebas
         static Catalogo Fichas()
         {
             Catalogo c = new Catalogo(); foreach (string i in Ids) c.Agregar(new FichaJugable { Id = i, Nombre = i, Frases = new List<string> { "ei" } }); for (int i = 0; i < 8; i++) c.Agregar(new FichaJugable { Id = "nadie" + i, Nombre = "nadie" + i });
-            c.Agregar(new FichaNpc { Id = "vieja_en_bata", Nombre = "Vieja", Clase = "enemiga" }); c.Agregar(new FichaNpc { Id = "hartmann", Nombre = "Hartmann", Clase = "jefa", Vida = 300f }); return c;
+            c.Agregar(new FichaNpc { Id = "vieja_en_bata", Nombre = "Vieja", Clase = "enemiga" }); c.Agregar(new FichaNpc { Id = "el_monje", Nombre = "Monje", Clase = "ambiente" }); c.Agregar(new FichaNpc { Id = "hartmann", Nombre = "Hartmann", Clase = "jefa", Vida = 300f }); return c;
         }
 
         /// <summary>Una partida chica: el primero es A, el segundo B... Sin copete, parados en z = 0 cada 60 m, y sin amigos de relleno.</summary>
@@ -229,7 +230,7 @@ namespace Cande.Pruebas
         }
         [Prueba] static void VichoTeLleva()
         {
-            Mesa t = new Mesa("vicho", "nadie0", "nadie1", "nadie2"); t.S.Mandar(t.A, new V2(0, 0)); t.S.Mandar(t.B, new V2(0, -2)); t.S.Mandar(t[2], new V2(0, -4)); t.S.Mandar(t[3], new V2(40, 0)); for (int i = 0; i < 4; i++) t.Anda(i, Norte, Corre); t.Correr(1f); ParamMov b = t.S.Param(t.B), c = t.S.Param(t[2]), d = t.S.Param(t[3]); Ver.Cerca(b.Velocidad / d.Velocidad, 1.12f, 0.01f, "12% más rápido"); Ver.Cerca(c.Velocidad / d.Velocidad, 1.12f, 0.01f, "y el que va colgado de él"); Ver.Cerca(b.Aguante / d.Aguante, 0.5f, 0.01f, "media pila"); Ver.Cerca(t.S.Param(t.A).Velocidad, d.Velocidad, 0.01f, "Vicho va igual");
+            Mesa t = new Mesa("vicho", "nadie0", "nadie1", "nadie2"); t.S.Mandar(t.A, new V2(0, 0)); t.S.Mandar(t.B, new V2(0, -2)); t.S.Mandar(t[2], new V2(0, -4)); t.S.Mandar(t[3], new V2(40, 0)); for (int i = 0; i < 4; i++) t.Anda(i, Norte, Corre); t.Correr(1f); ParamMov b = t.S.Param(t.B), c = t.S.Param(t[2]), d = t.S.Param(t[3]); Ver.Cerca(b.Velocidad / d.Velocidad, 1.12f, 0.01f, "12% más rápido"); Ver.Cerca(c.Velocidad / d.Velocidad, 1.12f, 0.01f, "y el que va colgado de él"); Ver.Cerca(b.Aguante / d.Aguante, 0.5f, 0.01f, "media pila"); Ver.Cerca(t.S.Param(t.A).Velocidad / d.Velocidad, 1.12f, 0.01f, "Vicho también, si lleva a alguien");
             t.S.Flop(t.A, new V3(0, 2, 0), 1f); Ver.Si(t.B.Mov.Estado == Estado.Flop && t[2].Mov.Estado != Estado.Flop, "se cae el primero de la fila");
         }
         [Prueba] static void PascalPiscola()
@@ -244,7 +245,7 @@ namespace Cande.Pruebas
         }
         [Prueba] static void PepoLlegoEn5()
         {
-            Mesa t = new Mesa("pepo", "nadie0"); t.S.Mandar(t.A, new V2(-100, 0)); t.S.Mandar(t.B, new V2(100, 0)); t.Anda(0, Norte); t.Correr(7f); Ver.Si(V3.Dist(t.A.Pos, t.B.Pos) > 100f, "un jugador andando no salta"); t.Anda(0, new V2(0, 0)); t.Correr(5.6f); float d = V3.Dist(t.A.Pos, t.B.Pos); Ver.Si(d < 45f, "aparece al lado, a " + d); t.S.Mandar(t.A, new V2(-100, 0)); t.Correr(8f); Ver.Si(V3.Dist(t.A.Pos, t.B.Pos) > 100f, "cada 60 s"); Ver.Si(t.Vio("mini_punteado"), "se borra de a poco");
+            Mesa t = new Mesa("pepo", "nadie0"); t.S.Mandar(t.A, new V2(-100, 0)); t.S.Mandar(t.B, new V2(100, 0)); t.Anda(0, Norte); t.Correr(7f); Ver.Si(V3.Dist(t.A.Pos, t.B.Pos) > 100f, "un jugador andando no salta"); t.Anda(0, new V2(0, 0), Boton.Agachar); t.Correr(5.6f); float d = V3.Dist(t.A.Pos, t.B.Pos); Ver.Si(d < 45f, "aparece al lado, a " + d); t.S.Mandar(t.A, new V2(-100, 0)); t.Correr(8f); Ver.Si(V3.Dist(t.A.Pos, t.B.Pos) > 100f, "cada 60 s"); Ver.Si(t.Vio("mini_punteado"), "se borra de a poco");
         }
         [Prueba] static void PedroElPezAvisa() { Mesa t = new Mesa("pedro", "nadie0"); t.S.Mandar(t.A, new V2(0, 0)); float v = t.S.Param(t.A).Velocidad; Npc lejos = t.Vieja(new V2(0, 20)); lejos.Poner("quieto", 60f); t.Correr(1f); Ver.Cerca(t.S.Param(t.A).Velocidad, v, 0.001f, "a 20 m nada"); Npc n = t.Vieja(new V2(0, -9)); n.Poner("quieto", 60f); t.Correr(0.3f); Ver.Si(n.Tiene("marcada") && !lejos.Tiene("marcada"), "la marca"); Ver.Cerca(t.S.Param(t.A).Velocidad / v, 1.15f, 0.01f, "aprieta el paso"); t.Correr(4f); Ver.Cerca(t.S.Param(t.A).Velocidad, v, 0.001f, "3 s"); }
         [Prueba] static void CamiloGuantes()
@@ -258,12 +259,112 @@ namespace Cande.Pruebas
             Npc j = t.Vieja(t.B.Pos.XZ + new V2(0, 1.4f), "hartmann"); t.Pega(j, t.B); Ver.Si(t.B.Mov.Estado != Estado.Flop, "la jefa rebota una vez"); t.Correr(0.2f); t.Pega(j, t.B); Ver.Si(t.B.Mov.Estado == Estado.Flop, "a la segunda pasa"); t.Correr(3f); t.Anda(0, Norte, Corre); t.Correr(1f); Ver.Cerca(t.S.Param(t.B).Velocidad, t.S.Param(t[3]).Velocidad, 0.01f, "si Cleme corre se corta");
         }
 
+        // ---------- lo que encontró la revisión ----------
+        [Prueba] static void PepoNoSeSaltaLaCaseta()
+        {   // a los sectores con caseta se entra solo en Uber, y nadie queda encerrado adentro
+            for (int k = 0; k < 60; k++)
+            {
+                Mesa t = new Mesa("pepo", "nadie0", "nadie1"); t.Mundo.Caseta = true; t.S.Azar = new Azar(k + 1); int caso = k % 4; t.S.Mandar(t[2], new V2(0, caso == 3 ? -190 : 0)); t.S.Mandar(t.A, new V2(0, caso == 2 ? 110 : 0)); t.S.Mandar(t.B, new V2(caso == 2 ? 150 : 0, caso == 1 ? 96 : caso == 2 ? 180 : 150)); if (caso != 3) t.S.Matar(t[2], null, "x");
+                V3 antes = t.A.Pos; t.Anda(0, new V2(0, 0), Boton.Agachar); t.Correr(6f); bool salto = V3.Dist(antes, t.A.Pos) > 1f;
+                if (caso == 0) Ver.Si(!salto, "el amigo pasó la caseta: no lo sigue"); else if (caso == 1) Ver.Si(salto && t.A.Pos.Z <= 100f, "el amigo está a 4 m de la caseta: aparece de este lado, en z " + t.A.Pos.Z); else if (caso == 2) Ver.Si(!salto, "desde adentro tampoco"); else Ver.Si(salto && t.A.Pos.Z < -100f, "va con el que sí se puede, en z " + t.A.Pos.Z);
+            }
+        }
+        [Prueba] static void PepoEsperaTranquilo()
+        {   // el Uber demora 15 a 40 s: parado esperándolo, o agachado escondiéndose, no se va a ninguna parte
+            Mesa t = new Mesa("pepo", "nadie0"); t.S.Mandar(t.A, new V2(-100, 0)); t.S.Mandar(t.B, new V2(100, 0)); t.Anda(0, new V2(0, 0)); Action despierto = () => t.A.Sueno = t.B.Sueno = 0f; t.Correr(20f, despierto); Ver.Cerca(t.A.Pos.X, -100f, 0.01f, "parado no salta"); Ver.Si(t.Vistos.Exists(e => e.Tipo == TipoEvento.Toast && e.Para == 0 && e.Txt.Contains("Agáchate")), "le cuentan cómo se hace");
+            t.A.Poner("espera_uber", 40f); t.Anda(0, new V2(0, 0), Boton.Agachar); t.Correr(20f, despierto); Ver.Cerca(t.A.Pos.X, -100f, 0.01f, "con un Uber en camino, tampoco agachado"); t.Correr(26f, despierto); Ver.Si(t.A.Pos.X > 50f, "se fue el Uber: ahí sí");
+            // la máquina no se agacha: a ella le sale sola
+            Mesa m = new Mesa("nadie0", "pepo"); m.S.Mandar(m.A, new V2(-100, 0)); m.S.Mandar(m.B, new V2(100, 0)); Monito pepo = m.B; m.S.Salir(1); m.Correr(6f); Ver.Si(V3.Dist(pepo.Pos, m.A.Pos) < 45f, "al de la máquina sí");
+        }
+        [Prueba] static void LilloCuradoLePegaAlMonje()
+        {
+            foreach (float cur in new[] { 60f, 75f, 95f }) foreach (bool enemiga in new[] { false, true })
+                {
+                    Mesa t = new Mesa("lillo", "nadie0"); int golpes = 0; Npc n = t.S.CrearNpc(enemiga ? "vieja_en_bata" : "el_monje", new V2(0, 1.3f)); n.Vida = n.VidaMax = 1000f; n.Poner("quieto", 60f); t.S.AlGolpear += (m, c) => { if (c == n) golpes++; }; t.S.Mandar(t.A, new V2(0, 0)); t.A.Curadera = cur; float x = n.Pos.Z; t.Empuja(0, 0f);
+                    Ver.Si(golpes == 1, (enemiga ? "a la vieja" : "al Monje") + " con " + cur + ": avisó " + golpes); if (!enemiga) { t.Correr(0.3f); Ver.Si(n.Pos.Z > x + 0.4f && n.Mov.Estado != Estado.Flop && !t.Vio("mini_chorro"), "lo empuja con las manos"); } else { Ver.Si(t.Vio("mini_chorro") == cur > MiniPoderes.ChorroCuradera, "chorro con " + cur); Ver.Cerca(1000f - n.Vida, 12f, 0.1f, "pega como un empujón"); }
+                }
+            Mesa a = new Mesa("lillo", "nadie0"); int amigo = 0; a.S.AlGolpear += (m, c) => { if (c == a.B) amigo++; }; a.S.Mandar(a.A, new V2(0, 0)); a.S.Mandar(a.B, new V2(0, 3)); a.A.Curadera = 80f; a.Empuja(0, 0f); Ver.Si(amigo == 1 && a.B.Mov.Estado == Estado.Flop, "al amigo también le cuenta");
+        }
+        [Prueba] static void IlabacaPagaElCaballito()
+        {   // para llevar a alguien se usan las dos manos: el celular queda en el suelo y no vuelve
+            Mesa t = new Mesa("ilabaca", "nadie0"); t.S.Mandar(t.A, new V2(0, 0)); t.S.Mandar(t.B, new V2(0, 1)); t.S.Danar(t.B, null, 500f, "x"); Ver.Si(t.S.Cargar(t.A, t.B) && !t.A.TieneCelular, "lo suelta para cargar"); t.Anda(0, Norte, Corre); t.Correr(4f); Ver.Si(t.A.Cargando != 0 && !t.A.TieneCelular, "y ahí se queda"); t.S.Soltar(t.A); t.Correr(2f); Ver.Si(!t.A.TieneCelular, "aunque suelte al amigo");
+            Mesa g = new Mesa("ilabaca", "nadie0"); g.S.AlSuelo(g.A, Reglas.ManoIzq); g.Correr(2f); Ver.Si(!g.A.TieneCelular, "el que deja a propósito se lo puede llevar otro");
+            Mesa c = new Mesa("ilabaca", "nadie0"); int k = 0; while (c.A.TieneCelular && k++ < 40) { c.S.Flop(c.A, new V3(0, 2, 0), 0.9f, 1f); c.A.Mov.Estado = Estado.DePie; } c.S.Mandar(c.B, c.A.Pos.XZ + new V2(0, 1)); c.S.Danar(c.B, null, 500f, "x"); c.S.Cargar(c.A, c.B); c.Correr(3f); Ver.Si(!c.A.TieneCelular, "si se lo botaron y carga a alguien, espera"); c.S.Soltar(c.A); c.Correr(1.5f); Ver.Si(c.A.TieneCelular, "y vuelve cuando lo suelta");
+        }
+        [Prueba] static void ValdeSinPilaCamina()
+        {
+            const Boton bola = Boton.Correr | Boton.Agachar; Mesa t = new Mesa("valde", "nadie0"); t.Anda(0, Norte, bola); t.Anda(1, Norte); float min = 99f, z0 = t.A.Pos.Z, z1 = t.B.Pos.Z; int bolas = 0, mal = 0; bool antes = false; t.Correr(1f);
+            t.Correr(24f, () => { float v = t.A.Vel.XZ.Largo; min = Math.Min(min, v); bool ve = MiniPoderes.Rodando("valde", t.A.Marcas, t.A.Pose, v), va = Movimiento.Rueda(t.A.Mov, t.A.Ent, t.S.Param(t.A)); if (ve && !va && v < Reglas.Caminar * 1.05f) mal++; if (va && !antes) bolas++; antes = va; });
+            Ver.Si(min > Reglas.Caminar * 0.85f, "nunca gatea: " + min); Ver.Si(bolas >= 2, "junta pila y vuelve a rodar: " + bolas); Ver.Si(mal == 0, "caminando no se dibuja bolita"); Ver.Si(t.A.Pos.Z - z0 > (t.B.Pos.Z - z1) * 1.3f, "le gana al que camina: " + (t.A.Pos.Z - z0) + " y " + (t.B.Pos.Z - z1)); Ver.Cerca(MiniPoderes.BolaVisible * 0.55f, 1f, 0.02f, "la bolita se ve igual que uno de pie");
+        }
+        [Prueba] static void ValdeEnElPuente()
+        {   // en el mapa las bajadas son las de los puentes, de 0,05 a 0,1: con eso ya tiene que volar
+            Mesa t = new Mesa("valde", "nadie0"); t.Mundo.Loma = true; t.Mundo.Pendiente = 0.07f; t.S.Mandar(t.A, new V2(0, 64)); t.A.Mov.Pila = 60f; float max = 0f, pila0 = 0f, pila1 = 0f; t.Anda(0, new V2(0, -1), Boton.Correr | Boton.Agachar); t.Correr(5f, () => { max = Math.Max(max, t.A.Vel.XZ.Largo); if (t.A.Pos.Z > 54f) pila0 = t.A.Mov.Pila; if (t.A.Pos.Z > 26f) pila1 = t.A.Mov.Pila; }); Ver.Si(max > 9f, "toma vuelo: " + max); Ver.Cerca(pila1, pila0, 0.01f, "y no gasta pila");
+            foreach (string que in new[] { "plano", "puente", "zanja" })
+            {   // a la máquina le sale sola en la bajada; en plano sin nadie cerca, o derecho al canal, no
+                Mesa a = new Mesa("nadie0", "valde"); Monito v = a.B; a.S.Salir(1); a.Mundo.Loma = que == "puente"; a.Mundo.Pendiente = 0.07f; a.Mundo.Zanja = que == "zanja"; a.S.Mandar(v, new V2(0, 58)); v.Mov.Pila = 100f; bool rodo = false; a.Correr(3f, () => { v.Ent = new Entrada { Mover = new V2(0, -1), Rumbo = Mate.PI, Botones = Boton.Correr }; rodo |= Movimiento.Rueda(v.Mov, v.Ent, a.S.Param(v)); }); Ver.Si(rodo == (que == "puente"), "la máquina en " + que + ": rueda " + rodo);
+            }
+        }
+        [Prueba] static void ValdeNoRuedaConUnAmigo()
+        {
+            const Boton bola = Boton.Correr | Boton.Agachar; Mesa t = new Mesa("valde", "nadie0"); t.Mundo.Loma = true; t.S.Mandar(t.A, new V2(50, 59)); t.S.Mandar(t.B, new V2(50, 58)); t.S.Danar(t.B, null, 500f, "x"); t.S.Cargar(t.A, t.B); float max = 0f; t.Anda(0, new V2(0, -1), bola); t.Correr(3f, () => max = Math.Max(max, t.A.Vel.XZ.Largo)); Ver.Si(max < 3f && t.B.CargadoPor == t.A.Id, "con un amigo en brazos no rueda: " + max);
+            Mesa l = new Mesa("valde", "nadie0"); l.Mundo.Loma = true; l.S.Mandar(l.A, new V2(50, 59)); l.A.Poner("lento", 99f, 0.55f); max = 0f; l.Anda(0, new V2(0, -1), bola); l.Correr(4f, () => max = Math.Max(max, l.A.Vel.XZ.Largo)); Ver.Si(max <= Reglas.RodarMax * 0.56f && max > 5f, "lo que lo frena, lo frena en bajada: " + max);
+        }
+        [Prueba] static void RisvEnElPasto()
+        {   // en los caminos a casa no hay cerros, pero sí harto pasto
+            Mesa t = new Mesa("risv", "nadie0", "nadie1"); t.Mundo.Piso = TipoSuelo.Pasto; for (int i = 0; i < 3; i++) t.S.Mandar(t[i], new V2(i == 1 ? 150 : i * 2, 0)); for (int i = 0; i < 3; i++) t.Anda(i, Norte, Corre); t.Correr(4f); Ver.Cerca(t.A.Pos.Z / t.B.Pos.Z, Reglas.CampoVel, 0.02f, "más rápido en el pasto"); Ver.Cerca((100f - t.A.Mov.Pila) / (100f - t.B.Mov.Pila), Reglas.CampoPila, 0.05f, "con media pila"); Ver.Si(t[2].Pos.Z > t.B.Pos.Z * 1.08f, "y contagia"); int dijo = 0; t.Correr(10f); foreach (Evento e in t.Vistos) if (e.Tipo == TipoEvento.Decir && e.A == t.A.Id) dijo++; Ver.Si(dijo == 1, "sin repetirlo a cada rato: " + dijo);
+        }
+        [Prueba] static void ClemeParadosNoHayLinea()
+        {
+            Mesa t = new Mesa("cleme", "nadie0", "nadie1"); for (int i = 0; i < 3; i++) { t.S.Mandar(t[i], new V2(i * 1.2f, 0)); t.Anda(i, Norte); } t.Correr(1f); Ver.Si(t.Vio("mini_linea"), "caminando, sí"); for (int i = 0; i < 3; i++) t.Anda(i, new V2(0, 0)); t.Correr(1f); Npc v = t.Vieja(t.B.Pos.XZ + new V2(0, 1.4f)); t.Pega(v, t.B); Ver.Si(t.B.Mov.Estado == Estado.Flop, "parados en la reja se caen como todos"); Ver.Cerca(t.S.Param(t[2]).Velocidad, t.S.Param(t.A).Velocidad, 0.001f, "sin freno");
+        }
+        [Prueba] static void VichoNoPierdeElTren()
+        {   // corriendo derecho 20 s, cada uno a su velocidad: el trencito tiene que durar
+            foreach (int suya in new[] { 2, 3, 5 })
+            {
+                Mesa t = new Mesa("vicho", "nadie0", "nadie1", "nadie2"); t.A.Ficha.Velocidad = 4; t.B.Ficha.Velocidad = suya; t[2].Ficha.Velocidad = 7 - suya; for (int i = 0; i < 4; i++) { t.S.Mandar(t[i], new V2(0, -150 - 1.8f * i)); t.Anda(i, Norte, Corre); }
+                int[] con = new int[4]; int corre = 0; float cerca = 99f; t.Correr(1f); t.Correr(19f, () => { if (t.A.Vel.XZ.Largo < 4.5f) return; corre++; cerca = Math.Min(cerca, t.A.Pos.Z - t.B.Pos.Z); for (int i = 1; i < 4; i++) if (t.S.Param(t[i]).Aguante < 0.6f) con[i]++; });
+                Ver.Si(corre > 10 * Reglas.Hz, "dura " + corre / 30f + " s"); for (int i = 1; i < 4; i++) Ver.Si(con[i] > corre * 0.85f, "con velocidad " + suya + ", el " + i + " fue en el tren " + con[i] * 100 / corre + "%"); Ver.Si(cerca > 0.5f, "nadie le pasa por encima: " + cerca);
+            }
+            // al que tiene apuro propio no lo frena
+            Mesa p = new Mesa("vicho", "nadie0"); p.S.Mandar(p.A, new V2(0, 0)); p.S.Mandar(p.B, new V2(0, -1)); p.Anda(0, Norte, Corre); p.Anda(1, Norte, Corre); p.B.Poner("rapido", 9f, 1.5f); p.Correr(1.5f); Ver.Si(p.B.Pos.Z > p.A.Pos.Z, "el que va con apuro lo pasa");
+        }
+        [Prueba] static void LilloWajaSentadoYEnAuto()
+        {
+            foreach (Estado st in new[] { Estado.Sentado, Estado.EnAuto })
+            {
+                Mesa t = new Mesa("lillo", "nadie0"); t.S.Mandar(t.A, new V2(0, 0)); t.S.Mandar(t.B, new V2(2, 0)); t.A.Mov.Estado = st; t.A.Curadera = 90f; t.S.IrseDeWaja(t.A); bool boto = false; t.Correr(2.5f, () => boto |= t.B.Mov.Estado == Estado.Flop); int charcos = 0; foreach (Objeto o in t.S.Objetos) if (o.Item == "regador") charcos++;
+                Ver.Si(!boto && charcos == 0 && !t.Vio("mini_regador"), st + ": wajea como cualquiera"); Ver.Si(t.A.Wajas == 1 && (st == Estado.EnAuto ? t.A.Mov.Estado == st : t.A.Mov.Estado == Estado.DePie), st + " queda " + t.A.Mov.Estado);
+            }
+            // si se sube a un auto girando, deja de girar
+            Mesa g = new Mesa("lillo", "nadie0"); g.A.Curadera = 90f; g.S.IrseDeWaja(g.A); g.Correr(0.5f); g.A.Mov.Estado = Estado.EnAuto; int n = g.S.Objetos.Count; g.Correr(1.5f); Ver.Si(g.S.Objetos.Count == n && g.S.Param(g.A).Modo == ModoMov.Nada, "se corta");
+        }
+        [Prueba] static void LilloGiraParejo()
+        {   // el cliente predice el giro con lo mismo que manda la sala: Param y Movimiento.Paso
+            Mesa t = new Mesa("lillo", "nadie0"); t.A.Curadera = 90f; t.S.IrseDeWaja(t.A); float vueltas = 0f, ant = t.A.Mov.Rumbo; int raros = 0; float antCli = ant; EstadoMov cli = t.A.Mov; ParamMov p = t.S.Param(t.A);
+            t.Correr(2.2f, () => { float d = Mate.DifAngulo(ant, t.A.Mov.Rumbo); vueltas += d; ant = t.A.Mov.Rumbo; if (Math.Abs(d) > 0.001f && Math.Abs(Math.Abs(d) - Reglas.GiroVel * Reglas.Dt) > 0.002f) raros++; Movimiento.Paso(ref cli, t.A.Ent, p, t.Mundo); if (Math.Abs(Mate.DifAngulo(antCli, cli.Rumbo) - d) > 0.002f) raros++; antCli = cli.Rumbo; p = t.S.Param(t.A); });
+            Ver.Cerca(Math.Abs(vueltas) / Mate.DosPI, 2f, 0.06f, "dos vueltas"); Ver.Si(raros <= 2, "sin saltos y calza con la predicción: " + raros); Ver.Cerca(MiniPoderes.RegadorDura, 1.8f, 0.001f, "en 1,8 s"); Ver.Si((byte)ModoMov.Gira == 128, "cabe en el byte");
+        }
+        [Prueba] static void AbdoWebeadoNoCura()
+        {   // un amigo lo empuja y lo abraza, una y otra vez: se calma, pero nadie gana vida
+            Mesa t = new Mesa("abdo", "nadie0"); t.A.Vida = t.B.Vida = 40f; t.S.Mandar(t.A, new V2(0, 0)); for (int k = 0; k < 4; k++) { t.S.Mandar(t.B, t.A.Pos.XZ + new V2(0, -1.2f)); t.Empuja(1, 0f); for (int j = 0; j < 5; j++) { t.Correr(1f); if (V3.Dist(t.A.Pos, t.B.Pos) > 1.3f) t.S.Mandar(t.B, t.A.Pos.XZ + new V2(0, -1.2f)); } t.Correr(10f); } Ver.Si(t.Vio("mini_llanto", t.A.Id) && t.Vio("corazones"), "llora y lo calman"); Ver.Cerca(t.A.Vida, 40f, 0.01f, "sin vida gratis"); Ver.Cerca(t.B.Vida, 40f, 0.01f, "para ninguno");
+        }
+        [Prueba] static void ElGolpeParadoNoAturde()
+        {   // el chancletazo a distancia hace daño, empuja y aturde en el mismo tick
+            Mesa t = new Mesa("facuse", "tfer", "ian", "nadie0"); for (int i = 0; i < 4; i++) { t.S.Mandar(t[i], new V2(i * 40, 0)); t[i].Mov.Rumbo = 0f; } t.Correr(22f); t.S.Flop(t.B, new V3(0, 1, 0), 0.9f); t.Correr(2f); foreach (Monito m in new[] { t.A, t.B, t[2], t[3] }) { m.Mov.Rumbo = 0f; Npc v = t.Vieja(m.Pos.XZ + new V2(0, 9)); float antes = m.Vida; t.S.Danar(m, v, 10f, "un chancletazo"); t.S.Empujar(m, new V3(0, 1.5f, -4f)); t.S.Aturdir(m, 0.6f); v.Borrar = true; bool normal = m == t[3]; Ver.Si(m.Tiene("aturdido") == normal, m.Ficha.Id + (normal ? " sí" : " no") + " queda viendo estrellas"); if (m == t.A || m == t[2]) Ver.Cerca(m.Vida, antes, 0.01f, m.Ficha.Id + " sin daño"); }
+            Mesa l = new Mesa("lillo", "nadie0"); l.A.Curadera = 90f; l.S.IrseDeWaja(l.A); l.S.Aturdir(l.A, 1f); Ver.Si(!l.A.Tiene("aturdido"), "ni a Lillo regando");
+        }
+        [Prueba] static void MalukSeDuerme()
+        {
+            Mesa t = new Mesa("maluk", "nadie0"); t.S.Mandar(t.A, new V2(0, 0)); Npc v = t.Vieja(new V2(0, -1.4f)); t.Pega(v, t.A); v.Borrar = true; t.Correr(0.3f); t.S.Cabecear(t.A); t.Vistos.Clear(); t.Correr(3f); Ver.Si(!t.Vistos.Exists(e => e.Tipo == TipoEvento.Toast), "quedarse dormido no es salvarse"); Ver.Si(t.Vio("mini_touch", t.A.Id) && t.A.Mov.Estado == Estado.Durmiendo, "se apaga el relojito y sigue durmiendo");
+        }
+
         // ---------- cómo se llevan entre ellos ----------
         [Prueba] static void ElPisoLesGanaATodos() { foreach (string id in Ids) { Mesa t = new Mesa(id, "nadie0"); bool ok = t.S.Flop(t.A, new V3(0, 2, 0), 1f, causa: "caida"); Ver.Si(ok && t.A.Mov.Estado == Estado.Flop, id + " se cae solo"); t.Correr(3f); Ver.Si(t.A.Mov.Estado == Estado.DePie, id + " se para: " + t.A.Mov.Estado); } }
         [Prueba] static void DosQueRebotanNoSeCuelgan() { Mesa t = new Mesa("tala", "prato", "cleme", "facuse"); for (int i = 0; i < 4; i++) t.S.Mandar(t[i], new V2(0, i * 1.2f)); for (int k = 0; k < 40; k++) { for (int i = 0; i < 4; i++) { t.Ent[i] = new Entrada { Rumbo = i % 2 == 0 ? 0f : Mate.PI, Botones = k % 2 == 0 ? Boton.Golpe : Boton.Nada }; } t.Correr(0.5f); } }
         [Prueba] static void TopeDeVelocidad()
         {   // Vicho adelante, Tuto marcando, Pedro asustado: igual no se pasa del tope
-            Mesa t = new Mesa("pedro", "vicho", "tuto", "nadie0"); t.S.Mandar(t.B, new V2(0, 0)); t.S.Mandar(t.A, new V2(0, -2)); t.S.Mandar(t[2], new V2(2, -1)); for (int i = 0; i < 4; i++) t.Anda(i, Norte, Corre); t.Vieja(new V2(0, 14)).Poner("quieto", 60f); float max = 0f; t.Correr(3f, () => max = Math.Max(max, t.S.Param(t.A).Velocidad / t.S.Param(t[3]).Velocidad)); Ver.Si(max > 1.25f && max <= MiniPoderes.VelMax + 0.001f, "junta " + max);
+            Mesa t = new Mesa("pedro", "vicho", "tuto", "nadie0"); t.S.Mandar(t.B, new V2(0, 0)); t.S.Mandar(t.A, new V2(0, -2)); t.S.Mandar(t[2], new V2(2, -1)); t.S.Mandar(t[3], new V2(60, 0)); for (int i = 0; i < 4; i++) t.Anda(i, Norte, Corre); t.Vieja(new V2(0, 14)).Poner("quieto", 60f); float max = 0f; t.Correr(3f, () => max = Math.Max(max, t.S.Param(t.A).Velocidad / t.S.Param(t[3]).Velocidad)); Ver.Si(max > 1.25f && max <= MiniPoderes.VelMax + 0.001f, "junta " + max);
         }
         [Prueba] static void ParamNoCambiaElEstado()
         {   // la red llama a Param varias veces por tick: con y sin llamadas extra tiene que salir la misma partida
@@ -306,28 +407,29 @@ namespace Cande.Pruebas
             foreach (string c in Senales) Ver.Si(claves.Contains(c), "en cinco peleas nunca salió " + c);
         }
 
-        /// <summary>Uno con mini poder y tres sin, contra cuatro sin: metros recorridos, daño y caídas en 4 noches de un minuto y medio.</summary>
+        /// <summary>Uno con mini poder y tres sin, en las mismas peleas que cuatro sin: metros recorridos, daño y tiempo en el suelo. 20 noches de un minuto, porque con menos manda la suerte (el error queda en ±15% en daño).</summary>
         [Prueba] static void ImpactoRazonable()
         {
             float[] b = Medir("nadie3"); StringBuilder t = new StringBuilder(); List<string> mal = new List<string>();
             foreach (string id in Ids)
             {
                 float[] r = Medir(id); float metros = r[0] / b[0], dano = r[1] / b[1], botado = r[2] / b[2]; t.Append("       ").Append(id.PadRight(9)).Append(" metros x").Append(metros.ToString("0.00")).Append("  daño x").Append(dano.ToString("0.00")).Append("  en el suelo x").Append(botado.ToString("0.00")).Append("\n");
-                if (metros < 0.75f || metros > 1.4f || dano < 0.3f || dano > 1.5f) mal.Add(id);
+                if (metros < 0.75f || metros > 1.4f || dano < 0.3f || dano > (botado < 0.3f ? 2f : 1.5f)) mal.Add(id);      // al que no botan le siguen pegando: paga en vida lo que se ahorra en el suelo
             }
-            Console.WriteLine("       sin mini poder: " + b[0].ToString("0") + " m, " + b[1].ToString("0") + " de daño, " + b[2].ToString("0") + " s en el suelo"); Console.Write(t); Ver.Si(mal.Count == 0, "fuera de rango: " + string.Join(", ", mal));
+            Console.WriteLine("       sin mini poder, por minuto: " + b[0].ToString("0") + " m, " + b[1].ToString("0") + " de daño, " + b[2].ToString("0.0") + " s en el suelo"); Console.Write(t); Ver.Si(mal.Count == 0, "fuera de rango: " + string.Join(", ", mal));
         }
+        /// <summary>Promedio por minuto de ese amigo; para "nadie3", de los cuatro.</summary>
         static float[] Medir(string id)
         {
-            float[] r = new float[3];
-            for (int k = 0; k < 6; k++)
+            const int noches = 20; float[] r = new float[3]; bool todos = id == "nadie3"; int n = 0;
+            for (int k = 0; k < noches; k++)
             {
-                Sala s = Pelea(new[] { id, "nadie0", "nadie1", "nadie2" }, 21 + k, true, 8, false); Monito m = null; foreach (Monito x in s.Monitos) { if (x.Ficha.Id == id) m = x; else if (!x.Ficha.Id.StartsWith("nadie")) s.Matar(x, null, "x"); }
-                float m0 = m.Metros, d0 = m.DanoRecibido;
-                for (int i = 0; i < 90 * Reglas.Hz; i++) { s.Avanzar(); foreach (Monito x in s.Monitos) x.Sueno = 0f; foreach (Monito x in s.Monitos) if (x.Mov.Estado == Estado.Caido || x.Mov.Estado == Estado.Muerto && x.Ficha.Id.StartsWith("nadie") || x == m && !x.Vivo) s.Revivir(x, null, 100f); if (m.Mov.Estado == Estado.Flop) r[2] += Reglas.Dt; }
-                r[0] += m.Metros - m0; r[1] += m.DanoRecibido - d0;
+                Sala s = Pelea(new[] { id, "nadie0", "nadie1", "nadie2" }, 21 + k, true, 8, false); List<Monito> l = new List<Monito>(); foreach (Monito x in s.Monitos) { if (x.Ficha.Id == id || todos && x.Ficha.Id.StartsWith("nadie") && x.Ficha.Id[5] < '4') l.Add(x); else if (!x.Ficha.Id.StartsWith("nadie")) s.Matar(x, null, "x"); }
+                foreach (Monito m in l) { r[0] -= m.Metros; r[1] -= m.DanoRecibido; n++; }
+                for (int i = 0; i < 60 * Reglas.Hz; i++) { s.Avanzar(); foreach (Monito x in s.Monitos) { x.Sueno = 0f; if (x.Mov.Estado == Estado.Caido || x.Mov.Estado == Estado.Muerto && x.Ficha.Id.StartsWith("nadie") || l.Contains(x) && !x.Vivo) { s.Revivir(x, null, 100f); break; } } foreach (Monito m in l) if (m.Mov.Estado == Estado.Flop) r[2] += Reglas.Dt; }
+                foreach (Monito m in l) { r[0] += m.Metros; r[1] += m.DanoRecibido; }
             }
-            return r;
+            for (int i = 0; i < 3; i++) r[i] /= n; return r;
         }
     }
 }

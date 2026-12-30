@@ -26,6 +26,8 @@ namespace Cande
         public virtual bool AlFlop(Cuerpo c, string causa, ref V3 impulso, ref float segundos, ref float suelta) { return true; }
         /// <summary>Le van a sumar un impulso sin botarlo. false = ni se inmuta.</summary>
         public virtual bool AlEmpujar(Cuerpo c, ref V3 impulso) { return true; }
+        /// <summary>Lo van a dejar viendo estrellas. false = no lo aturden.</summary>
+        public virtual bool AlAturdir(Cuerpo c, ref float segundos) { return true; }
         /// <summary>El empujón de ese monito, antes de buscar a quién le llega. true = este módulo lo hizo a su manera (ya se gastó la pila y la espera).</summary>
         public virtual bool Golpe(Monito m, V2 dir) { return false; }
         /// <summary>Empujón conectado, antes de aplicarlo. flop = segundos que queda en el suelo; 0 = solo lo corre.</summary>
