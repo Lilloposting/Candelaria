@@ -21,7 +21,7 @@ namespace Cande.Pruebas
             public string Ficha = ""; public int Noches, Buenos, Regulares, Malos, Puntos; public double Minutos; public readonly Dictionary<string, int> Finales = new Dictionary<string, int>();
             public float Bueno { get { return Noches > 0 ? 100f * Buenos / Noches : 0f; } }
             /// <summary>Margen de error (95%) de ese porcentaje, en puntos.</summary>
-            public float Margen { get { float p = Bueno / 100f; return Noches > 0 ? 196f * (float)Math.Sqrt(Math.Max(0.02f, p * (1f - p)) / Noches) : 100f; } }
+            public float Margen { get { float n = Noches + 4f, p = (Buenos + 2f) / n; return 196f * (float)Math.Sqrt(p * (1f - p) / n); } }
         }
         public sealed class Informe { public readonly List<Resultado> Amigos = new List<Resultado>(); public float Promedio; public Resultado Peor; public float Diferencia; public string Titulo = "", Tabla = ""; }
 
