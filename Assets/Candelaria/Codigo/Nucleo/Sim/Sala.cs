@@ -5,7 +5,7 @@ namespace Cande
 {
     public sealed class Asiento
     {
-        public int Slot; public string Nombre = "", Ficha = ""; public bool Listo, Conectado = true, EsBot; public int MonitoId, Ping;
+        public int Slot; public string Nombre = "", Ficha = "", Recuerdo = ""; public bool Listo, Conectado = true, EsBot; public int MonitoId, Ping;
         public readonly Queue<Entrada> Entradas = new Queue<Entrada>(); public ushort UltimaSeq; public Entrada Ultima;
     }
 
@@ -42,6 +42,8 @@ namespace Cande
         public event Action<int, MensajeCliente> AlMensaje;
         public event Action<Monito, Entidad, string> AlCaer, AlMorir; public event Action<Monito, Monito> AlRevivir;
         public event Action<Cuerpo, Entidad, float, string> AlHerir; public event Action<Npc, Entidad> AlVencer; public event Action<Monito> AlLlegar;
+        /// <summary>Terminó la noche de alguien (dormido, noqueado, preso, en una casa): Monito.Donde dice dónde.</summary>
+        public event Action<Monito> AlTerminar;
         /// <summary>Golpe conectado: quien pega y a quién.</summary>
         public event Action<Monito, Cuerpo> AlGolpear;
         /// <summary>Aviso interno libre entre módulos: clave, monito (o null) y texto. Ej: "compro", "abrio_reja", "ruido".</summary>
@@ -56,7 +58,8 @@ namespace Cande
             for (int i = 0; i < Asientos.Length; i++) Asientos[i] = null;
         }
         public Sala Con(Modulo m) { modulos.Add(m); m.Conectar(this); return this; }
-        public T Mod<T>() where T : Modulo { foreach (Modulo m in modulos) if (m is T) return (T)m; return null; }
+        /// <summary>El primer módulo de ese tipo (sirve también con una interfaz), o null.</summary>
+        public T Mod<T>() where T : class { foreach (Modulo m in modulos) { T t = m as T; if (t != null) return t; } return null; }
 
         // ---------- jugadores ----------
         public int Entrar(string nombre, bool bot = false)
@@ -65,15 +68,16 @@ namespace Cande
                 {
                     nombre = (nombre ?? "").Trim(); if (nombre.Length == 0) nombre = "Curado " + (i + 1); if (nombre.Length > 16) nombre = nombre.Substring(0, 16);
                     Asientos[i] = new Asiento { Slot = i, Nombre = nombre, EsBot = bot, Ficha = FichaLibre(null) };
-                    if (Fase == Fase.Run) TomarNpc(Asientos[i]);          // entró tarde: maneja a un amigo que iba solo
+                    if (Fase == Fase.Run && !bot) TomarNpc(Asientos[i]);  // entró tarde: maneja a un amigo que iba solo
                     return i;
                 }
+            if (!bot) for (int i = Asientos.Length - 1; i >= 0; i--) if (Asientos[i].EsBot) { Salir(i); return Entrar(nombre); }   // un bot de relleno le deja el puesto
             return -1;
         }
         public void Salir(int slot)
         {
             Asiento a = Asientos[slot]; if (a == null) return;
-            Monito m = MonitoDe(slot); if (m != null) { m.Jugador = -1; m.Ent = new Entrada { Rumbo = m.Rumbo }; m.Mini = ""; }
+            Monito m = MonitoDe(slot); if (m != null && m.Fantasma) { Monito c = CuerpoDe(slot); if (c != null) c.SlotDueno = -1; porId.Remove(m.Id); Monitos.Remove(m); } else if (m != null) { m.Jugador = -1; m.Ent = new Entrada { Rumbo = m.Rumbo }; m.Mini = ""; }
             Asientos[slot] = null;
         }
         string FichaLibre(string quiere)
@@ -91,8 +95,9 @@ namespace Cande
         }
         public void Mensaje(int slot, MensajeCliente m)
         {
-            Asiento a = slot >= 0 && slot < Asientos.Length ? Asientos[slot] : null; if (a == null || m.Tipo == null) return;
-            if (m.Txt == null) m.Txt = "";
+            if (m.Tipo == null) return; if (m.Txt == null) m.Txt = "";
+            if (slot <= SlotIA) { if (MonitoDe(slot) != null && AlMensaje != null) AlMensaje(slot, m); return; }
+            Asiento a = slot >= 0 && slot < Asientos.Length ? Asientos[slot] : null; if (a == null) return;
             switch (m.Tipo)
             {
                 case "elegir": if (Fase != Fase.Run && Fase != Fase.Intro && (a.Ficha == m.Txt || !Ocupada(m.Txt)) && Fichas.Jugable(m.Txt) != null) a.Ficha = m.Txt; break;
@@ -105,7 +110,13 @@ namespace Cande
             if (AlMensaje != null) AlMensaje(slot, m);
         }
         public int Anfitrion() { for (int i = 0; i < Asientos.Length; i++) if (Asientos[i] != null && !Asientos[i].EsBot) return i; return -1; }
-        public Monito MonitoDe(int slot) { foreach (Monito m in Monitos) if (m.Jugador == slot) return m; return null; }
+        /// <summary>Desde este número hacia abajo, un "slot" es un amigo de la IA. Así manda mensajes (mini, tienda, baile) como cualquier jugador y MonitoDe lo encuentra.</summary>
+        public const int SlotIA = -1000;
+        /// <summary>El slot de quien maneja a ese monito, sea jugador o IA. Úsalo para Mensaje, no para Evento.Para.</summary>
+        public static int SlotDe(Monito m) { return m.Jugador >= 0 ? m.Jugador : SlotIA - m.Id; }
+        public Monito MonitoDe(int slot) { if (slot <= SlotIA) { Monito x = Buscar(SlotIA - slot) as Monito; return x != null && x.Jugador < 0 ? x : null; } if (slot < 0) return null; foreach (Monito m in Monitos) if (m.Jugador == slot) return m; return null; }
+        /// <summary>El cuerpo de ese jugador: el que maneja o, si anda de fantasma, el que dejó durmiendo.</summary>
+        public Monito CuerpoDe(int slot) { Monito r = MonitoDe(slot); if (r != null && !r.Fantasma || slot < 0) return r; foreach (Monito m in Monitos) if (m.SlotDueno == slot) return m; return null; }
         public int Jugadores { get { int n = 0; foreach (Asiento a in Asientos) if (a != null) n++; return n; } }
 
         // ---------- fases ----------
@@ -150,8 +161,8 @@ namespace Cande
         public Monito NuevoMonito(FichaJugable f)
         {
             Monito m = new Monito { Ficha = f }; m.Mov.Pila = Reglas.PilaMax; m.Mov.EnSuelo = true;
-            m.VidaMax = Reglas.VidaMax * FichaJugable.Mult(f.Aguante, 0.06f); m.Vida = m.VidaMax; m.Curadera = Azar.Entre(45f, 80f) * FichaJugable.Mult(f.Higado, -0.07f); m.Bateria = Azar.Entre(35f, 95f);
-            Registrar(m); Monitos.Add(m); return m;
+            m.VidaMax = Reglas.VidaMax * FichaJugable.Mult(f.Aguante, 0.06f); m.Vida = m.VidaMax; m.Curadera = Mate.Limitar(Azar.Entre(45f, 78f) * FichaJugable.Mult(f.Higado, -0.07f), 35f, 80f); m.Bateria = Azar.Entre(35f, 95f);
+            RepartirCosas(m); m.Sueno = Azar.Entre(0f, 14f); Registrar(m); Monitos.Add(m); return m;
         }
         /// <summary>Un jugador sin cuerpo pasa a manejar a un amigo de la IA.</summary>
         public bool TomarNpc(Asiento a)
@@ -177,7 +188,12 @@ namespace Cande
         { Interactuable i = new Interactuable { Id = sigInter++, Tipo = tipo, Pos = pos, Radio = radio, Segundos = segundos, Texto = texto, Hacer = hacer }; Interactuables.Add(i); return i; }
 
         // ---------- ayudas para módulos ----------
-        public void Emitir(Evento e) { Eventos.Add(e); }
+        public void Emitir(Evento e)
+        {
+            // pantallas para un solo jugador con Para = -1: eran para un amigo de la IA, que no tiene pantalla. Sin esto se le abrirían a todos
+            if (e.Para < 0 && (e.Tipo == TipoEvento.Mini || e.Tipo == TipoEvento.Tienda)) return;
+            Eventos.Add(e);
+        }
         public void Sonido(string clave, V3 pos, float vol = 1f, float radio = 45f) { Emitir(new Evento { Tipo = TipoEvento.Sonido, Txt = clave, Pos = pos, N = vol, Para = -1, Radio = radio }); }
         public void Decir(Entidad quien, string frase, float radio = 40f) { if (!string.IsNullOrEmpty(frase)) Emitir(new Evento { Tipo = TipoEvento.Decir, A = quien.Id, Txt = frase, Pos = quien.Pos, Para = -1, Radio = radio }); }
         public void DecirUna(Entidad quien, IList<string> frases, float radio = 40f) { if (frases != null && frases.Count > 0) Decir(quien, Azar.Uno(frases), radio); }
@@ -187,21 +203,75 @@ namespace Cande
         public void Aviso(string clave, Entidad quien, string txt = "") { if (AlAviso != null) AlAviso(clave, quien, txt); }
         public Monito MonitoCerca(V3 p, float radio, Func<Monito, bool> si = null) { Monito r = null; float md = radio; foreach (Monito m in Monitos) if (m.EnPie && m.Mov.Estado != Estado.Adentro && (si == null || si(m))) { float d = V3.Dist(m.Pos, p); if (d < md) { md = d; r = m; } } return r; }
         public Npc NpcCerca(V3 p, float radio, Func<Npc, bool> si = null) { Npc r = null; float md = radio; foreach (Npc m in Npcs) if (!m.Borrar && (si == null || si(m))) { float d = V3.Dist(m.Pos, p); if (d < md) { md = d; r = m; } } return r; }
-        public bool Gastar(int lucas) { if (Run.Vaca < lucas) return false; Run.Vaca -= lucas; return true; }
+        /// <summary>Paga con lo que lleva encima. Sin billetera ni lucas sueltas no puede.</summary>
+        public bool Pagar(Monito m, int lucas)
+        {
+            if (lucas <= 0) return true; if (m.Plata < lucas) return false;
+            for (int v = 0; v < 2; v++) for (int i = 0; i < m.Items.Length && lucas > 0; i++)       // primero las sueltas, después la billetera
+                { string t = Cosas.Tipo(m.Items[i]); if (v == 0 && t == Cosas.Lucas) { int n = Math.Min(lucas, m.Cantidad[i]); m.Cantidad[i] -= n; lucas -= n; if (m.Cantidad[i] <= 0) { m.Items[i] = null; m.Cantidad[i] = 0; } } else if (v == 1 && t == Cosas.Billetera) { int n = Math.Min(lucas, m.Cantidad[i] - 1); m.Cantidad[i] -= n; lucas -= n; } }
+            Sonido("plata", m.Pos); return true;
+        }
+        /// <summary>Recibe plata: a la billetera, o suelta en una mano si no tiene. False si no le cabe.</summary>
+        public bool DarPlata(Monito m, int lucas)
+        {
+            if (lucas <= 0) return true; int b = m.CasillaDe(Cosas.Billetera); if (b < 0) b = m.CasillaDe(Cosas.Lucas);
+            if (b < 0) { b = Hueco(m, Cosas.Lucas); if (b < 0) { Toast(m, "No tienes dónde guardar la plata", 2); return false; } m.Items[b] = Cosas.Lucas; m.Cantidad[b] = 0; }
+            m.Cantidad[b] += lucas; Sonido("plata", m.Pos); Toast(m, "+" + lucas + (lucas == 1 ? " luca" : " lucas"), 1); return true;
+        }
+        static int Hueco(Monito m, string cosa)
+        {
+            if (string.IsNullOrEmpty(m.Items[Reglas.ManoDer])) return Reglas.ManoDer; if (string.IsNullOrEmpty(m.Items[Reglas.ManoIzq])) return Reglas.ManoIzq;
+            if (Cosas.Cabe(cosa)) for (int i = 0; i < Reglas.Bolsillos; i++) if (string.IsNullOrEmpty(m.Items[i])) return i; return -1;
+        }
+        /// <summary>Celular en una mano, billetera vacía y llaves en los bolsillos: así salen todos de la disco.</summary>
+        public void RepartirCosas(Monito m)
+        {
+            for (int i = 0; i < m.Items.Length; i++) { m.Items[i] = null; m.Cantidad[i] = 0; } string de = ":" + m.Ficha.Id;
+            m.Items[0] = Cosas.Billetera + de; m.Items[1] = Cosas.Llaves + de; m.Items[Reglas.ManoIzq] = Cosas.Celular + de; m.Cantidad[0] = m.Cantidad[1] = m.Cantidad[Reglas.ManoIzq] = 1;
+        }
+        /// <summary>Se le cae lo que lleva en las manos, cada una con esa probabilidad. Queda en el suelo para quien lo pille.</summary>
+        public void Soltarse(Monito m, float prob) { for (int i = Reglas.Bolsillos; i < m.Items.Length; i++) if (!string.IsNullOrEmpty(m.Items[i]) && Azar.Prob(prob)) AlSuelo(m, i); }
+        public Objeto AlSuelo(Monito m, int casilla)
+        {
+            string c = m.Items[casilla]; if (string.IsNullOrEmpty(c)) return null; V2 d = Mate.Dir(Azar.Entre(0f, Mate.DosPI)) * Azar.Entre(0.6f, 1.5f); V2 p = Mundo.Caminable(m.Mov.Pos.XZ + d);
+            Objeto o = CrearObjeto(TipoObjeto.Item, p.Con(Mundo.Suelo(p.X, p.Z, m.Mov.Pos.Y) + 0.05f), Cosas.Personal(c) ? -1f : 180f, m.Id, c); o.Cantidad = m.Cantidad[casilla]; o.Radio = 0.4f; m.Items[casilla] = null; m.Cantidad[casilla] = 0;
+            Emitir(new Evento { Tipo = TipoEvento.Item, A = m.Id, Txt = c, N = 3, Pos = o.Pos, Para = -1, Radio = 40 }); if (Cosas.Personal(c)) Toast(m, "Se te cayó: " + Cosas.Tipo(c), 2); Aviso("se_cayo", m, c); return o;
+        }
+        public bool Recoger(Monito m, Objeto o)
+        {
+            if (o.Borrar || o.Tipo != TipoObjeto.Item) return false; int h = Hueco(m, o.Item); if (Cosas.Tipo(o.Item) == Cosas.Lucas) { if (!DarPlata(m, o.Cantidad)) return false; o.Borrar = true; return true; }
+            if (h < 0) { Toast(m, "Tienes las manos llenas", 2); return false; } m.Items[h] = o.Item; m.Cantidad[h] = Math.Max(1, o.Cantidad); o.Borrar = true; Emitir(new Evento { Tipo = TipoEvento.Item, A = m.Id, Txt = o.Item, N = 1, Pos = o.Pos, Para = -1, Radio = 40 }); return true;
+        }
+        /// <summary>Cambia lo de un bolsillo con lo de la mano derecha (o la izquierda si la derecha no cabe en el bolsillo).</summary>
+        public bool Sacar(Monito m, int bolsillo)
+        {
+            if (bolsillo < 0 || bolsillo >= Reglas.Bolsillos || string.IsNullOrEmpty(m.Items[bolsillo])) return false;
+            for (int h = Reglas.ManoDer; h >= Reglas.ManoIzq; h--) if (string.IsNullOrEmpty(m.Items[h]) || Cosas.Cabe(m.Items[h])) { string t = m.Items[h]; int n = m.Cantidad[h]; m.Items[h] = m.Items[bolsillo]; m.Cantidad[h] = m.Cantidad[bolsillo]; m.Items[bolsillo] = t; m.Cantidad[bolsillo] = n; return true; }
+            Toast(m, "Tienes las manos llenas", 2); return false;
+        }
+        /// <summary>Guarda algo de una mano en un bolsillo libre.</summary>
+        public bool Guardar(Monito m, int mano)
+        {
+            if (mano < Reglas.Bolsillos || string.IsNullOrEmpty(m.Items[mano]) || !Cosas.Cabe(m.Items[mano])) return false;
+            for (int i = 0; i < Reglas.Bolsillos; i++) if (string.IsNullOrEmpty(m.Items[i])) { m.Items[i] = m.Items[mano]; m.Cantidad[i] = m.Cantidad[mano]; m.Items[mano] = null; m.Cantidad[mano] = 0; return true; } return false;
+        }
+        /// <summary>Anota una parada (cada lugar cuenta una vez).</summary>
+        public void Parada(Monito m, string lugar) { if (!m.Paradas.Contains(lugar)) { m.Paradas.Add(lugar); Aviso("parada", m, lugar); } }
+        public void Despabilar(Monito m, float cuanto) { m.Sueno = Math.Max(0f, m.Sueno - cuanto); }
+        public bool PuedeDormir(Monito m) { return m.Sueno >= Reglas.SuenoMinimo || m.Paradas.Count >= Reglas.ParadasMinimas; }
 
         public bool Dar(Monito m, string item, int cuantos = 1)
         {
-            for (int i = 0; i < m.Items.Length; i++) if (m.Items[i] == item && m.Cantidad[i] > 0 && m.Cantidad[i] < 3) { m.Cantidad[i] = Math.Min(3, m.Cantidad[i] + cuantos); Emitir(new Evento { Tipo = TipoEvento.Item, A = m.Id, Txt = item, N = 1, Para = -1, Radio = 40 }); return true; }
-            for (int i = 0; i < m.Items.Length; i++) if (string.IsNullOrEmpty(m.Items[i])) { m.Items[i] = item; m.Cantidad[i] = cuantos; Emitir(new Evento { Tipo = TipoEvento.Item, A = m.Id, Txt = item, N = 1, Para = -1, Radio = 40 }); return true; }
-            return false;
+            for (int i = 0; i < m.Items.Length; i++) if (m.Items[i] == item && !Cosas.Personal(item) && m.Cantidad[i] > 0 && m.Cantidad[i] < 3) { m.Cantidad[i] = Math.Min(3, m.Cantidad[i] + cuantos); Emitir(new Evento { Tipo = TipoEvento.Item, A = m.Id, Txt = item, N = 1, Para = -1, Radio = 40 }); return true; }
+            int h = Hueco(m, item); if (h < 0) return false; m.Items[h] = item; m.Cantidad[h] = cuantos; Emitir(new Evento { Tipo = TipoEvento.Item, A = m.Id, Txt = item, N = 1, Para = -1, Radio = 40 }); return true;
         }
         public bool Quitar(Monito m, string item, int cuantos = 1) { for (int i = 0; i < m.Items.Length; i++) if (m.Items[i] == item && m.Cantidad[i] >= cuantos) { m.Cantidad[i] -= cuantos; if (m.Cantidad[i] <= 0) { m.Items[i] = null; m.Cantidad[i] = 0; } return true; } return false; }
 
         public void Danar(Cuerpo v, Entidad quien, float dano, string causa)
         {
             if (dano <= 0f || v.Borrar || v.Tiene("escudo")) return;
-            Monito m = v as Monito; if (m != null && (!m.Vivo || m.Llego || m.SinDano > 0f || m.Mov.Estado == Estado.Adentro)) return;
-            foreach (Modulo x in modulos) dano = x.AlDanar(v, quien, dano, causa);
+            Monito m = v as Monito; if (m != null && (!m.Vivo || m.Mov.Estado == Estado.Durmiendo || m.Llego || m.SinDano > 0f || m.Mov.Estado == Estado.Adentro)) return;
+            if (m != null) dano *= Copete.Dolor(m.Curadera); foreach (Modulo x in modulos) dano = x.AlDanar(v, quien, dano, causa);
             if (dano <= 0f) return;
             if (m != null && m.Mov.Estado == Estado.Caido) { m.TCaido -= dano * 0.15f; return; }
             v.Vida -= dano; Emitir(new Evento { Tipo = TipoEvento.Dano, A = v.Id, B = quien != null ? quien.Id : 0, N = dano, Pos = v.Pos, Para = -1, Radio = Reglas.RangoRelevante });
@@ -223,34 +293,111 @@ namespace Cande
             if (!m.Vivo) return; Soltar(m); m.Vida = 0f; m.Mov.Estado = Estado.Muerto; m.Mov.T = 0f; m.Causa = causa; m.Muertes++; m.Mini = "";
             Emitir(new Evento { Tipo = TipoEvento.Muerto, A = m.Id, B = quien != null ? quien.Id : 0, Txt = causa, Pos = m.Pos, Para = -1 });
             if (AlMorir != null) AlMorir(m, quien, causa);
-            if (m.Jugador >= 0 && Asientos[m.Jugador] != null) TomarNpc(Asientos[m.Jugador]);
+            Terminar(m, "noqueado");
         }
         public void Revivir(Monito m, Monito quien, float vida)
         {
             if (m.Mov.Estado != Estado.Caido && m.Mov.Estado != Estado.Muerto) return;
-            m.Mov.Estado = Estado.DePie; m.Mov.T = 0f; m.Vida = Math.Min(m.VidaMax, vida); m.SinDano = 2.5f; m.Reviviendo = 0f; m.Causa = ""; if (quien != null) { quien.Rescates++; DecirUna(quien, quien.Ficha.FrasesRescate); }
+            VolverAlCuerpo(m); m.Llego = false; m.Donde = ""; m.Sueno = Math.Min(m.Sueno, Reglas.SuenoAlDespertar); m.Mov.Estado = Estado.DePie; m.Mov.T = 0f; m.Vida = Math.Min(m.VidaMax, vida); m.SinDano = 2.5f; m.Reviviendo = 0f; m.Causa = ""; if (quien != null) { quien.Rescates++; DecirUna(quien, quien.Ficha.FrasesRescate); }
             Emitir(new Evento { Tipo = TipoEvento.Revivido, A = m.Id, B = quien != null ? quien.Id : 0, Pos = m.Pos, Para = -1 }); if (AlRevivir != null) AlRevivir(m, quien);
         }
         /// <summary>Lo bota al suelo con un impulso. No hace daño por sí solo.</summary>
-        public void Flop(Cuerpo c, V3 impulso, float segundos)
+        public void Flop(Cuerpo c, V3 impulso, float segundos, float suelta = Reglas.SueltaFlop)
         {
             Monito m = c as Monito; if (c.Tiene("escudo") || m != null && (!m.EnPie || m.Mov.Estado == Estado.Adentro || m.Mov.Estado == Estado.EnAuto)) return;
-            if (m != null) { Soltar(m); m.Botadas++; m.Usando = 0; m.TUsando = 0f; }
+            if (m != null) { Soltar(m); m.Botadas++; m.Usando = 0; m.TUsando = 0f; Soltarse(m, suelta); }
             c.Mov.Estado = Estado.Flop; c.Mov.T = -Math.Max(Reglas.FlopMin, segundos); c.Mov.Vel = c.Mov.Vel * 0.3f + impulso; c.Mov.EnSuelo = false;
             Emitir(new Evento { Tipo = TipoEvento.Flop, A = c.Id, N = segundos, Pos = c.Pos, Para = -1, Radio = Reglas.RangoRelevante });
         }
         public void Aturdir(Cuerpo c, float segundos) { if (c.Tiene("escudo")) return; c.Poner("aturdido", segundos); }
         public void Empujar(Cuerpo c, V3 impulso) { if (!c.Tiene("escudo")) { c.Mov.Vel = c.Mov.Vel + impulso; if (impulso.Y > 1f) c.Mov.EnSuelo = false; } }
+        /// <summary>Se toma un trago: sube la curadera y da un empujón de velocidad. Lo usan chela, piscola y todo copete.</summary>
+        public void Tomar(Monito m, float grados, string que)
+        {
+            if (!m.EnPie) return; m.Tragos++; m.Curadera = Math.Min(100f, m.Curadera + grados * FichaJugable.Mult(m.Ficha.Higado, -0.1f)); m.Poner("copete", Reglas.CopeteDura, Reglas.CopeteEmpuje);
+            Sonido("tomar", m.Pos); Visual("notas", m.Pos + new V3(0, 1.8f, 0), 1f, m.Id); Aviso("tomo", m, que);
+            if (m.Curadera >= 99f) m.Waja += 0.45f; if (m.Curadera > Reglas.CuraderaWaja) Toast(m, "Te estás yendo de waja", 2);
+        }
+        /// <summary>Se pasó de copete: wajea, se cae, deja el piso resbaloso y se le pasa un poco.</summary>
+        public void IrseDeWaja(Monito m)
+        {
+            if (!m.EnPie) return; m.Waja = 0f; m.Wajas++; m.Curadera = Math.Max(Reglas.CuraderaPiso, m.Curadera - Reglas.WajaBaja); m.Sacar("copete"); m.Poner("lento", 9f, 0.72f);
+            V3 p = m.Pos + (Mate.Dir(m.Rumbo) * 0.9f).Con(0.03f); Objeto o = CrearObjeto(TipoObjeto.Vomito, p, 45f, m.Id); o.Radio = 1.1f; Sonido("vomito", p); Visual("salpicon", p, 1f, m.Id);
+            Emitir(new Evento { Tipo = TipoEvento.Toast, Txt = m.Ficha.Nombre + " se fue de waja", N = 2, Para = -1 }); Flop(m, new V3(0, 1.2f, 0), 2.2f, Reglas.SueltaWaja); Aviso("waja", m);
+        }
         /// <summary>Teletransporta con seguridad.</summary>
-        public void Mandar(Cuerpo c, V2 p) { p = Mundo.Caminable(p); c.Poner(p.Con(Mundo.Suelo(p.X, p.Z, 40f))); c.Mov.EnSuelo = true; }
-        public void Cargar(Monito quien, Monito a) { if (quien.Cargando != 0 || a.CargadoPor != 0 || quien == a) return; quien.Cargando = a.Id; a.CargadoPor = quien.Id; if (a.Mov.Estado != Estado.Caido) a.Mov.Estado = Estado.Cargado; }
+        public void Mandar(Cuerpo c, V2 p) { p = Mundo.Caminable(p); c.Poner(p.Con(Mundo.Suelo(p.X, p.Z, 2f))); c.Mov.EnSuelo = true; }
+        /// <summary>Se puede llevar a caballito: caído, dormido o noqueado, con a lo más un amigo cargándolo.</summary>
+        public bool SePuedeCargar(Monito quien, Monito a) { return quien != a && quien.EnPie && quien.Cargando == 0 && !a.Fantasma && (a.CargadoPor == 0 || a.CargadoPor2 == 0) && (a.Mov.Estado == Estado.Caido || a.Mov.Estado == Estado.Durmiendo || a.Mov.Estado == Estado.Muerto); }
+        /// <summary>Lo toma en brazos con las DOS manos: lo que llevaba en ellas va al bolsillo si cabe; si no, queda en el suelo.</summary>
+        public bool Cargar(Monito quien, Monito a)
+        {
+            if (!SePuedeCargar(quien, a)) return false;
+            for (int i = Reglas.Bolsillos; i < quien.Items.Length; i++) if (!string.IsNullOrEmpty(quien.Items[i]) && !Guardar(quien, i)) AlSuelo(quien, i);
+            quien.Cargando = a.Id; if (a.CargadoPor == 0) a.CargadoPor = quien.Id; else a.CargadoPor2 = quien.Id; Aviso("cargo", quien, a.Ficha.Id); return true;
+        }
+        public int Cargadores(Monito a) { return (a.CargadoPor != 0 ? 1 : 0) + (a.CargadoPor2 != 0 ? 1 : 0); }
+        void LlevarA(Monito a)
+        {
+            Monito p = Buscar(a.CargadoPor) as Monito, q = Buscar(a.CargadoPor2) as Monito;
+            if (p != null && !p.EnPie) { Soltar(p); p = null; } if (q != null && !q.EnPie) { Soltar(q); q = null; }
+            if (p != null && q != null && V2.Dist(p.Mov.Pos.XZ, q.Mov.Pos.XZ) > Reglas.CargarDistancia) { Soltar(q); q = null; Sonido("tropiezo", a.Mov.Pos); }
+            Monito g = p ?? q; if (g == null) return; V3 c = q != null && p != null ? V3.Mezcla(p.Mov.Pos, q.Mov.Pos, 0.5f) : g.Mov.Pos - Mate.Dir(g.Mov.Rumbo).Con(0f) * 0.8f;
+            a.Mov.Pos = c + new V3(0, p != null && q != null ? 0.95f : 0.1f, 0); a.Mov.Rumbo = g.Mov.Rumbo; a.Mov.Vel = g.Mov.Vel; a.Pos = a.Mov.Pos;
+        }
         /// <summary>Suelta lo que carga y se suelta de quien lo carga.</summary>
         public void Soltar(Monito m)
         {
-            if (m.Cargando != 0) { Monito a = Buscar(m.Cargando) as Monito; m.Cargando = 0; if (a != null) { a.CargadoPor = 0; if (a.Mov.Estado == Estado.Cargado) a.Mov.Estado = Estado.DePie; } }
-            if (m.CargadoPor != 0) { Monito q = Buscar(m.CargadoPor) as Monito; m.CargadoPor = 0; if (q != null) q.Cargando = 0; if (m.Mov.Estado == Estado.Cargado) m.Mov.Estado = Estado.DePie; }
+            if (m.Cargando != 0)
+            {
+                Monito a = Buscar(m.Cargando) as Monito; m.Cargando = 0;
+                if (a != null) { if (a.CargadoPor == m.Id) { a.CargadoPor = a.CargadoPor2; a.CargadoPor2 = 0; } else if (a.CargadoPor2 == m.Id) a.CargadoPor2 = 0; if (a.CargadoPor == 0) { V2 s = Mundo.Caminable(a.Mov.Pos.XZ); a.Mov.Pos = s.Con(Mundo.Suelo(s.X, s.Z, a.Mov.Pos.Y)); a.Mov.Vel = new V3(0, 0, 0); if (a.Mov.Estado == Estado.Cargado) a.Mov.Estado = Estado.DePie; } }
+            }
+            if (m.CargadoPor != 0) { Monito q = Buscar(m.CargadoPor) as Monito, r = Buscar(m.CargadoPor2) as Monito; m.CargadoPor = m.CargadoPor2 = 0; if (q != null) q.Cargando = 0; if (r != null) r.Cargando = 0; if (m.Mov.Estado == Estado.Cargado) m.Mov.Estado = Estado.DePie; }
         }
-        public void Llegar(Monito m) { if (m.Llego || !m.Vivo) return; Soltar(m); m.Llego = true; m.Mov.Estado = Estado.Adentro; m.Mini = ""; Toast(-1, m.Ficha.Nombre + " llegó vivo", 1); if (AlLlegar != null) AlLlegar(m); if (m.Jugador >= 0 && Asientos[m.Jugador] != null) TomarNpc(Asientos[m.Jugador]); }
+        /// <summary>A un dormido o noqueado lo llevaron a otra parte: cambia dónde amanece.</summary>
+        public void Reubicar(Monito m, string donde)
+        {
+            Soltar(m); if (m.Mov.Estado == Estado.Muerto || m.Mov.Estado == Estado.Caido) m.Vida = 1f; m.Mov.Estado = Estado.Adentro; m.Donde = donde; Aviso("salvado", m, donde);
+            if (!m.Llego) { Terminar(m, donde); return; } Emitir(new Evento { Tipo = TipoEvento.Dormido, A = m.Id, Txt = donde, N = 2, Pos = m.Pos, Para = -1 }); if (AlTerminar != null) AlTerminar(m);
+        }
+        /// <summary>Se durmió adentro de una casa u otro lugar: donde = "casa:apodo", "lugar:id", "mina", "after", "vieja", "preso".</summary>
+        public void Llegar(Monito m, string donde) { if (m.Llego || !m.Vivo) return; Monito carga = Buscar(m.Cargando) as Monito; Soltar(m); if (carga != null) Reubicar(carga, donde); m.Mov.Estado = Estado.Adentro; m.Mini = ""; if (AlLlegar != null) AlLlegar(m); Terminar(m, donde); }
+        /// <summary>El sueño lo venció: cabecea donde esté. Un amigo lo puede despertar por un rato; si no, ahí terminó su noche.</summary>
+        public void Cabecear(Monito m)
+        {
+            if (!m.EnPie) return; Soltar(m); m.Mov.Estado = Estado.Durmiendo; m.Mov.T = 0f; m.Mov.Vel = new V3(0, 0, 0); m.TCaido = Reglas.TiempoDespertar; m.Reviviendo = 0f; m.Mini = ""; m.Usando = 0;
+            Emitir(new Evento { Tipo = TipoEvento.Dormido, A = m.Id, N = 1, Pos = m.Pos, Para = -1 }); Visual("zzz", m.Pos + new V3(0, 1.2f, 0), Reglas.TiempoDespertar, m.Id); Aviso("durmio", m);
+        }
+        public void Despertar(Monito m, Monito quien)
+        {
+            if (m.Mov.Estado != Estado.Durmiendo) return; m.Mov.Estado = Estado.DePie; m.Mov.T = 0f; m.Sueno = Math.Min(m.Sueno, Reglas.SuenoAlDespertar); m.Reviviendo = 0f; if (m.Llego) { m.Llego = false; m.Donde = ""; VolverAlCuerpo(m); }
+            if (quien != null) { quien.Rescates++; DecirUna(quien, quien.Ficha.FrasesRescate); } Emitir(new Evento { Tipo = TipoEvento.Revivido, A = m.Id, B = quien != null ? quien.Id : 0, Pos = m.Pos, Para = -1 });
+        }
+        /// <summary>Lo despierta algo fuerte (chela, beso, grito…) aunque ya se haya dormido del todo o esté noqueado. False si ya no hay caso.</summary>
+        public bool Espabilar(Monito m, Monito quien, string como, float vida)
+        {
+            if (m.Fantasma || m.Mov.Estado == Estado.Adentro || m.EnPie) return false;
+            if (m.Llego) { if (m.Despertadas >= Reglas.DespertadasMax) { if (quien != null) Toast(quien, "A " + m.Ficha.Nombre + " ya no lo despierta nada", 2); return false; } m.Despertadas++; }
+            Soltar(m); if (m.Mov.Estado == Estado.Durmiendo) { Despertar(m, quien); m.Vida = Math.Max(m.Vida, Math.Min(m.VidaMax, vida)); } else Revivir(m, quien, vida); m.Quieto = 0f; Aviso("espabilo", m, como); return true;
+        }
+        /// <summary>Terminó la noche de este monito. donde: ver Llegar; en la calle lo resuelve el módulo de finales con la posición.</summary>
+        public void Terminar(Monito m, string donde)
+        {
+            if (m.Llego) return; Soltar(m); m.Llego = true; m.Donde = donde ?? ""; m.Aviso = ""; m.AvisoId = 0; Emitir(new Evento { Tipo = TipoEvento.Dormido, A = m.Id, Txt = m.Donde, N = 2, Pos = m.Pos, Para = -1 });
+            if (AlTerminar != null) AlTerminar(m); if (m.Jugador >= 0 && Asientos[m.Jugador] != null) HacerFantasma(Asientos[m.Jugador]);
+        }
+        public void Preso(Monito m) { if (m.Llego) return; Soltar(m); m.Mov.Estado = Estado.Adentro; Toast(-1, m.Ficha.Nombre + " se fue en cana", 2); Sonido("sirena", m.Pos); Terminar(m, "preso"); }
+        /// <summary>El jugador sigue dando vueltas como fantasma; su cuerpo queda donde se durmió (se puede cargar).</summary>
+        void HacerFantasma(Asiento a)
+        {
+            Monito c = MonitoDe(a.Slot); if (c == null) return; c.Jugador = -1; c.SlotDueno = a.Slot; c.Ent = new Entrada { Rumbo = c.Rumbo };
+            Monito f = new Monito { Ficha = c.Ficha, Jugador = a.Slot, SlotDueno = -1, Llego = true, Curadera = c.Curadera, Bateria = 0f }; f.Mov.Estado = Estado.Muerto; f.Mov.Pila = Reglas.PilaMax; f.Poner(c.Pos + new V3(0, 1.4f, 0)); f.Marcar(Marca.Fantasma, true); Registrar(f); Monitos.Add(f); a.MonitoId = f.Id;
+        }
+        void VolverAlCuerpo(Monito c)
+        {
+            if (c.SlotDueno < 0) return; Asiento a = Asientos[c.SlotDueno]; if (a != null) { Monito f = MonitoDe(a.Slot); if (f != null && f.Fantasma) { porId.Remove(f.Id); Monitos.Remove(f); } c.Jugador = a.Slot; a.MonitoId = c.Id; a.Entradas.Clear(); } c.SlotDueno = -1;
+        }
 
         // ---------- tick ----------
         public void Avanzar()
@@ -272,10 +419,16 @@ namespace Cande
             for (int i = Objetos.Count - 1; i >= 0; i--) { Objeto o = Objetos[i]; o.T += dt; if (o.Queda >= 0f) { o.Queda -= dt; if (o.Queda <= 0f) o.Borrar = true; } if (o.Borrar) { porId.Remove(o.Id); Objetos.RemoveAt(i); } }
             for (int i = Autos.Count - 1; i >= 0; i--) if (Autos[i].Borrar) { porId.Remove(Autos[i].Id); Autos.RemoveAt(i); }
             for (int i = Interactuables.Count - 1; i >= 0; i--) if (Interactuables[i].Borrar) Interactuables.RemoveAt(i);
+            int total = 0; for (int i = 0; i < Monitos.Count; i++) total += Monitos[i].Plata; Run.Vaca = total;
             Fotografiar();
             if (Termino != null ? Termino() : NadieEnLaCalle()) Terminar();
         }
-        public bool NadieEnLaCalle() { foreach (Monito m in Monitos) if (m.Vivo && !m.Llego) return false; return true; }
+        /// <summary>Ya no queda en pie ningún jugador (o nadie, si solo juega la máquina).</summary>
+        public bool NadieEnLaCalle()
+        {
+            bool hayGente = false; foreach (Asiento a in Asientos) if (a != null && !a.EsBot) hayGente = true;
+            foreach (Monito m in Monitos) if (!m.Fantasma && m.Vivo && !m.Llego && (!hayGente || m.Jugador >= 0)) return false; return true;
+        }
         public void Terminar() { if (Fase == Fase.Run) Cambiar(Fase.Final); }
         void Fotografiar() { foreach (Monito m in Monitos) m.SincPos(); foreach (Npc n in Npcs) n.SincPos(); }
         void LeerEntradas()
@@ -296,24 +449,31 @@ namespace Cande
             if (c.Mov.Estado == Estado.Flop && c.Mov.T >= 0f && c.Mov.EnSuelo) { c.Mov.Estado = Estado.DePie; c.Mov.T = 0f; }
         }
         static void Subir(Cuerpo c, float n) { c.Vida = Math.Min(c.VidaMax, c.Vida + n); }
+        /// <summary>Cuánto lo frena lo que carga. El efecto "cargador" (Pablo) lo alivia.</summary>
+        float PesoCarga(Monito m) { if (m.Cargando == 0) return 1f; Monito a = Buscar(m.Cargando) as Monito; float k = a != null && a.CargadoPor2 != 0 ? Reglas.CargarDos : a != null && a.Mov.Estado == Estado.Cargado ? 0.62f : Reglas.CargarSolo; return Mate.Mezcla(k, 1f, Mate.Uno(m.Fuerza("cargador", 0f))); }
         public ParamMov Param(Monito m)
         {
             ParamMov p = ParamMov.Normal; p.Curadera = m.Curadera; p.Aguante = FichaJugable.Mult(m.Ficha.Aguante, -0.08f);
-            p.Velocidad = FichaJugable.Mult(m.Ficha.Velocidad, 0.045f) * m.Fuerza("rapido", 1f) * m.Fuerza("lento", 1f) * (m.Cargando != 0 ? 0.62f : 1f) * (m.Peste != "" ? 0.92f : 1f);
+            p.Velocidad = FichaJugable.Mult(m.Ficha.Velocidad, 0.045f) * Movimiento.Animo(m.Curadera) * m.Fuerza("copete", 1f) * (m.Tiene("palida") ? 0.25f : m.Tiene("volado") ? 0.92f : 1f) * m.Rapidez() * PesoCarga(m) * (m.Peste != "" ? 0.92f : 1f);
             if (m.Tiene("sin_frenos")) { p.SinFrenos = true; p.PilaInfinita = true; p.Velocidad *= m.Fuerza("sin_frenos", 1.9f); }
             if (m.Tiene("pila_infinita")) p.PilaInfinita = true; p.Resbala = m.Tiene("resbala"); p.Quieto = m.Tiene("quieto") || m.Mini != "" || m.TUsando > 0f && m.Usando != 0; return p;
         }
         void TickMonito(Monito m, float dt)
         {
-            TickEfectos(m, dt); if (m.Llego || !m.Vivo) return;
-            if (m.Recarga > 0f) m.Recarga = Math.Max(0f, m.Recarga - dt); if (m.EsperaGolpe > 0f) m.EsperaGolpe -= dt; if (m.SinDano > 0f) m.SinDano -= dt;
-            m.Curadera = Math.Max(0f, m.Curadera - Reglas.CuraderaBajaPorMin / 60f * dt); if (m.Curadera > Reglas.CuraderaTambalea) m.TiempoCurado += dt;
+            TickEfectos(m, dt); if (m.CargadoPor != 0 && m.Mov.Estado != Estado.Cargado) LlevarA(m); if (m.Llego || !m.Vivo) return;
+            if (m.Mov.Estado == Estado.Durmiendo) { m.TCaido -= dt; if (m.Reviviendo > 0f) m.Reviviendo = Math.Max(0f, m.Reviviendo - dt * 0.5f); if (m.TCaido <= 0f) Terminar(m, ""); return; }
+            m.Quieto = m.Vel.XZ.Largo > 0.4f && m.Mov.Estado != Estado.EnAuto || m.Mini != "" || m.Usando != 0 ? 0f : m.Quieto + dt;
+            m.Sueno = Math.Min(100f, m.Sueno + Reglas.SuenoPorSeg * dt * Copete.Sueno(m.Curadera) * (m.Mov.Estado == Estado.Sentado ? 1.5f : 1f) * (m.Quieto > Reglas.QuietoDos ? 10f : m.Quieto > Reglas.QuietoUno ? 4f : 1f) * (m.Tiene("volado") ? 1.3f : 1f) * (Run.Hora >= Reglas.HoraSol ? 4f : 1f));
+            if (m.Sueno >= 100f && (m.Mov.EnSuelo || m.Mov.Estado == Estado.Sentado) && m.EnPie) { Cabecear(m); return; }
+            if (m.Recarga > 0f) m.Recarga = Math.Max(0f, m.Recarga - dt * Copete.Recarga(m.Curadera)); if (m.EsperaGolpe > 0f) m.EsperaGolpe -= dt; if (m.SinDano > 0f) m.SinDano -= dt;
+            if (m.Curadera > Reglas.CuraderaPiso) m.Curadera = Math.Max(Reglas.CuraderaPiso, m.Curadera - Reglas.CuraderaBajaPorMin / 60f * dt); m.Waja = m.Curadera > Reglas.CuraderaWaja ? m.Waja + dt / Reglas.WajaAguante * (1f + (m.Curadera - Reglas.CuraderaWaja) / 7f) : Math.Max(0f, m.Waja - dt * 0.2f); if (m.Waja >= 1f && m.EnPie && m.Mov.EnSuelo) IrseDeWaja(m); if (m.Curadera > Reglas.CuraderaTambalea) m.TiempoCurado += dt;
             if (m.Apreto(Boton.Linterna)) m.Linterna = !m.Linterna && m.Bateria > 1f; m.Bateria = Math.Max(0f, m.Bateria - (Reglas.BateriaBase + (m.Linterna ? Reglas.BateriaLinterna : 0f)) * dt); if (m.Bateria <= 0f) m.Linterna = false;
-            m.Marcar(Marca.Linterna, m.Linterna); m.Marcar(Marca.Peste, m.Peste != ""); m.Marcar(Marca.ConLlaves, m.ConLlaves); m.Marcar(Marca.Agachado, m.Ent.Tiene(Boton.Agachar)); m.Marcar(Marca.Cargando, m.Cargando != 0);
+            m.Extra = (byte)Mate.Limitar((int)m.Curadera, 0, 100); if (m.Linterna && !m.TieneCelular) m.Linterna = false; m.Marcar(Marca.Linterna, m.Linterna); m.Marcar(Marca.Peste, m.Peste != ""); m.Marcar(Marca.ConLlaves, m.ConLlaves); m.Marcar(Marca.Agachado, m.Ent.Tiene(Boton.Agachar)); m.Marcar(Marca.Cargando, m.Cargando != 0);
 
             if (m.Mov.Estado == Estado.Caido) { m.TCaido -= dt; if (m.Reviviendo > 0f && m.Reviviendo < Reglas.TiempoRevivir) m.Reviviendo = Math.Max(0f, m.Reviviendo - dt * 0.5f); if (m.TCaido <= 0f) { Matar(m, null, m.Causa); return; } }
-            else if (m.Mov.EnSuelo && m.Curadera > Reglas.CuraderaTropieza && m.Ent.Tiene(Boton.Correr) && m.Vel.XZ.Largo > 5f && Azar.Prob(0.045f * dt)) { Flop(m, new V3(m.Vel.X * 0.5f, 2.5f, m.Vel.Z * 0.5f), 1.1f); Sonido("tropiezo", m.Pos); }
+            else if (m.Mov.EnSuelo && m.Curadera > Reglas.CuraderaTropieza && m.Ent.Tiene(Boton.Correr) && m.Vel.XZ.Largo > 5f && !m.Tiene("maquina") && Azar.Prob(0.045f * dt)) { Flop(m, new V3(m.Vel.X * 0.5f, 2.5f, m.Vel.Z * 0.5f), 1.1f, Reglas.SueltaTropiezo); Sonido("tropiezo", m.Pos); }
 
+            if (m.CargadoPor != 0 && m.Mov.Estado != Estado.Cargado) return;
             if (m.CargadoPor != 0) { Monito q = Buscar(m.CargadoPor) as Monito; if (q == null || !q.EnPie) Soltar(m); else { m.Mov.Pos = q.Mov.Pos + new V3(0, 1.15f, 0); m.Mov.Rumbo = q.Mov.Rumbo; m.Mov.Vel = q.Mov.Vel; if (m.Mov.Estado == Estado.Cargado && m.Apreto(Boton.Saltar)) { Soltar(m); m.Mov.Vel = new V3(0, 4f, 0); } return; } }
 
             ParamMov p = Param(m); V3 antes = m.Mov.Pos; float golpe = Movimiento.Paso(ref m.Mov, m.Ent, p, Mundo);
@@ -324,10 +484,12 @@ namespace Cande
             if (!m.EnPie) { m.Aviso = ""; m.AvisoId = 0; m.Usando = 0; return; }
             Usar(m, dt); if (p.Quieto && m.Mini != "") return;
             if (m.Mov.Estado != Estado.DePie && m.Mov.Estado != Estado.Aire) return;
+            if (m.Cargando != 0) { if (m.Apreto(Boton.Botar)) Soltar(m); return; }          // con las dos manos ocupadas no se hace nada más
             if (m.Apreto(Boton.Golpe) && m.EsperaGolpe <= 0f && m.Cargando == 0) Golpear(m);
-            if (m.Apreto(Boton.Poder)) { if (m.Recarga > 0f) Toast(m, "Te falta: " + (int)Math.Ceiling(m.Recarga) + " s", 2); else foreach (Modulo x in modulos) if (x.UsarPoder(m)) { if (m.Recarga <= 0f) m.Recarga = m.Ficha.PoderRecarga; DecirUna(m, m.Ficha.FrasesPoder); break; } }
-            if (m.Apreto(Boton.Item) && m.ItemActual != "") { string it = m.ItemActual; bool gasta = true; foreach (Modulo x in modulos) if (x.UsarItem(m, it, ref gasta)) { Emitir(new Evento { Tipo = TipoEvento.Item, A = m.Id, Txt = it, N = 2, Pos = m.Pos, Para = -1, Radio = 40 }); if (gasta) Quitar(m, it); break; } }
-            if (m.Apreto(Boton.Botar) && m.ItemActual != "") { string it = m.ItemActual; if (Quitar(m, it)) { V2 d = Mate.Dir(m.Rumbo) * 1.1f; Objeto o = CrearObjeto(TipoObjeto.Item, m.Pos + d.Con(0.1f), 180f, m.Id, it); o.Radio = 0.4f; Emitir(new Evento { Tipo = TipoEvento.Item, A = m.Id, Txt = it, N = 3, Pos = m.Pos, Para = -1, Radio = 40 }); } }
+            if (m.Apreto(Boton.Poder)) { if (m.Recarga > 0f) Toast(m, "Te falta: " + (int)Math.Ceiling(m.Recarga) + " s", 2); else foreach (Modulo x in modulos) if (x.UsarPoder(m)) { if (m.Recarga <= 0f) { m.Recarga = m.Ficha.PoderRecarga; DecirUna(m, m.Ficha.FrasesPoder); } break; } }
+            if (m.Apreto(Boton.Item) && m.ItemActual != "" && m.Casilla < Reglas.Bolsillos) { int b = m.Casilla; Sacar(m, b); }
+            else if (m.Apreto(Boton.Item) && m.ItemActual != "") { string it = m.ItemActual; bool gasta = true; foreach (Modulo x in modulos) if (x.UsarItem(m, it, ref gasta)) { Emitir(new Evento { Tipo = TipoEvento.Item, A = m.Id, Txt = it, N = 2, Pos = m.Pos, Para = -1, Radio = 40 }); if (gasta) Quitar(m, it); break; } }
+            if (m.Apreto(Boton.Botar) && m.ItemActual != "") AlSuelo(m, m.Casilla);
         }
         void Golpear(Monito m)
         {
@@ -335,18 +497,28 @@ namespace Cande
             foreach (Npc n in Npcs) { V2 v = n.Pos.XZ - m.Pos.XZ; float l = v.Largo - n.Radio; if (l < md && V2.Punto(v.Normal, d) > 0.35f && Math.Abs(n.Pos.Y - m.Pos.Y) < 1.5f) { md = l; mejor = n; } }
             if (mejor == null) foreach (Monito o in Monitos) if (o != m && o.EnPie && o.Mov.Estado != Estado.Adentro) { V2 v = o.Pos.XZ - m.Pos.XZ; float l = v.Largo - o.Radio; if (l < md && V2.Punto(v.Normal, d) > 0.35f && Math.Abs(o.Pos.Y - m.Pos.Y) < 1.5f) { md = l; mejor = o; } }
             Emitir(new Evento { Tipo = TipoEvento.Golpe, A = m.Id, B = mejor != null ? mejor.Id : 0, Pos = m.Pos, Para = -1, Radio = Reglas.RangoRelevante });
-            if (mejor == null) return; m.Golpes++; Sonido("golpe", mejor.Pos); V3 imp = (d * Reglas.EmpujonFuerza).Con(2.2f);
+            if (mejor == null) return; m.Golpes++; Sonido("golpe", mejor.Pos); V3 imp = (d * (Reglas.EmpujonFuerza * Copete.Empuje(m.Curadera))).Con(2.2f); Despabilar(m, 2f);
             if (mejor is Monito) Flop(mejor, imp, 0.9f); else Empujar(mejor, imp);
             if (AlGolpear != null) AlGolpear(m, mejor);
         }
         void Usar(Monito m, float dt)
         {
             // revivir y levantar amigos tiene prioridad sobre todo lo demás
-            Monito caido = null; float md = 1.7f; foreach (Monito o in Monitos) if (o != m && o.Mov.Estado == Estado.Caido && o.CargadoPor == 0) { float d = V3.Dist(o.Mov.Pos, m.Mov.Pos); if (d < md) { md = d; caido = o; } }
+            Monito caido = null; float md = 1.7f; foreach (Monito o in Monitos) if (o != m && (o.Mov.Estado == Estado.Caido || o.Mov.Estado == Estado.Durmiendo && !o.Llego) && o.CargadoPor == 0) { float d = V3.Dist(o.Mov.Pos, m.Mov.Pos); if (d < md) { md = d; caido = o; } }
+            if (m.Cargando == 0 && (caido == null || m.Ent.Tiene(Boton.Agachar)))
+            {
+                Monito b = null; float mb = 1.7f; foreach (Monito o in Monitos) if (SePuedeCargar(m, o)) { float d = V3.Dist(o.Mov.Pos, m.Mov.Pos); if (d < mb) { mb = d; b = o; } }
+                if (b != null && (b.Llego || m.Ent.Tiene(Boton.Agachar)) && !(b.Donde.StartsWith("casa") || b.Donde == "mina"))
+                {
+                    m.Aviso = (b.CargadoPor != 0 ? "Ayudar a llevar a " : "Llevar a caballito a ") + b.Ficha.Nombre; m.AvisoId = -b.Id;
+                    if (!m.Ent.Tiene(Boton.Usar)) { m.Usando = 0; m.TUsando = 0f; } else { if (m.Usando != -b.Id) { m.Usando = -b.Id; m.TUsando = 0f; } m.TUsando += dt; if (m.TUsando >= Reglas.CargarSegundos) { m.Usando = 0; m.TUsando = 0f; Cargar(m, b); } }
+                    return;
+                }
+            }
             if (caido != null && m.Cargando == 0)
             {
-                m.Aviso = "Revivir a " + caido.Ficha.Nombre; m.AvisoId = -caido.Id;
-                if (m.Ent.Tiene(Boton.Usar)) { m.Usando = -caido.Id; caido.Reviviendo += dt * 1.5f; m.TUsando = caido.Reviviendo; if (caido.Reviviendo >= Reglas.TiempoRevivir) { Revivir(caido, m, Reglas.VidaAlRevivir); m.Usando = 0; m.TUsando = 0f; } } else { m.Usando = 0; m.TUsando = 0f; }
+                bool dormido = caido.Mov.Estado == Estado.Durmiendo; m.Aviso = (dormido ? "Despertar a " : "Revivir a ") + caido.Ficha.Nombre; m.AvisoId = -caido.Id;
+                if (m.Ent.Tiene(Boton.Usar)) { m.Usando = -caido.Id; caido.Reviviendo += dt * 1.5f; m.TUsando = caido.Reviviendo; if (caido.Reviviendo >= (dormido ? Reglas.SegundosDespertar : Reglas.TiempoRevivir)) { if (dormido) Despertar(caido, m); else Revivir(caido, m, Reglas.VidaAlRevivir); m.Usando = 0; m.TUsando = 0f; } } else { m.Usando = 0; m.TUsando = 0f; }
                 return;
             }
             Interactuable mejor = null; string txt = null; float mejorD = 1e9f;
@@ -365,7 +537,7 @@ namespace Cande
         /// <summary>Mueve un npc hacia una dirección con choques y gravedad. Los módulos de IA lo llaman una vez por tick.</summary>
         public void MoverNpc(Npc n, V2 dir, float rapidez)
         {
-            Entrada e = new Entrada { Mover = dir, Rumbo = dir.Largo2 > 0.01f ? Mate.Rumbo(dir) : n.Mov.Rumbo }; ParamMov p = ParamMov.Normal; p.Velocidad = Math.Max(0.01f, rapidez * n.Fuerza("lento", 1f) * n.Fuerza("rapido", 1f) / Reglas.Caminar); p.PilaInfinita = true; p.Resbala = n.Tiene("resbala"); p.Quieto = n.Tiene("aturdido") || n.Tiene("quieto");
+            Entrada e = new Entrada { Mover = dir, Rumbo = dir.Largo2 > 0.01f ? Mate.Rumbo(dir) : n.Mov.Rumbo }; ParamMov p = ParamMov.Normal; p.Velocidad = Math.Max(0.01f, rapidez * n.Rapidez() / Reglas.Caminar); p.PilaInfinita = true; p.Resbala = n.Tiene("resbala"); p.Quieto = n.Tiene("aturdido") || n.Tiene("quieto");
             Movimiento.Paso(ref n.Mov, e, p, Mundo); n.SincPos();
         }
     }

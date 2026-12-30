@@ -13,12 +13,12 @@ namespace Cande
     public sealed class EstadoPropio
     {
         public int MonitoId; public EstadoMov Mov; public ParamMov Param; public ushort SeqConfirmada;
-        public float Vida, VidaMax = 100f, Curadera, Bateria, Recarga, TCaido, Progreso; public byte Casilla;
+        public float Vida, VidaMax = 100f, Curadera, Bateria, Recarga, TCaido, Progreso, Sueno; public int Plata, Paradas; public byte Casilla;
         public readonly string[] Items = new string[Reglas.Casillas]; public readonly int[] Cantidad = new int[Reglas.Casillas];
         public string Peste = "", Aviso = "", Mini = "", Poder = ""; public bool ConLlaves, Muerto, Llego;
     }
 
-    public sealed class JugadorRun { public int Slot, MonitoId, Ping; public string Nombre = "", Ficha = ""; public bool Listo, Vivo, Llego, EsBot, Anfitrion; }
+    public sealed class JugadorRun { public int Slot, MonitoId, Ping; public string Nombre = "", Ficha = "", Recuerdo = "", Donde = ""; public bool Listo, Vivo, Llego, EsBot, Anfitrion; }
 
     /// <summary>Estado general, cambia poco. Se manda fiable cuando cambia.</summary>
     public sealed class EstadoRun
@@ -32,7 +32,9 @@ namespace Cande
     /// <summary>Entidad ya interpolada, lista para dibujar.</summary>
     public sealed class EntidadVista
     {
-        public int Id, Modelo; public Clase Clase; public V3 Pos, Vel; public float Rumbo, Vida01; public Estado Pose; public float TPose; public Marca Marcas; public byte Extra; public int Slot = -1; public bool EsMia, Nueva;
+        public int Id, Modelo; public Clase Clase; public V3 Pos, Vel; public float Rumbo, Vida01; public Estado Pose; public float TPose; public Marca Marcas; public byte Extra; public int Slot = -1; public bool EsMia;
+        /// <summary>Solo en este cuadro: apareció recién o se teletransportó. No hay que suavizar desde donde estaba.</summary>
+        public bool Nueva;
         public bool Es(Marca m) { return (Marcas & m) != 0; }
     }
 
