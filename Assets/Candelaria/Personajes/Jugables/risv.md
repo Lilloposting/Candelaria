@@ -22,7 +22,7 @@ higado: 3
 labia: 4
 poder_id: maximini
 poder_nombre: Maximini
-poder_descripcion: Invoca a Maximini Abalini, un soldadito italiano chiquitito que marcha hacia las enemigas y se lleva toda la atención durante 10 segundos.
+poder_descripcion: Invoca a Maximini, un soldadito italiano chiquitito que marcha hacia las enemigas y se lleva toda la atención durante 10 segundos.
 poder_radio: 12
 poder_duracion: 10
 poder_recarga: 60
@@ -49,7 +49,7 @@ frases:
   - dimelo a mi po wn
 frases_poder:
   - "Ciao, soldato! Sono arrivato io"
-  - Maximini Abalini compré
+  - Maximini compré
   - Max ammo
 frases_botado:
   - me dejó plantado wn
