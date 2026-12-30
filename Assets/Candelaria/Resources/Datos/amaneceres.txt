@@ -1,6 +1,7 @@
 # AMANECERES: una maqueta por casa (id = id de la ficha) y una por cada final sin casa (id = id del final).
 # [id]            abre una maqueta.
-# titulo / bajada texto de la pantalla. placa: lo que dice el bronce de la base.
+# titulo / bajada texto de la pantalla. visita: título | bajada cuando el dueño no durmió ahí. hora: la del cartel (si falta, una cualquiera de la mañana).
+#                 placa: lo que dice el bronce de la base.
 # sitio:          donde duerme cada uno, en orden: pose x@altura z giro [manta=color] [cama=ancho] [zzz=texto] [ko].
 #                 poses: cama lado piso guata estrella sentado sofa mesa tina saco abrazo reposera
 # relleno n=      cuantos sitios se llenan siempre, aunque no hayan llegado (con otros amigos).
@@ -39,6 +40,8 @@ cleme pelo=chascon c=E8D8A8
 [palacios]
 titulo: Habló hasta dormido
 bajada: Cinco mensajes seguidos en sueños. El quinto era la risa del primero.
+visita: Nadie pudo dormir | Se quedó donde Palacios. Le contaron la noche completa, dos veces, con risas.
+hora: 9:00 AM
 placa: PLAZA DEL CORRAL
 piso: tablas c=C99A6A
 muro: rayas c=F6C9D6 c2=F9E3B8
@@ -63,6 +66,8 @@ papeles 3.2 1.15 20 n=5 w=0.9 d=0.6
 [abdo]
 titulo: Casabdo, lleno total
 bajada: Cordialmente invitados a dormir donde quepan. Falta uno. Está en la tina.
+visita: Todos donde Abdo | Cordialmente invitado a dormir donde quepa. Quedaba un hoyo del minigolf.
+hora: 1:15 PM
 placa: CASABDO
 tamano: x=4.8 z=4.6
 piso: tablas c=B98552
@@ -92,6 +97,7 @@ lata 1.5 0.35 0 n=5 sep=0.12 caidas
 [risv]
 titulo: Propuso cerro hasta dormido
 bajada: Soñó que en Londres también cerraba a las cuatro. Compró dólares en el sueño.
+visita: Alojado en Londres | O algo así. Le dejaron la cama, un soldadito y tres planes para el cerro.
 placa: PASEO DE ALCALA
 piso: tablas c=A8703F
 muro: liso c=F0D9C4 c2=E9B9A8
@@ -113,6 +119,7 @@ billetes 3.55 1.35 20 n=3 t=US$
 [pablo]
 titulo: Amaneció aliñado
 bajada: Con oliva, ajo y orégano. La cuenta de la cama viene por separado, al peso.
+visita: Alojamiento aliñado | Cama, desayuno y planilla. Debe 4.312 por la almohada.
 placa: CAMINO EL PEUMO
 piso: baldosa c=E6D8B8
 muro: liso c=DDE0A8 c2=EDE6C4
@@ -138,6 +145,7 @@ charco 2.85 1.95 0 w=1.5 d=0.85 c=D8C83A
 [prato]
 titulo: Sí logró. Dormirse.
 bajada: Preguntó si había cama, si tenía estacionamiento y si no habría otra más cerca.
+visita: Prato sí tenía cama | Lo dejaron entrar. Quedaba al lado del metro y tenía estacionamiento.
 placa: AL LADO DEL PORTAL
 piso: alfombra c=5F9A55
 muro: liso c=C7DDE8 c2=E4EDF0
@@ -160,6 +168,7 @@ banca 3.95 1.3 95 w=1.0
 [maluk]
 titulo: En mantención programada
 bajada: El servidor vuelve a las 12. Si algo falló, cree un ticket. Uno. Por una vez.
+visita: Invitado con permisos de lectura | Durmió con el ventilador de los servidores. Ya lo sapearon en el grupo.
 placa: DEL CORRALERO
 piso: alfombra c=3E4654
 muro: liso c=5E7480 c2=4C6470
@@ -184,6 +193,7 @@ celular 1.75@0.53 4.1 0 esc=1.2 t=SAPO p=2A2C34
 [beals]
 titulo: Ni un solo ruido
 bajada: Durmió como los dioses y el balde está intacto. Nadie sabe qué pasó con la planta.
+visita: Pasó al VIP | Durmió con cordón rojo y olor a empanada. No tocar la planta.
 placa: VIP
 piso: tablas c=9B6B3E
 muro: liso c=DCE8C8 c2=CFE4D2
@@ -207,6 +217,8 @@ pizza 3.0 0.62 20 caja falta=6
 [tala]
 titulo: Amaneció enmayonesado
 bajada: No abras el refri. Bueno, ya lo abriste. Tampoco abras la cocina.
+visita: La casa de la mayonesa | No abras el refri. Bueno, ya lo abriste. Tampoco abras la cocina.
+hora: 2:44 PM
 placa: QUEBRADA HONDA
 piso: tablas c=C08A56
 muro: liso c=F2DFA8 c2=F0D28A
@@ -228,6 +240,7 @@ charco 3.0 2.75 0 w=0.85 d=0.5 c=FFF1C4 s=2
 [jadre]
 titulo: Dormir, any percent
 bajada: Récord mundial: de la reja a la cama en nueve segundos. No alcanzó a frenar.
+visita: Alojado any percent | Lo dejaron quedarse si traía hielo. Trajo hielo. No quedaba cama.
 placa: LA BULLA
 piso: tablas c=A8703F
 muro: liso c=C9D8F2 c2=B9CCEC
@@ -251,6 +264,7 @@ lomo 3.35 0.65 90 w=0.8 d=0.4
 [tfer]
 titulo: Cama usada, conversable
 bajada: Durmió regio. Ofrece el sueño en 43, llévelo hoy, con despacho y demostración.
+visita: Había cupo | Para uno, y era él. Le ofrecieron la cama en 43, conversable.
 placa: SE VENDE
 piso: tablas c=C99A62
 muro: liso c=F2E6C8 c2=EAD9B0
@@ -275,6 +289,8 @@ velador 2.05 4.1 0
 [lillo]
 titulo: Zapatos en la entrada
 bajada: Cama hecha con alguien adentro. A las 12 se cierra. ¿Quién movió la espátula?
+visita: Todos en Playa de Aro | Los zapatos en la entrada, porfa. A las 12 se cierra. Que no se pierda la espátula.
+hora: 8:00 AM
 placa: PLAYA DE ARO
 piso: tablas c=D9AE78
 muro: liso c=F4EFE0 c2=E4EEE4
@@ -304,6 +320,8 @@ silla 1.8 2.1 90 c2=3E7F63
 [kevin]
 titulo: Womp womp, son las 6 allá
 bajada: Se despertó en el huso horario equivocado. Citación a las 10, hora de USA.
+visita: Durmió en la sucursal | Lo recibieron con una caja de USA. Traía barritas y otra caja.
+hora: 10:00 AM, HORA DE ALLÁ
 placa: SUCURSAL USA
 piso: alfombra c=B9A27A
 muro: liso c=CFE2F4 c2=DCE9F2
@@ -329,6 +347,7 @@ celular 3.5 1.0 -20 t=LAG p=C8414E esc=1.2
 [tuto]
 titulo: Primero toca, después cae
 bajada: Definitivo: se quedó dormido en la mitad del solo. Dame brev.
+visita: Alojado entre platillos | Le prometieron tocata y después cama. Primero fue la tocata.
 placa: CAMINO DEL YUNQUE
 piso: tablas c=8A5A36
 muro: ladrillo c=C98A6A c2=B9785A
@@ -352,6 +371,7 @@ vela 0.45@0.52 1.2 0
 [ian]
 titulo: Falta uno. Durmió igual.
 bajada: Calculó la ruta más corta a la cama y se fue de waja a las 8:31.
+visita: Durmió en la quesería | Los ratones lo votaron huésped del mes. Falta uno para el lol.
 placa: EL REY DEL QUESO
 piso: tablas c=B9783E
 muro: puntos c=F7DC8A c2=F9E6A8
@@ -379,6 +399,7 @@ zapatillas 1.65 0.7 20 n=1 talla=1.2 c=1E2A5A
 [valde]
 titulo: Todo devuelto. Casi.
 bajada: Durmió junto a las brasas para no perder la señal. La señal la perdió igual.
+visita: Pasó la noche en la parrilla | Le prestaron un colchón. Se lo pidieron de vuelta a las ocho.
 placa: CAMINO DEL CORRAL
 piso: concreto c=B8AFA0
 muro: ladrillo c=C2785A c2=B86E52
@@ -402,6 +423,7 @@ cono 4.05 1.65 0 h=0.42
 [vicho]
 titulo: Apañó hasta la cama
 bajada: Dijo que sí antes de saber dónde quedaba. Queda en Chicureo. La cagó a tope.
+visita: Llegó hasta Chicureo | Y alguien apañó. Había sillón, pero eligió la cama. Clásico.
 placa: CHICUREO
 piso: tablas c=C2925E
 muro: liso c=F2D0C8 c2=F4E4D4
@@ -425,6 +447,7 @@ alfombra 2.75 1.6 0 w=1.7 d=1.0 c=5F9A55 c2=FFFFFF
 [facuse]
 titulo: Se levanta la sesión
 bajada: Se deja constancia de que el presidente durmió. Moción de despertarlo: nel.
+visita: Convocado a la reu | Asistió dormido. Consta en acta. ¿Es crossplay? Nel.
 placa: SALA DE REU
 piso: alfombra c=5A5F78
 muro: liso c=E6D2EA c2=D9EBC8
@@ -451,6 +474,7 @@ lata 1.85@0.74 2.35 0 n=2 c=9BE564 c2=22232A
 [ilabaca]
 titulo: Según él, no durmió
 bajada: Según la foto, sí. Según él, la foto está fuera de contexto.
+visita: Según él, sobraba cama | Era un sillón. Según él, es lo mismo.
 placa: FUENTE OFICIAL
 piso: tablas c=9B7048
 muro: liso c=D6DAE0 c2=E4E2D8
@@ -475,6 +499,8 @@ hamburguesa 3.75 1.0 20 n=2
 [pascal]
 titulo: El último. Como siempre.
 bajada: La cama estaba lista. Llegó al felpudo, grabó un audio de 14 minutos y ahí quedó.
+visita: Más tarde que Pascal, imposible | Le abrieron a las nueve y media. La cama seguía sin usar.
+hora: 9:30 AM
 placa: ABRIR XFA
 piso: tablas c=8A5A36
 muro: liso c=E4CFA0 c2=D8BE8A
@@ -498,6 +524,7 @@ letrero 1.1@1.0 4.33 0 t="SIN USAR" alto=0.09 c=FFFDF4 c2=C8352E
 [oriol]
 titulo: Última hora: se durmió
 bajada: Me informan por el pinganillo que está uriundo. Seguimos en directo.
+visita: En directo desde el set | Durmió bajo tres focos. Le hicieron una nota antes del desayuno.
 placa: LAS HUALTATAS
 piso: alfombra c=3A4A6A
 muro: liso c=F6C39A c2=2F4F7A
@@ -522,6 +549,7 @@ letrero 0@1.7 0.85 90 t="VUELO 2230 / CANCELADO / BUENO, PERO FIESTA" alto=0.10 
 [pepo]
 titulo: Llegó. Hay testigos.
 bajada: Su vieja lo esperó con desayuno servido y la chancla cargada. Fact.
+visita: Donde el Pepo | Dijo que no podía y pudo. La vieja lo retó igual, pero le sirvió huevos.
 placa: LA CASA DEL PEPO
 piso: tablas c=C2925E
 muro: puntos c=BFE0D8 c2=CDE8DE
@@ -546,6 +574,7 @@ gato 3.3 0.8 -30 sentado c=8A8F98
 [pedro]
 titulo: Zi. Durmió.
 bajada: Los peces están vivos, el generador también. No explicó de dónde lo sacó.
+visita: Alguien le consiguió cama | No preguntó cómo. La cama está en la ventana. Dormir ahí, zi.
 placa: MUTEADO
 piso: tablas c=7A6A5A
 muro: liso c=8FA8B8 c2=7E98AC
@@ -569,6 +598,7 @@ letrero 3.45 1.05 30 pie t="UNA. MIA." alto=0.10 c=FFFDF4 c2=2A2A33
 [camilo]
 titulo: Buenos días, máquina
 bajada: En su cuerpo son las once y ya entrenó dormido. Muchas grasas.
+visita: Despertó en el gimnasio | Le dijeron máquina, le pasaron una toalla y le prendieron la música.
 placa: MUCHAS GRASAS
 piso: alfombra c=5A5F6E
 muro: ladrillo c=E0B06A c2=D8A45C
@@ -593,6 +623,7 @@ celular 3.55 1.9 -30 t=CHINA p=C8201E esc=1.2
 [cleme]
 titulo: Con la media caña, noma
 bajada: La cama está ahí, caballeros. Prefirió la reposera, que igual termina temprano.
+visita: Caballeros, hay cama | Él se quedó con la reposera, así que la cama estaba libre. Papas mayo incluidas.
 placa: LINEA DE 8
 piso: tablas c=D8B078
 muro: liso c=D9ECF4 c2=F6EFD8
@@ -619,6 +650,7 @@ suelo 2.5 2.2 0 w=2.3 d=2.6 h=0.012 tierra c=EED9A6
 [donde_una_mina]
 titulo: ¿Dónde dormiste?
 bajada: En su casa. En el sillón. Con el gato encima. Pero en su casa.
+hora: 11:20 AM
 placa: NO ES TU CASA
 piso: tablas c=D8AE84
 muro: liso c=F6D3D8 c2=F8E4DC
@@ -646,6 +678,7 @@ zapatillas 1.55 1.25 40 n=1 talla=1.3 c=2F6BC0 tiradas
 [after]
 titulo: Una más y nos vamos
 bajada: Eran las cuatro. Después eran las siete. El dueño de casa todavía no aparece.
+hora: 7:03 AM
 placa: EL AFTER
 piso: tablas c=6A4A3A
 muro: liso c=4A3A6A c2=3A2E5A
@@ -674,6 +707,7 @@ guirnalda 2.2@2.35 4.4 0 w=4.2 n=17 colores
 [copec]
 titulo: Amanecí en la Copec
 bajada: Al lado de la caja, calentito. Le preguntaron si con todo. Dijo que sí a todo.
+hora: 6:58 AM
 placa: ABIERTO 24 HORAS
 piso: baldosa c=EDEFF0
 muro: liso c=F6F1E6 c2=E9F0F4 zocalo=C8201E
@@ -700,6 +734,7 @@ charco 1.9 1.2 0 w=0.8 d=0.45
 [mcdo]
 titulo: Cierren con él adentro
 bajada: Pidió la piscina de cheddar. Ya no existe. Se quedó a esperarla igual.
+hora: 7:30 AM
 placa: MESA DEL FONDO
 piso: baldosa c=E8D8C4
 muro: liso c=C8453A c2=F2C14E zocalo=5A2A1E
@@ -725,6 +760,7 @@ peluche 0.55 0.8 60 e=1.5 c=F2C14E
 [banca]
 titulo: Skip cutscene
 bajada: Se sentó cinco minutos. Las palomas ya lo votaron presidente de la plaza.
+hora: 8:15 AM
 placa: CAMINO DEL YUNQUE CON HUINGANAL
 aire: si
 piso: pasto c=6FA054
@@ -749,6 +785,7 @@ piedras 3.4 3.4 0 n=6 w=1.4 d=0.8
 [calle]
 titulo: En la vía pública
 bajada: El bandejón central: vista a la calle por los dos lados y brisa de micro.
+hora: 7:41 AM
 placa: BANDEJON CENTRAL
 aire: si
 piso: concreto c=55575E
@@ -773,6 +810,7 @@ zapatillas 2.6 1.05 40 n=1 talla=1.3 c=D8322E tiradas
 [vieja]
 titulo: Con desayuno y todo
 bajada: La Tía Pocha no preguntó nada. Sirvió té, puso la radio y le dijo mijito.
+hora: 9:00 AM
 placa: DONDE LA TIA POCHA
 piso: alfombra c=B0526A
 muro: puntos c=F0B8B0 c2=EFC59A
@@ -800,6 +838,7 @@ corbata 0@1.9 0.4 90 c=2F6BC0
 [preso]
 titulo: En cana
 bajada: La caja tenía cámara. El turno tenía donuts. Él no tenía ni las lucas ni la razón.
+hora: 8:00 AM
 placa: CALABOZO 2
 piso: concreto c=9A9C98
 muro: concreto c=B0B4A8 c2=A6AC9E zocalo=6A7A6A
@@ -824,6 +863,7 @@ zapatillas 1.75 2.3 20 n=1 c=F6F1E6 tiradas
 [noqueado]
 titulo: Buenas noches
 bajada: Discutió con alguien que sí sabía pelear. Los pajaritos dicen que perdió.
+hora: ¿QUÉ HORA ES?
 placa: K.O. EN EL PRIMERO
 aire: si
 piso: concreto c=B4B0A6
@@ -848,6 +888,7 @@ zapatillas 1.65 0.85 30 n=1 talla=1.2 tiradas c=F6F1E6
 [mapocho]
 titulo: Se lo llevó el Mapocho
 bajada: El puente estaba a la derecha. A la derecha. Por lo menos amaneció bañado.
+hora: 7:26 AM
 placa: ORILLA SUR
 aire: si
 piso: tierra c=A8906A
@@ -872,6 +913,7 @@ flamenco 0.75@0.0 3.1 30 esc=0.8
 [cana_mortal]
 titulo: Caña mortal
 bajada: Siete de la mañana. La ciudad se va a la pega y él recién se va a negro.
+hora: 7:00 AM EN PUNTO
 placa: PARADERO FINAL
 aire: si
 sol: alto=34 giro=118 fuerza=3.4 c=FFE3B0

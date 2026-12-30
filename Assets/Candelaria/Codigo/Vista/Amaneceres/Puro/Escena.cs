@@ -30,7 +30,10 @@ namespace Cande.Amanecer
     /// <summary>Descripción de una maqueta, tal como viene en Resources/Datos/amaneceres.txt.</summary>
     public sealed class Maqueta
     {
-        public string Id = "", Titulo = "", Bajada = "", Placa = ""; public readonly List<string> Lineas = new List<string>(), Sitios = new List<string>(); readonly Dictionary<string, string> k = new Dictionary<string, string>();
+        public string Id = "", Titulo = "", Bajada = "", Placa = "", TituloVisita = "", BajadaVisita = "", HoraFija = "";
+        /// <summary>La hora del cartel: la de los datos o una de casa, siempre la misma para la misma maqueta.</summary>
+        public string Hora { get { if (HoraFija != "") return HoraFija; int h = 7; foreach (char c in Id) h = h * 31 + c; h = (h & 0x7fffffff) % 230 + 565; return (h / 60 > 12 ? h / 60 - 12 : h / 60) + ":" + (h % 60).ToString("00") + (h < 720 ? " AM" : " PM"); } }
+         public readonly List<string> Lineas = new List<string>(), Sitios = new List<string>(); readonly Dictionary<string, string> k = new Dictionary<string, string>();
         public Arg Clave(string c, string def) { string v; return Arg.Leer(c + " " + (k.TryGetValue(c, out v) ? v : def)); }
         public bool Tiene(string c) { return k.ContainsKey(c); }
         static readonly string[] Claves = { "piso", "muro", "ventana", "sol", "aire", "luz", "fondo", "camara", "tamano", "relleno" };
@@ -44,7 +47,7 @@ namespace Cande.Amanecer
                 if (l[0] == '[') { string id = l.Trim('[', ']'); amigos = id == "amigos"; if (!amigos) { m = new Maqueta { Id = id }; r[id] = m; } continue; }
                 if (amigos) { Arg a = Arg.Leer(l); if (rasgos != null) rasgos.Add(new Rasgos { Id = a.Que, Peinado = a.T("pelo", "corto"), Pelo = a.C("c", 0x3A2A20).C, Cosa = a.T("cosa"), CosaC = a.C("cc", 0x2B2B33).C, Ancho = a.N("ancho", 1f), Oreja = a.N("orejas", 1f), ConRopa = a.Si("ropa"), Ropa = a.C("ropa", 0).C, Mangas = !a.Si("sinmangas") }); continue; }
                 if (m == null) continue; int e = l.IndexOf(':'); string c = e > 0 ? l.Substring(0, e) : ""; string v = e > 0 ? l.Substring(e + 1).Trim() : "";
-                if (c == "titulo") m.Titulo = v; else if (c == "bajada") m.Bajada = v; else if (c == "placa") m.Placa = v; else if (c == "sitio") m.Sitios.Add(v); else if (c != "" && Array.IndexOf(Claves, c) >= 0) m.k[c] = v; else m.Lineas.Add(l);
+                if (c == "titulo") m.Titulo = v; else if (c == "bajada") m.Bajada = v; else if (c == "placa") m.Placa = v; else if (c == "hora") m.HoraFija = v; else if (c == "visita") { int b = v.IndexOf('|'); m.TituloVisita = (b >= 0 ? v.Substring(0, b) : v).Trim(); m.BajadaVisita = b >= 0 ? v.Substring(b + 1).Trim() : ""; } else if (c == "sitio") m.Sitios.Add(v); else if (c != "" && Array.IndexOf(Claves, c) >= 0) m.k[c] = v; else m.Lineas.Add(l);
             }
             return r;
         }
@@ -154,6 +157,9 @@ namespace Cande.Amanecer
         {
             Horno h = new Horno(); h.Sumar(Fijo, Marco.Suelto); foreach (Pieza p in Fijo.Piezas) if (!p.Aire && p.Desde <= 0f) h.Sumar(p.Malla, p.Base); h.Armar(); h.Hornear(Fijo, Marco.Suelto, haciaSol); foreach (Pieza p in Fijo.Piezas) if (!p.Aire) h.Hornear(p.Malla, p.Base, haciaSol);
         }
+
+        /// <summary>Capas de pelo para todo lo que es de peluche. Una sola vez, después de Cocer.</summary>
+        public void Pelaje(int capas) { Fijo.Pelaje(capas); foreach (Pieza p in Fijo.Piezas) p.Malla.Pelaje(capas); }
 
         /// <summary>Cámara a k = 0..1 de la escena: se acerca y gira muy lento. corre: cuánto se corre la maqueta hacia la derecha de la pantalla, en metros.</summary>
         public void Camara(float k, float corre, out V3 ojo, out V3 meta, out float campo)
