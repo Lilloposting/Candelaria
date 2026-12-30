@@ -61,6 +61,7 @@ namespace Cande
         public bool Llego, Linterna;                                // Llego: su noche ya terminó (bien o mal)
         public float Sueno; public string Donde = "";              // Donde: dónde se quedó dormido (ver Sala.Dormirse)
         public readonly List<string> Paradas = new List<string>();
+        public float Quieto; public int Despertadas, Dolares;      // Quieto: segundos sin moverse. Dolares: solo sirven en el casino del celular
         public int SlotDueno = -1;                                 // jugador dueño de este cuerpo aunque ande de fantasma
         public string Causa = "";                                  // de qué murió
         public float TCaido, Reviviendo;                           // segundos que le quedan caído; progreso de quien lo revive

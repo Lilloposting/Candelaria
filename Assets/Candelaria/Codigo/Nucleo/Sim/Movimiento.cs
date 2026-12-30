@@ -41,7 +41,7 @@ namespace Cande
     public static class Movimiento
     {
         /// <summary>0..1: cuánto se tambalea con esa curadera. Todos se van un poco de lado siempre; la vista usa lo mismo para inclinar el cuerpo.</summary>
-        public static float Tambaleo(float curadera) { float c = Mate.Uno(curadera / 100f); return c <= 0f ? 0f : 0.1f + 0.9f * c * (float)Math.Sqrt(c); }
+        public static float Tambaleo(float curadera) { float c = Mate.Uno(curadera / 100f); return c <= 0f ? 0f : 0.2f + 0.8f * c * (float)Math.Sqrt(Math.Sqrt(c)); }
         /// <summary>Un poco de copete da alas; pasado de copete, estorba.</summary>
         public static float Animo(float curadera)
         {
@@ -63,7 +63,7 @@ namespace Cande
             if (p.Curadera > 0f && quiere.Largo2 > 0.01f)
             {
                 float k = Tambaleo(p.Curadera) * Firmeza(e, p), s = e.Seq * dt;
-                float desvio = (Mate.Sen(s * 1.7f) * 0.55f + Mate.Sen(s * 3.1f + 1.3f) * 0.3f) * k;
+                float desvio = (Mate.Sen(s * 0.55f + 0.4f) * 0.62f + Mate.Sen(s * 1.7f) * 0.38f + Mate.Sen(s * 3.1f + 1.3f) * 0.18f) * k;       // la onda lenta te va llevando de lado: hay que corregir siempre
                 float r = Mate.Rumbo(quiere) + desvio, traspie = 1f - 0.22f * k * Math.Max(0f, Mate.Sen(s * 2.3f + 0.7f)); quiere = Mate.Dir(r) * (quiere.Largo * traspie);
             }
 

@@ -57,6 +57,8 @@ namespace Cande
         Baile,          // A, N = cuál
         Jefa,           // A = npc, N = 1 aparece, 0 se va
         Dormido,        // A, Txt = dónde, N = 1 cabeceó (se le puede despertar), 2 terminó su noche
+        Punto,          // marca en el mapa: A = slot (o -1 = el plan), B = 1 puesta / 0 borrada / 2 "voy" / 3 "paso", Pos, Txt = texto, N = segundos
+        Votos,          // Txt = "slot=voto;slot=voto", N = segundos que quedan
         Final           // un final conseguido: Txt = "id|título|recuerdo_id|estrellas", Para = slot o -1
     }
 
