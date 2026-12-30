@@ -25,8 +25,15 @@ Pedido del dueño: "agrega minigames en el camino, como encontrarte con el mods 
 | 100 metros planos | recta de Av. La Dehesa | revancha de la carrera contra un amigo | en el mundo, sin pantalla |
 | La mesa de beerpong | botada en la calle | llevarla entre dos al after por recompensa | en el mundo |
 
+## Eventos al azar
+Aparte de los encuentros grandes, cada 40 a 90 s puede pasar algo chico cerca del grupo, sin pantalla ni aviso previo. 3 a 6 por run, sin repetir. Base pedida por el dueño, y hay que inventar más (meta: 14 o más):
+- **Choque en el bandejón**: un curado (inventado) se sube con el auto al bandejón entre el McDo y la calle. Frenazo, bocina pegada, humo. Se le puede empujar el auto entre dos (plata), sacarlo a él y llevarlo a la banca (vida, frase), usarlo de escondite, o esperar a los pacos (peligro si llevas mota).
+- **Una mina te jotea**: aparece una mina (ficticia) y se te pega coqueteando. Seguirle el juego 6 s da un premio (número falso, plata, un poder cargado) o te deja sin una luca; ignorarla la ofende. Con otro amigo cerca se puede poner celosa del otro. Todo piropos tontos, nada subido de tono.
+- **El que se te pega hablando**: un wn no para de hablar y no te deja solo, "como Tala". Te sigue pegado, no te deja correr a fondo y tapa con globos de texto. Se va si lo ignoras 20 s, si le presentas a otro amigo (se le pega a él) o si se topa con Tala: se quedan hablando los dos y quedas libre.
+- Ideas para completar: alguien que te confunde con otro, un perro que te roba el completo, un grupo que pide sacarle una foto, regadores que se prenden, una alarma de auto, un scooter botado, un globo de helio, una cumpleañera, un repartidor perdido, un karaoke en un balcón, un partido de fútbol con una lata.
+
 ## Cosas para comprar
-Cada lugar tiene su carta propia con precios en lucas. Base: McDo (hamburguesa, papas, piscina de cheddar, turbo tasty, helado), Copec y Pronto (completo, café, monster, agua, aceite de oliva, cargador, hielo, donuts), Streat (burgas), farmacia (curita, antibiótico, suero), botillería (piscola, chela, Tropical Gin), carrito de la tía (completo italiano).
+Cada lugar tiene su carta propia con precios en lucas. Base: McDo (hamburguesa, papas, piscina de cheddar, turbo tasty, helado), Copec y Pronto (completo, café, monster, agua, aceite de oliva, cargador, hielo, donuts), Streat (burgas), farmacia (curita, antibiótico, suero), **Líquidos**, la botillería al lado de la disco (chela, six pack para repartir, piscola, Tropical Gin, promo con bebida y hielo, ron, bolsa de hielo, bebida, papas), carrito de la tía (completo italiano).
 
 ## Copete (ya está en la base: `Sala.Tomar`, `Sala.IrseDeWaja`)
 - Chela (+12 de curadera) y piscola (+25) se compran y se siguen tomando en el camino. Cada trago da 24% más de velocidad por 13 s.
