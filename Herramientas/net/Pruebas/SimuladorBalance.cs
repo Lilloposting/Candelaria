@@ -97,8 +97,22 @@ namespace Cande.Pruebas
         {
             string v = Environment.GetEnvironmentVariable("CANDE_NOCHES"); int noches; if (!int.TryParse(v, out noches) || noches < 1) noches = 0; string uno = Environment.GetEnvironmentVariable("CANDE_AMIGOS"); string[] quienes = string.IsNullOrEmpty(uno) ? null : uno.Split(',');
             if (noches == 0) { SimuladorBalance.Informe i = SimuladorBalance.Correr(1, 1, 77, new[] { "ian", "abdo" }), g = SimuladorBalance.Correr(4, 1, 78, new[] { "ian", "abdo", "pablo", "prato" }); Ver.Si(i.Amigos.Count == 2 && g.Amigos.Count == 4 && g.Amigos.TrueForAll(x => x.Noches == 1), "juega las noches"); foreach (SimuladorBalance.Informe x in new[] { i, g }) foreach (SimuladorBalance.Resultado r in x.Amigos) Ver.Si(!r.Finales.ContainsKey("sin final"), "todos terminan: " + r.Ficha); return; }
+            string tabla = Environment.GetEnvironmentVariable("CANDE_SUENO"); if (!string.IsNullOrEmpty(tabla)) { Balance.Ensayo = new Dictionary<string, float>(); foreach (string p in tabla.Split(',')) { string[] q = p.Split(':'); Balance.Ensayo[q[0]] = float.Parse(q[1], System.Globalization.CultureInfo.InvariantCulture); } }          // para probar a mano: ian:1.1,tala:0.8
+            int vueltas; if (int.TryParse(Environment.GetEnvironmentVariable("CANDE_CALIBRAR"), out vueltas) && vueltas > 0) { Calibrar(vueltas, noches); return; }
             List<string> mal = new List<string>(); string cual = Environment.GetEnvironmentVariable("CANDE_GRUPO"); foreach (int n in string.IsNullOrEmpty(cual) ? new[] { 1, 4 } : new[] { int.Parse(cual) }) { SimuladorBalance.Informe i = SimuladorBalance.Correr(n, noches, 1000, quienes); Console.WriteLine(i.Tabla); foreach (SimuladorBalance.Resultado r in i.Amigos) if (Math.Abs(r.Bueno - i.Promedio) - r.Margen > SimuladorBalance.Meta) mal.Add(i.Titulo + " " + r.Ficha + " " + (r.Bueno - i.Promedio).ToString("+0;-0")); }
             Ver.Si(mal.Count == 0, "fuera de la meta de " + SimuladorBalance.Meta + " puntos: " + string.Join(", ", mal));
+        }
+        /// <summary>Busca la tabla de Balance.Sueno: en cada vuelta juega solo y en grupo, y al que le va mal le da menos sueño. Imprime la tabla lista para pegar.</summary>
+        static void Calibrar(int vueltas, int noches)
+        {
+            Dictionary<string, float> t = new Dictionary<string, float>(); foreach (FichaJugable f in EnHub.Fichas().Jugables) t[f.Id] = Balance.Sueno(f.Id);
+            for (int v = 0; v < vueltas; v++)
+            {
+                Balance.Ensayo = new Dictionary<string, float>(t); SimuladorBalance.Informe a = SimuladorBalance.Correr(4, noches, 5000 + v * 10000), b = SimuladorBalance.Correr(1, Math.Max(1, noches / 2), 9000 + v * 10000); float peor = 0f; string que = "";
+                foreach (SimuladorBalance.Resultado r in a.Amigos) { SimuladorBalance.Resultado q = b.Amigos.Find(x => x.Ficha == r.Ficha); float d = ((r.Bueno - a.Promedio) * 2f + (q.Bueno - b.Promedio)) / 3f; if (Math.Abs(d) > peor) { peor = Math.Abs(d); que = r.Ficha; } t[r.Ficha] = Mate.Limitar(t[r.Ficha] * (1f + d * 0.007f / (1f + v * 0.35f)), 0.55f, 1.4f); }
+                Console.WriteLine("vuelta " + (v + 1) + ": promedio " + a.Promedio.ToString("0.0") + " en grupo, " + b.Promedio.ToString("0.0") + " solo; el más lejos es " + que + " con " + peor.ToString("0.0")); string s = "            "; foreach (KeyValuePair<string, float> k in t) s += "{ \"" + k.Key + "\", " + k.Value.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + "f }, "; Console.WriteLine(s);
+            }
+            Balance.Ensayo = null;
         }
     }
 }

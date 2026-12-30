@@ -58,6 +58,7 @@ namespace Cande
                 Cuenta c = todas[i]; Monito m = c.M; if (m.Llego || !m.Vivo) continue; float d = m.Sueno - c.SuenoAntes;                 // lo que subió solo en este tick; los saltos grandes son de otra cosa
                 if (d > 0f && d < 1f)
                 {
+                    float k = Balance.Sueno(m.Ficha.Id); m.Sueno += d * (k - 1f); d *= k;
                     if (c.R == "almohada") { float quita = c.Colchon > 0f ? Math.Min(d, c.Colchon) : d * 0.15f; c.Colchon = Math.Max(0f, c.Colchon - d); m.Sueno -= quita; }
                     else if (c.R == "lentes" && S.Run.Hora >= Reglas.HoraSol) m.Sueno -= d * 0.75f;
                 }

@@ -96,6 +96,7 @@ Charcos de la disco: `Objeto` `Vomito` (el del Wajeado y las wajas) y `Charco` c
 - Escucha los avisos `plan` (txt = `casa:<x>` o `lugar:<id>`, o vacío), `noche_historica` (quien; su final bueno vale 1 más), `monje` (quien le pegó a uno; los golpes a `el_monje` ya los cuenta solo), `boto_jefa` (quien) y `waja`.
 - `S.Gratis(m, que)`: preguntar justo antes de cobrar. `"uber"` (y queda el efecto `uber_seguro` 180 s), `"tienda:<lugar>"`, `"reja"` (un acierto menos), `"pacos"` (ya lo usa `S.Preso`).
 - Balance: `CANDE_NOCHES=200 dotnet run --project Pruebas.csproj -v q -- balance` juega 200 noches por amigo, solo y en grupos de 4, con todo lo que esté unido, y falla si alguno queda a más de 8 puntos del promedio (descontado el margen de error). `CANDE_GRUPO=4` corre solo los grupos; `CANDE_AMIGOS=ian,abdo` acota. `SimuladorBalance.Noche` juega una sola.
+- `Balance.Sueno(ficha)`: cuánto más rápido o más lento le da sueño a cada amigo, para que los lentos y los que viven lejos no queden en desventaja. **Se vuelve a sacar al final de cada unión**, porque depende del mapa y de la IA: `CANDE_CALIBRAR=3 CANDE_NOCHES=40` con el mismo comando imprime la tabla para pegar en `Balance.cs`.
 - Efectos que deja un recuerdo: `no_resbala`, `seco` (río y lluvia no molestan), `uber_seguro`, `rapido_zapatillas`, `encantada` y `bailando` en la gente.
 
 ## Avisos internos (`Sala.Aviso(clave, quien, txt)`)
