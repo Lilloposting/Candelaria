@@ -17,6 +17,10 @@ namespace Cande
         public const float VidaMax = 100f, TiempoCaido = 35f, TiempoRevivir = 4f, VidaAlRevivir = 35f, FlopMin = 0.9f;
         public const float PilaMax = 100f, PilaCorrer = 13f, PilaSalto = 7f, PilaTrepar = 18f, PilaSube = 17f, PilaEspera = 0.8f, PilaMinCorrer = 12f;
         public const float CuraderaBajaPorMin = 3.5f, CuraderaTambalea = 55f, CuraderaTropieza = 78f;
+        // copete: nadie anda sobrio del todo, todos se tambalean siempre y más mientras más copeteados
+        public const float CuraderaPiso = 14f, CuraderaRica = 68f, CuraderaWaja = 86f;
+        public const float CopeteEmpuje = 1.24f, CopeteDura = 13f;     // cada trago: +24% de velocidad por 13 s
+        public const float WajaAguante = 9f, WajaBaja = 38f;           // segundos sobre CuraderaWaja antes de irse de waja; cuánto se le pasa
         public const float BateriaLinterna = 0.30f, BateriaBase = 0.03f;
 
         // golpe (empujón)

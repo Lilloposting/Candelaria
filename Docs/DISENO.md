@@ -14,7 +14,7 @@ También cuenta como llegar entrar a **tu propia casa** (la de tu amigo elegido)
 
 ## Reglas
 - **Vida** 100. En cero quedas *caído* 35 s arrastrándote; un amigo te revive manteniendo E 4 s. Si nadie llega, mueres y pasas a manejar a un amigo de la IA. Si no queda ninguno, quedas de fantasma: puedes volar cerca, tirar frases y asustar quiltros.
-- **Curadera** 0–100. Sobre 55 te vas de lado, sobre 78 te tropiezas corriendo. Baja sola y con comida o agua; sube con piscola. Muy curado (más de 70) aguantas 25% más los golpes. En 0 te da *caña*: vas 10% más lento, pero caminas derecho.
+- **Curadera** 0–100. Todos se tambalean siempre, más mientras más copeteados; sobre 78 te tropiezas corriendo. Baja sola (nunca de 14) y con comida o agua; sube con chela y piscola, que además dan un empujón de velocidad. Un poco de copete te hace más rápido; pasado de copete, más lento. Muy curado (más de 70) aguantas 25% más los golpes. Sobre 86 **te vas de waja**: vomitas, te caes y queda el charco.
 - **Pila** (aguante) para correr, saltar, trepar y empujar.
 - **Batería** del celular: linterna, Uber, mapa y WhatsApp.
 - **La vaca**: plata común en lucas. Parte con 4 a 9 lucas por persona. Se encuentra más en el suelo, haciendo pegas o ganando apuestas.
