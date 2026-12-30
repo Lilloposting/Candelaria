@@ -1,0 +1,32 @@
+namespace Cande
+{
+    /// <summary>Todos los números que se ajustan para que el juego se sienta bien. Un solo lugar.</summary>
+    public static class Reglas
+    {
+        public const int Hz = 30;                 // ticks por segundo de la sala
+        public const float Dt = 1f / Hz;
+        public const int TicksPorFoto = 2;        // fotos a 15 Hz
+        public const int MaxJugadores = 8, MaxGrupo = 8, Casillas = 3;
+
+        // cuerpo
+        public const float Radio = 0.38f, Alto = 1.75f, Escalon = 0.55f, Gravedad = 18f, Salto = 6.6f;
+        public const float Caminar = 3.4f, Correr = 6.4f, Agachado = 1.8f, Acel = 26f, AcelAire = 7f, Freno = 20f, FrenoFlop = 5.5f;
+        public const float TreparMax = 2.6f, TreparVel = 2.2f;
+
+        // vida y estado
+        public const float VidaMax = 100f, TiempoCaido = 35f, TiempoRevivir = 4f, VidaAlRevivir = 35f, FlopMin = 0.9f;
+        public const float PilaMax = 100f, PilaCorrer = 13f, PilaSalto = 7f, PilaTrepar = 18f, PilaSube = 17f, PilaEspera = 0.8f, PilaMinCorrer = 12f;
+        public const float CuraderaBajaPorMin = 3.5f, CuraderaTambalea = 55f, CuraderaTropieza = 78f;
+        public const float BateriaLinterna = 0.30f, BateriaBase = 0.03f;
+
+        // golpe (empujón)
+        public const float EmpujonAlcance = 1.7f, EmpujonFuerza = 6.5f, EmpujonRecarga = 0.9f, EmpujonPila = 9f;
+
+        // reloj: la run parte a las 4:07 y a las 7:00 sale el sol
+        public const float HoraInicio = 4f + 7f / 60f, HoraSol = 7f, MinutosReales = 11f;
+        public const float HorasPorSegundo = (HoraSol - HoraInicio) / (MinutosReales * 60f);
+
+        public const float RangoRelevante = 95f;  // lo que se le manda a cada jugador
+        public const float RangoVoz = 28f;
+    }
+}

@@ -1,0 +1,30 @@
+{
+    "name": "Cande.RedUnity",
+    "rootNamespace": "Cande.Vista",
+    "references": [
+        "Cande.Nucleo",
+        "Cande.Vista",
+        "Unity.Networking.Transport",
+        "Unity.Collections",
+        "Unity.Services.Core",
+        "Unity.Services.Authentication",
+        "Unity.Services.Multiplayer"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "CANDE_ONLINE"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.services.multiplayer",
+            "expression": "2.0.0",
+            "define": "CANDE_ONLINE"
+        }
+    ],
+    "noEngineReferences": false
+}

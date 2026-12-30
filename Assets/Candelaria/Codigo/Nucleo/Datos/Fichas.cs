@@ -1,0 +1,69 @@
+using System;
+using System.Collections.Generic;
+
+namespace Cande
+{
+    /// <summary>Amigo jugable. Sale de personajes.json (generado desde los .md).</summary>
+    public sealed class FichaJugable
+    {
+        public int Indice;
+        public string Id = "", Nombre = "", Titulo = "", CasaCalle = "", ColorPelaje = "#c98f5a", ColorSecundario = "#e8d2b0", Pelo = "", Accesorio = "", Silueta = "", Descripcion = "";
+        public List<string> Apodos = new List<string>();
+        public float VozTono = 1f;
+        public int Velocidad = 3, Aguante = 3, Suerte = 3, Higado = 3, Labia = 3;
+        public string PoderId = "", PoderNombre = "", PoderDescripcion = "", ItemInicial = "", ItemEfecto = "", Debilidad = "", Helado = "", NpcPrioridad = "seguir", Rivalidad = "", Socio = "";
+        public float PoderRadio, PoderDuracion, PoderRecarga = 40f, NpcRareza = 0.5f;
+        public List<string> Frases = new List<string>(), FrasesPoder = new List<string>(), FrasesBotado = new List<string>(), FrasesRescate = new List<string>(), FrasesReja = new List<string>();
+        /// <summary>Multiplicador desde un atributo 1..5 (3 = neutro).</summary>
+        public static float Mult(int atributo, float porPunto) { return 1f + (atributo - 3) * porPunto; }
+    }
+
+    /// <summary>Personaje no jugable. Sale de personajes.json.</summary>
+    public sealed class FichaNpc
+    {
+        public int Indice;
+        public string Id = "", Nombre = "", Clase = "ambiente", Titulo = "", Hora = "", ColorPelaje = "#8a6f5a", ColorSecundario = "#d8c0a0", Accesorio = "", Efecto = "", ComoSeVence = "", Descripcion = "";
+        public List<string> Apodos = new List<string>(), Donde = new List<string>(), Da = new List<string>(), Quita = new List<string>();
+        public float VozTono = 1f, Vida = 60f, Velocidad = 4f, Vision = 16f, Dano = 10f, EfectoDuracion = 5f, Probabilidad = 0.5f;
+        public List<string> Frases = new List<string>(), FrasesAtaque = new List<string>(), FrasesDerrota = new List<string>();
+        public bool Hostil { get { return Clase == "enemiga" || Clase == "jefa"; } }
+    }
+
+    public sealed class Catalogo
+    {
+        public readonly List<FichaJugable> Jugables = new List<FichaJugable>();
+        public readonly List<FichaNpc> Npcs = new List<FichaNpc>();
+        readonly Dictionary<string, FichaJugable> j = new Dictionary<string, FichaJugable>();
+        readonly Dictionary<string, FichaNpc> n = new Dictionary<string, FichaNpc>();
+        public FichaJugable Jugable(string id) { FichaJugable f; return id != null && j.TryGetValue(id, out f) ? f : null; }
+        public FichaNpc Npc(string id) { FichaNpc f; return id != null && n.TryGetValue(id, out f) ? f : null; }
+        public void Agregar(FichaJugable f) { f.Indice = Jugables.Count; Jugables.Add(f); j[f.Id] = f; }
+        public void Agregar(FichaNpc f) { f.Indice = Npcs.Count; Npcs.Add(f); n[f.Id] = f; }
+
+        public static Catalogo Leer(string json)
+        {
+            Json d = Json.Leer(json); Catalogo c = new Catalogo();
+            foreach (Json x in d["jugables"].Lista)
+                c.Agregar(new FichaJugable
+                {
+                    Id = x["id"].S(), Nombre = x["nombre"].S(), Titulo = x["titulo"].S(), Apodos = x["apodos"].Textos(), CasaCalle = x["casa_calle"].S(),
+                    ColorPelaje = x["color_pelaje"].S("#c98f5a"), ColorSecundario = x["color_secundario"].S("#e8d2b0"), Pelo = x["pelo"].S(), Accesorio = x["accesorio"].S(), Silueta = x["silueta"].S(),
+                    VozTono = x["voz_tono"].F(1f), Velocidad = x["velocidad"].I(3), Aguante = x["aguante"].I(3), Suerte = x["suerte"].I(3), Higado = x["higado"].I(3), Labia = x["labia"].I(3),
+                    PoderId = x["poder_id"].S(), PoderNombre = x["poder_nombre"].S(), PoderDescripcion = x["poder_descripcion"].S(), PoderRadio = x["poder_radio"].F(), PoderDuracion = x["poder_duracion"].F(), PoderRecarga = x["poder_recarga"].F(40f),
+                    ItemInicial = x["item_inicial"].S(), ItemEfecto = x["item_efecto"].S(), Debilidad = x["debilidad"].S(), Helado = x["helado"].S(),
+                    Frases = x["frases"].Textos(), FrasesPoder = x["frases_poder"].Textos(), FrasesBotado = x["frases_botado"].Textos(), FrasesRescate = x["frases_rescate"].Textos(), FrasesReja = x["frases_reja"].Textos(),
+                    NpcPrioridad = x["npc_prioridad"].S("seguir"), NpcRareza = x["npc_rareza"].F(0.5f), Rivalidad = x["rivalidad"].S(), Socio = x["socio"].S(), Descripcion = x["descripcion"].S()
+                });
+            foreach (Json x in d["npcs"].Lista)
+                c.Agregar(new FichaNpc
+                {
+                    Id = x["id"].S(), Nombre = x["nombre"].S(), Clase = x["clase"].S("ambiente"), Titulo = x["titulo"].S(), Apodos = x["apodos"].Textos(), Donde = Varios(x["donde"]), Hora = x["hora"].S(),
+                    ColorPelaje = x["color_pelaje"].S("#8a6f5a"), ColorSecundario = x["color_secundario"].S("#d8c0a0"), Accesorio = x["accesorio"].S(), VozTono = x["voz_tono"].F(1f), Vida = x["vida"].F(60f), Velocidad = x["velocidad"].F(4f),
+                    Vision = x["vision"].F(16f), Dano = x["dano"].F(10f), Efecto = x["efecto"].S(), EfectoDuracion = x["efecto_duracion"].F(5f), Probabilidad = x["probabilidad"].F(0.5f), Da = Varios(x["da"]), Quita = Varios(x["quita"]),
+                    ComoSeVence = x["como_se_vence"].S(), Frases = x["frases"].Textos(), FrasesAtaque = x["frases_ataque"].Textos(), FrasesDerrota = x["frases_derrota"].Textos(), Descripcion = x["descripcion"].S()
+                });
+            return c;
+        }
+        static List<string> Varios(Json x) { if (x.EsLista) return x.Textos(); List<string> r = new List<string>(); if (x.Existe && x.S() != "") foreach (string p in x.S().Split(',')) r.Add(p.Trim()); return r; }
+    }
+}

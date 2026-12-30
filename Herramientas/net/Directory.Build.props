@@ -1,0 +1,15 @@
+<Project>
+  <PropertyGroup>
+    <CandeObj Condition="'$(CANDE_OBJ)' != ''">$(CANDE_OBJ)</CandeObj>
+    <CandeObj Condition="'$(CandeObj)' == ''">$(MSBuildThisFileDirectory).obj</CandeObj>
+    <BaseIntermediateOutputPath>$(CandeObj)/$(MSBuildProjectName)/obj/</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(CandeObj)/$(MSBuildProjectName)/bin/</BaseOutputPath>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <Codigo>$(MSBuildThisFileDirectory)../../Assets/Candelaria/Codigo/</Codigo>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <NoWarn>$(NoWarn);CS1591;NU1701</NoWarn>
+  </PropertyGroup>
+</Project>
