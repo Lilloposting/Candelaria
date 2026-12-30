@@ -10,7 +10,7 @@ using UnityEngine.UIElements;
 namespace Cande.Editor
 {
     /// <summary>
-    /// Revisa el juego de verdad sin que nadie lo mire: abre, espera el pueblo, juega solo, parte la noche, camina un rato y vuelve al menú, sacando fotos con la interfaz encima.
+    /// Revisa el juego de verdad sin que nadie lo mire: abre, espera el pueblo, juega solo, parte la noche, camina un rato, vuelve al menú y mete a un invitado por la red local, sacando fotos con la interfaz encima.
     /// Se llama con -batchmode -executeMethod Cande.Editor.Recorrido.Entrar (ver Herramientas/unity/recorrido.sh). Termina con código 1 si hubo errores o algo no llegó a tiempo.
     /// Variables: CANDE_FOTOS = carpeta de las fotos, CANDE_FICHA = amigo que se maneja (pablo), CANDE_SEGUNDOS = cuánto camina (25).
     /// </summary>
@@ -37,7 +37,7 @@ namespace Cande.Editor
         static void Paso()
         {
             if (!EditorApplication.isPlaying || Juego.Yo == null) { if (Edad > 300f) { Decir("nunca entró en Play"); Fin(false); } return; } if (Time.frameCount == ultimo) return; ultimo = Time.frameCount; cuadros++;
-            Juego j = Juego.Yo; IPartida p = j.Partida; if (Edad > 240f) { Fin(false); return; }
+            Juego j = Juego.Yo; IPartida p = j.Partida; if (Edad > 240f) { Fin(false); return; } MoverInvitado();
             switch (paso)
             {
                 case 0: PonerPaneles(); if (SistemaCiudad.Yo != null && SistemaCiudad.Yo.Lista) Seguir("pueblo listo"); break;
@@ -48,10 +48,22 @@ namespace Cande.Editor
                 case 5:
                     if (p.Mia == null) { Fin(false); return; } Mover(j, p); float t = Time.time - inicio, dura = float.Parse(Var("CANDE_SEGUNDOS", "25"), System.Globalization.CultureInfo.InvariantCulture);
                     if (cuadros == 30) Foto("4_partida", true); if (t > dura * 0.5f && !media) { media = true; Foto("5_calle", true); } if (t > dura) { Foto("6_mas_alla", true); Decir("caminó hasta " + p.Mia.Pos.X.ToString("0") + "," + p.Mia.Pos.Z.ToString("0") + "; sueño " + p.Yo.Sueno.ToString("0") + ", curadera " + p.Yo.Curadera.ToString("0") + ", " + p.Entidades.Count + " entidades"); j.CerrarPartida(); Seguir("de vuelta al menú"); } break;
-                case 6: if (cuadros > 60) { Foto("7_menu_otra_vez", false); Fin(true); } break;
+                case 6: if (cuadros > 60) { Foto("7_menu_otra_vez", false); j.CrearSala(true); Seguir("creando sala en la misma red"); } break;
+                case 7: if (p != null && p.Conectada && p.Run.Codigo != "") { Entrar(p.Run.Codigo); Seguir("sala " + p.Run.Codigo); } break;
+                case 8: if (otro != null && otro.Conectada && p.Run.Jugadores.Count == 2 && cuadros > 30) { Foto("8_lobby_dos", false); p.Mensaje("empezar", 77); Seguir("el invitado ve " + otro.Run.Jugadores.Count + " en la sala"); } break;
+                case 9: if (otro.Mia != null && otro.Run.Fase == Fase.Run) { inicio = Time.time; Seguir("el invitado ya tiene cuerpo, " + otro.Entidades.Count + " entidades"); } break;
+                case 10: if (Time.time - inicio > 5f) { Decir("invitado: caminó " + V3.Dist(otro.Mia.Pos, desde).ToString("0.0") + " m, ping " + otro.PingMs.ToString("0") + " ms, error \"" + otro.Error + "\""); bool bien = otro.Error == "" && V3.Dist(otro.Mia.Pos, desde) > 3f; otro.Cerrar(); otro = null; j.CerrarPartida(); Seguir("red cerrada"); if (!bien) Fin(false); } break;
+                case 11: if (cuadros > 30) Fin(true); break;
             }
         }
         static bool media;
+        // ---------- un invitado en el mismo computador, por la red de verdad ----------
+        static IPartida otro; static V3 desde;
+        static async void Entrar(string codigo) { try { IOnline o = Juego.FabricaOnline(); ITransporteCliente t = await o.Entrar(codigo); otro = Arranque.Invitado(Juego.Yo.Fichas, Juego.Yo.Opciones, t); } catch (Exception e) { Debug.LogException(e); } }
+        static void MoverInvitado()
+        {
+            if (otro == null) return; Entrada e = new Entrada(); if (otro.Mia != null && otro.Run.Fase == Fase.Run) { if (desde.Largo < 0.01f) desde = otro.Mia.Pos; V2 d = Mate.Dir(otro.Mundo.BuscarLugar("candelaria").RumboEntrada); e.Mover = d; e.Rumbo = Mate.Rumbo(d); } otro.Actualizar(Mathf.Min(Time.deltaTime, 0.1f), e); Evento v; while (otro.SacarEvento(out v)) { }
+        }
         /// <summary>Hacia la casa propia por la ruta de verdad. Si SistemaEntrada está, manda él y esto no se nota.</summary>
         static void Mover(Juego j, IPartida p)
         {

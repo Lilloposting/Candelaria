@@ -34,7 +34,7 @@ namespace Cande.Vista
         }
         bool Ajena(Carta c) { return c.Slot >= 0 && U.P != null && c.Slot != U.P.MiSlot; }
         void Copiar() { GUIUtility.systemCopyBuffer = U.Run != null ? U.Run.Codigo : ""; copiado.text = "¡Copiado! Pégalo en el grupo"; tCopia = 2.5f; }
-        bool pedida, sinAntes;
+        bool pedida, sinAntes, enLan, conCodigo; string Manda { get { return enLan ? "Sin internet: sirve en la misma red" : "Mándalo al grupo"; } }
         /// <summary>En la disco se elige antes de caer: mientras el asiento no tenga cuerpo se ve la elección con el botón grande CAER.</summary>
         internal bool SinCuerpo { get { return Compacto && !U.ElegirAjeno && (U.Mio == null || U.Mio.MonitoId == 0); } }
         internal bool Ocupa_ { get { return Abierta && Compacto && Ui.SeVe(pantalla); } }
@@ -52,7 +52,7 @@ namespace Cande.Vista
         void Frase() { tFrase = 0f; frase.text = vista != null && vista.Frases.Count > 0 ? vista.Frases[nFrase++ % vista.Frases.Count] : ""; }
         void Refrescar()
         {
-            EstadoRun r = U.Run; if (r == null || U.P == null) return; bool sala = !string.IsNullOrEmpty(r.Codigo); Ui.Ver(cajaCod, sala); Ui.Ver(cajaDato, !sala && r.Jugadores.Count <= 1); Ui.Ver(hablado, sala || r.Jugadores.Count > 1); Ui.Poner(codigo, r.Codigo); Ui.Poner(cuenta, r.Jugadores.Count <= 1 && !sala ? "EL GRUPO" : "EN LA SALA · " + r.Jugadores.Count + " DE " + Reglas.MaxJugadores);
+            EstadoRun r = U.Run; if (r == null || U.P == null) return; bool sala = !string.IsNullOrEmpty(r.Codigo); Ui.Ver(cajaCod, sala); Ui.Ver(cajaDato, !sala && r.Jugadores.Count <= 1); Ui.Ver(hablado, sala || r.Jugadores.Count > 1); bool lan = r.Codigo.IndexOf('.') > 0; Ui.Poner(codigo, r.Codigo); if (lan != enLan || !conCodigo) { enLan = lan; conCodigo = true; codigo.style.fontSize = lan ? 24f : StyleKeyword.Null; copiado.text = Manda; } Ui.Poner(cuenta, r.Jugadores.Count <= 1 && !sala ? "EL GRUPO" : "EN LA SALA · " + r.Jugadores.Count + " DE " + Reglas.MaxJugadores);
             for (int i = 0; i < puestos.Count; i++) { Puesto p = puestos[i]; JugadorRun j = U.Jugador(i); FichaJugable f = j != null ? J.Fichas.Jugable(j.Ficha) : null; bool hay = j != null, li = hay && j.Listo, an = hay && j.Anfitrion; if (p.Hay != hay || p.F != f || p.Listo != li || p.Anf != an) { p.Hay = hay; p.F = f; p.Listo = li; p.Anf = an; p.Cara.Repintar(); p.Raiz[2].MarkDirtyRepaint(); } Ui.Poner(p.Nombre, hay ? j.Nombre : "Falta uno"); Ui.Poner(p.Sub, hay ? (f != null ? f.Nombre : "eligiendo…") + (li && !an ? " · listo" : "") : "manda el código"); Ui.Clase(p.Raiz, "lo-vacio", !hay); Ui.Ver(p.Raiz, sala || hay || i < 1); }
             if (Compacto) { Ui.Poner(mCod, sala ? r.Codigo : "SOLO"); int li2 = 0; foreach (JugadorRun j in r.Jugadores) if (j.Listo) li2++; Ui.Poner(mQuien, r.Jugadores.Count + (r.Jugadores.Count == 1 ? " adentro" : " adentro · " + li2 + (li2 == 1 ? " listo" : " listos"))); bool sin = SinCuerpo; if (sin != sinAntes) { sinAntes = sin; VerGrilla(sin); return; } if (!Ui.SeVe(pantalla)) return; } Ui.Poner(cerrar, Compacto && !SinCuerpo ? "Listo" : "Volver al menú");
             foreach (Carta c in cartas) { int s = -1; foreach (JugadorRun j in r.Jugadores) if (j.Ficha == c.F.Id) s = j.Slot; if (s != c.Slot) { c.Slot = s; c.Cara.Repintar(); Ui.Clase(c.B, "lo-mia", s >= 0 && s == U.P.MiSlot); Ui.Clase(c.B, "lo-ocupada", Ajena(c)); Ui.Poner(c.Quien, s >= 0 ? s == U.P.MiSlot ? "TÚ" : U.NombreSlot(s) : Textos.Corto(c.F.Titulo, 30)); } }
@@ -62,7 +62,7 @@ namespace Cande.Vista
         public override void Cuadro(float dt)
         {
             Ui.Clase(pantalla, "lobby-3d", U.Hay3D);
-            tRefresco -= dt; if (tRefresco <= 0f) { tRefresco = 0.15f; Refrescar(); } if (tCopia > 0f) { tCopia -= dt; if (tCopia <= 0f) copiado.text = "Mándalo al grupo"; } tFrase += dt; if (tFrase > 4.5f) Frase(); if (Compacto && !Ui.SeVe(pantalla)) return; if ((Time.frameCount & 1) == 0) grande.Repintar(); if (Campo.Escribiendo && SistemaUI.Entrar) { U.Chat.Mandar(campo); U.Foco(campo); }
+            tRefresco -= dt; if (tRefresco <= 0f) { tRefresco = 0.15f; Refrescar(); } if (tCopia > 0f) { tCopia -= dt; if (tCopia <= 0f) copiado.text = Manda; } tFrase += dt; if (tFrase > 4.5f) Frase(); if (Compacto && !Ui.SeVe(pantalla)) return; if ((Time.frameCount & 1) == 0) grande.Repintar(); if (Campo.Escribiendo && SistemaUI.Entrar) { U.Chat.Mandar(campo); U.Foco(campo); }
         }
     }
 }
