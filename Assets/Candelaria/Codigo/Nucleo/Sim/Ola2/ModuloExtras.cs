@@ -12,7 +12,7 @@ namespace Cande
         public const float Primero = 45f, Entre1 = 50f, Entre2 = 80f, JefaCerca = 40f, ApuradoCerca = 11f;
         public const int LancesPorRun = 6;
 
-        Lance actual; readonly List<Lance> mazo = new List<Lance>(); float tLance; int hechos; Encuesta encuesta;
+        Lance actual; readonly List<Lance> mazo = new List<Lance>(); float tLance; int hechos, turno; Encuesta encuesta;
         /// <summary>El lance que está corriendo, o vacío.</summary>
         public string LanceActual { get { return actual != null ? actual.Id : ""; } }
         public int LancesHechos { get { return hechos; } }
@@ -21,7 +21,7 @@ namespace Cande
         protected override void AlConectar() { S.AlMensaje += AlMensaje; S.AlGolpear += AlGolpear; S.AlAviso += AlAviso; }
         public override void IniciarRun() { Limpiar(); Barajar(); tLance = Primero + S.Azar.Entre(0f, 15f); PonerItems(); PonerRegador(); }
         public override void TerminarRun() { Limpiar(); }
-        void Limpiar() { actual = null; encuesta = null; mazo.Clear(); hechos = 0; tLance = 1e9f; LimpiarRegador(); LimpiarItems(); }
+        void Limpiar() { actual = null; encuesta = null; mazo.Clear(); hechos = turno = 0; tLance = 1e9f; LimpiarRegador(); LimpiarItems(); }
 
         // ---------- lances ----------
         static readonly Func<Lance>[] Todos =
@@ -41,8 +41,9 @@ namespace Cande
             if (actual != null) { actual.T += dt; actual.Quietos(); actual.Tick(dt); if (!actual.Fin) return; actual.Limpiar(); actual = null; tLance = S.Azar.Entre(Entre1, Entre2); return; }
             tLance -= dt; if (tLance > 0f || S.Tick % 15 != 0 || hechos >= LancesPorRun) return; Monito f = Foco(); if (f == null || Apurado(f)) { tLance = 4f; return; }
             bool raja = false; foreach (Monito m in S.Monitos) raja |= AyudaOla2.Raja(m) && m.Mov.Pos.Y > -20f && m.Mov.Estado == Estado.Durmiendo || m.Mov.Estado == Estado.Muerto && !m.Fantasma;
-            if (raja) for (int i = 0; i < mazo.Count; i++) if (mazo[i].Id == "fuegos" && Partir(mazo[i], f)) return;          // el Tuto llega cuando hay alguien a quien despertar
-            for (int i = 0; i < mazo.Count; i++) if (Partir(mazo[i], f)) return; tLance = 6f;
+            if (raja && turno == 0) for (int i = 0; i < mazo.Count; i++) if (mazo[i].Id == "fuegos" && Partir(mazo[i], f)) return;          // el Tuto llega cuando hay alguien a quien despertar
+            // buscar lugar cuesta rutas: dos lances por intento y el resto queda para la próxima
+            for (int k = 0; k < 2 && turno < mazo.Count; k++) if (Partir(mazo[turno], f)) { turno = 0; return; } else turno++; if (turno >= mazo.Count) { turno = 0; tLance = 6f; }
         }
         bool Partir(Lance l, Monito f)
         {
@@ -148,7 +149,7 @@ namespace Cande
         protected bool Adelante(float min, float max)
         {
             CasaAmigo c = S.Mundo.BuscarCasa(Foco.Ficha.Id); V2 yo = Foco.Pos.XZ, dir = Foco.Vel.XZ.Largo > 1f ? Foco.Vel.XZ.Normal : c != null ? (c.Reja - yo).Normal : Mate.Dir(Foco.Rumbo);
-            for (int i = 0; i < 10; i++) { V2 q = S.Mundo.Caminable(S.Mundo.PuntoCalle(S.Azar, i < 6 ? yo + dir * ((min + max) * 0.5f) : yo, i < 6 ? 0f : min, i < 6 ? (max - min) * 0.5f : max)); float d = V2.Dist(q, yo); if (d < min * 0.7f || d > max * 1.4f || S.Mundo.SoloAuto(q.X, q.Z) || S.Mundo.EnRio(q.X, q.Z) || !S.Mundo.Ruta(yo, q, ruta, ModoRuta.Libre)) continue; P = q; return true; }
+            for (int i = 0; i < 8; i++) { V2 q = S.Mundo.Caminable(S.Mundo.PuntoCalle(S.Azar, i < 6 ? yo + dir * ((min + max) * 0.5f) : yo, i < 6 ? 0f : min, i < 6 ? (max - min) * 0.5f : max)); float d = V2.Dist(q, yo); if (d < min * 0.7f || d > max * 1.4f || S.Mundo.SoloAuto(q.X, q.Z) || S.Mundo.EnRio(q.X, q.Z) || !S.Mundo.Ruta(yo, q, ruta, ModoRuta.Libre)) continue; P = q; return true; }
             return false;
         }
         protected static readonly List<V2> ruta = new List<V2>();

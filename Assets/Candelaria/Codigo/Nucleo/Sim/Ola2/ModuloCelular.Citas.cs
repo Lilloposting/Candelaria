@@ -57,7 +57,7 @@ namespace Cande
         static readonly List<V2> tmp = new List<V2>();
         bool Invitar(Monito m, Linea l)
         {
-            V2 yo = m.Pos.XZ, p = yo; bool hay = false; for (int i = 0; i < 14 && !hay; i++) { p = S.Mundo.Caminable(S.Mundo.PuntoCalle(S.Azar, yo, CitaCerca, CitaLejos)); hay = V2.Dist(p, yo) > CitaCerca * 0.6f && !S.Mundo.SoloAuto(p.X, p.Z) && !S.Mundo.EnRio(p.X, p.Z) && S.Mundo.Ruta(yo, p, tmp, ModoRuta.Calle); }
+            V2 yo = m.Pos.XZ, p = yo; bool hay = false; for (int i = 0; i < 8 && !hay; i++) { p = S.Mundo.Caminable(S.Mundo.PuntoCalle(S.Azar, yo, CitaCerca, CitaLejos)); hay = V2.Dist(p, yo) > CitaCerca * 0.6f && !S.Mundo.SoloAuto(p.X, p.Z) && !S.Mundo.EnRio(p.X, p.Z) && S.Mundo.Ruta(yo, p, tmp, ModoRuta.Calle); }
             if (!hay) return false; l.Cita = 1; Cita c = new Cita { M = m, App = l.App2, Nombre = l.Mina, Pos = AyudaOla2.Suelo(S, p), Queda = CitaDura }; citas.Add(c); c.Vela = S.CrearObjeto(TipoObjeto.Vela, c.Pos, CitaDura + 5f, m.Id, "puerta_mina"); c.Vela.Radio = 0.4f;
             c.Puerta = S.Interactua("mina", c.Pos, 2.4f, 1.2f, x => x == m && AyudaOla2.Libre(x) ? "Tocarle el timbre a " + c.Nombre : null, x => Entrar(c)); c.Puerta.Prioridad = 1;
             AyudaOla2.Telefono(S, m, c.App + "|" + c.Nombre + "|ya, ven a mi casa. te espero 4 minutos", AyudaOla2.Clave(m), 1f, c.Pos); S.Toast(m, c.Nombre + " te invitó a su casa, " + AyudaOla2.Hacia(m.Pos, c.Pos), 1); S.Visual("corazones", m.Pos + new V3(0, 1.8f, 0), 2f, m.Id); return true;
