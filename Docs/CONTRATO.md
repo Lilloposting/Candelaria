@@ -46,6 +46,7 @@ La IA busca los `Interactuable` por `Tipo`: `llaves`, `reja`, `sostener`, `puert
 ## Claves de sonido (Evento.Sonido) y visuales (Evento.Efecto)
 Sonido: paso, tropiezo, golpe, caida, agua, bocina, frenazo, motor, reja_abre, reja_falla, reja_acierto, compra, plata, comer, tomar, eructo, vomito, perro, grito, risa, chancleta, celular, mensaje, sirena, silbato, trueno, magia, poder, jefa, victoria, muerte, cumbia, petardo, vidrio, uber_llega.
 Efecto: polvo, estrellas, corazones, onda, aceite, humo, chispas, teleport, pelos, notas, billetes, vapor, salpicon, confeti, grito, enojo, zzz, luz, explosion.
+Las paradas mandan sus `Efecto` con partes separadas por "|" (`mision`, `sello`, `premio`, `racha`, `suceso`, `cortina`, `bandeja`, `puerta`; ver `AvisosParada`), suman el sonido `puerta` y escuchan el mensaje `premio` (Txt = maletin, dura o vacío).
 Un módulo puede agregar claves nuevas si las anota aquí.
 De los poderes. Sonido: tuf, cachipun. Efecto: ja (letras sobre cada una que se aturde), escudo (domo, N = radio), manos (N = 0 piedra, 1 papel, 2 tijera), queso (cayó, N = metros a los que se huele), torta (el plato en la mano de A por N segundos).
 
@@ -106,7 +107,7 @@ Encuentros agrega. Sonido: timbre, himno, barra (gritos de los amigos), aguja (r
 | reja | `ModuloReja : Modulo` (rejas y llaves de todas las casas, minijuego de la reja, muros, acostarse, fantasmas, premios y titular, sol) | Nucleo/Sim/Reja |
 | mini poderes | `ModuloMiniPoderes : Modulo` y la tabla estática `MiniPoderes` (por id de ficha: nombre, descripción, `EscalaAlto`, `EscalaAncho`, radio) que usa también la vista | Nucleo/Sim/MiniPoderes |
 | hub y finales | `ModuloHub`, `MundoConHub`, `ModuloFinales`, tablas `Finales` y `Recuerdos`; en la vista `SistemaHub`, `Perfil` | Nucleo/Sim/Hub, Vista/Hub |
-| paradas | `MundoConInteriores`, `ModuloParadas`; en la vista `SistemaInteriores` | Nucleo/Sim/Paradas, Vista/Interiores |
+| paradas | `MundoConInteriores`, `MedidasInteriores`, `ModuloParadas`, `AvisosParada`, `IMinijuegos`; en la vista `SistemaInteriores` | Nucleo/Sim/Paradas, Vista/Interiores |
 | ola 2 | `ModuloPlan`, `ModuloCelular`, `ModuloDespertar`, `ModuloFavores`, `ModuloExtras`; en la vista `SistemaPlan`, `SistemaCelularExtra`, `SistemaSalida`, `SistemaFavores` | Nucleo/Sim/Ola2, Vista/Ola2 |
 | encuentros | `ModuloEncuentros : Modulo` (lo que pasa en el camino: cornetes, COBS, mods, banquita, after…) y `CartaLugares` (qué vende cada lugar) | Nucleo/Sim/Encuentros |
 | minis | `SistemaMinis : Sistema` (todos los minijuegos menos la reja) | Vista/Minis |
