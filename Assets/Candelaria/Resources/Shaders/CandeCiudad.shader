@@ -140,7 +140,7 @@ Shader "Cande/Ciudad"
                 float2 pantalla = GetNormalizedScreenSpaceUV(i.positionCS);
                 AmbientOcclusionFactor ao = GetScreenSpaceAmbientOcclusion(pantalla, false);
 
-                Light sol = GetMainLight(TransformWorldToShadowCoord(i.pos, false, N), i.pos, half4(1, 1, 1, 1), true, false);
+                Light sol = GetMainLight(TransformWorldToShadowCoord(i.pos, false), i.pos, half4(1, 1, 1, 1), true, false);
                 float ndl = dot(N, sol.direction);
                 ndl = hoja ? saturate(ndl) * 0.75 + 0.12 : saturate(ndl);
                 float3 luz = SampleSH(N) * ao.indirectAmbientOcclusion;
