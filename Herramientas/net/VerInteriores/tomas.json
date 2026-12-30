@@ -483,6 +483,26 @@
   ],
   "amb": 0.5
  },
+ "fa_liquidos_cerrado": {
+  "local": "f_liquidos_cerrado",
+  "pos": [
+   1.5,
+   2.0,
+   9.5
+  ],
+  "mira": [
+   0,
+   1.9,
+   0
+  ],
+  "fov": 60,
+  "clave": [
+   0.5,
+   0.5,
+   0.7
+  ],
+  "amb": 0.5
+ },
  "fa_farmacia": {
   "local": "f_farmacia",
   "pos": [

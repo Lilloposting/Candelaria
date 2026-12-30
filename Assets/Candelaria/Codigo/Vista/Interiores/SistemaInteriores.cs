@@ -29,12 +29,12 @@ namespace Cande.Vista
 
         sealed class Pieza { public Transform T; public string Id; public Vector3 Casa, Vel, Giro; public float Suelta; }
         sealed class Sala3 { public Pz.DecoradoI D; public Pz.LuzGuardada Luz; public GameObject G; public Material Fijo, Aire; public readonly List<Pieza> Piezas = new List<Pieza>(); }
-        sealed class Frente { public Pz.FachadaI F; public GameObject G; public Vector3 Pos; public readonly List<int> Luces = new List<int>(); }
+        sealed class Frente { public Pz.FachadaI F; public GameObject G; public Vector3 Pos; public float Rumbo; public int Local = -1; public readonly List<int> Luces = new List<int>(); }
 
         readonly Dictionary<string, Sala3> salas = new Dictionary<string, Sala3>(); readonly Dictionary<string, Mesh[]> mallasFrente = new Dictionary<string, Mesh[]>(); readonly List<Frente> frentes = new List<Frente>(); Transform raiz; MaterialInterior mat; Material frenteFijo, frenteAire; Task<bool> obra; byte[][] capas, hojas; bool listo; string falla;
         MundoConInteriores mundo; LocalInterior actual; float tiempo; PantallaParadas pantalla; readonly Vector4[] cuerpos = new Vector4[16], rotas = new Vector4[4]; int iRota;
         // lo que está pasando
-        string suceso = ""; float tSuceso, cortina = 1f, cortinaVista = 1f, corte, mojado, cheddar; bool torre, torreBotada; Vector3 ultimaRisa = Vector3.one * 1e9f, ultimaCumbia = Vector3.one * 1e9f; LocalInterior after;
+        string suceso = ""; float tSuceso, cortina = 1f, cortinaVista = 1f, corte, mojado, cheddar; bool torre, torreBotada; Vector3 ultimaRisa = Vector3.one * 1e9f, ultimaCumbia = Vector3.one * 1e9f;
         // lo que se le pisa al ambiente
         bool pisado; float lejosAntes; LightShadows sombraAntes; Light sol;
         // guerra de papas
@@ -72,8 +72,8 @@ namespace Cande.Vista
         // ---------- ciclo ----------
         public override void PartidaNueva(IPartida p) { Vaciar(); mundo = MundoDe != null && p.Mundo != null ? MundoDe(p.Mundo) : null; if (mundo == null) Debug.LogWarning("La partida no trae MundoConInteriores: no se entra a ningún local"); pantalla.Limpiar(); }
         public override void PartidaCerrada() { Vaciar(); mundo = null; pantalla.Limpiar(); }
-        public override void FaseNueva(Fase f) { if (f != Fase.Run) { suceso = ""; torre = false; cortina = cortinaVista = 1f; corte = 0f; after = null; pantalla.Limpiar(); if (f == Fase.Intro) { ultimaRisa = ultimaCumbia = Vector3.one * 1e9f; QuitarFrente("after"); QuitarFrente("plaza"); } } }
-        void Vaciar() { Soltar(); actual = null; foreach (Sala3 s in salas.Values) if (s.G != null) s.G.SetActive(false); foreach (Frente f in frentes) Botar(f); frentes.Clear(); suceso = ""; torre = false; cortina = cortinaVista = 1f; corte = mojado = cheddar = 0f; after = null; foreach (Pieza q in papas) UnityEngine.Object.Destroy(q.T.gameObject); papas.Clear(); for (int i = 0; i < 4; i++) rotas[i] = Vector4.zero; }
+        public override void FaseNueva(Fase f) { if (f != Fase.Run) { suceso = ""; torre = false; cortina = cortinaVista = 1f; corte = 0f; pantalla.Limpiar(); if (f == Fase.Intro) { ultimaRisa = ultimaCumbia = Vector3.one * 1e9f; QuitarFrente("after"); QuitarFrente("plaza"); foreach (int k in new List<int>(cerrados)) Cerrado(k, false); } } }
+        void Vaciar() { Soltar(); actual = null; cerrados.Clear(); foreach (Sala3 s in salas.Values) if (s.G != null) s.G.SetActive(false); foreach (Frente f in frentes) Botar(f); frentes.Clear(); suceso = ""; torre = false; cortina = cortinaVista = 1f; corte = mojado = cheddar = 0f; foreach (Pieza q in papas) UnityEngine.Object.Destroy(q.T.gameObject); papas.Clear(); for (int i = 0; i < 4; i++) rotas[i] = Vector4.zero; }
 
         public override void AlEvento(in Evento e)
         {
@@ -87,8 +87,8 @@ namespace Cande.Vista
             if (e.Txt == "polvo") { if (torre && !torreBotada && actual != null && EnTorre(e.Pos)) BotarTorre(e.Pos); return; }
             // la sala hace sonar y humear las paradas que se ven de lejos: por ahí se sabe dónde quedaron la plaza y el after de esta noche
             if (e.Txt == "humo" && (e.Pos.U() - ultimaRisa - Vector3.up * 3f).sqrMagnitude < 0.1f) { PonerFrente("plaza", new Vector3(e.Pos.X, e.Pos.Y - 3f, e.Pos.Z), 0f); return; }
-            if (e.Txt == "luz" && mundo != null && (e.Pos.U() - ultimaCumbia - Vector3.up * 3f).sqrMagnitude < 0.1f) { foreach (LocalInterior l in mundo.Locales) if (l.Casa != null && V2.Dist(l.Afuera, e.Pos.XZ) < 1.5f) { if (after != l) { after = l; QuitarFrente("after"); V2 q = l.Casa.Reja; PonerFrente("after", new Vector3(q.X, mundo.Suelo(l.Afuera.X, l.Afuera.Z, 3f), q.Z), l.RumboAfuera); } break; } return; }
-            if (AvisosParada.Es(e, AvisosParada.Cortina)) { if (actual != null && e.A == actual.Indice) { cortina = e.N; if (cortinaVista - cortina > 0.12f) cortinaVista = cortina; } return; }
+            if (e.Txt == "luz" && mundo != null && (e.Pos.U() - ultimaCumbia - Vector3.up * 3f).sqrMagnitude < 0.1f) { foreach (LocalInterior l in mundo.Locales) if (l.Casa != null) { bool patio = V2.Dist(l.Casa.Entrada, e.Pos.XZ) < 0.5f; if (!patio && V2.Dist(l.Afuera, e.Pos.XZ) > 1.5f) continue; V2 q = patio ? l.Casa.Entrada : l.Afuera - Mate.Dir(l.RumboAfuera) * 1.1f; PonerFrente("after", new Vector3(q.X, mundo.Suelo(q.X, q.Z, 3f), q.Z), l.RumboAfuera); break; } return; }
+            if (AvisosParada.Es(e, AvisosParada.Cortina)) { Cerrado(e.A, e.N <= 0f); if (actual != null && e.A == actual.Indice) { cortina = e.N; if (cortinaVista - cortina > 0.12f) cortinaVista = cortina; } return; }
             if (AvisosParada.Es(e, AvisosParada.Suceso) && actual != null && e.B == actual.Indice)
             {
                 string id = AvisosParada.Parte(e.Txt, 2); if (e.A == 1) { suceso = id; tSuceso = e.N; if (id == "torre_latas") ArmarTorre(); }
@@ -199,17 +199,22 @@ namespace Cande.Vista
         // ---------- por fuera ----------
         void Frentes()
         {
-            if (!listo || !DibujarAfuera || mundo == null) return; if (frentes.Count == 0 || !tieneFijos) { tieneFijos = true; foreach (LocalInterior l in mundo.Locales) if (l.Lugar != null) PonerFrente(l.Plano.Id, new Vector3(l.Lugar.Entrada.X, mundo.Suelo(l.Afuera.X, l.Afuera.Z, 3f), l.Lugar.Entrada.Z), l.RumboAfuera, true); }
+            if (!listo || !DibujarAfuera || mundo == null) return; if (frentes.Count == 0 || !tieneFijos) { tieneFijos = true; foreach (LocalInterior l in mundo.Locales) if (l.Lugar != null) PonerFrente(cerrados.Contains(l.Indice) ? "liquidos_cerrado" : l.Plano.Id, new Vector3(l.Lugar.Entrada.X, mundo.Suelo(l.Afuera.X, l.Afuera.Z, 3f), l.Lugar.Entrada.Z), l.RumboAfuera, true, l.Indice); }
             if (actual != null || J.Camara == null) return; Shader.SetGlobalVector(GLuces, new Vector4(1f, 1f, 1f, 0.3f)); if (frenteFijo != null) { Color c = Fiesta(tiempo); MaterialInterior.ColorB(frenteFijo, c); MaterialInterior.ColorB(frenteAire, c); } Vector3 o = J.Camara.transform.position; int vistos = 0;
             foreach (Frente f in frentes) { float d = (f.Pos - o).sqrMagnitude, m = f.F.SeVe + 30f; bool ver = d < m * m && vistos < 8; if (ver) vistos++; if (f.G.activeSelf != ver) f.G.SetActive(ver); }
         }
-        bool tieneFijos;
-        void PonerFrente(string id, Vector3 pos, float rumbo, bool varios = false)
+        bool tieneFijos; readonly HashSet<int> cerrados = new HashSet<int>();
+        /// <summary>Líquidos bajó o subió la cortina: cambia el letrero de la calle.</summary>
+        void Cerrado(int local, bool si)
+        {
+            if (si ? !cerrados.Add(local) : !cerrados.Remove(local)) return; for (int i = 0; i < frentes.Count; i++) { Frente f = frentes[i]; if (f.Local != local) continue; bool fijos = tieneFijos; Botar(f); frentes.RemoveAt(i); tieneFijos = fijos; PonerFrente(si ? "liquidos_cerrado" : "liquidos", f.Pos, f.Rumbo, true, local); return; }
+        }
+        void PonerFrente(string id, Vector3 pos, float rumbo, bool varios = false, int local = -1)
         {
             if (!listo || !DibujarAfuera) return; if (!varios) foreach (Frente x in frentes) if (x.F.Id == id) { if ((x.Pos - pos).sqrMagnitude < 4f) return; Botar(x); frentes.Remove(x); break; } Pz.FachadaI f = Pz.FachadasI.De(id); if (f == null) return; Mesh[] ms;
             if (!mallasFrente.TryGetValue(id, out ms)) { Pz.MallaI a = new Pz.MallaI(), b = new Pz.MallaI(); Pz.FachadasI.Armar(f, a, b); a.Cerrar(); b.Cerrar(); for (int i = 0; i < a.Nv; i++) a.V[i].L = 0x00484040u; mallasFrente[id] = ms = new[] { MaterialInterior.Subir(a, "frente " + id), MaterialInterior.Subir(b, "aire " + id) }; }
             if (frenteFijo == null) { Pz.DecoradoI d = salas["farmacia"].D; Texture2D negro = new Texture2D(1, 1, TextureFormat.RGBA32, false, true); negro.SetPixel(0, 0, Color.clear); negro.Apply(); frenteFijo = mat.Fijo(d, negro); frenteAire = mat.Aire(d); MaterialInterior.Mojado(frenteFijo, new Vector4(1f, 1f, -1f, -1f)); MaterialInterior.Origen(frenteFijo, Vector3.zero, 0f); }
-            Frente n = new Frente { F = f, Pos = pos, G = new GameObject("Frente " + id) }; n.G.transform.SetParent(raiz, false); n.G.transform.position = pos; n.G.transform.rotation = Ejes.Giro(rumbo); if (ms[0] != null) MaterialInterior.Poner(ms[0], "Letreros", n.G.transform, frenteFijo); if (ms[1] != null && frenteAire != null) MaterialInterior.Poner(ms[1], "Aire", n.G.transform, frenteAire);
+            Frente n = new Frente { F = f, Pos = pos, Rumbo = rumbo, Local = local, G = new GameObject("Frente " + id) }; n.G.transform.SetParent(raiz, false); n.G.transform.position = pos; n.G.transform.rotation = Ejes.Giro(rumbo); if (ms[0] != null) MaterialInterior.Poner(ms[0], "Letreros", n.G.transform, frenteFijo); if (ms[1] != null && frenteAire != null) MaterialInterior.Poner(ms[1], "Aire", n.G.transform, frenteAire);
             if (AgregarLuz != null) foreach (Pz.LuzA l in f.Luces) n.Luces.Add(AgregarLuz(n.G.transform.TransformPoint(new Vector3(-l.X, l.Y, l.Z)), Ejes.Hex(l.Color.ToString("x6"), Color.white), l.Alcance, l.Fuerza)); n.G.SetActive(false); frentes.Add(n);
         }
         void QuitarFrente(string id) { for (int i = frentes.Count - 1; i >= 0; i--) if (frentes[i].F.Id == id) { Botar(frentes[i]); frentes.RemoveAt(i); } }

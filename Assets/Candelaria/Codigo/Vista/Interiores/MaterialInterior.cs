@@ -48,6 +48,6 @@ namespace Cande.Vista
             r.SetVertexBufferParams(m.Nv, Formato); r.SetVertexBufferData(m.V, 0, 0, m.Nv, 0, Calla); r.SetIndexBufferParams(m.Ni, IndexFormat.UInt32); r.SetIndexBufferData(m.I, 0, 0, m.Ni, Calla); r.subMeshCount = 1; r.SetSubMesh(0, new SubMeshDescriptor(0, m.Ni, MeshTopology.Triangles) { firstVertex = 0, vertexCount = m.Nv, bounds = caja }, Calla); r.bounds = caja; r.UploadMeshData(true); return r;
         }
         public static MeshRenderer Poner(Mesh malla, string nombre, Transform padre, Material mat)
-        { GameObject g = new GameObject(nombre); g.transform.SetParent(padre, false); g.AddComponent<MeshFilter>().sharedMesh = malla; MeshRenderer r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false; r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.Off; r.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion; r.allowOcclusionWhenDynamic = false; return r; }
+        { GameObject g = new GameObject(nombre); g.transform.SetParent(padre, false); g.AddComponent<MeshFilter>().sharedMesh = malla; MeshRenderer r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false; r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.Off; r.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion; return r; }
     }
 }

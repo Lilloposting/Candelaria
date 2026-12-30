@@ -268,7 +268,7 @@ namespace Cande
         {
             tLejos -= dt; if (tLejos <= 0f)
             {
-                tLejos = 5f; foreach (MisionParada x in misiones) { if (x.Cerrada || x is MisionCorta && x.Id != "after") continue; V3 p = x.L != null ? x.L.Afuera.Con(1f) : x.Centro; string id = x.Id; if (S.MonitoCerca(p, 90f, m => !EsMaquina(m) && LeFalta(m, id)) == null) continue; S.Sonido(x.Id == "plaza" ? "risa" : x.Id == "mcdo" ? "comer" : "cumbia", p, 0.8f, x.Id == "after" ? 60f : 80f); S.Visual(x.Id == "mcdo" || x.Id == "plaza" ? "humo" : "luz", p + new V3(0f, 3f, 0f), 3f); }
+                tLejos = 5f; foreach (MisionParada x in misiones) { if (x.Cerrada || x is MisionCorta && x.Id != "after") continue; V3 p = x.L == null ? x.Centro : x.Id == "after" && afterAjeno ? x.L.Casa.Entrada.Con(1f) : x.L.Afuera.Con(1f); string id = x.Id; if (S.MonitoCerca(p, 90f, m => !EsMaquina(m) && LeFalta(m, id)) == null) continue; S.Sonido(x.Id == "plaza" ? "risa" : x.Id == "mcdo" ? "comer" : "cumbia", p, 0.8f, x.Id == "after" ? 60f : 80f); S.Visual(x.Id == "mcdo" || x.Id == "plaza" ? "humo" : "luz", p + new V3(0f, 3f, 0f), 3f); }
             }
             tOpina -= dt; if (tOpina > 0f) return; tOpina = 9f;
             foreach (Monito m in S.Monitos)

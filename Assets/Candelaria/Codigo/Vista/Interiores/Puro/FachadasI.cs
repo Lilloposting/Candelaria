@@ -54,13 +54,15 @@ namespace Cande.Interiores
             new FachadaI { Id = "farmacia", Nombre = "Farmacia", Gancho = "Farmacia de turno: curan de todo sin preguntar", SeVe = 80f, SeOye = 0f, SeHuele = 0f,
                 Letreros = new[] { L("cruz_neon", 2.7f, 2.6f, 0.8f, 1.5f, 0x4affa0) }, Luces = new[] { Z(0f, 2.6f, 1.4f, 0xe8fff4, 9f, 7f), Z(2.4f, 2.9f, 1.4f, 0x4affa0, 8f, 6f) }, Gente = new[] { G(-1.6f, 1.6f, PI, "colado", "se rasca y mira para otro lado") } },
             new FachadaI { Id = "after", Nombre = "El after", Gancho = "Hay after. Nadie sabe de quién es la casa", Sonido = "cumbia", SeVe = 120f, SeOye = 60f, SeHuele = 0f,
-                Letreros = new[] { L("after_neon", 3.3f, 2.1f, 0.9f, 2.8f, 0xff5ac0) }, Luces = new[] { Z(0f, 2.4f, 1.2f, 0xff5ac0, 10f, 7f, true), Z(-2.5f, 2.6f, -2f, 0x5ab8ff, 12f, 8f, true), Z(2.5f, 2.6f, -2f, 0xffa03a, 12f, 8f, true) }, Humos = new[] { U(0f, 2.4f, -4f, 1.4f, 4f, 0.14f, 0xd8a8e8) },
+                Letreros = new[] { L("after_neon", 0f, 2.35f, 0.4f, 2.8f, 0xff5ac0) }, Luces = new[] { Z(0f, 2.4f, 1.2f, 0xff5ac0, 10f, 7f, true), Z(-2.5f, 2.6f, -2f, 0x5ab8ff, 12f, 8f, true), Z(2.5f, 2.6f, -2f, 0xffa03a, 12f, 8f, true) }, Humos = new[] { U(0f, 2.4f, -4f, 1.4f, 4f, 0.14f, 0xd8a8e8) },
                 Gente = new[] { G(-1.6f, 1.6f, 1.3f, "el_pegote", "discute de quién es la casa"), G(-0.8f, 2.2f, -1.6f, "la_que_jotea", "dice que es amiga del dueño"), G(1.6f, 1.3f, 0.2f, "vago_disco", "baila solo", Estado.Bailando) } },
             new FachadaI { Id = "plaza", Nombre = "La plaza", Gancho = "Brasas en lo oscuro y la risa del Tuto", Sonido = "risa", SeVe = 90f, SeOye = 45f, SeHuele = 35f,
                 Letreros = new[] { L("plaza_letrero", 3.0f, 1.9f, 0.6f, 2.4f, 0xc8e0a0) }, Luces = new[] { Z(-2.2f, 3.2f, -1f, 0xffc070, 11f, 7f), Z(0.4f, 1f, -1.2f, 0x9aff7a, 4f, 2f) }, Humos = new[] { U(0.4f, 1.3f, -1.2f, 0.7f, 2.6f, 0.26f, 0xc8e8b8), U(-0.4f, 1.2f, -1.6f, 0.5f, 2f, 0.20f, 0xc8e8b8) },
                 Gente = new[] { G(0.6f, -1.4f, 0.3f, "vende_mota", "no lo mira a uno"), G(-0.7f, -1.2f, -0.4f, "tuto", "webea fuerte"), G(4f, 2f, PI, "segurito", "da vueltas con la linterna") } }
         };
-        public static FachadaI De(string id) { foreach (FachadaI f in Todas) if (f.Id == id) return f; return null; }
+        /// <summary>Líquidos con la cortina abajo: un letrero apagado y nada más. Se pone y se saca con el aviso "cortina".</summary>
+        public static readonly FachadaI LiquidosCerrado = new FachadaI { Id = "liquidos_cerrado", Nombre = "Líquidos", Gancho = "Líquidos cerró. Abre en un ratito", SeVe = 60f, SeOye = 0f, SeHuele = 0f, Letreros = new[] { L("cerrado_neon", 3.8f, 2.4f, 1f, 3.0f, 0x7a2a26) }, Luces = new[] { Z(2.6f, 2.5f, 1.4f, 0xc04a3a, 5f, 2.5f) } };
+        public static FachadaI De(string id) { foreach (FachadaI f in Todas) if (f.Id == id) return f; return id == LiquidosCerrado.Id ? LiquidosCerrado : null; }
         /// <summary>La fachada de ese lugar del mapa, o null.</summary>
         public static FachadaI DeLugar(Lugar l) { PlanoInterior p = MedidasInteriores.PlanoDe(l); return p != null ? De(p.Id) : null; }
 
@@ -77,6 +79,8 @@ namespace Cande.Interiores
                 Volante(aire, new V3(-l.X, l.Y + h * 0.5f, l.Z + 0.25f), w * 0.85f, w * 0.6f, l.Halo, 0.20f, AireI.Halo, 0f, 0f);
             }
             if (f.Id == "plaza") { m.En(2.2f, 0f, -1f); m.Torno(0f, 0f, 0f, 8, palo, true, 0.13f, 0f, 0.12f, 0.12f, 0.05f, 0.2f, 0.045f, 3.1f); m.Torno(0f, 3.1f, 0f, 8, luz.Con(0xffd08a).Brilla(1f), true, 0.07f, 0f, 0.15f, 0.3f, 0f, 0.31f); m.Torno(0f, 3.42f, 0f, 8, palo, true, 0.2f, 0f, 0.03f, 0.14f, 0f, 0.15f); m.Suelta(); }
+            // el after no tiene local: su puerta va en el muro, al lado de la reja, entreabierta y con la fiesta colándose por la rendija
+            if (f.Id == "after") { m.En(0f, 0f, 0.1f, PI); m.Blanda(-0.66f, 0f, 0f, 0.66f, 2.24f, 0.1f, 0.03f, palo); m.Blanda(-0.56f, 0.02f, -0.05f, 0.44f, 2.14f, 0.02f, 0.02f, new PintaI(0x6a3a5e, CapaI.Madera)); m.Caja(0.45f, 0.02f, -0.02f, 0.55f, 2.14f, 0f, luz.Con(0xff7ad0).Brilla(1f, EfectoI.Disco), 63); m.Bola(0.34f, 1.05f, -0.08f, 0.045f, 0.045f, 8, 6, new PintaI(0xd8b050, CapaI.Metal)); m.Suelta(); }
             m.Chico(false); foreach (HumoA u in f.Humos) for (int i = 0; i < 6; i++) Volante(aire, new V3(-u.X, u.Y, u.Z), u.Ancho, u.Alto, u.Color, u.Fuerza, AireI.Humo, EfectoI.Vapor, i / 6f); foreach (LuzA l in f.Luces) Volante(aire, new V3(-l.X, l.Y, l.Z), 0.9f, 0.9f, l.Color, 0.10f, AireI.Halo, l.Disco ? EfectoI.Disco : 0f, 0f);
             if (f.Id == "after") for (int k = 0; k < 3; k++) Rayo(aire, new V3((k - 1) * 2.4f, 1.8f, -3f), new V3((k - 1) * 9f, 16f, -8f - k * 2f), 0.15f, 1.6f, k == 0 ? 0xff6ac8u : k == 1 ? 0xffffffu : 0x6ac8ffu);
         }
