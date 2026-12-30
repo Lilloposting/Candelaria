@@ -17,7 +17,13 @@ namespace Cande.Vista
         /// <summary>Suena parejo, sin posición (menús, celular). Clave desconocida: no hace nada.</summary>
         public static void Tocar(string clave, float vol = 1f, float retardo = 0f) { if (yo != null) yo.Pedir(clave, Vector3.zero, vol, false, retardo, 0f); }
         /// <summary>Suena en un punto del mundo.</summary>
-        public static void TocarEn(string clave, Vector3 pos, float vol = 1f, float retardo = 0f) { if (yo != null) yo.Pedir(clave, pos, vol, true, retardo, 0f); }
+        public static void TocarEn(string clave, Vector3 pos, float vol = 1f, float retardo = 0f) { if (yo == null) return; if (clave == "musiquita") yo.Sonido(clave, pos, vol); else yo.Pedir(clave, pos, vol, true, retardo, 0f); }
+        /// <summary>¿Terminó bien mi noche? Casa propia o de un amigo, donde una mina o el after. Lo demás (banca, Copec, preso, noqueado...) es de los malos.</summary>
+        public static bool FinalBueno(IPartida p)
+        {
+            if (p == null || p.Run == null) return false; List<JugadorRun> l = p.Run.Jugadores; for (int i = 0; i < l.Count; i++) if (l[i].Slot == p.MiSlot) return l[i].Llego && Bueno(l[i].Donde); return p.Yo != null && p.Yo.Llego && !p.Yo.Muerto;
+        }
+        static bool Bueno(string donde) { return donde != null && (donde.StartsWith("casa:", StringComparison.Ordinal) || donde == "mina" || donde == "after"); }
         /// <summary>0..1: qué tan encima está la persecución. La interfaz lo puede usar para los bordes.</summary>
         public static float Persecucion { get; private set; }
 
@@ -59,7 +65,7 @@ namespace Cande.Vista
         Transform raiz; readonly Voz[] v3 = new Voz[Fuentes3D], v2 = new Voz[Fuentes2D]; readonly List<Bucle> bucles = new List<Bucle>(); readonly Hablante[] habla = new Hablante[Hablantes]; readonly Motorcito[] motores = new Motorcito[Motores];
         readonly Dictionary<int, Andar> andares = new Dictionary<int, Andar>(); readonly List<int> viejos = new List<int>(); readonly List<Pendiente> pendientes = new List<Pendiente>(); readonly Reciente[] recientes = new Reciente[24]; int iReciente;
         Bucle grillos, viento, autos, lluvia, agua, pajaros, disco, bucleMotor, menu, p0, p1, p2, jefa, final; AudioLowPassFilter tapon; GameObject oyente; AnimationCurve caida; System.Random az = new System.Random(7);
-        Bucle[] musicas; float reloj, tAmbiente, tLejos = 9f, cercaAgua, chapoteo, corte = 22000f, persec, sosten, tFinal = -1f; int cuadro; bool jefaViva; int idJefa; int semillaVoz; float tLatido, verde;
+        Bucle[] musicas; float reloj, tAmbiente, tLejos = 9f, cercaAgua, chapoteo, corte = 22000f, persec, sosten, tFinal = -1f; int cuadro; bool jefaViva; int idJefa; int semillaVoz; float tLatido, verde, tRemate;
 
         protected override void Crear()
         {
@@ -90,7 +96,7 @@ namespace Cande.Vista
         Bucle Tema(string clave, float sube, float baja) { Bucle b = NuevoBucle(clave, sube); b.Baja = baja; b.Musica = true; b.F.priority = 0; b.F.bypassReverbZones = true; return b; }
 
         // ---------- pedir un sonido ----------
-        static string Superficie(IMundo m, Vector3 p) { switch (m.Tipo(p.x, p.z)) { case TipoSuelo.Pasto: return "paso_pasto"; case TipoSuelo.Tierra: return "paso_tierra"; case TipoSuelo.Agua: return "paso_agua"; case TipoSuelo.Techo: return "paso_techo"; case TipoSuelo.Adentro: return "paso_adentro"; default: return "paso_asfalto"; } }
+        static string Superficie(IMundo m, Vector3 p) { if (p.y < SistemaAtmosfera.PisoInterior) return "paso_adentro"; switch (m.Tipo(p.x, p.z)) { case TipoSuelo.Pasto: return "paso_pasto"; case TipoSuelo.Tierra: return "paso_tierra"; case TipoSuelo.Agua: return "paso_agua"; case TipoSuelo.Techo: return "paso_techo"; case TipoSuelo.Adentro: return "paso_adentro"; default: return "paso_asfalto"; } }
         /// <summary>ventana: si el mismo sonido ya partió cerca hace menos de esos segundos, no se repite (la sala y la vista a veces avisan lo mismo).</summary>
         void Pedir(string clave, Vector3 pos, float vol, bool en3d, float retardo, float ventana)
         {
@@ -100,6 +106,7 @@ namespace Cande.Vista
             InfoSonido i = BancoSonidos.Info(clave); AudioClip[] var; if (i == null || !clips.TryGetValue(clave, out var)) return;
             float dist = 0f; if (en3d) { dist = Vector3.Distance(pos, Oido()); if (dist > i.Alcance) return; }
             float win = Mathf.Max(i.Espera, ventana); for (int k = 0; k < recientes.Length; k++) if (recientes[k].Clave == clave && reloj - recientes[k].Cuando < win && (!en3d || (recientes[k].Pos - pos).sqrMagnitude < 12f)) return;
+            if (en3d && i.Unico) for (int k = 0; k < v3.Length; k++) if (v3[k].Clave == clave && v3[k].Fin > reloj + 0.12f && (v3[k].T.position - pos).sqrMagnitude < 64f) return;
             AudioClip c = var[az.Next(var.Length)]; if (c == null) c = var[0]; if (c == null) return;
             float cuanto = i.Volumen * Mathf.Clamp(vol, 0f, 1.6f), peso = cuanto * (en3d ? Mathf.Clamp01(1f - dist / i.Alcance) : 1f); Voz[] pozo = en3d ? v3 : v2; Voz v = null, floja = null; int iguales = 0;
             for (int k = 0; k < pozo.Length; k++) { Voz x = pozo[k]; if (x.Fin <= reloj) { if (v == null) v = x; continue; } if (x.Clave == clave) iguales++; if (floja == null || x.Peso < floja.Peso) floja = x; }
@@ -108,7 +115,15 @@ namespace Cande.Vista
             f.Play(); v.Clave = clave; v.Peso = peso; v.Fin = reloj + c.length / Mathf.Max(0.2f, f.pitch) + 0.02f; v.Sigue = 0; recientes[iReciente] = new Reciente { Clave = clave, Pos = pos, Cuando = reloj }; iReciente = (iReciente + 1) % recientes.Length;
         }
         Vector3 Oido() { return oyente != null ? oyente.transform.position : J.Camara != null ? J.Camara.transform.position : Vector3.zero; }
-        void Pisada(string clave, Vector3 pos, float vol, float tono) { int antes = iReciente; Pedir(clave, pos, vol, true, 0f, 0f); if (tono != 1f && iReciente != antes) for (int k = 0; k < v3.Length; k++) if (v3[k].Clave == clave && (v3[k].T.position - pos).sqrMagnitude < 0.001f) v3[k].F.pitch *= tono; }
+        void Pisada(string clave, Vector3 pos, float vol, float tono) { int antes = iReciente; Pedir(clave, pos, vol, true, 0f, 0f); if (tono != 1f && iReciente != antes) for (int k = 0; k < v3.Length; k++) if (v3[k].Clave == clave && (v3[k].T.position - pos).sqrMagnitude < 0.001f && v3[k].Fin > reloj) { v3[k].F.pitch *= tono; v3[k].Fin = reloj + (v3[k].Fin - reloj) / tono; break; } }
+
+        /// <summary>Un sonido tal como lo manda la sala. En "musiquita" N no es volumen: es la velocidad (0.35 a 1). "aguja" corta el himno que esté sonando al lado.</summary>
+        void Sonido(string clave, Vector3 pos, float n)
+        {
+            if (clave == "musiquita") { Pisada(clave, pos, 1f, n > 0f ? Mathf.Clamp(n, 0.35f, 1.2f) : 1f); return; }
+            if (clave == "aguja") for (int k = 0; k < v3.Length; k++) if (v3[k].Clave == "himno" && v3[k].Fin > reloj && (v3[k].T.position - pos).sqrMagnitude < 100f) { v3[k].F.Stop(); v3[k].Fin = 0f; }
+            Pedir(clave, pos, n > 0f ? n : 1f, true, 0f, 0.09f);
+        }
 
         // ---------- eventos de la sala ----------
         public override void AlEvento(in Evento e)
@@ -116,7 +131,7 @@ namespace Cande.Vista
             IPartida p = J.Partida; if (p == null) return; Vector3 pos = e.Pos.U(); int mio = p.Mia != null ? p.Mia.Id : -1; bool yoFui = e.A == mio && mio >= 0;
             switch (e.Tipo)
             {
-                case TipoEvento.Sonido: Pedir(e.Txt, pos + Vector3.up * 0.8f, e.N > 0f ? e.N : 1f, true, 0f, 0.09f); break;
+                case TipoEvento.Sonido: Sonido(e.Txt, pos + Vector3.up * 0.8f, e.N); break;
                 case TipoEvento.Decir: Hablar(e.A, e.Txt, pos); break;
                 case TipoEvento.Chat: { IList<EntidadVista> l = p.Entidades; if (l != null) for (int i = 0; i < l.Count; i++) if (l[i].Clase == Clase.Monito && l[i].Slot == e.A) { Hablar(l[i].Id, e.Txt, l[i].Pos.U()); break; } break; }
                 case TipoEvento.Dano: if (yoFui) Pedir("dano", pos, Mathf.Clamp(0.5f + e.N / 30f, 0.5f, 1.2f), false, 0f, 0.15f); else Pedir("dano", pos + Vector3.up, 0.6f, true, 0f, 0.15f); break;
@@ -125,12 +140,13 @@ namespace Cande.Vista
                 case TipoEvento.Flop: Pedir("caida", pos, yoFui ? 1f : 0.8f, true, 0.22f, 0.4f); break;
                 case TipoEvento.Caido: Pedir("caida", pos, 1f, true, 0.1f, 0.4f); if (yoFui) Pedir("mareo", pos, 1f, false, 0.2f, 1f); break;
                 case TipoEvento.Revivido: Pedir("revivir", pos, 1f, true, 0f, 0.3f); break;
-                case TipoEvento.Muerto: Pedir("muerte", pos, 1f, !yoFui, 0f, 0.5f); break;
+                case TipoEvento.Muerto: if (yoFui) Remate(false); else Pedir("muerte", pos, 1f, true, 0f, 0.5f); break;
                 case TipoEvento.Poder: Pedir("poder", pos, 0.9f, true, 0f, 0.25f); break;
                 case TipoEvento.Item: { Vector3 q = Donde(e.A, pos); int n = Mathf.RoundToInt(e.N); if (n == 1) Pedir("item", q, 1f, !yoFui, 0f, 0.1f); else if (n == 3) Pedir("botar", q, 1f, true, 0f, 0.1f); else if (n == 2) { string k = ComoSuena(e.Txt); if (k != null) Pedir(k, q, 1f, true, 0f, 0.8f); } break; }
                 case TipoEvento.Peste: if (yoFui) Pedir(e.N > 0.5f ? "error" : "curar", pos, 1f, false, 0f, 0.3f); break;
                 case TipoEvento.Mini: Pedir("aviso", pos, 1f, false, 0f, 0.2f); break;
-                case TipoEvento.MiniFin: Pedir(e.N > 0.75f ? "reja_acierto" : "error", pos, 0.9f, false, 0f, 0.4f); break;
+                case TipoEvento.MiniFin: Pedir(e.N > 0.75f ? "reja_acierto" : e.N > 0.25f ? "aviso" : "error", pos, 0.9f, false, 0f, 0.4f); break;
+                case TipoEvento.Dormido: if (yoFui) { if (e.N > 1.5f) Remate(Bueno(e.Txt)); else Pedir("mareo", pos, 1f, false, 0f, 2f); } break;
                 case TipoEvento.Telefono: Pedir("mensaje", pos, 1f, false, 0f, 0.3f); break;
                 case TipoEvento.Toast: if (e.N > 1.5f) Pedir("error", pos, 0.5f, false, 0f, 0.5f); else if (e.N > 0.5f) Pedir("aviso", pos, 0.7f, false, 0f, 0.5f); break;
                 case TipoEvento.Cine: if (e.Txt == "noche" || e.Txt == "skip") Pedir("mareo", pos, 1f, false, 0f, 2f); break;
@@ -138,10 +154,12 @@ namespace Cande.Vista
                 case TipoEvento.Jefa: jefaViva = e.N > 0.5f; idJefa = e.A; if (jefaViva) Pedir("jefa", Donde(e.A, pos), 1f, false, 0f, 2f); break;
             }
         }
+        /// <summary>La fanfarria o el trombón de mi final. Una sola vez aunque lo avisen el golpe, el sueño y el cierre de la noche.</summary>
+        void Remate(bool bien) { if (reloj < tRemate) return; tRemate = reloj + 9f; Pedir(bien ? "victoria" : "muerte", Vector3.zero, 1f, false, 0f, 0.5f); }
         Vector3 Donde(int id, Vector3 def) { EntidadVista v = J.Partida != null ? J.Partida.Buscar(id) : null; return v != null ? v.Pos.U() + Vector3.up * 0.8f : def; }
         static string ComoSuena(string item)
         {
-            switch (item) { case "completo": case "hamburguesa": case "papas": case "pan_con_queso": case "pan": case "helado": case "donuts": case "torta": return "comer"; case "agua": case "bebida": case "cafe": case "piscola": case "chela": case "monster": return "tomar"; case "curita": case "antibiotico": return "curar"; case "bocina": return "bocina"; case "petardo": return null; case "parlante": return "cumbia"; default: return null; }
+            switch (item) { case "completo": case "hamburguesa": case "papas": case "pan_con_queso": case "pan": case "helado": case "turbo_tasty": case "snack_gringo": case "barrita_proteina": case "calamar_frito": case "papas_mayo": case "mayo_casera": return "comer"; case "agua": case "bebida": case "cafe": case "piscola": case "chela": case "monster": case "ron": case "suero": case "tropical_gin": case "agua_litro_medio": case "chelas_comunitarias": case "piscola_hora_media": return "tomar"; case "curita": case "antibiotico": return "curar"; default: return null; }
         }
 
         // ---------- balbuceo ----------
@@ -165,7 +183,7 @@ namespace Cande.Vista
         // ---------- pasos y motores ----------
         void Caminantes(float dt)
         {
-            IPartida p = J.Partida; IList<EntidadVista> l = p != null ? p.Entidades : null; if (l == null || p.Mundo == null) return; Vector3 o = Oido(); bool llueve = Mods(Modificador.Lluvia); chapoteo -= dt;
+            IPartida p = J.Partida; IList<EntidadVista> l = p != null ? p.Entidades : null; if (l == null || p.Mundo == null) return; Vector3 o = Oido(); bool llueve = Mods(Modificador.Lluvia) && o.y > SistemaAtmosfera.PisoInterior; chapoteo -= dt;
             for (int i = 0; i < l.Count; i++)
             {
                 EntidadVista v = l[i]; if (v.Clase != Clase.Monito && v.Clase != Clase.Npc) continue; Vector3 q = v.Pos.U(); if ((q - o).sqrMagnitude > 26f * 26f) continue;
@@ -201,7 +219,7 @@ namespace Cande.Vista
         public override void PartidaCerrada() { andares.Clear(); pendientes.Clear(); jefaViva = false; persec = 0f; tFinal = -1f; for (int i = 0; i < habla.Length; i++) habla[i].Activo = false; }
         public override void FaseNueva(Fase f)
         {
-            if (f == Fase.Final) { jefaViva = false; bool bien = J.Partida != null && J.Partida.Yo != null && J.Partida.Yo.Llego; Pedir(bien ? "victoria" : "muerte", Vector3.zero, 1f, false, 0.1f, 1f); tFinal = reloj + 2.6f; } else tFinal = -1f;
+            if (f == Fase.Final) { jefaViva = false; Remate(FinalBueno(J.Partida)); tFinal = reloj + 2.6f; } else tFinal = -1f;
             if (f == Fase.Lobby || f == Fase.Intro) jefaViva = false;
         }
 
@@ -229,7 +247,7 @@ namespace Cande.Vista
         }
         void Ambiente(float dt)
         {
-            IPartida p = J.Partida; bool afuera = p != null && p.Run != null && p.Run.Fase != Fase.Lobby; float hora = afuera ? p.Run.Hora : 4f, dia = Mathf.InverseLerp(6.2f, 7.1f, hora), llu = afuera && Mods(Modificador.Lluvia) ? 1f : 0f; Vector3 o = Oido();
+            IPartida p = J.Partida; bool afuera = p != null && p.Run != null && p.Run.Fase != Fase.Lobby; float hora = afuera ? p.Run.Hora : 4f, dia = Mathf.InverseLerp(6.2f, 7.1f, hora), llu = afuera && Mods(Modificador.Lluvia) ? 1f : 0f; Vector3 o = Oido(); bool local = o.y < SistemaAtmosfera.PisoInterior;
             tAmbiente -= dt;
             if (tAmbiente <= 0f)
             {
@@ -237,8 +255,8 @@ namespace Cande.Vista
                 if (afuera && p.Mundo != null) for (int r = 1; r <= 3; r++) for (int k = 0; k < 8; k++) { float a = k * Mathf.PI / 4f + r * 0.4f, x = o.x + Mathf.Sin(a) * r * 9f, z = o.z + Mathf.Cos(a) * r * 9f; if (p.Mundo.EnRio(x, z) || p.Mundo.Tipo(x, z) == TipoSuelo.Agua) cercaAgua = Mathf.Max(cercaAgua, 1.2f - r * 0.3f); if (p.Mundo.Tipo(x, z) == TipoSuelo.Pasto) verde += 1f / 24f; }
             }
             grillos.Meta = afuera ? (1f - dia) * (1f - 0.85f * llu) * (0.28f + 0.5f * verde) : 0f; viento.Meta = afuera ? 0.22f + 0.2f * llu + (Mods(Modificador.Niebla) ? 0.15f : 0f) : 0f; autos.Meta = afuera ? 0.4f + 0.35f * dia : 0f; lluvia.Meta = llu * 0.75f; agua.Meta = cercaAgua * 0.65f; pajaros.Meta = afuera ? dia * (1f - 0.7f * llu) * 0.65f : 0f;
-            disco.Meta = afuera && hora < 6.5f ? 0.95f : 0f;
-            tLejos -= dt; if (tLejos <= 0f && afuera) { tLejos = 11f + (float)az.NextDouble() * 24f; double q = az.NextDouble(); string k = q < 0.5 ? "lejos_perro" : q < 0.72 ? "lejos_moto" : q < 0.86 ? "lejos_grito" : "lejos_alarma"; float a = (float)az.NextDouble() * 6.283f; Pedir(k, o + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * 90f, 1f, true, 0f, 3f); }
+            disco.Meta = afuera && !local && hora < 6.5f ? 0.95f : 0f; if (local) { grillos.Meta = viento.Meta = agua.Meta = pajaros.Meta = 0f; autos.Meta *= 0.12f; lluvia.Meta *= 0.15f; }   // la calle, desde adentro de un local
+            tLejos -= dt; if (tLejos <= 0f && afuera && !local) { tLejos = 11f + (float)az.NextDouble() * 24f; double q = az.NextDouble(); string k = q < 0.5 ? "lejos_perro" : q < 0.72 ? "lejos_moto" : q < 0.86 ? "lejos_grito" : "lejos_alarma"; float a = (float)az.NextDouble() * 6.283f; Pedir(k, o + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * 90f, 1f, true, 0f, 3f); }
             // corazón: con poca vida se oye
             EstadoPropio y = p != null ? p.Yo : null; tLatido -= dt; if (afuera && y != null && p.Run.Fase == Fase.Run && !y.Muerto && !y.Llego && y.VidaMax > 0f && y.Vida / y.VidaMax < 0.28f && tLatido <= 0f) { tLatido = y.Vida <= 0f ? 1.25f : 0.95f; Pedir("latido", Vector3.zero, 1f - y.Vida / y.VidaMax, false, 0f, 0f); }
         }

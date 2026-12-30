@@ -13,6 +13,8 @@ namespace Cande.Vista
         public float Prendida = 1f;
         /// <summary>Cuánta luz real tiene en este momento (0..1). Lo que falta se dibuja como poza de mentira.</summary>
         public float Real; public int Casilla = -1; public float Vence = -1f; internal float Nota; public int Fase;
+        /// <summary>Solo se ve su brillo (halo, cono, polillas): la luz sobre las cosas ya la pone otro, por ejemplo el mapa de luz de la ciudad. No ocupa casilla ni pinta poza.</summary>
+        public bool SoloHalo;
         public bool Electrica { get { return Tipo <= TipoLuz.Semaforo; } }
     }
 
@@ -41,7 +43,7 @@ namespace Cande.Vista
                 espera = 0.12f; elegidas.Clear();
                 for (int i = 0; i < Fuentes.Count; i++)
                 {
-                    FuenteLuz f = Fuentes[i]; if (f.Prendida < 0.02f || f.Tipo == TipoLuz.Semaforo) continue; V3 d = f.Pos - centro; float l = d.Largo, l2 = (f.Pos - cam).Largo; if (Math.Min(l, l2) > Lejos + f.Alcance) continue;
+                    FuenteLuz f = Fuentes[i]; if (f.SoloHalo || f.Prendida < 0.02f || f.Tipo == TipoLuz.Semaforo) continue; V3 d = f.Pos - centro; float l = d.Largo, l2 = (f.Pos - cam).Largo; if (Math.Min(l, l2) > Lejos + f.Alcance) continue;
                     // lo que queda detrás de la cámara y no alcanza a alumbrar nada a la vista vale menos
                     float frente = LoteQuads.Punto(f.Pos - cam, mira); float nota = Math.Min(l, l2) * Urgencia(f.Tipo); if (frente < -f.Alcance) nota = nota * 2f + 10f; else if (frente < 0f) nota *= 1.2f; if (f.Casilla >= 0) nota = nota * 0.82f - 2f; f.Nota = nota; elegidas.Add(f);
                 }
@@ -55,7 +57,7 @@ namespace Cande.Vista
             }
             for (int k = 0; k < Casillas.Length; k++)
             {
-                FuenteLuz f = Casillas[k]; if (f == null) continue; bool queda = f.Viva && k < cupo && elegidas.Contains(f); float paso = dt * (f.Tipo == TipoLuz.Destello ? 40f : queda ? 2.2f : 3.2f); Peso[k] = Mate.Hacia(Peso[k], queda ? 1f : 0f, paso); f.Real = Peso[k];
+                FuenteLuz f = Casillas[k]; if (f == null) continue; bool queda = f.Viva && !f.SoloHalo && k < cupo && elegidas.Contains(f); float paso = dt * (f.Tipo == TipoLuz.Destello ? 40f : queda ? 2.2f : 3.2f); Peso[k] = Mate.Hacia(Peso[k], queda ? 1f : 0f, paso); f.Real = Peso[k];
                 if (!queda && Peso[k] <= 0f) { f.Casilla = -1; f.Real = 0f; Casillas[k] = null; }
             }
         }

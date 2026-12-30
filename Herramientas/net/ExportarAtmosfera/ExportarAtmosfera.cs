@@ -6,14 +6,18 @@ using Cande.Vista;
 
 namespace Cande.Pruebas
 {
-    /// <summary>dotnet run --project Atmosfera.csproj -- audio carpeta | visor carpeta | pruebas [filtro]</summary>
+    /// <summary>dotnet run --project Atmosfera.csproj -- audio carpeta | visor carpeta | ciudad carpeta mapa.json | pruebas [filtro]</summary>
     public static partial class ExportarAtmosfera
     {
         public static int Main(string[] a)
         {
             string que = a.Length > 0 ? a[0] : "pruebas", dir = a.Length > 1 ? a[1] : ".";
             if (que == "pruebas") return Programa.Main(a.Length > 1 ? new[] { a[1] } : new string[0]);
-            Directory.CreateDirectory(dir); if (que == "audio") Audio(dir, a.Length > 2 ? a[2] : ""); else if (que == "visor") Visor(dir); return 0;
+            Directory.CreateDirectory(dir); if (que == "audio") Audio(dir, a.Length > 2 ? a[2] : ""); else if (que == "visor") Visor(dir);
+#if CON_CIUDAD
+            else if (que == "ciudad") ConCiudad(dir, a[2]);
+#endif
+            return 0;
         }
         static void Wav(string archivo, float[] b, int canales)
         {

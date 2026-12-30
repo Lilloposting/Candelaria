@@ -5,4 +5,7 @@
     <Compile Include="ExportarAtmosfera/**/*.cs" /><Compile Include="Pruebas/Programa.cs" /><Compile Include="$(Codigo)Vista/Audio/Puro/**/*.cs" /><Compile Include="$(Codigo)Vista/Atmosfera/Puro/**/*.cs" />
     <ProjectReference Include="Nucleo.csproj" />
   </ItemGroup>
+  <!-- con la ciudad en el mismo árbol, además saca tomas del pueblo real con el cielo y los halos encima -->
+  <PropertyGroup Condition="Exists('$(Codigo)Vista/Ciudad/Puro')"><DefineConstants>$(DefineConstants);CON_CIUDAD</DefineConstants></PropertyGroup>
+  <ItemGroup Condition="Exists('$(Codigo)Vista/Ciudad/Puro')"><Compile Include="$(Codigo)Vista/Ciudad/Puro/**/*.cs" /></ItemGroup>
 </Project>

@@ -8,7 +8,7 @@ namespace Cande.Vista
     public static class AtlasEfectos
     {
         public const int Lado = 8, Pixeles = 64;
-        public const int Halo = 0, Bola = 1, Humo = 2, Estrella = 3, Corazon = 4, Nota = 5, Nota2 = 6, Zeta = 7, Billete = 8, Destello = 9, Anillo = 10, Gota = 11, Papel = 12, Pelo = 13, Impacto = 14, Rayas = 15, Vena = 16, Exclama = 17, Burbuja = 18, Mancha = 19, Rayo = 20, Polilla = 21, Corona = 22, Raya = 23, Vidrio = 24, Mas = 25, Pregunta = 26, Hoja = 27, Humo2 = 28, Poza = 29, Cono = 30, Remolino = 31, Digito = 32, Menos = 42;
+        public const int Halo = 0, Bola = 1, Humo = 2, Estrella = 3, Corazon = 4, Nota = 5, Nota2 = 6, Zeta = 7, Billete = 8, Destello = 9, Anillo = 10, Gota = 11, Papel = 12, Pelo = 13, Impacto = 14, Rayas = 15, Vena = 16, Exclama = 17, Burbuja = 18, Mancha = 19, Rayo = 20, Polilla = 21, Corona = 22, Raya = 23, Vidrio = 24, Mas = 25, Pregunta = 26, Hoja = 27, Humo2 = 28, Poza = 29, Cono = 30, Remolino = 31, Digito = 32, Menos = 42, Ja = 43, Piedra = 44, Palma = 45, Tijera = 46, Torta = 47, Flecha = 48, Ultima = 48;
 
         static float Dist(float x, float y) { return (float)Math.Sqrt(x * x + y * y); }
         static float Seg(float x, float y, float ax, float ay, float bx, float by) { float dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy, t = l < 1e-6f ? 0f : Mate.Uno(((x - ax) * dx + (y - ay) * dy) / l); return Dist(x - ax - dx * t, y - ay - dy * t); }
@@ -87,6 +87,24 @@ namespace Cande.Vista
                 case Cono: { float t = Mate.Uno((1f - y) * 0.5f), w = 0.10f + 0.85f * t, k = Mate.Uno(1f - Math.Abs(x) / w); alf = k * k * (3f - 2f * k) * (1f - t) * (1f - t) * Mate.Uno((1f - y) * 8f); break; }
                 case Remolino: { float g = (((a / Mate.DosPI + r * 1.6f) * 2f) % 1f + 1f) % 1f, k = Mate.Uno((0.30f - Math.Abs(g - 0.5f)) / 0.12f); alf = k * Mate.Uno((0.92f - r) / 0.12f) * Mate.Uno(r / 0.12f); break; }
                 case Menos: Dibujo(Caja(x, y, 0.42f, 0.17f, 0.08f), 0.09f, out som, out alf); break;
+                case Ja: { float d = Linea(x, y, new[] { -0.20f, 0.56f, -0.20f, -0.24f, -0.32f, -0.50f, -0.54f, -0.52f, -0.70f, -0.28f }); d = Math.Min(d, Linea(x, y, new[] { 0.06f, -0.54f, 0.38f, 0.56f, 0.70f, -0.54f })); d = Math.Min(d, Seg(x, y, 0.20f, -0.20f, 0.56f, -0.20f)); Dibujo(d - 0.20f, 0.09f, out som, out alf); break; }
+                case Piedra:
+                    {
+                        float d = Caja(x, y + 0.14f, 0.58f, 0.44f, 0.22f); for (int i = 0; i < 4; i++) d = Math.Min(d, Dist(x + 0.42f - i * 0.28f, y - 0.26f) - 0.20f); Dibujo(d, 0.10f, out som, out alf);
+                        for (int i = 0; i < 3; i++) if (Seg(x, y, -0.28f + i * 0.28f, 0.34f, -0.28f + i * 0.28f, 0.04f) < 0.030f) som = 0.25f; if (Math.Abs(Seg(x, y, -0.50f, -0.10f, 0.14f, -0.14f) - 0.13f) < 0.032f && y < 0.02f) som = 0.25f; break;
+                    }
+                case Palma:
+                    { float d = Dist(x, (y + 0.34f) * 0.95f) - 0.40f; for (int i = 0; i < 4; i++) { float q = i - 1.5f; d = Math.Min(d, Seg(x, y, q * 0.20f, -0.12f, q * 0.33f, 0.70f - 0.10f * q * q) - 0.150f); } d = Math.Min(d, Seg(x, y, 0.24f, -0.40f, 0.70f, -0.02f) - 0.155f); Dibujo(d, 0.075f, out som, out alf); break; }
+                case Tijera:
+                    {
+                        float d = Caja(x, y + 0.40f, 0.42f, 0.38f, 0.22f); d = Math.Min(d, Seg(x, y, -0.16f, -0.10f, -0.40f, 0.70f) - 0.175f); d = Math.Min(d, Seg(x, y, 0.16f, -0.10f, 0.40f, 0.70f) - 0.175f); Dibujo(d, 0.09f, out som, out alf); if (Math.Abs(Seg(x, y, -0.34f, -0.36f, 0.16f, -0.40f) - 0.12f) < 0.032f && y < -0.24f) som = 0.25f; break;
+                    }
+                case Torta:   // redonda, tostada por arriba, en su plato
+                    {
+                        float arriba = Dist(x / 0.62f, (y - 0.22f) / 0.24f) - 1f, abajo = Dist(x / 0.62f, (y + 0.36f) / 0.22f) - 1f, plato = (Dist(x / 0.92f, (y + 0.46f) / 0.30f) - 1f) * 0.34f, d = Math.Min(Math.Min(arriba, abajo) * 0.30f, Caja(x, y + 0.07f, 0.62f, 0.29f, 0.01f));
+                        Dibujo(Math.Min(d, plato), 0.07f, out som, out alf); if (d < -0.06f) som = arriba < 0f ? 0.42f : 1f; else if (d < 0.02f) som = 0.12f; break;
+                    }
+                case Flecha: Dibujo(Poli(x, y, new[] { 0f, 0.84f, 0.66f, 0.10f, 0.26f, 0.10f, 0.26f, -0.74f, -0.26f, -0.74f, -0.26f, 0.10f, -0.66f, 0.10f }) - 0.05f, 0.11f, out som, out alf); break;
                 default: if (c >= Digito && c < Digito + 10) Dibujo(Trazos(x, y, Digitos[c - Digito]) - 0.27f, 0.12f, out som, out alf); break;
             }
         }

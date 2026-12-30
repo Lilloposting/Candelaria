@@ -30,6 +30,23 @@ namespace Cande.Pruebas
         }
         [Prueba] static void FogonazoAlTiro() { PresupuestoLuces l = Pueblo(4000); V3 c = new V3(0, 2, 0); for (int i = 0; i < 90; i++) l.Actualizar(1f / 60f, c, new V3(0, 0, 1), c); int n = 0; foreach (FuenteLuz x in l.Casillas) if (x != null) n++; Ver.Si(n == 22, "quedan dos libres: " + n); FuenteLuz f = new FuenteLuz { Tipo = TipoLuz.Destello, Pos = new V3(3, 1, 4), Alcance = 16f }; l.Agregar(f); l.Actualizar(1f / 60f, c, new V3(0, 0, 1), c); l.Actualizar(1f / 60f, c, new V3(0, 0, 1), c); Ver.Si(f.Real > 0.9f, "prende en dos cuadros: " + f.Real); }
         [Prueba] static void LaMasCercanaSiempreAlumbra() { PresupuestoLuces l = Pueblo(900); V3 c = l.Fuentes[17].Pos - new V3(2f, 4f, 0f); for (int i = 0; i < 60; i++) l.Actualizar(1f / 60f, c, new V3(1, 0, 0), c); Ver.Si(l.Fuentes[17].Real > 0.95f, "prendida: " + l.Fuentes[17].Real); FuenteLuz f = l.Fuentes[17]; l.Quitar(f.Id); for (int i = 0; i < 60; i++) l.Actualizar(1f / 60f, c, new V3(1, 0, 0), c); Ver.Si(f.Casilla == -1 && Array.IndexOf(l.Casillas, f) < 0, "suelta la casilla al irse"); l.Cupo = 4; for (int i = 0; i < 90; i++) l.Actualizar(1f / 60f, c, new V3(1, 0, 0), c); int n = 0; foreach (FuenteLuz x in l.Casillas) if (x != null) n++; Ver.Si(n <= 4, "respeta el cupo bajo: " + n); }
+        [Prueba] static void FarolesSoloHalo()
+        {
+            // como en el pueblo: cientos de faroles que la ciudad ya pinta en su mapa de luz, más un auto y una linterna que sí necesitan luz real
+            PresupuestoLuces l = new PresupuestoLuces(24); for (int i = 0; i < 618; i++) l.Agregar(new FuenteLuz { Tipo = TipoLuz.Foco, Pos = new V3((i % 25) * 22f, 6.15f, (i / 25) * 22f), Color = new TinteAire(1f, 0.78f, 0.49f), Alcance = 18f, SoloHalo = true });
+            FuenteLuz au = l.Buscar(l.Agregar(new FuenteLuz { Tipo = TipoLuz.Auto, Pos = new V3(262f, 0.7f, 262f), Dir = new V3(0, 0, 1), Color = new TinteAire(1, 1, 1), Alcance = 26f })); V3 c = new V3(260f, 1.8f, 250f), z = new V3(0, 0, 1); CapaHalos h = new CapaHalos(900) { Niebla = 0f, Calidad = 2 };
+            for (int i = 0; i < 60; i++) l.Actualizar(1f / 60f, c, z, c); int reales = 0; foreach (FuenteLuz x in l.Casillas) if (x != null) { reales++; Ver.Si(!x.SoloHalo, "un farol solo de halo no toma casilla"); } Ver.Si(reales == 1 && au.Real > 0.95f, "las casillas quedan para lo que se mueve: " + reales);
+            h.Armar(l, c, new V3(1, 0, 0), new V3(0, 1, 0), z); int pozas = 0, halos = 0, conos = 0; for (int i = 0; i < h.Malla.N; i++) { VerticeQuad v = h.Malla.Vs[i * 4]; int forma = (int)(v.V * 8f) * 8 + (int)(v.U * 8f); if (forma == AtlasEfectos.Poza) pozas++; else if (forma == AtlasEfectos.Halo) halos++; else if (forma == AtlasEfectos.Cono) conos++; }
+            Ver.Si(pozas == 0, "sin poza doble: " + pozas); Ver.Si(halos > 40 && conos > 10, "halos " + halos + " y conos " + conos); Ver.Si(h.Malla.N < h.Malla.Max, "cabe: " + h.Malla.N);
+            FuenteLuz q = l.Casillas[0] ?? au; q.SoloHalo = true; for (int i = 0; i < 60; i++) l.Actualizar(1f / 60f, c, z, c); Ver.Si(q.Casilla == -1 && q.Real == 0f, "si se marca tarde, suelta la luz de a poco"); Console.WriteLine("       " + h.Malla.N + " cuadrados con 618 faroles (" + halos + " halos, " + conos + " conos)");
+        }
+        [Prueba] static void EnElSueloYEnRumbo()
+        {
+            // la flecha y la raya tienen que apuntar de verdad: el largo de la figura cae sobre la dirección pedida
+            MotorParticulas m = new MotorParticulas(200); V3 cam = new V3(0, 6, -6), fre = new V3(0, -0.7071f, 0.7071f), arr = new V3(0, 0.7071f, 0.7071f), der = new V3(1, 0, 0);
+            for (float ru = 0f; ru < 6.2f; ru += 0.7f) { m.Limpiar(); RecetasEfectos.Flecha(m, new V3(0, 0, 0), ru); m.Avanzar(0.3f); m.Armar(cam, der, arr, fre); VerticeQuad[] v = m.Malla.Vs; V2 e = new V2(v[3].X - v[0].X, v[3].Z - v[0].Z).Normal, d = Mate.Dir(ru); Ver.Si(e.X * d.X + e.Z * d.Z > 0.999f, "flecha al rumbo " + ru); }
+            m.Limpiar(); V3 a = new V3(1, 0, 1), b = new V3(4, 0, 6); RecetasEfectos.Linea(m, a, b, 9f); m.Avanzar(0.5f); m.Armar(cam, der, arr, fre); Ver.Si(m.Malla.N >= 8, "raya con " + m.Malla.N); { VerticeQuad[] v = m.Malla.Vs; V2 e = new V2(v[1].X - v[0].X, v[1].Z - v[0].Z).Normal, d = (b - a).XZ.Normal; Ver.Si(Math.Abs(e.X * d.X + e.Z * d.Z) > 0.999f, "raya en su dirección"); }
+        }
         // la misma cuenta que hace el shader de URP (UberPost, DistortUV), para que la curadera no muestre el borde de la pantalla
         static void Doblar(ref float u, ref float v, in Mareo m) { float am = 1.6f * Math.Max(Math.Abs(m.Lente * 100f), 1f), th = Math.Min(160f, am) * Mate.PI / 180f, sg = 2f * (float)Math.Tan(th * 0.5f); u = (u - 0.5f) / m.Escala + 0.5f; v = (v - 0.5f) / m.Escala + 0.5f; float rx = u - 0.5f - (m.CentroX * 2f - 1f), ry = 0.85f * (v - 0.5f - (m.CentroY * 2f - 1f)), ru = (float)Math.Sqrt(rx * rx + ry * ry); if (ru < 1e-5f) return; float k = (float)Math.Atan(ru * sg) / (ru * th); u += rx * (k - 1f); v += ry * (k - 1f); }
         [Prueba] static void MareoSano()
@@ -44,7 +61,7 @@ namespace Cande.Pruebas
         }
         [Prueba] static void EfectosDelContrato()
         {
-            string[] contrato = "polvo, estrellas, corazones, onda, aceite, humo, chispas, teleport, pelos, notas, billetes, vapor, salpicon, confeti, grito, enojo, zzz, luz, explosion".Split(new[] { ", " }, StringSplitOptions.None); MotorParticulas m = new MotorParticulas(1400);
+            string[] contrato = "polvo, estrellas, corazones, onda, aceite, humo, chispas, teleport, pelos, notas, billetes, vapor, salpicon, confeti, grito, enojo, zzz, luz, explosion, ja, risa, escudo, manos, queso, torta".Split(new[] { ", " }, StringSplitOptions.None); MotorParticulas m = new MotorParticulas(1400);
             foreach (string c in contrato) { m.Limpiar(); RecetasEfectos.Emitir(m, c, new V3(3, 0, 5), 0f); Ver.Si(m.N > 0, c + " saca partículas"); Ver.Si(Array.IndexOf(RecetasEfectos.Claves, c) >= 0, c + " en la lista"); for (int i = 0; i < 400; i++) m.Avanzar(1f / 60f); Ver.Si(m.N == 0, c + " se acaba"); }
             for (int i = 0; i < 300; i++) RecetasEfectos.Emitir(m, "confeti", new V3(i % 10, 0, 5), 0f); Ver.Si(m.N <= 1400, "no se pasa del tope"); m.Armar(new V3(0, 2, -5), new V3(1, 0, 0), new V3(0, 1, 0), new V3(0, 0, 1)); Ver.Si(m.Malla.N <= m.Malla.Max && m.Malla.N > 500, "malla llena " + m.Malla.N); for (int i = 0; i < m.Malla.N * 4; i++) { VerticeQuad v = m.Malla.Vs[i]; Ver.Si(!float.IsNaN(v.X + v.Y + v.Z + v.U) && v.U >= 0f && v.U <= 1f && v.V >= 0f && v.V <= 1f, "vértice sano"); }
             RecetasEfectos.Emitir(m, "no_existe", new V3(0, 0, 0), 0f);
@@ -57,7 +74,7 @@ namespace Cande.Pruebas
         [Prueba] static void TexturasRapidas()
         {
             Stopwatch w = Stopwatch.StartNew(); byte[] a = AtlasEfectos.Crear(); long t1 = w.ElapsedMilliseconds; byte[] n = TexturasCielo.Nubes(256); long t2 = w.ElapsedMilliseconds; byte[] c = TexturasCielo.Cerros(4096, 128); long t3 = w.ElapsedMilliseconds; Console.WriteLine("       atlas " + t1 + ", nubes " + (t2 - t1) + ", cerros " + (t3 - t2) + " ms");
-            int L = AtlasEfectos.Lado * AtlasEfectos.Pixeles; for (int f = 0; f <= AtlasEfectos.Menos; f++) { long s = 0; for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++) { int k = (((f / 8) * 64 + y) * L + (f % 8) * 64 + x) * 4 + 3; s += a[k]; if (x == 0 || y == 0 || x == 63 || y == 63) Ver.Si(a[k] == 0, "figura " + f + " no toca el borde"); } Ver.Si(s > 60 * 255, "figura " + f + " dibujada: " + s / 255); }
+            int L = AtlasEfectos.Lado * AtlasEfectos.Pixeles; for (int f = 0; f <= AtlasEfectos.Ultima; f++) { long s = 0; for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++) { int k = (((f / 8) * 64 + y) * L + (f % 8) * 64 + x) * 4 + 3; s += a[k]; if (x == 0 || y == 0 || x == 63 || y == 63) Ver.Si(a[k] == 0, "figura " + f + " no toca el borde"); } Ver.Si(s > 60 * 255, "figura " + f + " dibujada: " + s / 255); }
             for (int y = 0; y < 256; y++) Ver.Si(Math.Abs(n[y * 1024 + 255 * 4 + 2] - n[y * 1024 + 2]) < 60, "nubes calzan"); int alto = 0; for (int x = 0; x < 4096; x++) for (int y = 0; y < 128; y++) if (c[(y * 4096 + x) * 4 + 3] >= 128) alto = Math.Max(alto, y); Ver.Si(alto > 60 && alto < 126, "la cordillera cabe en la textura: " + alto);
         }
     }

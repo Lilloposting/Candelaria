@@ -7,6 +7,7 @@ namespace Cande.Vista
     {
         /// <summary>Claves que entiende Emitir.</summary>
         public static readonly string[] Claves = { "polvo", "estrellas", "corazones", "onda", "aceite", "humo", "chispas", "teleport", "pelos", "notas", "billetes", "vapor", "salpicon", "confeti", "grito", "enojo", "zzz", "luz", "explosion",
+            "ja", "risa", "escudo", "manos", "queso", "torta",
             "golpe", "revivir", "curar", "susto", "duda", "petardo", "vidrio", "magia", "mareo", "hojas", "burbujas" };
         static TinteAire H(int h) { return TinteAire.Hex(h); }
         static readonly TinteAire Blanco = new TinteAire(1f, 1f, 1f), Tierra = TinteAire.Hex(0xb8a48c), Amarillo = TinteAire.Hex(0xffd23e), Rosa = TinteAire.Hex(0xff6f9c), Rojo = TinteAire.Hex(0xff4b3e), Celeste = TinteAire.Hex(0x7fd4ff), Agua = TinteAire.Hex(0xa9d8f0), Fuego = TinteAire.Hex(0xffa040), Verde = TinteAire.Hex(0x7be36b), Morado = TinteAire.Hex(0xb48cff);
@@ -28,6 +29,16 @@ namespace Cande.Vista
             valor = Math.Min(999, Math.Max(0, valor)); int n = valor >= 100 ? 3 : valor >= 10 ? 2 : 1, resto = valor; float paso = tam * 1.18f, x0 = (n - 1 + (mas ? 1 : 0)) * paso * 0.5f; V3 der = m.Malla.Der.Largo > 0.5f ? m.Malla.Der : new V3(1, 0, 0), vel = new V3(m.Az.S() * 0.5f, 2.3f, m.Az.S() * 0.5f);
             for (int i = 0; i < n + (mas ? 1 : 0); i++) { int f = i < n ? AtlasEfectos.Digito + resto % 10 : AtlasEfectos.Mas; resto /= 10; Particula q = Base(p + der * (x0 - i * paso), f, color, 0.95f, i < n ? tam : tam * 0.72f); q.Tam0 *= 0.55f; q.Tam1 = i < n ? tam : tam * 0.72f; q.Vel = vel; q.Peso = 3.2f; q.Brillo = 1.15f; m.Agregar(q); }
         }
+
+        /// <summary>Los que salen de un cuerpo: la receta los pone a la altura que toca contando desde los pies, así que el que llama pasa los pies.</summary>
+        public static bool EsDeCuerpo(string clave)
+        {
+            switch (clave) { case "estrellas": case "corazones": case "pelos": case "notas": case "billetes": case "confeti": case "grito": case "enojo": case "zzz": case "luz": case "ja": case "risa": case "escudo": case "manos": case "torta": case "golpe": case "revivir": case "curar": case "susto": case "duda": case "magia": case "mareo": case "burbujas": return true; default: return false; }
+        }
+        /// <summary>Raya punteada en el suelo que dura lo que se pida (la prueba de los pacos).</summary>
+        public static void Linea(MotorParticulas m, V3 a, V3 b, float dura) { V2 d = b.XZ - a.XZ; float l = d.Largo; if (l < 0.3f) return; d = d * (1f / l); int n = Math.Min(40, (int)(l / 0.55f)); for (int i = 0; i <= n; i++) { V3 p = V3.Mezcla(a, b, (i + 0.5f) / (n + 1f)); Particula q = Base(p + new V3(0, 0.05f, 0), AtlasEfectos.Menos, H(0xfff2c0), dura, 0.40f); q.Modo = ModoParticula.Piso; q.Giro = Mate.PI * 0.5f - Mate.Rumbo(d); q.Alfa = 0.95f; q.Entra = 0.1f + 0.02f * i; m.Agregar(q); } }
+        /// <summary>Flecha en el suelo que parte de p y corre hacia ese rumbo.</summary>
+        public static void Flecha(MotorParticulas m, V3 p, float rumbo) { V3 d = Mate.Dir(rumbo).Con(0f); Particula q = Base(p + d * 1.1f + new V3(0, 0.08f, 0), AtlasEfectos.Flecha, Amarillo, 0.8f, 0.24f); q.Tam1 = 0.40f; q.Vel = d * 2.6f; q.Modo = ModoParticula.Piso; q.Giro = -rumbo; q.Entra = 0.12f; q.Brillo = 1.4f; m.Agregar(q); }
 
         /// <summary>n es lo que manda el evento: radio, duración o cantidad; 0 = lo normal.</summary>
         public static void Emitir(MotorParticulas m, string clave, V3 p, float n, int de = 0)
@@ -67,6 +78,12 @@ namespace Cande.Vista
                         for (int i = 0; i < C(16, k); i++) { q = Base(p + new V3(0, 0.3f, 0), i % 2 == 0 ? AtlasEfectos.Humo : AtlasEfectos.Humo2, i < 6 ? Fuego : H(0x8c868c), m.Az.Entre(0.5f, 1.3f), r * 0.14f); q.Tam1 = r * 0.38f; q.Vel = Bola(ref m.Az, m.Az.Entre(0.6f, 1.9f) * r); q.Vel.Y = Math.Abs(q.Vel.Y) * 0.8f; q.Roce = 3f; q.Alfa = 0.75f; q.Opaca = i >= 6; q.Brillo = i < 6 ? 1.7f : 1f; q.Giro = m.Az.U() * 6f; m.Agregar(q); }
                         Emitir(m, "chispas", p + new V3(0, 0.2f, 0), 0f); q = Base(p + new V3(0, 0.08f, 0), AtlasEfectos.Anillo, H(0xffe8c0), 0.4f, r * 0.2f); q.Tam1 = r * 1.4f; q.Modo = ModoParticula.Piso; q.Suma = 0.7f; m.Agregar(q); break;
                     }
+                // ----- de los poderes y la gente -----
+                case "ja": case "risa": for (int i = 0; i < (clave == "ja" ? 3 : 2); i++) { Particula q = Base(p + new V3((i - 1) * 0.30f + m.Az.S() * 0.08f, 1.95f + i * 0.10f, m.Az.S() * 0.12f), AtlasEfectos.Ja, i % 2 == 0 ? Amarillo : Blanco, 1.0f, 0.09f); q.Tam1 = 0.21f + 0.04f * i; q.Vel = new V3((i - 1) * 0.35f, 0.75f, 0f); q.Roce = 0.8f; q.Edad = -i * 0.16f; q.Entra = 0.06f; q.Giro = m.Az.S() * 0.35f; q.VelGiro = m.Az.S() * 1.5f; q.Brillo = 1.25f; m.Agregar(q); } break;
+                case "escudo": { float r = n > 0f ? Mate.Limitar(n, 0.8f, 8f) : 1.5f; Particula q = Base(p + new V3(0, 0.9f, 0), AtlasEfectos.Burbuja, Celeste, 0.7f, r * 0.45f); q.Tam1 = r * 0.95f; q.Brillo = 1.5f; q.Suma = 0.7f; q.Alfa = 0.8f; m.Agregar(q); q = Base(p + new V3(0, 0.08f, 0), AtlasEfectos.Anillo, Celeste, 1.1f, r * 0.5f); q.Tam1 = r * 1.25f; q.Modo = ModoParticula.Piso; q.Brillo = 1.5f; q.Suma = 0.6f; m.Agregar(q); } break;
+                case "manos": { int cual = Mate.Limitar((int)(n + 0.5f), 0, 2); Particula q = Base(p + new V3(0, 2.15f, 0), AtlasEfectos.Piedra + cual, H(0xffd9a8), 1.7f, 0.12f); q.Tam1 = 0.34f; q.Vel = new V3(0, 0.55f, 0); q.Roce = 2.4f; q.Entra = 0.05f; q.Brillo = 1.2f; m.Agregar(q); } break;
+                case "queso": { float r = n > 0f ? Mate.Limitar(n, 1f, 14f) : 5f; Particula q = Base(p + new V3(0, 0.07f, 0), AtlasEfectos.Anillo, H(0xf3d24a), 1.2f, 0.4f); q.Tam1 = r * 1.25f; q.Modo = ModoParticula.Piso; q.Alfa = 0.8f; q.Suma = 0.5f; m.Agregar(q); for (int i = 0; i < C(12, k); i++) { float a = m.Az.U() * Mate.DosPI, l = 0.4f + m.Az.U() * Math.Min(r, 5f) * 0.7f; q = Base(p + Anillo(ref m.Az, a, l, 0.25f), i % 2 == 0 ? AtlasEfectos.Humo : AtlasEfectos.Humo2, H(0xe6d65a), m.Az.Entre(1.4f, 2.6f), 0.14f); q.Tam1 = 0.5f; q.Vel = new V3(m.Az.S() * 0.2f, m.Az.Entre(0.25f, 0.6f), m.Az.S() * 0.2f); q.Alfa = 0.34f; q.Entra = 0.3f; q.Edad = -m.Az.U() * 0.5f; q.Giro = m.Az.U() * 6f; m.Agregar(q); } } break;
+                case "torta": { V3 lado = new V3(0.42f, 1.15f, 0f); Particula q = Base(de != 0 ? lado : p + lado, AtlasEfectos.Torta, H(0xf0c878), n > 0f ? Mate.Limitar(n, 1f, 15f) : 4f, 0.19f); q.De = de; q.Entra = 0.15f; m.Agregar(q); } break;
                 // ----- los que agrega la vista -----
                 case "golpe": { Particula q = Base(alto, AtlasEfectos.Impacto, H(0xfff0a8), 0.16f, 0.14f); q.Tam1 = 0.42f; q.Giro = m.Az.U() * 6f; q.Brillo = 1.3f; m.Agregar(q); for (int i = 0; i < C(7, k); i++) { q = Base(alto, i % 2 == 0 ? AtlasEfectos.Estrella : AtlasEfectos.Raya, i % 2 == 0 ? Amarillo : Blanco, m.Az.Entre(0.25f, 0.5f), i % 2 == 0 ? 0.08f : 0.03f); q.Vel = Bola(ref m.Az, m.Az.Entre(2f, 4f)); q.Roce = 3f; q.VelGiro = m.Az.S() * 8f; q.Brillo = 1.3f; if (i % 2 == 1) { q.Modo = ModoParticula.Estirada; q.Alto = 3f; } m.Agregar(q); } } break;
                 case "revivir": Emitir(m, "corazones", p, 0f); Emitir(m, "luz", p, 1.6f); break;
@@ -82,6 +99,6 @@ namespace Cande.Vista
         }
         static int C(int n, float k) { return Math.Max(1, (int)(n * k + 0.5f)); }
         /// <summary>Cuánto mueve la cámara cada cosa, a un metro. 0 = nada.</summary>
-        public static float Remezon(string clave, float n) { switch (clave) { case "explosion": return 0.9f; case "onda": return 0.7f; case "petardo": return 0.5f; case "golpe": return 0.18f; case "grito": return 0.12f; default: return 0f; } }
+        public static float Remezon(string clave, float n) { switch (clave) { case "explosion": return 0.9f; case "onda": return n > 0f ? Mate.Limitar(n * 0.05f, 0.12f, 0.6f) : 0.3f; case "petardo": return 0.5f; case "golpe": return 0.18f; case "grito": return 0.12f; default: return 0f; } }
     }
 }
