@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Igual que Vista.csproj, pero contra las DLL del editor de Unity instalado (UNITY_DATA = .../Editor/Data). Detecta API eliminada u obsoleta. -->
+  <PropertyGroup><TargetFramework>netstandard2.1</TargetFramework><AssemblyName>Cande.Vista</AssemblyName><RootNamespace>Cande.Vista</RootNamespace><DefineConstants>$(DefineConstants);UNITY_2021_3_OR_NEWER;UNITY_6000_0_OR_NEWER;CANDE_ONLINE;CANDE_REAL</DefineConstants><UnityData Condition="'$(UNITY_DATA)' != ''">$(UNITY_DATA)</UnityData><UnityData Condition="'$(UnityData)' == ''">/root/Unity/Hub/Editor/6000.7.1f1/Editor/Data</UnityData><Paquetes>$(UnityData)/Resources/PackageManager/ProjectTemplates/libcache/com.unity.template.urp-blank-17.3.2/ScriptAssemblies</Paquetes></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Codigo)Vista/**/*.cs" Exclude="$(Codigo)Vista/RedUnity/**/*.cs" /><ProjectReference Include="Nucleo.csproj" />
+    <Reference Include="$(UnityData)/Managed/UnityEngine/UnityEngine*.dll"><Private>false</Private></Reference>
+    <Reference Include="$(Paquetes)/Unity.RenderPipelines.Universal.Runtime.dll;$(Paquetes)/Unity.RenderPipelines.Core.Runtime.dll;$(Paquetes)/Unity.InputSystem.dll;$(Paquetes)/Unity.Mathematics.dll;$(Paquetes)/Unity.Collections.dll"><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

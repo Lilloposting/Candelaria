@@ -5,7 +5,7 @@ Pedido del dueño: "Dame el objetivo del juego y como se completa, dame el HUB, 
 ## Objetivo
 Pasar la noche en algún lado, ojalá en tu casa. Sales de Candelaria copeteado, haces varias paradas y te duermes: **donde te duermes es tu final**.
 - **Buenos**: tu casa, la casa de un amigo (todos donde Abdo, todos en Playa de Aro…), la casa de una mina que te invitó. Las casas lejos solo se alcanzan en Uber y valen más.
-- **Malos**: quedarse dormido en la Copec, el McDo, una banca o el bandejón; noqueado; preso; donde la vieja en bata.
+- **Malos**: quedarse dormido en la Copec, el McDo, una banca o el bandejón; noqueado; preso; donde la Tía Pocha.
 - Cada jugador tiene su propio final. La noche del grupo se puntúa sumando: final bueno +2 (lejos +3), regular +1, malo 0; más 1 si hay 3 o más durmiendo en la misma casa; más 1 si el grupo hizo 5 paradas o más. ★ desde 1 punto por persona en promedio, ★★ desde 1,7, ★★★ desde 2,3.
 - La run termina cuando no queda nadie en pie.
 - **Parada**: cada lugar distinto donde compraste, jugaste, peleaste o te sentaste. Dormir sin sueño y con menos de 2 paradas no se puede.
@@ -59,7 +59,7 @@ La primera vez que consigues un final te llevas su **recuerdo**, que queda guard
 | mcdo | Cierren con él adentro | dormido en el McDo u otro local de comida | malo | Juguete de la cajita | distrae a quien te persigue, una vez |
 | banca | Skip cutscene | dormido en una banca | malo | Banquita plegable | una banca portátil, un uso |
 | calle | En la vía pública | dormido en la calle, el canal, un parque o el bandejón | malo | Cono | aguanta los dos primeros golpes |
-| vieja | Con desayuno y todo | en el sofá de la vieja en bata | malo | Sífilis | se te pega sola en la próxima run hasta que la cures en la farmacia |
+| vieja | Con desayuno y todo | en el sofá de la Tía Pocha | malo | Sífilis | se te pega sola en la próxima run hasta que la cures en la farmacia |
 | preso | En cana | te pillaron robando o con mota | malo | Donuts del turno | los pacos te dejan pasar una vez |
 | noqueado | Buenas noches | te noquearon | malo | Bistec para el ojo | la primera vez que caes te paras solo |
 | mapocho | Se lo llevó el Mapocho | noqueado en el río | malo | Alitas | el río no te hace daño |
@@ -71,7 +71,7 @@ La primera vez que consigues un final te llevas su **recuerdo**, que queda guard
 | tour | Tour completo | 8 paradas o más y final bueno | especial | Tarjeta de cliente frecuente | un item gratis por tienda, una vez cada una |
 | completo | Los 24 | un final bueno con cada amigo | especial | Corona de Candelaria | solo se ve linda |
 
-Cada casa tiene su **amanecer**: una escena corta con el interior de esa pieza y las cosas de su dueño. La de Tala está llena de mayonesa: el refri, la cocina y tarros en la pieza. La de Pablo tiene aceite de oliva, ajo, pimienta, sal y orégano; la de Ian, quesos; la de Lillo, todo limpio y utensilios marcados; la de Abdo, gente durmiendo hasta en la tina; y así las demás según su ficha. Los finales malos también tienen la suya: la caja de la Copec, una mesa del McDo, el calabozo, el sofá de la vieja.
+Cada casa tiene su **amanecer**: una escena corta con el interior de esa pieza y las cosas de su dueño. La de Tala está llena de mayonesa: el refri, la cocina y tarros en la pieza. La de Pablo tiene aceite de oliva, ajo, pimienta, sal y orégano; la de Ian, quesos; la de Lillo, todo limpio y utensilios marcados; la de Abdo, gente durmiendo hasta en la tina; y así las demás según su ficha. Los finales malos también tienen la suya: la caja de la Copec, una mesa del McDo, el calabozo, el sofá de la Tía Pocha.
 
 ## Técnica
 - `ModuloHub : Modulo` (Fase.Lobby jugable: un asiento sin `caer` no tiene cuerpo todavía; mensajes `caer`, `listo`, `votar`) y `MundoConHub : IMundo`: envuelve al mundo real y agrega el interior de la disco bajo tierra, en y ≈ −50, en el mismo x/z de Candelaria (la red solo manda ±655 m). `ModuloFinales : Modulo` decide finales y aplica recuerdos; tablas estáticas `Finales` y `Recuerdos`.

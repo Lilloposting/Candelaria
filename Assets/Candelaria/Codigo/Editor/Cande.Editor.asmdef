@@ -1,0 +1,19 @@
+{
+    "name": "Cande.Editor",
+    "rootNamespace": "Cande.Editor",
+    "references": [
+        "Cande.Nucleo",
+        "Cande.Vista"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

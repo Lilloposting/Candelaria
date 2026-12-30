@@ -54,7 +54,7 @@ Con likes y matches, de vez en cuando una mina (ficticia) te contesta; según tu
 En cero de vida quedas *caído* 35 s y un amigo te puede parar. Si nadie llega, te dormiste ahí mismo: noqueado, final malo. Los demás siguen e intentan llegar.
 **Maneras de despertar a alguien.** Mientras cabecea (14 s): moverlo con E, cornete, grito, bocina, agua, café, petardo, o **llamarlo por celular** si lo lleva encima. Cuando ya se durmió del todo o lo noquearon, solo sirve algo más fuerte:
 - **una chela**: se la dan en la boca, despierta con 40 de vida y más curado;
-- **un beso de la vieja en bata**: si lo llevan a caballito a su esquina, ella lo despierta de un beso. Despierta con vida llena y con *sífilis*;
+- **un beso de la Tía Pocha**: si lo llevan a caballito a su puerta, ella lo despierta de un beso. Despierta con vida llena y con *sífilis*;
 - piscola con hielo en la nuca, un completo bajo la nariz (50%), tirarlo al canal, el grito de Oriol, la risa de Palacios, el ánimo de Tuto, la sirena de los pacos, o ¡Falta 1! de Lillo;
 - un quiltro que lo lame (al azar).
 Cada uno puede ser despertado así dos veces por noche; a la tercera, no hay caso.
@@ -92,9 +92,9 @@ Los porcentajes que faltan o sobran se reparten entre los demás.
 ## Bancas y skip cutscene
 Sentarse en una banca recupera pila rápido, algo de vida y baja la curadera. Más de 12 s sentado: te quedas dormido. 70% despiertas mejor; 30% *skip cutscene*: despiertas en cualquier parte del pueblo sin acordarte (la banca de Camino del Yunque con Huinganal es la de Abdo).
 
-## Dormir donde una mina o donde la vieja en bata
+## Dormir donde una mina o donde la Tía Pocha
 La del After o un match te invitan. Fundido a negro y ese es tu final: bueno. 35% amaneces además con una peste.
-**La vieja en bata** (inventada, no es mamá ni familiar de nadie) te ofrece su sofá si llegas con mucho sueño o sin llaves a la esquina de la casa del Pepo. Amaneces abrigado, con desayuno y con *sífilis*: ese es el recuerdo que te da, y te sigue a la noche siguiente. Nunca explícito.
+**La Tía Pocha** (inventada, no es familiar de nadie) te ofrece su sofá si llegas a su puerta con mucho sueño o sin llaves. **La Vieja del Pepo** es otra cosa: está en bata en la esquina de su casa, esperándolo, y reparte chanclazos. Amaneces abrigado, con desayuno y con *sífilis*: ese es el recuerdo que te da, y te sigue a la noche siguiente. Nunca explícito.
 Pestes: *ladillas* (te rascas: se te cae lo que llevas en la mano), *gonorrea* (−pila), *sífilis* (el poder a veces sale al revés). Se curan en la farmacia por lucas.
 
 ## Lugares
