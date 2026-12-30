@@ -107,7 +107,7 @@ namespace Cande
         public override float Vida01 { get { return Mate.Uno(Vida / Math.Max(1f, Ficha.Vida)); } }
     }
 
-    public enum TipoObjeto : byte { Item = 0, Aceite = 1, Queso = 2, Torta = 3, Reposera = 4, Paquete = 5, Llaves = 6, Helado = 7, Vomito = 8, Vela = 9, Proyectil = 10, Charco = 11, Impreza = 12, Donuts = 13, Celular = 14 }
+    public enum TipoObjeto : byte { Item = 0, Aceite = 1, Queso = 2, Torta = 3, Reposera = 4, Paquete = 5, Llaves = 6, Helado = 7, Vomito = 8, Vela = 9, Proyectil = 10, Charco = 11, Impreza = 12, Donuts = 13, Celular = 14, Mesa = 15, Carrito = 16, Utileria = 17 }
 
     public sealed class Objeto : Entidad
     {
@@ -116,7 +116,7 @@ namespace Cande
         public override int Modelo { get { return (int)Tipo; } }
     }
 
-    public enum TipoAuto : byte { Uber = 0, Impreza = 1, Paco = 2, RiveMods = 3, Transito = 4 }
+    public enum TipoAuto : byte { Uber = 0, Impreza = 1, Paco = 2, RiveMods = 3, Transito = 4, Furgon = 5 }
 
     public sealed class Auto : Entidad
     {

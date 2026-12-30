@@ -92,6 +92,7 @@ Los charcos de Abdo son `Objeto` `Charco` con `Item = "lagrimas"`; los de Lillo,
 - Efecto `espera_uber`: lo pone `ModuloUber` al que pidió uno, mientras dure la espera. Pepo no se borra con eso puesto.
 - `Monito.Visible`: multiplica la distancia a la que lo ven y lo pierden las enemigas. La sala lo deja en 1 en cada tick y cada módulo lo multiplica en su `Tick`.
 - Todo efecto cuya clave parta con `lento` o `rapido` multiplica la velocidad (`Cuerpo.Rapidez`), así uno no pisa al otro.
+Encuentros agrega. Sonido: timbre, himno, barra (gritos de los amigos), aguja (rasguño del parlante y mods), pelota, campana. Efecto: `bigotes` (A = monito, N = segundos) y `pose_t` (A = monito, N = segundos; 0 = ya no). Cine: `furgon` (N = 8 s).
 
 ## Quién hace cada cosa (nombres fijos: los demás los van a usar)
 | Módulo | Clases públicas | Carpeta |
@@ -179,6 +180,9 @@ Charcos de la disco: `Objeto` `Vomito` (el del Wajeado y las wajas) y `Charco` c
 `salieron` (primer tick de la noche, con todos los módulos armados: el gancho para la votación) · `instagram` (quien trae el contacto, txt = ficha de la mina; uno por contacto, en ese mismo tick).
 La vista inclina el cuerpo con `Movimiento.Tambaleo(curadera)`: la propia sale de `Yo.Curadera`; la de los demás monitos viaja en `Extra` (0..100).
 Favores: lo que pide un npc viaja como evento `Efecto` Txt = "antojo:<item>", A = npc, N = segundos (0 = ya no quiere).
+Encuentros emite: `encuentro` (txt = id, al partir) · `gano_mini` / `perdio_mini` (txt = tipo) · `skip` (se durmió en la banquita) · `patrulla` (no tenía con qué pagar el parte) · `after_en` (txt = índice de la casa, un solo aviso al partir, quien = null) · `prueba_lista` (txt = 1, 0.5, 0, o vacío si lo interrumpieron). Escucha: `practicar` (txt = tipo, desde el hub), `prueba_paco` (quien = el controlado), `compro`, `waja`, `tomo`.
+Efectos que pone en los monitos: `puesto` (pedido a la IA: quédate a `Fuerza` metros de la entidad `De`), `manos` (lleva algo con las dos manos), `campeon`, `respeto_copec`, `en_after`, `bajon` y `aderezo` (la próxima comida), `aliento`, `funado` y `monje` (los mira la caja), `ram`, `picante`, `mojado`, `perfumado`, `bigotes`, `pose_t`.
+`TipoObjeto.Mesa` (`Extra` = patas que le quedan; 0 = la del after, entera), `Carrito` y `Utileria` (`Extra` = enum `Utileria`). `TipoAuto.Furgon`. Auto del encuentro: `Extra` 1 = esperando, 3 = chocado.
 Convención de `Extra`: Monito = curadera; Npc = fase visual de su ataque (0 nada, 1 avisa, 2 ataca, 3 cansada); Auto = estado (0 anda, 1 espera, 2 lleno); Objeto = variante.
 
 ## Minijuegos de encuentros
@@ -218,3 +222,4 @@ La sala abre uno con el evento `Mini` para un jugador: `Txt = "tipo|título|inst
 - Mensaje `fantasma`: `frase`, `asustar`, `siguiente`. El fantasma es otra entidad con `Marca.Fantasma` (la crea la sala, el cuerpo queda donde durmió: `S.CuerpoDe(slot)`); vuela por todo el mapa con Mover, Saltar sube y Agachar baja.
 - `Run.Premios` y evento `Premio`: slot -1 = un amigo de la IA; el detalle siempre trae el nombre.
 - Sonidos nuevos: `trepar`, `reja_cierra`.
+La sala abre uno con el evento `Mini` para un jugador: `Txt = "tipo|título|instrucción|dato extra"`, `A` = id del encuentro, `N` = dificultad 0..1, `B` = semilla. El cliente juega con esa semilla y contesta con el mensaje `mini`: `Txt = tipo`, `A` = puntaje 0..100, `N` = 1 ganó, 0.5 a medias, 0 perdió. La sala valida que haya un minijuego abierto, el tiempo mínimo y máximo, y cierra con `MiniFin`. En `preguntas`, el renglón de memoria que parte con `-` se dibuja tachado. El texto de práctica sale de `Minis.DePractica(tipo, azar).Txt`. Mientras tanto `Monito.Mini` = tipo. `reja` es del módulo reja y de la interfaz; todos los demás son de `SistemaMinis`.

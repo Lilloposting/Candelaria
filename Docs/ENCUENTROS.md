@@ -21,7 +21,7 @@ Partes: 1 Reglas comunes · 2 Los 18 encuentros · 3 Los 12 minijuegos · 4 Even
 2. Cada encuentro toma el lugar de su lista más cercano a la ruta, si está a **menos de 150 m** (casas de amigos: 200 m).
 3. Si ninguno cumple y el encuentro es *móvil*, se instala en la ruta misma, entre el 25% y el 80% del largo (`PuntoCalle`, o `PuntoAuto` si lleva auto). Si no es móvil, no sale y entra el siguiente.
 4. Entre dos encuentros, al menos 60 m (salvo `vago_esquina` y `empanadas`). Nada a menos de 70 m de la reja de destino.
-5. Si pasan **90 s** sin eventos ni encuentros, el siguiente móvil sin jugar se muda a 50–70 m delante del grupo.
+5. Si pasan **90 s** sin eventos ni encuentros, el siguiente móvil sin jugar se muda a 50–70 m delante del grupo. El after y el timbre que ya tienen casa no se mudan.
 
 ## Cómo avanza cualquiera
 `guardado` → `a la vista` (un jugador a menos de 95 m: se crean personajes y objetos) → `junta` (alguien apretó E: **4 s** para que otros se sumen con E) → `jugando` → `pago` → `cerrado`. Si no hay nadie a menos de 130 m por 10 s y no se está jugando, se borran sus personajes.
@@ -39,7 +39,7 @@ Partes: 1 Reglas comunes · 2 Los 18 encuentros · 3 Los 12 minijuegos · 4 Even
 Base: 0.30 en `cornetes`, `banquita`, `baile`, `derecho` y `preguntas`; 0.35 en `mods`, `beerpong`, `scrum`, `fondo_blanco`, `mano`, `timbre` y `empanadas`.
 
 ## Premios
-- Todas las lucas van a la vaca. **Barra:** cada amigo que esté a menos de 5 m al terminar (jugador o máquina) suma 10% a las lucas ganadas, hasta 30%, redondeado hacia arriba.
+- Todas las lucas van a la vaca. **Barra:** cada amigo que esté a menos de 5 m al terminar (jugador o máquina) suma 10% a las lucas ganadas, hasta 30%, redondeado hacia abajo (mínimo 1).
 - "Poder cargado" = `Recarga = 0`. "Ruido 20 m" = `S.Aviso("ruido", quien, "20")`.
 - Ningún castigo baja la vida de 10: aquí no se muere nadie.
 - Sin plata suficiente se paga lo que haya y el personaje se ríe.
@@ -101,9 +101,9 @@ Orden de programación: 1 a 7, después 8 a 15, al final 16 a 18. Si falta tiemp
   2. **Ronda:** la gente cierra un círculo de 3,5 m. Son 5 s para apostar con E en el cooler, 1 luca por apretón, hasta 6 entre todos.
   3. Minijuego `cornetes`. Afuera, la sala hace sonar `golpe` y pone `estrellas` cada 1,3 s sobre uno y otro.
   4. Pago. Después puedes pedir otra: viene el primo y después el tío. Tres peleas por Copec.
-- **Números:** aguante del rival 6 / 7 / 8 y `extra` 0 / +0.15 / +0.30. **Ganar:** 4 / 6 / 8 lucas, el doble de lo apostado, un `completo` y *respeto*: el choro no molesta más y te saluda. **A medias:** se devuelve la plata y los dos al suelo 1,5 s. **Perder:** −15 de vida, 3 s botado con estrellitas y se va la apuesta. Con 60 o más de curadera pegas con fuerza 2 (y reaccionas peor, porque sube N).
+- **Números:** aguante del rival 6 / 7 / 8 y `extra` 0 / +0.15 / +0.30. **Ganar:** 2 / 4 / 6 lucas (el primer triunfo no puede pagar el Uber solo), el doble de lo apostado, un `completo` y *respeto*: el choro no molesta más y te saluda. **A medias:** se devuelve la plata y los dos al suelo 1,5 s. **Perder:** −15 de vida, 3 s botado con estrellitas y se va la apuesta. Con 60 o más de curadera pegas con fuerza 2 (y reaccionas peor, porque sube N).
 - **Pacos:** a los 60 s del primer reto, o al empezar la tercera pelea, suena la sirena. A los 6 s, quien siga a menos de 20 m paga 2 lucas (máximo 6 entre todos). Las `donuts` los frenan.
-- **Mano a mano con un amigo:** gratis. El otro acepta con E en 6 s; si es de la máquina, acepta siempre. Los dos juegan con la misma semilla y se comparan puntajes; con menos de 6 de diferencia, doble KO. El que gana queda *Campeón de la Copec* 90 s (marca `Brillo`) con el poder cargado; el que pierde, −8 de vida y 2 s botado.
+- **Mano a mano con un amigo:** gratis. El otro acepta con E en 6 s; si es de la máquina, acepta siempre. Los dos juegan con la misma semilla y se comparan puntajes; con menos de 6 de diferencia, doble KO. El que gana queda *Campeón de la Copec* 90 s (marca `Brillo`) con el poder cargado (se carga al ganar el título, no al defenderlo); el que pierde, −8 de vida y 2 s botado. La misma pareja descansa 90 s, y al que está en el suelo no se le desafía.
 - **Amigos:** Prato, si pierdes, tacklea al choro una vez y recupera la mitad de la apuesta. Tala le conversa al choro antes: `extra` −0.10. Pablo, como rival, pega con fuerza 2. Lillo pega con fuerza 2 si va furioso o con más de 70 de curadera. Tfer ofrece cachipún en vez de cornetes: 50/50, sin pantalla. Beals a menos de 4 m se come el completo del premio la mitad de las veces. Abdo llora si pierdes.
 - **1 jugador:** la ronda la hacen 3 curados (`colado`) y los amigos de la máquina apuestan 1 luca cada uno. **Varios:** todos apuestan y hacen barra; el que empuja al que pelea le mueve la pantalla.
 - **Frases:** choro: "¿Qué mirai? No, en serio, ¿qué mirai?", "Te vi en la fila. Te vi colarte", "Aquí los turnos los doy yo", "Sin tocar la polera, que es prestada". Al perder: "Ya, si era una talla", "Mi primo es más grande". Amigos: "¡En la pera! ¡En la pera!", "¿Alguien vio mi completo?", "Falta 1 pal cornete".
@@ -111,17 +111,18 @@ Orden de programación: 1 a 7, después 8 a 15, al final 16 a 18. Si falta tiemp
 ## 2. mods_mcdo — Rive Mods en el McDo
 - **Dónde:** la mesa de afuera del `mcdonalds`, con el auto negro (`TipoAuto.RiveMods`) al lado. Si el McDo queda a más de 150 m de la ruta: estacionamiento del `portal`, `copec_trapenses` o `shell_trapenses`; si no, sobre la ruta, igual con la bolsa del McDo en el capó.
 - **De lejos:** neón verde agua a 50 m, bajo a 35 m, y dos cambios de luces cuando entras a 25 m.
-- **Aviso:** "El Mods está en el McDo". E al pendrive: "Instalar <mod> (<precio>)".
+- **Aviso:** "El Mods está en el McDo"; si quedó en otra parte, "El Mods anda por aquí". E al pendrive: "Instalar <mod>: <qué hace> (<precio>)".
 - **Pasos:**
   1. En el capó hay **3 pendrives** (3 interactuables a 0,9 m uno del otro) con mods al azar. Pueden instalar varios a la vez.
-  2. Pagas y se abre `mods`: 99%... y hay que clavarla.
-  3. El efecto parte altiro; si es de velocidad, al alejarse 6 m del auto o a los 5 s.
+  2. Pagas y se abre `mods`: 99%... y hay que clavarla. La tecla dice qué hace cada mod: "Instalar Ojitos: ves a las enemigas (3 lucas)".
+  3. **Siempre hay un full vanilla y es gratis** ("ese te lo regalo, es vanilla"): uno por persona, no se acaba y no cuenta entre las dos compras. Al que no le alcanza se le ofrece ese primero.
+  4. El efecto parte altiro; si es de velocidad, al alejarse 6 m del auto o a los 5 s.
 - **Ojo:** el Mods de siempre (el que vende "un mod misterioso") lo maneja `ModuloGente`; este encuentro lo reemplaza (ver 7).
 - **Números:** cada pendrive se vende una vez; dos compras por jugador. Pedir rebaja (E mantenida 1,5 s en el auto, una vez por grupo): −1 luca y `extra` +0.10.
 
 | mod | precio | ganó | a medias | perdió |
 |---|---|---|---|---|
-| full_vanilla | 1 | nada; 10%: los otros dos mods de la mesa | nada | nada |
+| full_vanilla | gratis | nada; 10%: los otros dos mods de la mesa | nada | nada |
 | ojitos | 3 | enemigas a 45 m `marcada` 15 s | 8 s | el marcado eres tú, 10 s |
 | pata_de_fibra | 4 | `rapido` 1.5 por 10 s | 1.25 por 8 s | *laggeas*: 3 tirones de 3 m para atrás, uno cada 2 s |
 | cachitos | 5 | disfraz: las comunes te ignoran 14 s (`invisible`) | 7 s | bocina pegada en la cabeza: ruido 40 m |
@@ -130,7 +131,7 @@ Orden de programación: 1 a 7, después 8 a 15, al final 16 a 18. Si falta tiemp
 
 - **La reja está parchada:** ningún mod la abre ni la atraviesa.
 - **La caja de donuts (entre dos):** mientras uno tiene abierto el minijuego, otro mantiene E 3 s en la puerta del copiloto. Los pilla 25% de las veces; sin nadie que lo distraiga, 80%; con Abdo, 10%; con Beals, siempre. Resulta: 2 `donuts` y +10 de vida a cada uno. Los pilla: portazo de −6, el grupo queda baneado (no vende más) y bocina de 40 m.
-- **Amigos:** Palacios contesta "por favor no rive slang" cuando el Mods habla. Con Risv en el grupo el letrero dice "Risv Mods" y todo sale 1 luca menos. Tuto recomienda la ram_europea. Valde pregunta si tiene un mod pal Impreza. Ian instala full_vanilla solo y queda feliz. Beals va directo a las donuts.
+- **Amigos:** Palacios contesta "por favor no rive slang" cuando el Mods habla. Con Risv en el grupo el aviso dice "El Risv Mods" y todo sale 1 luca menos. Tuto recomienda la ram_europea. Valde pregunta si tiene un mod pal Impreza. Ian instala full_vanilla solo y queda feliz. Beals va directo a las donuts.
 - **1 jugador:** un amigo de la máquina intenta las donuts la mitad de las veces. **Varios:** cada uno en su pendrive; si 3 ganan, sale *all the mods*: a todos `rapido` 1.2 por 10 s.
 - **Frases:** "Noventa y nueve por ciento... ya casi...", "Es fake, pero fake del bueno", "Key europea, no necesitas VPN", "¿Reembolso? Reinicia y me cuentas", "¡La caja NO, compa!", "¿Donut? ¿Qué donut?". Amigos: "Sí o sí fue el mods", "¿Metiste otro mod full vanilla?".
 
@@ -160,7 +161,7 @@ Orden de programación: 1 a 7, después 8 a 15, al final 16 a 18. Si falta tiemp
   - **Sillón:** 10 s sentado, +15 de vida. Después alguien se te sienta encima.
   - **"No se apoyen en la pared":** 3 s a menos de 0,6 m del muro de la casa es un grito y 1 luca. Dos multas por run.
 - **Tiempo:** las enemigas comunes no entran (la sala pone un objeto `Vela` con el radio del patio). Con alguien adentro el reloj corre **al doble**, y a los que están adentro les sube 1 punto de curadera cada 10 s.
-- **¡LOS PACOS!:** a los 60 s de que entró el primero (90 s si trajeron la mesa) se corta la música. Hay 8 s para salir del patio o **esconderse en el clóset** (E en la puerta, caben 3, `Adentro` 10 s). El que queda parado: 2 s botado y −2 lucas (máximo 6). Los que salieron no vuelven a entrar; para los del clóset la fiesta sigue hasta las 7:00. Eso permite el final "Nos quedamos en el after": la sala renueva el efecto `en_after` a quien esté en el patio.
+- **¡LOS PACOS!:** a los 60 s de que entró el primero (90 s si trajeron la mesa) se corta la música. Si justo hay un baile o un partido andando, esperan a que termine, pero ya no se puede partir otro ("Última canción"). El que no alcanzó a terminar recupera el turno. Hay 8 s para salir del patio o **esconderse en el clóset** (E en la puerta, caben 3, `Adentro` 10 s). El que queda parado: 2 s botado y −2 lucas (máximo 6). Los que salieron no vuelven a entrar; para los del clóset la fiesta sigue hasta las 7:00. Eso permite el final "Nos quedamos en el after": la sala renueva el efecto `en_after` a quien esté en el patio.
 - **Amigos:** Tfer juega cachipún con el del cooler y te trae una `piscola`. Lillo limpia el piso con un paño. Valde y Beals vacían las papas. Cleme se queda con el sillón. Jadre baila corriendo en círculos. Risv dice que el after es suyo. Ilabaca explica las reglas del beerpong, todas malas.
 - **1 jugador:** el anfitrión y 4 curados hacen de público. **Varios:** beerpong uno contra uno con la misma semilla; gana el que mete más.
 - **Frases:** anfitrión: "Pasen, pero no se apoyen en la pared", "¿Quién trajo hielo? ¿Nadie? ¿En serio?", "El baño es la segunda. No, la otra", "Bajen la voz, que la vieja de al lado...", "Yo tampoco vivo aquí". Amigos: "¿De quién es esta casa?", "Una y nos vamos", "Con amigos como estos...".
@@ -193,10 +194,10 @@ Orden de programación: 1 a 7, después 8 a 15, al final 16 a 18. Si falta tiemp
 ## 7. mano — Hacer mano
 - **Dónde:** evento `vende_mota` del mapa; si no, el callejón (`callejon_candelaria`, `callejon_portal`, `callejon_zoco`, `pasadizo_corral`) o parque más cercano a la ruta; si no, un punto oscuro sobre ella. Cambia cada noche.
 - **De lejos:** una brasa verde en lo oscuro, risas del Tuto y la linterna de un segurito que da vueltas a 8 m.
-- **Aviso:** "Ahí se hace mano". E: "Hacer mano (4 lucas)"; con Tuto manejado por alguien del grupo, 2 lucas.
+- **Aviso:** "Ahí se hace mano". E: "Hacer mano (4 lucas)"; con Tuto manejado por alguien del grupo, 2 lucas. Si no te alcanza, pagas lo que tengas: sale una sola `mota` y `extra` +0.10.
 - **Pasos:** opcional: antes de empezar, otro amigo entretiene al segurito ("Preguntarle la hora", E 1 s: `extra` −0.20). Después `mano`: estirar la mano cuando mira para otro lado y copiar el saludo rarísimo.
 - **Números:** **ganó:** 2 `mota`. **A medias:** 1 `mota` y el segurito te sigue 10 s. **Perdió:** se va la plata, ruido 25 m y el segurito te alcanza con su papelito. Dos veces por run.
-- **El Tuto:** está ahí webeando; no vende ni compra. Si no vino en el grupo, se crea como amigo de la máquina (si son menos de 8), sale de la lista de los que murieron en el proceso ("Tuto no murió: estaba acá") y **se suma al grupo** después de la mano.
+- **El Tuto:** está ahí webeando; no vende ni compra. Si no vino en el grupo, se crea como amigo de la máquina (si son menos de 8), sale de la lista de los que murieron en el proceso ("Tuto no murió: estaba acá") y **se suma al grupo** después de la mano, o a los 90 s si nadie la hace. Mientras espera no le da sueño.
 - **Amigos:** Maluk y Pedro se quedan de loros: `extra` −0.05 cada uno. Palacios se ríe: +0.05. Tala pregunta fuerte "¿qué están haciendo?": un estorbo seguro. Ian se va a 10 m y dice que no conoce a nadie.
 - **1 jugador:** Tuto distrae al segurito la mitad de las veces. **Varios:** cada uno puede hacer su mano, de a uno.
 - **Frases:** vendedor: "No me mirís, mira pa allá", "La mano, wn, la MANO. No así", "Era con giro. Siempre es con giro", "¿Tú soi amigo del Tuto?". Tuto: "Definitivo", "Excelente mi perro, felicitaciones", "Yo solo vine a saludar". Segurito: "¿Todo bien por aquí, jóvenes?".
@@ -205,7 +206,7 @@ Orden de programación: 1 a 7, después 8 a 15, al final 16 a 18. Si falta tiemp
 - **Dónde:** si el director ya puso un control a menos de 150 m de la ruta, ese. Si no, se crean dos `pacos` cruzados en la ruta y `ModuloGente` les da su conducta de siempre: pistolear, perseguir y parar gente ya está hecho. Lo nuevo es la pantalla, esconderse y las tretas.
 - **De lejos:** baliza verde a 60 m, conos, dos `pacos` y una línea de tiza de 6 m.
 - **Aviso:** "Control más adelante. Pa que tengan ojo". E: "Caminar derechito".
-- **Pasos:** el paco elige a quien se acerque a 7,5 m con cara de curado, o a quien huela a mota a 10 m. Tres salidas: hacer la prueba (`derecho`, 10 s), rodear a más de 14 m, o **pasar escondido**: agachado y pegado (1,5 m) al furgón o a los conos. Escondido no te eligen; si te paras o corres, sí.
+- **Pasos:** el paco elige a quien se acerque a 7,5 m con cara de curado, o a quien huela a mota a 10 m. Al que viene arrancando de una enemiga lo deja pasar y lo mira de nuevo a los 3 s. Tres salidas: hacer la prueba (`derecho`, 10 s), rodear a más de 14 m, o **pasar escondido**: agachado y pegado (1,5 m) al furgón o a los conos. Escondido no te eligen; si te paras o corres, sí.
 - **Números:** **ganó:** `pase` 90 s para todos los que estén a 15 m y un `agua`. **A medias:** "sople de nuevo", 4 s quieto y `pase` 45 s solo para ti. **Perdió:** parte de 4 lucas; sin plata, 7 s en el furgón y el aviso `patrulla` (final "Vuelta en patrulla"). Si te trajeron corriendo, la prueba va con `extra` +0.15.
 - **Con mota encima** te la quitan y repruebas, aunque camines derecho. Con `aliento` (`chicles` o `perfume`) no la huelen. Con `donuts`, control libre.
 - **Amigos:** Palacios explica que su patente está bien pintada. Beals pasa vomitando en silencio y nadie lo ve. Valde pasa rodando. Tala camina derecho, pero no se corre cuando le toca a otro. Vicho pasa dos veces por si acaso.
@@ -217,7 +218,7 @@ Orden de programación: 1 a 7, después 8 a 15, al final 16 a 18. Si falta tiemp
 - **De lejos:** ventana encendida, risas adentro y un cartón colgado: "El q toca el timbre pierde. Llamar por teléfono".
 - **Aviso:** "Hay previa donde <Amigo>. No toques el timbre". E: "Llamar (−5 de batería)".
 - **Pasos:** durante la junta otro puede "Sujetarle el brazo" (dato `sujeto = 1`). Suena el celular entre 12 y 18 s mientras el dedo se va solo al botón: `timbre`.
-- **Números:** **contestan (ganó):** entran todos los que estén a 5 m: `Adentro` 8 s, +25 de vida, el **item inicial del dueño de casa** (`CatalogoItems.Inicial`) para el que llamó, y salida por el patio de atrás, 70 m más adelante en la ruta. **A medias** (sonó cuando ya contestaban): +10 de vida, sin salida trasera. **Sonó el timbre:** luces, ruido 40 m, sale la `vieja_en_bata` (80%) o un `quiltro` (20%), y la casa queda cerrada. Con menos de 5 de batería solo queda tocar: 30% de que abran igual.
+- **Números:** **contestan (ganó):** entran todos los que estén a 5 m: `Adentro` 8 s, +25 de vida, el **item inicial del dueño de casa** (`CatalogoItems.Inicial`) para el que llamó, y salida por el patio de atrás, 70 m más adelante en la ruta. **A medias** (sonó cuando ya contestaban): +10 de vida, sin salida trasera. **Sonó el timbre:** luces, ruido 40 m, sale un `quiltro` o un vecino (`colado`), mitad y mitad, y la casa queda cerrada. Donde el Pepo sale `vieja_en_bata`, La Vieja del Pepo, si no anda ya en su esquina: es una sola. Con menos de 5 de batería solo queda tocar: 30% de que abran igual.
 - **Casa de Valde:** él dice que toquen con confianza. Tocar ahí gana altiro.
 - **Amigos:** Tuto amenaza con tocarlo: si nadie lo empuja en 6 s, 25% de que lo haga. Vicho sujeta el brazo solo. Tala pregunta si son niños pidiendo dulces. Facuse se pega con lag en el botón (estorbo).
 - **1 jugador:** sujeta un amigo del papel "se mete", si hay. **Varios:** un empujón a quien llama le tira el dedo hacia el timbre.
@@ -266,13 +267,13 @@ Orden de programación: 1 a 7, después 8 a 15, al final 16 a 18. Si falta tiemp
 - **Pasos:** la mesa va siempre al medio entre los dos. No hay amarre: hay que caminar parejo.
 - **Números:** entre dos, velocidad 0.75. Uno solo la arrastra a 0.50 con ruido 12 m cada 2 s. Más de 2,8 m de separación o menos de 1 m por 0,6 s, o que boten a uno: se cae, ruido 20 m y **pierde una pata**. Tiene 4; con 0 se acabó. La mesa empuja a la enemiga común que se cruce a 0,8 m. Entrega: 4 lucas más 1 por pata, entrada gratis al after y 30 s extra de fiesta.
 - **Amigos:** Prato y Vicho toman una punta solos. Lillo dice "falta 1". Tala se sienta arriba: velocidad 0.60 hasta que lo empujen. Cleme pone la reposera encima. Ilabaca dirige: "a la izquierda, según yo".
-- **1 jugador:** un amigo de la máquina toma la otra punta y mantiene 1,9 m; 8% cada 10 s de soltarla porque vio un completo. **Varios:** se relevan apretando E sobre el que carga.
+- **1 jugador:** un amigo de la máquina toma la otra punta y mantiene 1,9 m (mientras la lleva lo mueve el encuentro, no su IA; si queda a más de 4 m por 3 s, la suelta); 8% cada 10 s de soltarla porque vio un completo. **Varios:** se relevan apretando E sobre el que carga.
 - **Frases:** "¡A la cuenta de tres! ¿A la de tres o después de tres?", "¡Pivotea! ¡PIVOTEA!", "Se me resbala", "Ya pesa menos, tiene tres patas", "Yo miro que no venga nadie".
 
 ## 13. himno — Pusieron el himno
 - **Dónde:** cruce de la ruta, `medialuna` o Plaza del Corral.
 - **De lejos:** un parlante enorme sobre un auto y una banda desafinada a 60 m. Es un himno inventado, el de la Rotonda.
-- **Aviso:** "Pusieron el himno. FIRMES". Parte solo cuando un jugador entra a 18 m.
+- **Aviso:** "Pusieron el himno. FIRMES". Parte solo cuando un jugador **a pie** entra a 18 m: pasar en auto no cuenta. Es parada desde que completas la primera vuelta; si se van todos antes, queda para después.
 - **Pasos:** 6 vueltas, unos 32 s. **Suena** 2,2 a 4 s: todos firmes, mano en el pecho (pose automática). **Se corta** 1,6 a 2,6 s: ahí se camina. Cada corte avisa 0,3 s con un rasguño del parlante, y dos de los seis son en falso (0,5 s de silencio).
 - **Números:** mientras suena, toda la gente y las enemigas comunes a 35 m quedan tiesas. Al volver la música hay un respiro de `mezcla(0.70, 0.35, c)` s; moverse a más de 0,6 m/s después de eso es falta. Una falta: un tieso te grita y ruido 25 m. Dos: al terminar, las comunes a 35 m te siguen 10 s. **Empujar a alguien mientras suena: la falta es del que empujó.** Al final: sin faltas, 3 lucas por jugador y +10 de vida; con una, 1 luca. Quien se aleja a más de 35 m queda fuera.
 - **Amigos:** Maluk avisa "pusieron el himno". Risv lo canta con otra letra: una falta segura. Tuto se emociona de verdad. Tala no se mueve, ni cuando hay que moverse. Los demás se equivocan 8% de las veces.
@@ -307,7 +308,7 @@ Orden de programación: 1 a 7, después 8 a 15, al final 16 a 18. Si falta tiemp
 - **Pasos, a elección:**
   - **Hablar:** `preguntas` con memoria: la lista se ve 2,5 s (4 s si pagas 1 luca) y después 3 preguntas de 5 s.
   - **Colarse (mundo):** pasar agachado mientras el portero mira a otro lado (cono de 8 m y 70°, gira cada 3 a 4 s), o caminar pegado a menos de 1,2 m del grupo de curados que entra cada 12 s. Medio segundo dentro del cono y te pillan.
-- **Números:** **ganar:** pasa todo el que esté a 5 m: 15 s de sillón, +30 de vida, una `piscola` y 3 lucas entre los cojines, más poder cargado. **A medias o colado:** pasas solo tú, sin piscola. **Perder:** sales volando 5 m, sin daño, ruido 20 m. Dos intentos por grupo.
+- **Números:** **ganar:** pasa todo el que esté a 5 m: 15 s de sillón, +30 de vida, una `piscola` y 3 lucas entre los cojines, más poder cargado. **A medias o colado:** pasas solo tú, sin piscola. La vida, el poder y el sillón son una vez por noche para cada uno. **Perder:** sales volando 5 m, sin daño, ruido 20 m. Dos intentos por grupo.
 - **La lista:** 5 apodos del juego, todos con el número 3, uno tachado y un "+1 de Risv". Preguntas: "¿Nombre?" (uno sin tachar ✔, el tachado, uno que no está) · "¿Qué número eres?" ("El 3" ✔ · "El otro 3" ✔ · "El 4": van dos correctas, `1,2`) · "¿Con quién vienes?" ("Con el 3" ✔ · "Solo, como Ian" · "¿Aquí hay cover?").
 - **Amigos:** Risv "tiene lista": `extra` −0.15, y 10% de que no la tenga. Beals se cuela solo y aparece en el sillón. Pepo prefiere quedarse afuera. Vicho pregunta a qué hora era la cosa.
 - **1 jugador:** igual. **Varios:** uno le habla al portero (E: lo deja mirando 4 s) y los demás se cuelan.
@@ -465,7 +466,7 @@ Una cara grande te mira y espera. Tres respuestas.
 - **Correcta:** número 1 a 3; varias con coma (`1,2`); `*` = vale cualquiera; `=k` = la misma respuesta que diste en la pregunta k (se compara el texto).
 - **Puntaje:** `100 × aciertos / preguntas`.
 - **Empujón:** marca al azar.
-- **Txt:** `preguntas|¿Don Erminio?|Contesta con A, S o D|4;0;/¿Cuántos nietos tiene?;*;Siete;Ninguno que llame;Perdí la cuenta/¿Y la rodilla?;2;¿Qué rodilla?;Ahí, con el frío;Tengo un after/¿Cuántos nietos me dijo?;=1;Perdí la cuenta;Siete;Ninguno que llame` → primer bloque: segundos por pregunta; segundos de memoria; texto de memoria. Después un bloque por pregunta: texto; correcta; tres respuestas, que la sala ya mandó revueltas.
+- **Txt:** `preguntas|¿Don Erminio?|Contesta con A, S o D|4;0;/¿Cuántos nietos tiene?;*;Siete;Ninguno que llame;Perdí la cuenta/¿Y la rodilla?;2;¿Qué rodilla?;Ahí, con el frío;Tengo un after/¿Cuántos nietos me dijo?;=1;Perdí la cuenta;Siete;Ninguno que llame` → primer bloque: segundos por pregunta; segundos de memoria; texto de memoria (renglones separados por coma; **el que parte con `-` va tachado**: `Risv 3, -Ian 3, Tala 3, …`). Después un bloque por pregunta: texto; correcta; tres respuestas, que la sala ya mandó revueltas.
 
 ### empanadas
 Bandeja al centro con 6 lugares (3 × 2) por donde se asoman manos.
@@ -620,7 +621,7 @@ Cosas chicas, sin pantalla ni aviso previo. Cada 40 a 90 s, 3 a 6 por run, sin r
 - `bolsa_waja`: al llegar el aviso `waja` se borra el `Vomito` recién creado de ese monito, se saca `lento`, se pone `lento` 0.85 por 3 s y se lo deja `DePie`.
 - Avisos que emite para finales, premios y audio: `gano_mini` / `perdio_mini` (txt = tipo), `skip` (se durmió en la banquita), `encuentro` (txt = id, al partir) y, en la redada del after, `patrulla` para el que no tiene con qué pagar.
 
-**Hub:** la barra de la disco practica minijuegos con el aviso `practicar` (txt = tipo): `ModuloEncuentros` abre el `Mini` con `A` = 0, N 0.30, sin apuesta ni premio. Tiene que funcionar en `Fase.Lobby`, donde no corre `Tick`: basta con escuchar `AlAviso` y `AlMensaje`.
+**Hub:** la barra de la disco practica minijuegos con el aviso `practicar` (txt = tipo): `ModuloEncuentros` abre el `Mini` con `A` = 0, N 0.30, sin apuesta ni premio. Si el hub prefiere abrirlo él (para bloquear el movimiento), que mande `Txt = Minis.DePractica(tipo, S.Azar).Txt`, nunca un texto propio. Tiene que funcionar en `Fase.Lobby`, donde no corre `Tick`: basta con escuchar `AlAviso` y `AlMensaje`.
 
 **Lugares e Items** (contra lo que hay en `mod/lugares`, commit 62257d4)
 - El enchufe ya existe: `CatalogoItems.Carta = CartaLugares.Ofertas`. Devuelve `null` para un lugar que no está en la tabla (usa la lista de siempre) y **lista vacía** si está cerrado. Como solo recibe id y mundo, `CartaLugares` guarda `Semilla` y `Hora`: la sala las pone en cada `Tick` y el cliente, desde `EstadoRun`, antes de abrir la tienda.
