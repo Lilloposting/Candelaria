@@ -37,8 +37,8 @@ namespace Cande
         /// <summary>Cuánto sueño le va a dar caminar hasta la casa más cercana que le sirva (la suya, si no queda lejos).</summary>
         float SuenoDelViaje(Monito m, Mente b)
         {
-            IList<CasaAmigo> l = S.Mundo.Casas; float d = 1e9f; if (b.ViveLejos && PuedeUber(m, b)) d = 150f;
-            else for (int i = 0; i < l.Count; i++) { CasaAmigo c = l[i]; if (c.Lejos || c.Afuera) continue; float x = V2.Dist(m.Pos.XZ, c.Reja); if (EsDe(c, m.Ficha.Id)) { d = x; break; } d = Math.Min(d, x); }
+            IList<CasaAmigo> l = S.Mundo.Casas; float d = 1e9f; if (b.ViveLejos && PuedeUber(m, b)) return 34f;      // esperar el auto e ir sentado también da sueño
+            for (int i = 0; i < l.Count; i++) { CasaAmigo c = l[i]; if (c.Lejos || c.Afuera) continue; float x = V2.Dist(m.Pos.XZ, c.Reja); if (EsDe(c, m.Ficha.Id)) { d = x; break; } d = Math.Min(d, x); }
             return Caminata(m, d);
         }
         static float Caminata(Monito m, float metros) { return metros * 1.35f / 3.9f * Reglas.SuenoPorSeg * Copete.Sueno(m.Curadera); }
@@ -56,7 +56,7 @@ namespace Cande
             if (b.Visita == null) { if (b.Llego || b.TTarea < 0.3f || b.SinRuta) Ir(b, S.Mundo.PuntoCalle(S.Azar, yo, 15f, 45f), 2f); return; }
             float d = V2.Dist(yo, b.Visita.Pos.XZ); if (d > 6f && !b.SinRuta) { Ir(b, b.Visita.Pos.XZ, 1.5f, m.Mov.Pila > 60f || b.Corre && m.Mov.Pila > 25f); return; }
             // llegó: se quedan un rato y cada cual hace lo suyo
-            if (d < 7f) { b.TEstar = S.Azar.Entre(8f, 16f); b.Cosa = b.Visita; b.TTarea = 0f; b.TCompra = 0f; } else b.Ignorar(b.Visita.Id, S.Tiempo + 300f); b.Visita = null;
+            if (d < 7f) { b.TEstar = S.Azar.Entre(8f, 16f); b.Cosa = b.Visita; b.TTarea = 0f; b.TCompra = 0f; } else b.Ignorar(b.Visita.Id, S.Tiempo + 300f); b.Visto(b.Visita.Pos.XZ); b.Visita = null;
         }
         /// <summary>Un lugar donde no haya estado, ni muy lejos de aquí ni de su casa, con harto de capricho.</summary>
         Interactuable ElegirParada(Monito m, Mente b)
@@ -64,7 +64,7 @@ namespace Cande
             Interactuable r = null; float mc = 1e9f; CasaAmigo mia = S.Mundo.BuscarCasa(m.Ficha.Id); V2 yo = m.Pos.XZ;
             for (int i = 0; i < paradas.Count; i++)
             {
-                Interactuable x = paradas[i]; if (!SirveDeParada(m, b, x)) continue; V2 p = x.Pos.XZ;
+                Interactuable x = paradas[i]; V2 p = x.Pos.XZ; if (!SirveDeParada(m, b, x) || b.YaVio(p)) continue;
                 float c = V2.Dist(yo, p) + (mia != null && !mia.Lejos && !mia.Afuera ? V2.Dist(p, mia.Reja) * 0.5f : 0f) + S.Azar.Entre(0f, 110f); if (c < mc) { mc = c; r = x; }
             }
             return r;
@@ -83,8 +83,8 @@ namespace Cande
                 if (lejos) { if (!mia || !PuedeUber(m, b)) continue; v = 50f; }
                 else
                 {
-                    if (!mia) { Monito q = Dueno(c); v += 90f; Mente o = q != null ? q.Mente as Mente : null; if (q == null) v += 160f; else if (q.Llego && q.Donde != "") v += 30f; else if (!q.EnPie || V2.Dist(q.Pos.XZ, yo) > 70f) v += 120f; else if (o != null && o.ADormir && o.Casa == i) v -= 70f; }
-                    if (m.Sueno + Caminata(m, d / 1.3f) > 97f) v += 300f;     // se quedaría dormido en el camino
+                    if (!mia) { Monito q = Dueno(c); v += 320f; Mente o = q != null ? q.Mente as Mente : null; if (q == null) v += 160f; else if (q.Llego && q.Donde != "") v += 30f; else if (!q.EnPie || V2.Dist(q.Pos.XZ, yo) > 70f) v += 120f; else if (o != null && o.ADormir && o.Casa == i) v -= 70f; }
+                    if (m.Sueno + Caminata(m, d / 1.3f) > 97f) v += 500f;     // se quedaría dormido en el camino
                 }
                 if (v < mc) { mc = v; mejor = i; auto = lejos; }
             }

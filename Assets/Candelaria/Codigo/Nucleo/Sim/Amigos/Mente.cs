@@ -29,7 +29,7 @@ namespace Cande
         // dónde duerme: Casa es la que tiene entre manos (-1 = ninguna); ADormir: ya decidió irse a acostar ahí
         public bool ViveLejos; public int Casa = -1; public bool ADormir, PorUber, PidioUber, Subio, SinUber; public float TReja, TUber, TPlan, TPlantado;
         // paradas del camino, plata y a caballito
-        public Interactuable Visita; public float TEstar, TRegalo; public int Carga; public float TCarga, TSolo;
+        public Interactuable Visita; public float TEstar, TRegalo; readonly V2[] vistos = new V2[6]; int nVistos; public int Carga; public float TCarga, TSolo;
         // usar cosas con la E
         public int IdAviso; public float Segundos, TApretar, TCerca;
         readonly int[] ignoraId = new int[6]; readonly float[] ignoraT = new float[6]; int iIgnora;
@@ -45,6 +45,9 @@ namespace Cande
         public void Pasar(Tarea t) { if (t != Tarea) { if (Tarea == Tarea.Banca) Cosa = null; Tarea = t; TTarea = 0f; TCerca = 0f; IdAviso = 0; } }
         public void Ignorar(int id, float hasta) { ignoraId[iIgnora] = id; ignoraT[iIgnora] = hasta; iIgnora = (iIgnora + 1) % ignoraId.Length; }
         public bool Ignora(int id, float ahora) { for (int i = 0; i < ignoraId.Length; i++) if (ignoraId[i] == id && ignoraT[i] > ahora) return true; return false; }
+        public void Visto(V2 p) { vistos[nVistos++ % vistos.Length] = p; }
+        /// <summary>Ya anduvo paseando por ahí.</summary>
+        public bool YaVio(V2 p) { for (int i = 0; i < nVistos && i < vistos.Length; i++) if (V2.Dist2(vistos[i], p) < 32f * 32f) return true; return false; }
         /// <summary>Descuenta todos los relojes.</summary>
         public void Pasa(float dt)
         {

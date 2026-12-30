@@ -98,7 +98,8 @@ namespace Cande
             }
             if (x != null) return x;
             if (m.Plata >= 2 && (hambre > 0.25f || m.Peste != "" || m.Sueno > 65f || S.Azar.Prob(0.04f * b.C.Comida / 20f))) x = MasCerca(m, b, tiendas, Math.Max(radio * 1.4f, m.Sueno > 65f ? 20f : 0f), false);
-            if (x == null && !b.ADormir && m.Paradas.Count <= b.C.Paradas && (solo || S.Azar.Prob(0.2f))) x = MasCerca(m, b, paradas, solo ? 16f : 9f, true);
+            // paradas: solos las buscan, y camino a la casa también si no van cayéndose de sueño
+            if (x == null && m.Paradas.Count <= b.C.Paradas && (solo ? !b.ADormir || m.Cargando == 0 && m.Sueno + SuenoDelViaje(m, b) < 78f : S.Azar.Prob(0.2f))) x = MasCerca(m, b, paradas, solo ? 24f : 9f, true);
             return x;
         }
         Interactuable MasCerca(Monito m, Mente b, List<Interactuable> l, float r, bool nueva)

@@ -272,8 +272,8 @@ namespace Cande.Pruebas
             int cerca = 0, total = 0; for (int sem = 1; sem <= 6; sem++)
             {
                 MundoCiudad w = new MundoCiudad(); foreach (CasaAmigo c in w.Casas) c.Lejos |= c.Apodo != "abdo";      // solo queda una casa a pata, derecho por esa calle
-                ViejasDePrueba v = new ViejasDePrueba { Cuantas = 0 }; Sala s = Solos(5, sem, w, Noche(v)); foreach (Monito m in s.Monitos) { s.Mandar(m, new V2(17, -98 + m.Id)); m.Sueno = 63f; } Npc n = s.CrearNpc("vieja_en_bata", new V2(17, -45)); n.Espera = 999f;      // no ataca: solo está ahí
-                HashSet<int> pasaron = new HashSet<int>(); Armar.Correr(s, 200f, () => { foreach (Monito m in s.Monitos) if (V3.Dist(m.Pos, n.Pos) < 7f) pasaron.Add(m.Id); }); foreach (Monito m in s.Monitos) Ver.Si(m.Donde.StartsWith("casa:"), "semilla " + sem + ": " + m.Ficha.Id + " llega igual: " + m.Donde + m.Pos); cerca += pasaron.Count; total += s.Monitos.Count;
+                ViejasDePrueba v = new ViejasDePrueba { Cuantas = 0 }; Sala s = Solos(5, sem, w, Noche(v)); foreach (Monito m in s.Monitos) { s.Mandar(m, new V2(17, -98 + m.Id)); m.Sueno = 45f; } Npc n = s.CrearNpc("vieja_en_bata", new V2(17, -45)); n.Espera = 999f;      // no ataca: solo está ahí
+                HashSet<int> pasaron = new HashSet<int>(); Armar.Correr(s, 330f, () => { foreach (Monito m in s.Monitos) if (V3.Dist(m.Pos, n.Pos) < 7f) pasaron.Add(m.Id); }); foreach (Monito m in s.Monitos) Ver.Si(m.Donde.StartsWith("casa:"), "semilla " + sem + ": " + m.Ficha.Id + " llega igual: " + m.Donde + m.Pos); cerca += pasaron.Count; total += s.Monitos.Count;
             }
             Console.WriteLine("     se arrimaron " + cerca + " de " + total); Ver.Si(cerca <= total * 0.2f, "se le arriman pocos: " + cerca + " de " + total);
         }
