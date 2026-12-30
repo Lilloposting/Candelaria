@@ -10,7 +10,8 @@
 5. Ejes de Unity: X este, Y arriba, Z **norte**, metros. Rumbo en radianes, 0 = norte, crece al este. `mapa.json` tiene z = sur: solo el cargador lo sabe.
 6. Nombres en español sin tildes en el código, comentarios solo donde ayudan. Textos que ve el jugador: español chileno, cortos.
 7. Contenido: valen las reglas de siempre (solo apodos, sin datos personales, nada sexual explícito, racista ni homofóbico). Mota: solo la de ENCUENTROS.md, en caricatura y con vendedores inventados; ningún amigo vende.
-8. Nada de assets ajenos ni nombres o logos de Schedule I. Todo procedural.
+8. **Todo el juego es 3D** (el dueño lo pidió expreso). Nada de fondos ni personajes dibujados en plano: el menú y el lobby muestran la ciudad o la disco en 3D con una cámara lenta, y los retratos salen de `SistemaMonitos.CrearMuestra` en una textura. En 2D quedan solo barras, botones, iconos y textos.
+9. Nada de assets ajenos ni nombres o logos de Schedule I. Todo procedural.
 
 ## Carpetas
 `Assets/Candelaria/Codigo/Nucleo/{Comun,Datos,Mapa,Sim,Red}` · `Codigo/Vista/{Base,Ciudad,Monitos,UI,Audio,Atmosfera,RedUnity}` · `Codigo/Editor` · `Resources/{Datos,Shaders,UI}` · `Herramientas/net` (compilar y probar sin Unity).
