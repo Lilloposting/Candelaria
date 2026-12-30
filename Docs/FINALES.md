@@ -5,23 +5,37 @@ Pedido del dueño: "Dame el objetivo del juego y como se completa, dame el HUB, 
 ## Objetivo
 Pasar la noche en algún lado, ojalá en tu casa. Sales de Candelaria copeteado, haces varias paradas y te duermes: **donde te duermes es tu final**.
 - **Buenos**: tu casa, la casa de un amigo (todos donde Abdo, todos en Playa de Aro…), la casa de una mina que te invitó. Las casas lejos solo se alcanzan en Uber y valen más.
-- **Malos**: quedarse dormido en la Copec, el McDo, una banca o el bandejón; noqueado; preso; donde la vieja en bata.
+- **Malos**: quedarse dormido en la Copec, el McDo, una banca o el bandejón; noqueado; preso; donde la Tía Pocha.
 - Cada jugador tiene su propio final. La noche del grupo se puntúa sumando: final bueno +2 (lejos +3), regular +1, malo 0; más 1 si hay 3 o más durmiendo en la misma casa; más 1 si el grupo hizo 5 paradas o más. ★ desde 1 punto por persona en promedio, ★★ desde 1,7, ★★★ desde 2,3.
 - La run termina cuando no queda nadie en pie.
 - **Parada**: cada lugar distinto donde compraste, jugaste, peleaste o te sentaste. Dormir sin sueño y con menos de 2 paradas no se puede.
 
-## El hub: adentro de Candelaria
-El lobby se juega. Todos aparecen adentro de la disco y se mueven con las mismas teclas; nadie se muere ni pierde nada aquí.
-- **Guardarropía**: elegir personaje entre los 24 (tarjeta con poder, mini poder, atributos y casa). No se repiten; el juego recuerda el último que usaste, para que cada uno entre siendo él mismo. Si dos quieren el mismo, es del que llegó primero, y se puede jugar cachipún por él.
-- **Casilleros**: equipar **un** recuerdo para la run.
-- **Muro de fotos**: los finales que has conseguido y los que faltan, con una pista.
-- **Pista de baile** y **DJ**: bailar, cambiar la música.
-- **Barra**: pedir chelas y piscolas gratis (lo que tomas te lo llevas puesto al salir: ayuda y molesta) y practicar los minijuegos sin apostar.
-- **Esperar al resto**: se conversa por chat, frases y globos mientras se conecta la gente.
-- **VIP**: el anfitrión elige opciones: noche normal, tranquila o brava; modificadores fijos o al azar; amigos de la máquina sí o no.
-- **Puerta**: cuando todos están parados ahí o marcaron listo, el anfitrión abre y parte la run. Quien entra tarde aparece en el hub o tomando a un amigo de la máquina.
-- El código de la sala está escrito en un letrero de neón.
-Al terminar una run se vuelve al hub.
+## Antes de salir, en orden
+**1. Pantalla de elegir.** Personaje (24, no se repiten; recuerda el último) y **tus items**: un recuerdo de otra run y qué va en cada bolsillo y en la mano. Se ve quién está conectado y a quién eligió. Botón grande: **CAER**.
+
+**2. Candelaria.** Al apretar Caer apareces adentro de la disco y te mueves con las mismas teclas. Aquí esperan a que caiga el resto; nadie se muere ni pierde nada.
+- **Barra**: chelas y piscolas gratis. Lo que tomas te lo llevas puesto al salir: ayuda y molesta. El bartender juega cachipún por la siguiente.
+- **Minas** (ficticias) en la pista y la barra: conversación corta con tres respuestas. Si le caes bien te da su Instagram, y esa noche es más fácil que te invite a su casa. Si no, te deja hablando solo.
+- **Pista y DJ**: bailar, cambiar la música, bailar entre varios prende la pista.
+- **Rincón de juegos**: practicar cornetes, beerpong y la reja sin apostar.
+- **Muro de fotos**: finales conseguidos y pistas de los que faltan. **Casilleros**: cambiar el recuerdo. **Baño**: se puede wajear antes de salir.
+- **VIP**: el anfitrión elige qué tan brava viene la noche.
+- **El Wajeado** (ficha `el_wajeado`): siempre tirado en el suelo cerca de la pista, en su charco resbaloso. Si le devuelves su zapato te da 2 lucas, la única plata con la que se puede salir.
+- **El Regador** (ficha `el_regador`): puede estar en la disco o en el camino; cuando habla, escupe y deja resbaloso el piso delante de él.
+- El código de la sala está en un letrero de neón.
+- **Easter eggs**: 10 o más escondidos con historias del grupo, sin explicación; cada uno se anota en un contador ("7 de 12"). Ideas: la patente pintada con plumón, *Bee Movie* en la tele del VIP, el soldadito Maximini, una foto de una banca, la encuesta pinchada en la pared, el helado en el piso, un cartel "Falta 1", el contacto de Pedro, un tarro de mayonesa donde no debería, la Bulla en la radio. El último solo sale con los 24 amigos usados.
+
+**3. LISTO.** Cada uno aprieta Listo. Cuando están todos (o el anfitrión decide), se abre la puerta.
+
+**4. La salida.** Animación de 8 a 10 s: salen todos borrachos, curados pal pico, tambaleándose según lo que tomó cada uno; uno se cae, otro lo para, el guardia mira la hora. Aparecen los que murieron en el proceso y el objetivo: **VUELVE A TU CASA**.
+
+**5. ¿Dónde vamos?** Todos votan 15 s: una parada (McDo, Copec, el after…) o la casa donde quieren dormir. Lo más votado queda marcado como **el plan**. Se puede seguir cambiando el plan durante la noche desde el celular, y nadie está obligado: cada uno puede ir a la suya.
+
+## El plan y los puntos en el mapa
+- Cualquiera marca un punto (mirando algo y apretando V, o en el mapa del celular). Todos lo ven en el mundo y en la brújula con el nombre de quien lo puso: "Lillo va al McDo". Dura 90 s o hasta que llegue. Uno por persona.
+- Al acercarse a un lugar conocido, el juego ofrece marcarlo con un toque: "Vi el McDo. V: voy para allá".
+- Los demás pueden responder con un toque: "voy" o "paso". Los amigos de la máquina también marcan y responden.
+- Dormir todos en la casa del plan suma 1 punto al grupo.
 
 ## Balance
 Los 24 suman 15 puntos de atributos, con un poder, un mini poder y una debilidad. Como cada uno va a querer jugar consigo mismo, ninguno puede ser la mala elección, tampoco los que viven lejos (pueden dormir donde un amigo): en simulación, el porcentaje de finales buenos de cada amigo tiene que quedar a menos de 8 puntos del promedio, tanto solo como en grupo de 4. Se ajusta con recargas y números, sin borrar lo que lo hace ser él.
@@ -45,7 +59,7 @@ La primera vez que consigues un final te llevas su **recuerdo**, que queda guard
 | mcdo | Cierren con él adentro | dormido en el McDo u otro local de comida | malo | Juguete de la cajita | distrae a quien te persigue, una vez |
 | banca | Skip cutscene | dormido en una banca | malo | Banquita plegable | una banca portátil, un uso |
 | calle | En la vía pública | dormido en la calle, el canal, un parque o el bandejón | malo | Cono | aguanta los dos primeros golpes |
-| vieja | Con desayuno y todo | en el sofá de la vieja en bata | malo | Sífilis | se te pega sola en la próxima run hasta que la cures en la farmacia |
+| vieja | Con desayuno y todo | en el sofá de la Tía Pocha | malo | Sífilis | se te pega sola en la próxima run hasta que la cures en la farmacia |
 | preso | En cana | te pillaron robando o con mota | malo | Donuts del turno | los pacos te dejan pasar una vez |
 | noqueado | Buenas noches | te noquearon | malo | Bistec para el ojo | la primera vez que caes te paras solo |
 | mapocho | Se lo llevó el Mapocho | noqueado en el río | malo | Alitas | el río no te hace daño |
@@ -57,10 +71,10 @@ La primera vez que consigues un final te llevas su **recuerdo**, que queda guard
 | tour | Tour completo | 8 paradas o más y final bueno | especial | Tarjeta de cliente frecuente | un item gratis por tienda, una vez cada una |
 | completo | Los 24 | un final bueno con cada amigo | especial | Corona de Candelaria | solo se ve linda |
 
-Cada casa tiene su **amanecer**: una escena corta con el interior de esa pieza y las cosas de su dueño. La de Tala está llena de mayonesa: el refri, la cocina y tarros en la pieza. La de Pablo tiene aceite de oliva, ajo, pimienta, sal y orégano; la de Ian, quesos; la de Lillo, todo limpio y utensilios marcados; la de Abdo, gente durmiendo hasta en la tina; y así las demás según su ficha. Los finales malos también tienen la suya: la caja de la Copec, una mesa del McDo, el calabozo, el sofá de la vieja.
+Cada casa tiene su **amanecer**: una escena corta con el interior de esa pieza y las cosas de su dueño. La de Tala está llena de mayonesa: el refri, la cocina y tarros en la pieza. La de Pablo tiene aceite de oliva, ajo, pimienta, sal y orégano; la de Ian, quesos; la de Lillo, todo limpio y utensilios marcados; la de Abdo, gente durmiendo hasta en la tina; y así las demás según su ficha. Los finales malos también tienen la suya: la caja de la Copec, una mesa del McDo, el calabozo, el sofá de la Tía Pocha.
 
 ## Técnica
-- `ModuloHub : Modulo` (Fase.Lobby jugable) y `MundoConHub : IMundo`: envuelve al mundo real y agrega el interior de la disco bajo tierra, en y ≈ −50, en el mismo x/z de Candelaria (la red solo manda ±655 m). `ModuloFinales : Modulo` decide finales y aplica recuerdos; tablas estáticas `Finales` y `Recuerdos`.
+- `ModuloHub : Modulo` (Fase.Lobby jugable: un asiento sin `caer` no tiene cuerpo todavía; mensajes `caer`, `listo`, `votar`) y `MundoConHub : IMundo`: envuelve al mundo real y agrega el interior de la disco bajo tierra, en y ≈ −50, en el mismo x/z de Candelaria (la red solo manda ±655 m). `ModuloFinales : Modulo` decide finales y aplica recuerdos; tablas estáticas `Finales` y `Recuerdos`.
 - El perfil vive en cada computador (`Perfil`, JSON en PlayerPrefs): finales conseguidos, recuerdo equipado, último personaje, amigos con los que llegó. El cliente manda `recuerdo` (Txt id) en el lobby; la sala valida que exista.
 - La sala avisa con `TipoEvento.Final` (Txt = "id|título|recuerdo_id|estrellas", Para = slot o −1).
 - Vista: `SistemaHub : Sistema` (interior de la disco) en Vista/Hub; pantallas de guardarropía, casilleros, muro y VIP.
