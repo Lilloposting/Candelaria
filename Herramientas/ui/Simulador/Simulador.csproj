@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Corre la interfaz de verdad (Vista/UI) contra un Unity de mentira y la saca como HTML para mirarla en Chromium. No va al juego. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><AssemblyName>Simulador</AssemblyName><RootNamespace>Simulador</RootNamespace><LangVersion>10.0</LangVersion><Nullable>disable</Nullable><ImplicitUsings>disable</ImplicitUsings><EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <Codigo>$(MSBuildThisFileDirectory)../../../Assets/Candelaria/Codigo/</Codigo><Mapa Condition="'$(CANDE_MAPA)' != ''">$(CANDE_MAPA)</Mapa><Mapa Condition="'$(Mapa)' == ''">$(Codigo)Nucleo/Mapa/</Mapa>
+    <NoWarn>$(NoWarn);CS0649;CS0067;CS0414;CS0169;CS0108;CS1591;CS0660;CS0661</NoWarn><InvariantGlobalization>true</InvariantGlobalization><SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" /><Compile Include="$(Codigo)Vista/UI/**/*.cs" /><Compile Include="$(Codigo)Vista/Base/*.cs" /><Compile Include="$(Codigo)Nucleo/**/*.cs" Exclude="$(Codigo)Nucleo/Mapa/**/*.cs" /><Compile Include="$(Mapa)*.cs" />
+  </ItemGroup>
+</Project>

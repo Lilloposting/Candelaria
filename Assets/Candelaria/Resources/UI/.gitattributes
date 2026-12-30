@@ -1,0 +1,2 @@
+# Las fuentes pesan 50 KB: van enteras en git. Con LFS, quien clona sin "git lfs pull" recibe un puntero de texto y Unity no las lee.
+*.ttf -filter -diff -merge -text
