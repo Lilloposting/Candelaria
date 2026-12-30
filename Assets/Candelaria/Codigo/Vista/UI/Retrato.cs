@@ -5,9 +5,9 @@ namespace Cande.Vista
     /// <summary>Cara de un amigo dibujada con triángulos: cabeza de huevo peluda, ojos curados y el accesorio de su ficha. C# puro.</summary>
     public static class Retrato
     {
-        public enum Gesto { Normal, Hablando, Botado, Muerto, Feliz, Asustado }
+        public enum Gesto { Normal, Hablando, Botado, Muerto, Feliz, Asustado, Dormido }
         [Flags] enum Cosa { Nada = 0, Jockey = 1, Gorro = 2, Corona = 4, Audifonos = 8, Cabezal = 16, Bufanda = 32, Corbata = 64, Plumon = 128, Pinganillo = 256, Capa = 512, Reposera = 1024, Delantal = 2048, Chaleco = 4096, Papel = 8192, Skip = 16384, Colador = 32768, Pano = 65536, Pulsera = 131072, Pelota = 262144, Vaso = 524288, Caja = 1048576, Aceite = 2097152 }
-        enum Pelo { Corto, Mullet, Chascon, Olla, Atras, Tuna, Mechones, Remolino, Lado, Tapado }
+        enum Pelo { Corto, Largo, Mullet, Chascon, Olla, Atras, Tuna, Mechones, Remolino, Lado, Tapado }
 
         static bool Hay(string s, string q) { return s.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0; }
         static Cosa Cosas(FichaJugable f)
@@ -21,7 +21,7 @@ namespace Cande.Vista
         static Pelo Peinado(FichaJugable f, Cosa c)
         {
             string p = f.Pelo; if ((c & (Cosa.Jockey | Cosa.Gorro | Cosa.Cabezal)) != 0) return Pelo.Tapado;
-            if (Hay(p, "mullet")) return Pelo.Mullet; if (Hay(p, "bowl") || Hay(p, "olla")) return Pelo.Olla; if (Hay(p, "tunazo") || Hay(p, "parado al medio")) return Pelo.Tuna; if (Hay(p, "antenas") || Hay(p, "mechones")) return Pelo.Mechones;
+            if (Hay(p, "mullet")) return Pelo.Mullet; if (p == "largo") return Pelo.Largo; if (Hay(p, "bowl") || Hay(p, "olla")) return Pelo.Olla; if (Hay(p, "tunazo") || Hay(p, "parado al medio")) return Pelo.Tuna; if (Hay(p, "antenas") || Hay(p, "mechones")) return Pelo.Mechones;
             if (Hay(p, "chasc") || Hay(p, "desordenado") || Hay(p, "despeinado")) return Pelo.Chascon; if (Hay(p, "atrás") || Hay(p, "atras")) return Pelo.Atras; if (Hay(p, "remolino")) return Pelo.Remolino; if (Hay(p, "por un lado") || Hay(p, "aplastado")) return Pelo.Lado; return Pelo.Corto;
         }
         static Tinta ColorPelo(FichaJugable f, Tinta piel)
@@ -39,12 +39,13 @@ namespace Cande.Vista
             uint s = Semilla(f.Id); Tinta piel = Tinta.Hex(f.ColorPelaje), seg = Tinta.Hex(f.ColorSecundario); if (g == Gesto.Muerto) { piel = Gris(piel); seg = Gris(seg); }
             Cosa co = detalle ? Cosas(f) : Cosa.Nada; Pelo pe = Peinado(f, co); Tinta pelo = ColorPelo(f, piel); if (g == Gesto.Muerto) pelo = Gris(pelo);
             float ancho = 1f; if (Hay(f.Silueta, "alto") || Hay(f.Silueta, "flaco") || Hay(f.Silueta, "largo") || Hay(f.Silueta, "pierna")) ancho = 0.92f; else if (Hay(f.Silueta, "redond") || Hay(f.Silueta, "macizo") || Hay(f.Silueta, "grandote") || Hay(f.Silueta, "cuadrad") || Hay(f.Silueta, "ancho")) ancho = 1.07f;
-            float rx = 40f * ancho, ry = 45f, bob = g == Gesto.Muerto ? 0f : Mate.Sen(t0 * 1.7f + (s & 7)) * 1.1f, lad = g == Gesto.Muerto ? 14f : g == Gesto.Botado ? -12f : Mate.Sen(t0 * 0.9f + (s & 15)) * 3.2f;
+            float rx = 40f * ancho, ry = 45f, bob = g == Gesto.Muerto ? 0f : Mate.Sen(t0 * 1.7f + (s & 7)) * 1.1f, lad = g == Gesto.Muerto || g == Gesto.Dormido ? 14f : g == Gesto.Botado ? -12f : Mate.Sen(t0 * 0.9f + (s & 15)) * 3.2f;
             Tinta ar = piel.Claro(0.16f), ab = piel.Oscuro(0.2f), punta0 = piel.Claro(0.05f), punta1 = piel.Oscuro(0.3f);
             t.Guardar(); t.Mover(cx, cy); t.Escalar(r / 50f);
             if (cuerpo) Cuerpo(t, f, co, piel, seg, ancho, t0, s);
             t.Mover(0f, bob); t.Girar(lad);
             if (pe == Pelo.Mullet) { for (int i = 0; i < 9; i++) { float q = i / 4f - 1f; t.Curva(q * 34f, 14f, q * 40f, 30f, q * 46f, 40f, q * 42f + 4f, 56f - Math.Abs(q) * 6f, 11f, i % 2 == 0 ? pelo.Oscuro(0.15f) : pelo); } }
+            if (pe == Pelo.Largo) for (int i = 0; i < 12; i++) { float q = i / 5.5f - 1f, l = q < 0f ? -1f : 1f; t.Curva(l * (20f + Math.Abs(q) * 10f), -26f, l * 50f, -20f + i % 3 * 5f, l * (48f + Math.Abs(q) * 4f), 24f, l * (30f + Math.Abs(q) * 16f), 58f - Math.Abs(q) * 8f, 12f, i % 2 == 0 ? pelo.Oscuro(0.12f) : pelo); }
             int me = detalle ? 62 : 40; float me2 = Mate.Sen(t0 * 2.1f) * 0.12f; t.Pelusa(0f, 0f, rx, ry, 2.35f, 0.13f, me, 6.4f, (int)(s & 0xFFFF), punta0.Oscuro(0.14f), punta1, me2); if (detalle) t.Pelusa(0f, 0f, rx - 1.6f, ry - 1.6f, 2.35f, 0.13f, me - 11, 5.6f, (int)(s >> 3 & 0xFFFF), piel.Claro(0.1f), piel.Oscuro(0.2f), me2);
             t.Huevo(0f, 0f, rx, ry, 2.35f, 0.13f, ar, ab);
             t.Halo(-12f, -26f, 26f, 15f, new Tinta(255, 255, 255, 46));
@@ -89,6 +90,7 @@ namespace Cande.Vista
             {
                 case Pelo.Tapado: return;
                 case Pelo.Olla: t.Huevo(0f, -27f, rx * 1.1f, 22f, 2.8f, 0f, c2, c); t.RectRedondo(-rx * 1.09f, -30f, rx * 2.18f, 16f, 7f, c); t.Curva(-20f, -40f, -8f, -46f, 6f, -45f, 14f, -41f, 3.4f, c2.Claro(0.2f)); return;
+                case Pelo.Largo: for (int i = 0; i < 9; i++) { float q = i / 4f - 1f; Mecha(t, q * 6f + 4f, -46f, q * 34f, 13f + Math.Abs(q) * 7f, 10f, i % 2 == 0 ? c : c2); } return;
                 case Pelo.Tuna: for (int i = 0; i < 6; i++) { float x = -12f + i * 4.8f; Mecha(t, x, -38f, (i - 2.5f) * 2.4f, -23f + Math.Abs(i - 2.5f) * 3f, 8f, i % 2 == 0 ? c : c2); } return;
                 case Pelo.Mechones: Casco(t, c, c2, rx, 9f, 8, ref z); t.Curva(-8f, -40f, -12f, -60f, -22f, -62f, -27f, -55f, 5f, c); t.Circulo(-27f, -55f, 4.6f, c2); t.Curva(8f, -40f, 12f, -60f, 22f, -62f, 27f, -55f, 5f, c); t.Circulo(27f, -55f, 4.6f, c2); return;
                 case Pelo.Remolino: Casco(t, c, c2, rx, 9f, 9, ref z); t.ArcoE(3f, -54f, 11f, 10f, 6f, 140f, 420f, c); t.ArcoE(3f, -53f, 5f, 4.5f, 4.4f, 90f, 330f, c2); return;
@@ -116,7 +118,7 @@ namespace Cande.Vista
         }
         static void Ojo(Trazos t, float x, float y, float r, Tinta piel, float cierre, float giro, float px, float py, float pr, float parpadeo, Gesto g)
         {
-            if (g == Gesto.Asustado) { cierre = 0.1f; r *= 1.12f; pr *= 0.7f; } else if (g == Gesto.Feliz) cierre = Math.Min(cierre, 0.42f); if (parpadeo > 0f) cierre = 0.94f;
+            if (g == Gesto.Asustado) { cierre = 0.1f; r *= 1.12f; pr *= 0.7f; } else if (g == Gesto.Feliz) cierre = Math.Min(cierre, 0.42f); if (parpadeo > 0f || g == Gesto.Dormido) cierre = 0.94f;
             t.Circulo(x, y + 1.6f, r + 2.2f, piel.Oscuro(0.36f)); t.Elipse(x, y, r, r, 0f, new Tinta(255, 246, 240), new Tinta(247, 188, 172));
             t.Curva(x - r * 0.9f, y + 2f, x - r * 0.6f, y + 4f, x - r * 0.55f, y + 1f, x - r * 0.35f, y + 3f, 1.1f, new Tinta(214, 60, 52, 190)); t.Curva(x + r * 0.88f, y + 4f, x + r * 0.6f, y + 3f, x + r * 0.55f, y + 7f, x + r * 0.3f, y + 6f, 1.1f, new Tinta(214, 60, 52, 190));
             t.Circulo(x + px, y + py, pr, new Tinta(28, 18, 22)); t.Circulo(x + px - pr * 0.3f, y + py - pr * 0.35f, pr * 0.3f, new Tinta(255, 255, 255, 230));
@@ -134,6 +136,7 @@ namespace Cande.Vista
         {
             Tinta c = piel.Oscuro(0.72f); int k = (int)(s >> 5) & 3;
             if (g == Gesto.Hablando) { float a = 4f + Math.Abs(Mate.Sen(t0 * 11f)) * 8f; t.Elipse(0f, 23f, 10f, a, new Tinta(64, 18, 28)); t.Elipse(0f, 23f + a * 0.45f, 6f, a * 0.42f, new Tinta(224, 96, 104)); return; }
+            if (g == Gesto.Dormido) { t.Elipse(0f, 25f, 6f, 5f + 1.6f * Mate.Sen(t0 * 2f), new Tinta(64, 18, 28)); t.Elipse(14f, 27f, 5f + 3f * Math.Abs(Mate.Sen(t0 * 1.3f)), 5f + 3f * Math.Abs(Mate.Sen(t0 * 1.3f)), new Tinta(170, 220, 255, 130)); return; }
             if (g == Gesto.Muerto) { t.Curva(-9f, 25f, -4f, 20f, 4f, 20f, 9f, 25f, 3.4f, c); t.Elipse(5f, 28f, 4.4f, 6f, new Tinta(206, 98, 108)); return; }
             if (g == Gesto.Botado || g == Gesto.Asustado) { t.Elipse(0f, 24f, 7f, 8.5f, new Tinta(64, 18, 28)); return; }
             if (g == Gesto.Feliz || k == 0) { t.Curva(-13f, 19f, -7f, 29f, 7f, 29f, 13f, 19f, 3.6f, c); return; }

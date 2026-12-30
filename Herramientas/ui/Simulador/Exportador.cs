@@ -39,7 +39,7 @@ namespace Simulador
         public static string Html(VisualElement raiz, string css, string dirRes, Dictionary<string, float[]> medidas, string fondo)
         {
             vert = mallas = 0; StringBuilder s = new StringBuilder("<!doctype html><meta charset=utf-8><style>"); foreach (string f in new[] { "CandeTexto", "CandeTitulo" }) s.Append("@font-face{font-family:" + f + ";src:url(file://" + dirRes + "/" + f + ".ttf)}");
-            s.Append(Base).Append(css).Append("body{" + (fondo != "" ? "background:" + fondo + ";background-size:cover;" : "") + "}</style><body>"); El(raiz, "0", s, medidas); s.Append("</body>"); Console.Error.WriteLine("mallas " + mallas + ", vertices " + vert); return s.ToString();
+            s.Append(Base).Append(css).Append("body{" + (fondo != "" ? "background:" + fondo + ";" : "") + "}</style><body>"); El(raiz, "0", s, medidas); s.Append("</body>"); Console.Error.WriteLine("mallas " + mallas + ", vertices " + vert); return s.ToString();
         }
         /// <summary>Le pasa a cada elemento el tamaño que midio Chromium.</summary>
         public static void Medir(VisualElement v, string id, Dictionary<string, float[]> m) { float[] r; if (m != null && m.TryGetValue(id, out r)) { v.layout = new Rect(r[0], r[1], r[2], r[3]); v.contentRect = new Rect(r[4], r[5], r[6], r[7]); } IList<VisualElement> h = Hijos(v); for (int i = 0; i < h.Count; i++) Medir(h[i], id + "." + i, m); }
@@ -52,6 +52,12 @@ namespace Simulador
             if (v.generateVisualContent != null && !oculto && r != null && r[2] > 0.5f && r[3] > 0.5f) { MeshGenerationContext g = new MeshGenerationContext(); v.generateVisualContent(g); if (g.D != null && g.D.I.Count > 0) { mallas++; vert += g.D.V.Count; Malla(g.D, r, s); } }
             TextElement tx = v as TextElement; if (tx != null && !string.IsNullOrEmpty(tx.text)) s.Append("<span class=_s>").Append(Esc(tx.text)).Append("</span>"); TextField tf = v as TextField; if (tf != null) s.Append("<div class='unity-base-field__input'><span class='_s unity-text-element'>").Append(Esc(tf.value)).Append(Focusable.Actual == v ? "|" : "").Append("</span></div>");
             bool rollo = v is ScrollView; if (rollo) s.Append("<div class=vp><div>"); IList<VisualElement> h = Hijos(v); for (int i = 0; i < h.Count; i++) El(h[i], id + "." + i, s, m); if (rollo) s.Append("</div></div>"); s.Append("</div>");
+        }
+
+        /// <summary>El paisaje del menu como fondo, para ver el HUD sobre algo parecido a la noche del juego.</summary>
+        public static string Paisaje(float w, float h, Cande.FichaJugable[] f)
+        {
+            Cande.Vista.Trazos t = new Cande.Vista.Trazos(); t.Limpiar(); Cande.Vista.Paisaje.Cielo(t, w, h); Cande.Vista.Paisaje.Calle(t, w, h); Cande.Vista.Paisaje.Vivo(t, w, h, 1.7f, 1f, f); MeshWriteData d = new MeshWriteData(); for (int i = 0; i < t.Nv; i++) d.V.Add(new Vertex { position = new Vector3(t.X[i], t.Y[i], 0), tint = new Color32(t.C[i].R, t.C[i].G, t.C[i].B, t.C[i].A) }); for (int i = 0; i < t.Ni; i++) d.I.Add(t.I[i]); StringBuilder s = new StringBuilder(); float e = Escala; Escala = 1f; Malla(d, new float[] { 0, 0, w, h, 0, 0, w, h, 0, 0 }, s); Escala = e; string r = s.ToString(); int a = r.IndexOf("data:"), b = r.IndexOf("'", a); int l = r.IndexOf("left:") + 5, t0 = r.IndexOf("top:") + 4; return "url(" + r.Substring(a, b - a) + ") " + r.Substring(l, r.IndexOf(";", l) - l) + " " + r.Substring(t0, r.IndexOf(";", t0) - t0) + " no-repeat";
         }
 
         // ---------- mallas ----------

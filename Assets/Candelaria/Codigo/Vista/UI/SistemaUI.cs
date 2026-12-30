@@ -7,7 +7,12 @@ using UnityEngine.UIElements;
 namespace Cande.Vista
 {
     /// <summary>Lo último que se supo de un amigo, aunque ya no esté cerca.</summary>
-    public sealed class Recuerdo { public int Id, Modelo, Slot = -1; public V3 Pos; public float Vida01 = 1f, TVisto, TCaido; public Estado Pose; public Marca Marcas; public bool Cerca, Llego; public FichaJugable Ficha; public bool Vivo { get { return Pose != Estado.Muerto; } } }
+    public sealed class Recuerdo { public int Id, Modelo, Slot = -1; public V3 Pos; public float Vida01 = 1f, TVisto, TCaido; public Estado Pose; public Marca Marcas; public bool Cerca, Llego; public FichaJugable Ficha; public string Donde = "", Causa = "";
+        public bool Vivo { get { return Pose != Estado.Muerto; } }
+        /// <summary>En el suelo pero todavía se le puede parar o despertar.</summary>
+        public bool Pide { get { return !Llego && (Pose == Estado.Caido || Pose == Estado.Durmiendo); } }
+        public float TotalCaido { get { return Pose == Estado.Durmiendo ? Reglas.TiempoDespertar : Reglas.TiempoCaido; } }
+    }
 
     /// <summary>Una capa de la interfaz. SistemaUI las crea una vez y las llama en orden.</summary>
     public abstract class Pantalla
@@ -40,6 +45,12 @@ namespace Cande.Vista
         public Func<string, List<FichaItem>> CartaDe;
         /// <summary>Nombre, descripción e ícono de un item. Si devuelve null se usa la tabla de Textos.</summary>
         public Func<string, FichaItem?> ItemDe;
+        /// <summary>Id de ficha → { nombre, descripción } de su mini poder (tabla MiniPoderes). Sin esto no se muestra.</summary>
+        public Func<string, string[]> MiniPoderDe;
+        /// <summary>Id de recuerdo → { nombre, qué hace } (tabla Recuerdos). Sin esto se muestra el id.</summary>
+        public Func<string, string[]> RecuerdoDe;
+        /// <summary>El lobby se juega adentro de la disco (SistemaHub): en vez de la pantalla completa se ve el HUD y un letrero con el código. AbrirGuardarropia muestra la grilla de amigos.</summary>
+        public bool HubJugable;
         /// <summary>true si otro sistema (SistemaMinis) dibuja ese minijuego. "reja" siempre es de aquí.</summary>
         public Func<string, bool> MiniAjeno;
         /// <summary>Se llama al cambiar cualquier opción. Sin esto solo se aplica pantalla completa y volumen general.</summary>
@@ -60,11 +71,11 @@ namespace Cande.Vista
         internal float Ancho = 1600f, Alto = 900f;
         internal readonly Dictionary<int, Recuerdo> Gente = new Dictionary<int, Recuerdo>(); internal readonly List<Recuerdo> Orden = new List<Recuerdo>();
         internal Hud Hud; internal Etiquetas Etiquetas; internal Chat Chat; internal Celular Celular; internal Tienda Tienda; internal Rueda Rueda; internal Mini Mini; internal Menu Menu; internal Lobby Lobby; internal Intro Intro; internal Final Final; internal Pausa Pausa; internal Cine Cine; internal Caido Caido; internal Toasts Toasts;
-        readonly List<Pantalla> pantallas = new List<Pantalla>(); PanelSettings ajustes; UIDocument doc; VisualElement raiz; int pantallaAlto; Fase fase = (Fase)255; int focoEn = -1; VisualElement focoA;
+        readonly List<Pantalla> pantallas = new List<Pantalla>(); PanelSettings ajustes; UIDocument doc; VisualElement raiz; int pantallaAlto; Fase fase = (Fase)255; int focoEn = -1; float suelta; VisualElement focoA;
 
         protected override void Crear()
         {
-            Yo = this; Campo.Olvidar(); ajustes = Ajustes(); GameObject g = new GameObject("Interfaz"); UnityEngine.Object.DontDestroyOnLoad(g); doc = g.AddComponent<UIDocument>(); doc.panelSettings = ajustes;
+            Yo = this; Campo.Olvidar(); Lienzo.ElegirEspacio(); ajustes = Ajustes(); GameObject g = new GameObject("Interfaz"); UnityEngine.Object.DontDestroyOnLoad(g); doc = g.AddComponent<UIDocument>(); doc.panelSettings = ajustes;
             VisualElement r = doc.rootVisualElement; if (r == null) { Debug.LogError("UI Toolkit no entregó la raíz"); return; }
             r.style.position = Position.Absolute; r.style.left = 0f; r.style.top = 0f; r.style.right = 0f; r.style.bottom = 0f; r.pickingMode = PickingMode.Ignore;
             raiz = Ui.Caja("raiz"); r.Add(raiz); StyleSheet uss = Resources.Load<StyleSheet>("UI/Estilos"); if (uss != null) raiz.styleSheets.Add(uss); else Debug.LogWarning("Falta Resources/UI/Estilos.uss");
@@ -94,8 +105,8 @@ namespace Cande.Vista
         void CambiarA(Fase f)
         {
             if (f == fase || raiz == null) return; fase = f; SoltarFoco(); Tienda.Cerrar(); Rueda.Cerrar(); Celular.Cerrar(); Mini.Olvidar(); Caido.Cerrar(); if (f != Fase.Run) Pausa.Cerrar();
-            if (f == Fase.Lobby) Lobby.Abrir(); else Lobby.Cerrar(); if (f == Fase.Intro) { Gente.Clear(); Orden.Clear(); Celular.NocheNueva(); Final.Vaciar(); Intro.Abrir(); } else Intro.Cerrar(); if (f == Fase.Run) { Hud.Abrir(); Etiquetas.Abrir(); Caido.Vaciar(); Caido.Abrir(); } else { Hud.Cerrar(); Etiquetas.Cerrar(); } if (f == Fase.Final) Final.Abrir(); else Final.Cerrar();
-            if (f == Fase.Run) Chat.Abrir(); else Chat.Cerrar();
+            bool hub = f == Fase.Lobby && HubJugable; Lobby.Compacto = hub; if (f == Fase.Lobby) Lobby.Abrir(); else Lobby.Cerrar(); if (f == Fase.Intro) { Gente.Clear(); Orden.Clear(); Celular.NocheNueva(); Final.Vaciar(); Intro.Abrir(); } else Intro.Cerrar(); if (f == Fase.Run || hub) { Hud.Cerrar(); Hud.Previa = hub; Hud.Abrir(); Etiquetas.Abrir(); Caido.Vaciar(); if (!hub) Caido.Abrir(); } else { Hud.Cerrar(); Etiquetas.Cerrar(); } if (f == Fase.Final) Final.Abrir(); else Final.Cerrar();
+            if (f == Fase.Run || hub) Chat.Abrir(); else Chat.Cerrar();
         }
         public override void AlEvento(in Evento e)
         {
@@ -103,8 +114,9 @@ namespace Cande.Vista
             switch (e.Tipo)
             {
                 case TipoEvento.Caido: if (Gente.TryGetValue(e.A, out r)) { r.Pose = Estado.Caido; r.TCaido = Reglas.TiempoCaido; r.Pos = e.Pos; } break;
-                case TipoEvento.Revivido: if (Gente.TryGetValue(e.A, out r)) { r.Pose = Estado.DePie; r.TCaido = 0f; } break;
-                case TipoEvento.Muerto: if (Gente.TryGetValue(e.A, out r)) r.Pose = Estado.Muerto; break;
+                case TipoEvento.Revivido: if (Gente.TryGetValue(e.A, out r)) { r.Pose = Estado.DePie; r.TCaido = 0f; r.Llego = false; r.Donde = r.Causa = ""; } break;
+                case TipoEvento.Muerto: if (Gente.TryGetValue(e.A, out r)) { r.Pose = Estado.Muerto; r.Causa = e.Txt ?? ""; } break;
+                case TipoEvento.Dormido: if (Gente.TryGetValue(e.A, out r)) { if (e.N < 1.5f) { r.Pose = Estado.Durmiendo; r.TCaido = Reglas.TiempoDespertar; r.Pos = e.Pos; } else { r.Llego = true; r.Donde = e.Txt ?? ""; r.TCaido = 0f; } } break;
             }
             for (int i = 0; i < pantallas.Count; i++) pantallas[i].AlEvento(e);
         }
@@ -114,8 +126,10 @@ namespace Cande.Vista
             if (raiz == null) return; Tiempo += dt; Medir(); Recordar(dt);
             if (focoEn > 0 && --focoEn == 0 && focoA != null) { focoA.Focus(); focoA = null; }
             Atajos(); for (int i = 0; i < pantallas.Count; i++) if (pantallas[i].Abierta) pantallas[i].Cuadro(dt);
-            bool o = P == null || fase == Fase.Lobby || fase == Fase.Final || Campo.Escribiendo || OtroOcupa != null && OtroOcupa(); for (int i = 0; i < pantallas.Count && !o; i++) o = pantallas[i].Abierta && pantallas[i].Ocupa;
-            if (!o && Mio != null && Mio.Mini != "") o = true; J.Ocupado = o; J.EnPausa = Pausa.Abierta && P != null;
+            bool o = P == null || fase == Fase.Lobby && !HubJugable || fase == Fase.Final || Campo.Escribiendo || OtroOcupa != null && OtroOcupa(); for (int i = 0; i < pantallas.Count && !o; i++) o = pantallas[i].Abierta && pantallas[i].Ocupa;
+            if (!o && Mio != null && Mio.Mini != "") o = true;
+            if (o) suelta = 0.6f; else if (suelta > 0f) { suelta -= dt; Mouse m = Mouse.current; if (Apretada(Key.E) || Apretada(Key.Space) || Apretada(Key.Enter) || m != null && m.leftButton.isPressed) o = true; else suelta = 0f; }        // que el mismo botón que cerró no vuelva a abrir ni pegue un empujón
+            J.Ocupado = o; J.EnPausa = Pausa.Abierta && P != null;
         }
         public override void CuadroTarde(float dt) { if (raiz == null) return; if (Etiquetas.Abierta) Etiquetas.Ubicar(dt); if (Hud.Abierta) Hud.Ubicar(dt); }
         void Medir()
@@ -125,17 +139,18 @@ namespace Cande.Vista
         }
         void Recordar(float dt)
         {
-            if (P == null) return; for (int i = 0; i < Orden.Count; i++) { Recuerdo r = Orden[i]; r.Cerca = false; if (r.Pose == Estado.Caido) r.TCaido = Mathf.Max(0f, r.TCaido - dt); }
+            if (P == null) return; for (int i = 0; i < Orden.Count; i++) { Recuerdo r = Orden[i]; r.Cerca = false; if (r.TCaido > 0f) r.TCaido = Mathf.Max(0f, r.TCaido - dt); }
             IList<EntidadVista> l = P.Entidades; if (l == null) return;
             for (int i = 0; i < l.Count; i++)
             {
-                EntidadVista e = l[i]; if (e == null || e.Clase != Clase.Monito) continue; Recuerdo r;
+                EntidadVista e = l[i]; if (e == null || e.Clase != Clase.Monito || e.Es(Marca.Fantasma)) continue; Recuerdo r;
                 if (!Gente.TryGetValue(e.Id, out r)) { r = new Recuerdo { Id = e.Id }; Gente[e.Id] = r; Orden.Add(r); }
                 if (r.Modelo != e.Modelo || r.Ficha == null) { r.Modelo = e.Modelo; r.Ficha = FichaDe(e.Modelo); }
-                if (e.Pose == Estado.Caido && r.Pose != Estado.Caido && r.TCaido <= 0f) r.TCaido = Reglas.TiempoCaido; if (e.Pose != Estado.Caido) r.TCaido = 0f;
-                r.Slot = e.Slot; r.Pos = e.Pos; r.Vida01 = e.Vida01; r.Pose = e.Pose; r.Marcas = e.Marcas; r.TVisto = Tiempo; r.Cerca = true;
+                bool cae = e.Pose == Estado.Caido || e.Pose == Estado.Durmiendo; if (cae && r.Pose != e.Pose && r.TCaido <= 0f && !r.Llego) r.TCaido = e.Pose == Estado.Caido ? Reglas.TiempoCaido : Reglas.TiempoDespertar; if (!cae) r.TCaido = 0f;
+                if (e.Slot >= 0) r.Slot = e.Slot; else if (r.Slot >= 0) { JugadorRun d = Jugador(r.Slot); if (d == null || r.Ficha == null || d.Ficha != r.Ficha.Id) r.Slot = -1; }        // el cuerpo dormido sigue siendo de su jugador
+                r.Pos = e.Pos; r.Vida01 = e.Vida01; r.Pose = e.Pose; r.Marcas = e.Marcas; r.TVisto = Tiempo; r.Cerca = true;
             }
-            if (Run != null) for (int i = 0; i < Orden.Count; i++) { Recuerdo r = Orden[i]; r.Llego = r.Pose == Estado.Adentro; for (int k = 0; k < Run.Jugadores.Count; k++) if (Run.Jugadores[k].MonitoId == r.Id) { r.Llego |= Run.Jugadores[k].Llego; break; } }
+            if (Run != null) for (int k = 0; k < Run.Jugadores.Count; k++) { JugadorRun j = Run.Jugadores[k]; if (!j.Llego) continue; for (int i = 0; i < Orden.Count; i++) if (Orden[i].Slot == j.Slot) { Orden[i].Llego = true; if (j.Donde != "") Orden[i].Donde = j.Donde; } }
         }
 
         // ---------- teclado ----------
@@ -147,20 +162,34 @@ namespace Cande.Vista
         void Atajos()
         {
             if (Bajo(Key.Escape)) { Escapar(); return; }
-            if (Campo.Escribiendo) return; if (OtroOcupa != null && OtroOcupa()) return; bool run = P != null && fase == Fase.Run, mini = Mini.Abierta || Mio != null && Mio.Mini != "" && Mio.Mini != "reja";
+            if (Campo.Escribiendo) return; if (OtroOcupa != null && OtroOcupa()) return; bool run = P != null && (fase == Fase.Run || fase == Fase.Lobby && HubJugable && !Lobby.Ocupa_), mini = Mini.Abierta || Mio != null && Mio.Mini != "" && Mio.Mini != "reja";
             if (!run || Pausa.Abierta) return;
             if (Bajo(Key.Tab) && !mini && !Tienda.Abierta) { Rueda.Cerrar(); if (Celular.Abierta) Celular.Cerrar(); else Celular.Abrir(); }
             else if (Bajo(Key.M) && !mini && !Tienda.Abierta) { Rueda.Cerrar(); Celular.Tecla("mapa"); }
             else if ((Entrar || Bajo(Key.T)) && !Tienda.Abierta && !Mini.Abierta && !Celular.Abierta) Chat.Escribir();
             else if (Bajo(Key.V) && !mini && !Tienda.Abierta && !Celular.Abierta) Rueda.Tecla(false);
+            else if (Bajo(Key.H) && !Celular.Abierta && !Tienda.Abierta && !mini && Mio != null) Mandar("guardar", Mio.Casilla >= Reglas.Bolsillos ? Mio.Casilla : Reglas.ManoDer);
+            else if (Bajo(Key.P) && !Celular.Abierta && !Tienda.Abierta && !mini) PasarPlata();
             else if (Bajo(Key.B) && !mini && !Tienda.Abierta && !Celular.Abierta) Rueda.Tecla(true);
         }
         void Escapar()
         {
             if (Pausa.Abierta) { Pausa.Atras(); return; } if (P == null) { Menu.Atras(); return; }
-            if (Mini.Abierta) { Mini.SoltarSolo(); return; } if (Chat.Escribiendo) { Chat.Dejar(); return; } if (Rueda.Abierta) { Rueda.Cerrar(); return; } if (Tienda.Abierta) { Tienda.Cerrar(); return; } if (Celular.Abierta) { Celular.Atras(); return; }
+            if (Lobby.Ocupa_) { Lobby.VerGrilla(false); return; } if (Mini.Abierta) { Mini.SoltarSolo(); return; } if (Chat.Escribiendo) { Chat.Dejar(); return; } if (Rueda.Abierta) { Rueda.Cerrar(); return; } if (Tienda.Abierta) { Tienda.Cerrar(); return; } if (Celular.Abierta) { Celular.Atras(); return; }
             if (Campo.Escribiendo) { SoltarFoco(); return; } if (OtroOcupa != null && OtroOcupa()) return; Pausa.Abrir();
         }
+
+        /// <summary>Una luca al amigo que esté al lado.</summary>
+        void PasarPlata()
+        {
+            EntidadVista yo = P.Mia; if (yo == null || Mio == null || Mio.Plata <= 0) return; EntidadVista a = null; float md = 3.5f; IList<EntidadVista> l = P.Entidades; for (int i = 0; i < l.Count; i++) if (l[i].Clase == Clase.Monito && !l[i].EsMia && !l[i].Es(Marca.Fantasma)) { float d = V3.Dist(l[i].Pos, yo.Pos); if (d < md) { md = d; a = l[i]; } }
+            if (a != null) Mandar("pasar_plata", a.Id, 1f); else Toasts.Poner("No hay nadie al lado para pasarle plata", 0);
+        }
+        /// <summary>Abre la grilla de amigos encima del hub.</summary>
+        public void AbrirGuardarropia() { if (P != null && fase == Fase.Lobby) Lobby.VerGrilla(true); }
+        public void CerrarGuardarropia() { Lobby.VerGrilla(false); }
+        /// <summary>Marca un punto en el mapa y la brújula (por ejemplo, la casa de una mina que invitó). Texto vacío la quita.</summary>
+        public void MarcarInvitacion(string nombre, V3 pos) { Celular.Invita = nombre ?? ""; Celular.InvitaPos = pos; }
 
         // ---------- ayudas ----------
         internal void Mandar(string tipo, int a = 0, float n = 0f, string txt = "") { if (P != null) P.Mensaje(tipo, a, n, txt); }
@@ -168,12 +197,41 @@ namespace Cande.Vista
         internal void Foco(VisualElement v) { focoA = v; focoEn = 2; }
         internal void SoltarFoco() { focoA = null; Campo.Soltar(); if (raiz != null && raiz.panel != null && raiz.focusController != null) { Focusable f = raiz.focusController.focusedElement; if (f != null) f.Blur(); } }
         internal FichaJugable FichaDe(int modelo) { Catalogo c = J.Fichas; return c != null && modelo >= 0 && modelo < c.Jugables.Count ? c.Jugables[modelo] : null; }
+        readonly Dictionary<string, FichaJugable> caras = new Dictionary<string, FichaJugable>();
+        /// <summary>Un personaje del pueblo con los datos que necesita Retrato.</summary>
+        internal FichaJugable CaraNpc(FichaNpc n)
+        {
+            FichaJugable f; if (n == null) return null; if (caras.TryGetValue(n.Id, out f)) return f; f = new FichaJugable { Id = n.Id, Nombre = n.Nombre, ColorPelaje = n.ColorPelaje, ColorSecundario = n.ColorSecundario, Accesorio = n.Accesorio, Pelo = n.Clase == "mina" || n.Clase == "jefa" ? "largo" : "corto" }; caras[n.Id] = f; return f;
+        }
         internal FichaNpc NpcDe(int modelo) { Catalogo c = J.Fichas; return c != null && modelo >= 0 && modelo < c.Npcs.Count ? c.Npcs[modelo] : null; }
         internal FichaJugable MiFicha { get { EntidadVista m = P != null ? P.Mia : null; if (m != null) return FichaDe(m.Modelo); JugadorRun j = Jugador(P != null ? P.MiSlot : -1); return J.Fichas != null ? J.Fichas.Jugable(j != null ? j.Ficha : J.Opciones.Ficha) : null; } }
         internal JugadorRun Jugador(int slot) { EstadoRun r = Run; if (r == null) return null; for (int i = 0; i < r.Jugadores.Count; i++) if (r.Jugadores[i].Slot == slot) return r.Jugadores[i]; return null; }
         internal string NombreSlot(int slot) { JugadorRun j = Jugador(slot); return j != null && j.Nombre != "" ? j.Nombre : "Curado " + (slot + 1); }
-        internal FichaItem Item(string id) { if (ItemDe != null) { FichaItem? f = ItemDe(id); if (f.HasValue) return f.Value; } return Textos.Item(id); }
-        internal CasaAmigo Destino { get { EstadoRun r = Run; if (r == null || P.Mundo == null || r.CasaDestino < 0 || r.CasaDestino >= P.Mundo.Casas.Count) return null; return P.Mundo.Casas[r.CasaDestino]; } }
+        internal FichaItem Item(string id)
+        {
+            string t = Cosas.Tipo(id), d = Cosas.De(id); if (d != "") { FichaItem f = Textos.Item(t); FichaJugable q = J.Fichas != null ? J.Fichas.Jugable(d) : null; f.Id = id; bool mio = q != null && q == MiFicha; if (!mio) { f.Nombre += " de " + (q != null ? q.Nombre : Textos.Primera(d)); if (t == Cosas.Llaves) f.Descripcion = "Abren su reja"; else if (t == Cosas.Billetera) f.Descripcion = "Pagas con su plata"; } return f; }
+            if (ItemDe != null) { FichaItem? f = ItemDe(id); if (f.HasValue) return f.Value; } return Textos.Item(id); }
+        /// <summary>La casa de mi amigo; si la run trae una casa común, esa.</summary>
+        internal CasaAmigo Destino { get { EstadoRun r = Run; if (r == null || P.Mundo == null) return null; if (r.CasaDestino >= 0 && r.CasaDestino < P.Mundo.Casas.Count) return P.Mundo.Casas[r.CasaDestino]; return CasaDe(MiFicha); } }
+        FichaJugable casaDe; IMundo casaEn; CasaAmigo casaMia;
+        internal CasaAmigo CasaDe(FichaJugable f)
+        {
+            if (f == null || P == null || P.Mundo == null) return null; if (f == casaDe && casaEn == P.Mundo) return casaMia; casaDe = f; casaEn = P.Mundo; casaMia = P.Mundo.BuscarCasa(f.Id) ?? P.Mundo.BuscarCasa(f.Nombre);
+            if (casaMia == null) foreach (CasaAmigo c in P.Mundo.Casas) if (Dueno(c) == f) { casaMia = c; break; } return casaMia;
+        }
+        internal bool Tengo(string tipo) { EstadoPropio y = Mio; if (y == null) return false; for (int i = 0; i < y.Items.Length; i++) if (y.Cantidad[i] > 0 && Cosas.Tipo(y.Items[i]) == tipo) return true; return false; }
+        internal bool PuedoDormir { get { EstadoPropio y = Mio; return y != null && (y.Sueno >= Reglas.SuenoMinimo || y.Paradas >= Reglas.ParadasMinimas); } }
+        /// <summary>"casa:abdo" → "en la casa de Abdo". calidad: 2 bueno, 1 más o menos, 0 malo.</summary>
+        internal string Amanecio(string donde, FichaJugable de, out int calidad, out string icono)
+        {
+            string t = Cosas.Tipo(donde), x = Cosas.De(donde); calidad = 0; icono = "luna"; switch (t)
+            {
+                case "casa": { calidad = 2; icono = "casa"; CasaAmigo c = P != null && P.Mundo != null ? P.Mundo.BuscarCasa(x) : null; FichaJugable d = Dueno(c) ?? J.Fichas.Jugable(x); return d != null && d == de ? "amaneció en su casa" : "amaneció donde " + (d != null ? d.Nombre : Textos.Primera(x)); }
+                case "mina": calidad = 2; icono = "corazon"; return "amaneció donde una mina"; case "after": calidad = 1; icono = "nota"; return "amaneció en el after"; case "vieja": icono = "bicho"; return "amaneció en el sofá de la vieja en bata"; case "preso": icono = "reja"; return "amaneció en cana"; case "noqueado": icono = "calavera"; return "noqueado en la calle"; case "banca": icono = "banca"; return "amaneció en una banca"; case "mapocho": icono = "agua"; return "se lo llevó el Mapocho";
+                case "lugar": { Lugar l = P != null && P.Mundo != null ? P.Mundo.BuscarLugar(x) : null; icono = Iconos.DeLugar(l); return "amaneció en " + (l != null ? l.Nombre : Textos.Primera(x.Replace('_', ' '))); }
+                case "": case "calle": icono = "arbol"; return "amaneció en la calle"; default: return "amaneció en " + Textos.Primera((x != "" ? x : t).Replace('_', ' '));
+            }
+        }
         internal FichaJugable Dueno(CasaAmigo c)
         {
             if (c == null || J.Fichas == null) return null; string a = Textos.Plano(c.Apodo); foreach (FichaJugable f in J.Fichas.Jugables) if (f.Id == a || Textos.Plano(f.Nombre) == a || c.Id == "casa_" + f.Id) return f;

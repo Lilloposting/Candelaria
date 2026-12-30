@@ -38,13 +38,14 @@ namespace UnityEngine
     public static class ColorUtility { public static bool TryParseHtmlString(string s, out Color c) { c = new Color(1, 1, 1); return true; } }
     public static class Mathf
     {
-        public const float PI = 3.14159265f, Deg2Rad = PI / 180f, Rad2Deg = 180f / PI; public static float Sin(float a) { return MathF.Sin(a); } public static float Cos(float a) { return MathF.Cos(a); } public static float Tan(float a) { return MathF.Tan(a); } public static float Atan2(float a, float b) { return MathF.Atan2(a, b); } public static float Sqrt(float a) { return MathF.Sqrt(a); } public static float Abs(float a) { return MathF.Abs(a); } public static int Abs(int a) { return Math.Abs(a); }
+        public const float PI = 3.14159265f, Deg2Rad = PI / 180f, Rad2Deg = 180f / PI; public static float Sin(float a) { return MathF.Sin(a); } public static float Cos(float a) { return MathF.Cos(a); } public static float Tan(float a) { return MathF.Tan(a); } public static float Atan2(float a, float b) { return MathF.Atan2(a, b); } public static float Pow(float a, float b) { return MathF.Pow(a, b); } public static float Sqrt(float a) { return MathF.Sqrt(a); } public static float Abs(float a) { return MathF.Abs(a); } public static int Abs(int a) { return Math.Abs(a); }
         public static float Min(float a, float b) { return a < b ? a : b; } public static float Max(float a, float b) { return a > b ? a : b; } public static int Min(int a, int b) { return a < b ? a : b; } public static int Max(int a, int b) { return a > b ? a : b; } public static float Clamp(float v, float a, float b) { return v < a ? a : v > b ? b : v; } public static int Clamp(int v, int a, int b) { return v < a ? a : v > b ? b : v; } public static float Clamp01(float v) { return Clamp(v, 0f, 1f); }
         public static float Lerp(float a, float b, float t) { return a + (b - a) * Clamp01(t); } public static float InverseLerp(float a, float b, float v) { return a != b ? Clamp01((v - a) / (b - a)) : 0f; } public static float SmoothStep(float a, float b, float t) { t = Clamp01(t); t = -2f * t * t * t + 3f * t * t; return b * t + a * (1f - t); } public static float MoveTowards(float a, float b, float d) { return Abs(b - a) <= d ? b : a + Math.Sign(b - a) * d; } public static float Repeat(float t, float l) { return Clamp(t - MathF.Floor(t / l) * l, 0f, l); }
         public static int CeilToInt(float a) { return (int)MathF.Ceiling(a); } public static int RoundToInt(float a) { return (int)MathF.Round(a); } public static float Round(float a) { return MathF.Round(a); } public static float PerlinNoise(float x, float y) { return 0.5f + 0.5f * MathF.Sin(x * 1.7f + y * 2.3f) * MathF.Cos(x * 0.9f - y); }
     }
     public static class Time { public static int frameCount; public static float realtimeSinceStartup { get { return (float)(DateTime.UtcNow - Process0).TotalSeconds; } } static readonly DateTime Process0 = DateTime.UtcNow; public static float deltaTime = 1f / 60f; }
     public static class Screen { public static int width = 1600, height = 900; public static bool fullScreen; }
+    public enum ColorSpace { Gamma, Linear } public static class QualitySettings { public static ColorSpace activeColorSpace; }
     public static class Application { public static bool runInBackground; public static void Quit() { } }
     public static class Debug { public static int Errores; public static void Log(object o) { Console.Error.WriteLine("log: " + o); } public static void LogWarning(object o) { Console.Error.WriteLine("aviso: " + o); } public static void LogError(object o) { Errores++; Console.Error.WriteLine("ERROR: " + o); } public static void LogException(Exception e) { Errores++; Console.Error.WriteLine("EXCEPCION: " + e); } }
     public static class GUIUtility { public static string systemCopyBuffer; }
@@ -59,7 +60,7 @@ namespace UnityEngine
 
 namespace UnityEngine.InputSystem
 {
-    public enum Key { None = 0, Space = 1, Enter = 2, Tab = 3, A = 15, B = 16, C = 17, D = 18, E = 19, F = 20, G = 21, M = 27, Q = 31, R = 32, S = 33, T = 34, V = 36, W = 37, Digit1 = 41, Digit9 = 49, Escape = 60, NumpadEnter = 77 }
+    public enum Key { None = 0, Space = 1, Enter = 2, Tab = 3, A = 15, B = 16, C = 17, D = 18, E = 19, F = 20, G = 21, H = 22, M = 27, P = 30, Q = 31, R = 32, S = 33, T = 34, V = 36, W = 37, Digit1 = 41, Digit9 = 49, Escape = 60, NumpadEnter = 77 }
     public class Keyboard { public static Keyboard current = new Keyboard(); public static readonly HashSet<Key> Bajas = new HashSet<Key>(); readonly Controls.KeyControl c = new Controls.KeyControl(); public Controls.KeyControl this[Key k] { get { c.K = k; return c; } } }
     public class Mouse { public static Mouse current = new Mouse(); public Controls.ButtonControl leftButton = new Controls.ButtonControl(); }
 }

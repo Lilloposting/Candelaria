@@ -38,10 +38,10 @@ namespace Cande.Vista
             "completo", "Completo", "+30 de vida y baja un poco la curadera", "4", "hamburguesa", "Hamburguesa", "+40 de vida", "5", "papas", "Papas", "+18 de vida para ti y el de al lado", "2", "agua", "Agua", "−25 de curadera", "1",
             "bebida", "Bebida", "+40 de pila", "2", "cafe", "Café", "+60 de pila, −10 de curadera", "2", "piscola", "Piscola", "Valentía por 20 s, pero +25 de curadera", "3", "chela", "Chela", "+10 de vida, +12 de curadera", "2",
             "monster", "Energética", "Corres sin cansarte 8 s. Después, fundido", "3", "helado", "Helado", "+12 de vida. No corras con él", "2", "pan_queso", "Pan con queso", "+15 de vida y +15 de pila", "1", "cargador", "Cargador", "+45 de batería", "3",
-            "curita", "Curita", "+25 de vida", "2", "antibiotico", "Antibiótico", "Cura la peste, sin parlante", "6", "llaves", "Llaves", "Para la reja. No las pierdas de nuevo", "0", "linterna", "Linterna buena", "No gasta batería y encandila", "5",
+            "curita", "Curita", "+25 de vida", "2", "antibiotico", "Antibiótico", "Cura la peste, sin parlante", "6", "llaves", "Llaves", "Las de tu casa. No las pierdas", "0", "billetera", "Billetera", "Sin ella no puedes pagar", "0", "linterna", "Linterna buena", "No gasta batería y encandila", "5",
             "bocina", "Bocina", "Espanta a las que estén cerca", "3", "petardo", "Petardo", "Ruido y susto", "2", "hielo", "Bolsa de hielo", "Deja el piso resbaloso", "2", "pano", "Paño de cocina", "Limpia charcos y despeja un poco", "2",
-            "cono", "Cono", "De casco: aguanta un golpe", "3", "celular", "Celular robado", "Déjalo sonando: todas van para allá", "3", "parlante", "Parlante", "Atrae a todas y las pone a bailar", "6", "donuts", "Caja de donuts", "Los pacos no pueden con esto", "3",
-            "cura_peste", "Tratamiento", "Cura la peste. Lo anuncian por parlante", "4", "lucas", "Lucas", "Van directo a la vaca", "1", "mota", "Mota", "Quedas volado: te ven menos, comes más, andas lento", "3" };
+            "cono", "Cono", "De casco: aguanta un golpe", "3", "celular", "Celular", "Uber, mapa y WhatsApp. Cuida la batería", "0", "celular_robado", "Celular robado", "Déjalo sonando: todas van para allá", "3", "parlante", "Parlante", "Atrae a todas y las pone a bailar", "6", "donuts", "Caja de donuts", "Los pacos no pueden con esto", "3",
+            "cura_peste", "Tratamiento", "Cura la peste. Lo anuncian por parlante", "4", "lucas", "Lucas", "Plata suelta, sin billetera", "1", "mota", "Mota", "Quedas volado: te ven menos, comes más, andas lento", "3" };
         /// <summary>Ficha del item con la tabla propia; sirve para cualquier texto aunque no esté en la tabla.</summary>
         public static FichaItem Item(string id)
         {
@@ -74,19 +74,21 @@ namespace Cande.Vista
 
         /// <summary>Tecla de cada acción, para los textos. SistemaEntrada manda: si cambia una, se cambia aquí.</summary>
         public static readonly Dictionary<string, string> Teclas = new Dictionary<string, string> {
-            { "mover", "WASD" }, { "correr", "Shift" }, { "saltar", "Espacio" }, { "agachar", "Ctrl" }, { "usar", "E" }, { "golpe", "Clic" }, { "item", "Clic der." }, { "botar", "G" }, { "lanzar", "R" }, { "poder", "Q" }, { "linterna", "F" }, { "casillas", "1 2 3" }, { "celular", "Tab" }, { "mapa", "M" }, { "chat", "Enter" }, { "frases", "V" }, { "bailes", "B" }, { "pausa", "Esc" } };
+            { "mover", "WASD" }, { "correr", "Shift" }, { "saltar", "Espacio" }, { "agachar", "Ctrl" }, { "usar", "E" }, { "golpe", "Clic" }, { "item", "Clic der." }, { "botar", "G" }, { "lanzar", "R" }, { "poder", "Q" }, { "linterna", "F" }, { "casillas", "1 2 3 4" }, { "celular", "Tab" }, { "mapa", "M" }, { "chat", "Enter" }, { "frases", "V" }, { "bailes", "B" }, { "pausa", "Esc" }, { "guardar", "H" }, { "plata", "P" } };
         public static string Tecla(string accion) { string s; return Teclas.TryGetValue(accion, out s) ? s : accion; }
         /// <summary>Pares icono, título, texto.</summary>
         public static readonly string[] ComoSeJuega = {
-            "casa", "Llega a la casa", "Son las 4:07 y cerró Candelaria. Sigue la brújula hasta la reja, a pata o en Uber, antes de que salga el sol a las 7:00.",
-            "reja", "Abre la reja", "Clava la aguja en lo verde tres veces. Sin llaves son cinco y cuesta más. Mientras uno abre, el resto aguanta a la jefa.",
-            "persona", "Nadie queda botado", "Si un amigo cae, mantén {usar} para levantarlo. Si no llega nadie, muere en el proceso y pasas a manejar a otro.",
-            "curadera", "Ojo con la curadera", "Un poco te apura. Mucho te bota y te vas de waja. Baja con agua, café y comida.",
-            "puno", "Empuja y arranca", "{golpe} empuja: frena a las minas y bota a los amigos. {poder} usa tu poder, que es distinto para cada uno.",
-            "telefono", "Usa el celular", "{celular} abre el mapa, el Uber y el WhatsApp. Gasta batería. La vaca es de todos: no te la fumes." };
+            "casa", "A dormir donde se pueda", "Son las 4:07 y cerró Candelaria. Donde te duermes, ese es tu final. Lo ideal es tu casa o la de un amigo. En la Copec, una banca o la calle también se duerme, pero mal.",
+            "pin", "Haz paradas", "McDo, Copec, el after, el cerro. Con dos paradas, o con harto sueño, ya te puedes acostar. Las casas lejos solo se alcanzan en Uber.",
+            "persona", "Nadie queda botado", "Mantén {usar} para parar o despertar a un amigo. Dormido, se lleva entre dos a una casa. {botar} lo suelta.",
+            "zzz", "Curadera y sueño", "Un poco de copete apura; mucho te manda de waja. El sueño sube solo: café, bajón y un cornete despiertan. En 100 te duermes donde estés.",
+            "reja", "La reja", "Con las llaves de esa casa, clava la aguja tres veces. Forzada son cinco. Mientras uno abre, el resto aguanta a la jefa.",
+            "billetera", "Bolsillos y manos", "Celular, billetera y llaves: dos en los bolsillos y una en la mano. Si te botan, lo de las manos se cae. Partes sin plata: búscala en el suelo." };
+        /// <summary>Lo que se dice en la caja del Uber: tarifa plana.</summary>
+        public static int Tarifa(Modificador m) { return (m & Modificador.UberCaro) != 0 ? 8 : Reglas.UberLucas; }
         public static string ConTeclas(string s) { foreach (KeyValuePair<string, string> k in Teclas) { string q = "{" + k.Key + "}"; if (s.IndexOf(q, StringComparison.Ordinal) >= 0) s = s.Replace(q, k.Value); } return s; }
 
-        public static readonly string[] Consejos = { "El río no perdona: −22 de vida y quedas empapado.", "Agachado haces menos ruido.", "En las bancas descansas. Más de 12 segundos y te quedas dormido.", "La reja también se puede trepar, si te da la pila.", "Si te vas a tu propia casa también cuenta. Igual te van a reclamar.", "La Hartmann embiste derecho: que se estrelle.", "Un petardo lejos vale más que correr.", "El Uber te deja en la Copec. Casi siempre.", "Caben cuatro en el Uber. El quinto se queda abajo." };
+        public static readonly string[] Consejos = { "El río no perdona: −22 de vida y quedas empapado.", "Agachado haces menos ruido.", "En las bancas descansas. Más de 12 segundos y te quedas dormido.", "La reja también se puede trepar, si te da la pila.", "Con las llaves de otro abres su casa. Él no.", "Sin billetera no pagas, aunque tengas plata.", "Robar en la caja a veces resulta. Si te pillan, amaneces en cana.", "Entre dos se lleva a un dormido. Uno solo apenas lo arrastra.", "Un café o un cornete bajan el sueño.", "La Hartmann embiste derecho: que se estrelle.", "Un petardo lejos vale más que correr.", "El Uber te deja en la Copec. Casi siempre.", "Caben cuatro en el Uber. El quinto se queda abajo." };
         /// <summary>Cuadros de dirección para la brújula, partiendo del norte hacia el este.</summary>
         public static readonly string[] Rumbos = { "N", "NE", "E", "SE", "S", "SO", "O", "NO" };
     }

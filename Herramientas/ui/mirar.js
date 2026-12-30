@@ -1,4 +1,5 @@
 // Saca fotos de las pantallas de la interfaz sin Unity.
+// Usa los estilos de Herramientas/ui/Estilos.uss (los de Resources llevan el alfa corregido para espacio lineal).
 // node mirar.js <carpeta salida> <personajes.json> <mapa.json o -> <ancho> <alto> escena [escena...]
 const { chromium } = require('playwright'), { spawnSync } = require('child_process'), path = require('path'), fs = require('fs');
 (async () => {

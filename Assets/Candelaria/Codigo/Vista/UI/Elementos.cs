@@ -8,6 +8,12 @@ namespace Cande.Vista
     public sealed class Lienzo : VisualElement
     {
         static readonly Trazos T = new Trazos(); static bool aviso;
+        // El proyecto dibuja en espacio lineal: ahí un blanco al 10% se ve como al 35% y un negro al 60% casi no oscurece. La tabla corrige el alfa
+        // (según la luz del color y un fondo típico) para que las transparencias se vean como en el diseño. Los USS ya vienen corregidos.
+        static byte[] corrige; static bool lineal;
+        static float L(float x) { return Mathf.Pow(Mathf.Clamp01(x), 2.2f); }
+        internal static float AlfaLineal(float luz, float a) { float f = luz > 0.42f ? 0.13f : 0.36f, d = L(luz) - L(f); return Mathf.Abs(d) < 0.02f ? a : Mathf.Clamp01((L(luz * a + f * (1f - a)) - L(f)) / d); }
+        internal static void ElegirEspacio() { lineal = QualitySettings.activeColorSpace == ColorSpace.Linear; if (!lineal || corrige != null) return; corrige = new byte[32 * 256]; for (int i = 0; i < 32; i++) for (int a = 0; a < 256; a++) corrige[i * 256 + a] = (byte)Mathf.RoundToInt(AlfaLineal(i / 31f, a / 255f) * 255f); }
         /// <summary>Unidades del panel que mide un pixel de pantalla; lo pone SistemaUI.</summary>
         public static float Pluma = 1f;
         readonly Action<Trazos, float, float> pinta;
@@ -18,7 +24,7 @@ namespace Cande.Vista
             Rect r = contentRect; if (!(r.width >= 1f) || !(r.height >= 1f)) return;
             T.Limpiar(); T.Pluma = Pluma; try { pinta(T, r.width, r.height); } catch (Exception e) { if (!aviso) { aviso = true; Debug.LogException(e); } return; }
             if (T.Ni == 0) return; MeshWriteData d = m.Allocate(T.Nv, T.Ni); Vertex v = new Vertex();
-            for (int i = 0; i < T.Nv; i++) { Tinta c = T.C[i]; v.position = new Vector3(T.X[i] + r.x, T.Y[i] + r.y, Vertex.nearZ); v.tint = new Color32(c.R, c.G, c.B, c.A); d.SetNextVertex(v); }
+            for (int i = 0; i < T.Nv; i++) { Tinta c = T.C[i]; v.position = new Vector3(T.X[i] + r.x, T.Y[i] + r.y, Vertex.nearZ); v.tint = new Color32(c.R, c.G, c.B, lineal && c.A > 0 && c.A < 255 ? corrige[((c.R * 77 + c.G * 150 + c.B * 29) >> 11) * 256 + c.A] : c.A); d.SetNextVertex(v); }
             for (int i = 0; i < T.Ni; i++) d.SetNextIndex(T.I[i]);
         }
     }

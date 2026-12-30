@@ -16,7 +16,7 @@ namespace Cande.Vista
         static readonly string[] pares = {
             "completo", "completo", "hambur", "hamburguesa", "burger", "hamburguesa", "papas", "papas", "queso", "pan_queso", "agua", "agua", "cafe", "cafe", "piscol", "piscola", "trago", "piscola", "gin", "piscola", "chela", "chela", "cerveza", "chela", "monster", "monster", "energ", "monster",
             "helado", "helado", "cargador", "cargador", "curita", "curita", "parche", "curita", "antibio", "antibiotico", "remedio", "antibiotico", "llave", "llaves", "linterna", "linterna", "bocina", "bocina", "petardo", "petardo", "hielo", "hielo", "pano", "pano", "cono", "cono", "celular", "celular",
-            "parlante", "parlante", "donut", "donuts", "dona", "donuts", "bebida", "bebida", "empanada", "empanada", "calamar", "papas", "audifono", "audifonos", "pinganillo", "audifonos", "pelota", "pelota", "caja", "caja", "snack", "caja", "barrita", "barrita", "notebook", "notebook", "cable", "cargador", "torta", "torta", "vela", "vela", "carta", "cartas" };
+            "parlante", "parlante", "billetera", "billetera", "donut", "donuts", "dona", "donuts", "bebida", "bebida", "empanada", "empanada", "calamar", "papas", "audifono", "audifonos", "pinganillo", "audifonos", "pelota", "pelota", "caja", "caja", "snack", "caja", "barrita", "barrita", "notebook", "notebook", "cable", "cargador", "torta", "torta", "vela", "vela", "carta", "cartas" };
 
         public static void Dibujar(Trazos t, string clave, float cx, float cy, float tam, Tinta? tinta = null)
         {
@@ -58,7 +58,15 @@ namespace Cande.Vista
                 case "cartas": t.Guardar(); t.Girar(-14f); t.RectRedondo(-34f, -32f, 44f, 62f, 6f, new Tinta(214, 206, 190)); t.Volver(); t.Girar(10f); t.RectRedondo(-10f, -32f, 44f, 62f, 6f, Crema); t.Escalar(0.42f); t.Mover(28f, -2f); Corazon(t, Rojo); break;
                 case "caja": t.Convexo(new Tinta(206, 158, 100), new Tinta(170, 120, 70), -38f, -16f, 38f, -16f, 38f, 38f, -38f, 38f); t.Convexo(new Tinta(228, 184, 126), -38f, -16f, -26f, -36f, 26f, -36f, 38f, -16f); t.RectRedondo(-7f, -36f, 14f, 40f, 0f, new Tinta(244, 220, 168)); break;
 
+                case "billetera": t.RectRedondo(-42f, -28f, 84f, 60f, 11f, new Tinta(150, 88, 50), new Tinta(108, 60, 34)); t.RectRedondo(-36f, -36f, 66f, 14f, 4f, new Tinta(126, 196, 120)); t.RectRedondo(-42f, -22f, 84f, 54f, 11f, new Tinta(166, 100, 58), new Tinta(120, 68, 38)); t.RectRedondo(14f, -6f, 32f, 22f, 8f, new Tinta(196, 128, 76)); t.Circulo(27f, 5f, 5f, new Tinta(255, 214, 110)); break;
+                case "mota": t.Curva(0f, 40f, 0f, 20f, 0f, 0f, 0f, -10f, 5f, new Tinta(84, 140, 70)); for (int i = -2; i <= 2; i++) { t.Guardar(); t.Mover(0f, 6f); t.Girar(i * 38f); t.Elipse(0f, -24f, 7f, 23f - Math.Abs(i) * 3f, 0f, new Tinta(140, 206, 100), new Tinta(84, 150, 70)); t.Volver(); } break;
+
                 // ---------- estados y botones ----------
+                case "mano": t.RectRedondo(-20f, -2f, 44f, 40f, 15f, c); for (int i = 0; i < 4; i++) t.RectRedondo(-20f + i * 11.4f, -36f + Math.Abs(i - 1.4f) * 5f, 9.6f, 46f, 4.8f, c); t.Guardar(); t.Mover(-22f, 18f); t.Girar(-46f); t.RectRedondo(-7f, -24f, 12f, 30f, 6f, c); t.Volver(); break;
+                case "bolsillo": t.Convexo(c, -34f, -30f, 34f, -30f, 34f, 18f, 0f, 40f, -34f, 18f); t.Linea(-26f, -17f, 26f, -17f, 4f, Noche); t.Circulo(0f, -17f, 5f, Noche); break;
+                case "zzz": for (int i = 0; i < 3; i++) { float s = 17f - i * 4.5f, zx = -20f + i * 21f, zy = 22f - i * 23f; t.Linea(zx - s, zy - s, zx + s, zy - s, 8f - i, c); t.Linea(zx + s, zy - s, zx - s, zy + s, 8f - i, c); t.Linea(zx - s, zy + s, zx + s, zy + s, 8f - i, c); } break;
+                case "camara": t.RectRedondo(-40f, -26f, 80f, 58f, 14f, c); t.RectRedondo(-15f, -38f, 30f, 16f, 6f, c); t.Circulo(0f, 3f, 20f, Noche); t.Circulo(0f, 3f, 12f, c); t.Circulo(28f, -14f, 4f, Noche); break;
+                case "fuego": t.Convexo(c, 0f, -46f, 22f, -10f, 30f, 14f, 20f, 36f, 0f, 44f, -20f, 36f, -30f, 14f, -18f, -8f); t.Triangulo(-30f, 14f, -26f, -24f, -8f, 4f, c); t.Elipse(0f, 24f, 11f, 15f, Noche); break;
                 case "vida": case "corazon": Corazon(t, c); break;
                 case "pila": case "rayo": t.Convexo(c, 8f, -46f, -28f, 8f, -4f, 8f, 2f, -4f); t.Convexo(c, -8f, 46f, 28f, -8f, 4f, -8f, -2f, 4f); break;
                 case "curadera": t.Convexo(c, -28f, -34f, 28f, -34f, 5f, 2f, -5f, 2f); t.Linea(0f, 0f, 0f, 34f, 7f, c); t.Linea(-17f, 37f, 17f, 37f, 7f, c); break;
