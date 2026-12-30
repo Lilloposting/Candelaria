@@ -178,6 +178,15 @@ namespace Cande.Pruebas
         {
             CosasDePrueba c = new CosasDePrueba(); Sala s = Armar.Sala(1, 2, null, c, new ModuloAmigos()); Monito a = null; foreach (Monito m in s.Monitos) if (m.Jugador < 0) a = m; a.Vida = 40f; s.Dar(a, "llavero"); s.Dar(a, "completo"); Armar.Correr(s, 8f, () => s.Entrada(0, new Entrada())); Ver.Si(c.Comidas == 1 && a.Vida >= 69f && !a.TieneItem("completo"), "se comió el completo: " + a.Vida); Armar.Correr(s, 8f, () => s.Entrada(0, new Entrada())); Ver.Si(c.Comidas == 1, "no insiste");
         }
+        [Prueba] static void AmigosRodeanLaCalleDondeHayUna()
+        {
+            int cerca = 0, total = 0; for (int sem = 1; sem <= 6; sem++)
+            {
+                ViejasDePrueba v = new ViejasDePrueba { Cuantas = 0 }; Sala s = Solos(5, sem, new MundoCiudad(), new RejaDePrueba { Llaves = false }, v); foreach (Monito m in s.Monitos) s.Mandar(m, new V2(17, -98 + m.Id)); Npc n = s.CrearNpc("vieja_en_bata", new V2(17, -45)); n.Espera = 999f;      // no ataca: solo está ahí
+                HashSet<int> pasaron = new HashSet<int>(); Armar.Correr(s, 200f, () => { foreach (Monito m in s.Monitos) if (V3.Dist(m.Pos, n.Pos) < 7f) pasaron.Add(m.Id); }); foreach (Monito m in s.Monitos) Ver.Si(m.Llego, m.Ficha.Id + " llega igual"); cerca += pasaron.Count; total += s.Monitos.Count;
+            }
+            Ver.Si(cerca <= total * 0.2f, "se le arriman pocos: " + cerca + " de " + total);
+        }
         [Prueba] static void AmigosSeAtrevenSiUnaTapaElPaso()
         {
             for (int sem = 1; sem <= 6; sem++)
