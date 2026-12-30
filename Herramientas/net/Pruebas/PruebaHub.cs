@@ -79,7 +79,7 @@ namespace Cande.Pruebas
         {
             Sala s = EnHub.Sala(1); EnHub.Msg(s, 0, "elegir", 0, 0f, "ian"); EnHub.Msg(s, 0, "caer"); EnHub.Pasar(s, 1.5f); Monito m = s.MonitoDe(0); float c0 = m.Curadera; EnHub.Usar(s, 0, EnHub.Punto("chela"), 1f); float c1 = m.Curadera; Ver.Si(c1 > c0 + 10f && m.Tragos == 1, "chela gratis " + c0 + " a " + c1);
             EnHub.Usar(s, 0, EnHub.Punto("chela"), 1f); Ver.Si(m.Tragos == 1, "de a una"); EnHub.Pasar(s, 3f); EnHub.Usar(s, 0, EnHub.Punto("piscola"), 1f); Ver.Si(m.Curadera > c1 + 20f && m.Tragos == 2, "y piscola"); float c2 = m.Curadera; EnHub.Msg(s, 0, "listo", 1); List<Evento> l = EnHub.Pasar(s, 3.3f);
-            Ver.Si(s.Fase == Fase.Intro && EnHub.Hay(l, TipoEvento.Hub, "cuenta"), "salen: " + s.Fase); Monito n = s.MonitoDe(0); Ver.Si(n != m && n.Ficha.Id == "ian" && Math.Abs(n.Curadera - c2) < 3f && n.Tragos == 2, "sale con lo tomado: " + n.Curadera + " de " + c2); Ver.Si(n.Mov.Pos.Y > -1f && s.Npcs.Count == 0 && s.Objetos.Count == 0 && s.Interactuables.Count == 0, "afuera, y la disco quedó vacía");
+            Ver.Si(s.Fase == Fase.Intro && EnHub.Hay(l, TipoEvento.Hub, "cuenta"), "salen: " + s.Fase); Monito n = s.MonitoDe(0); Ver.Si(n != m && n.Ficha.Id == "ian" && Math.Abs(n.Curadera - c2) < 3f && n.Tragos == 2, "sale con lo tomado: " + n.Curadera + " de " + c2); Ver.Si(n.Extra == (byte)n.Curadera, "se le nota en la salida"); Ver.Si(n.Mov.Pos.Y > -1f && s.Npcs.Count == 0 && s.Objetos.Count == 0 && s.Interactuables.Count == 0, "afuera, y la disco quedó vacía");
         }
         [Prueba] static void TodosListosOElAnfitrion()
         {
@@ -157,6 +157,11 @@ namespace Cande.Pruebas
                 bool dio = EnHub.Hay(l, TipoEvento.Hub, "huevo|" + x.Id, 0); if (x.Id == "corona") Ver.Si(!dio, "la corona espera a los 24"); else { n++; Ver.Si(dio && l.Find(e => e.Tipo == TipoEvento.Hub && e.Txt.StartsWith("huevo|")).A == n, "encuentra " + x.Id); }
             }
             EnHub.Msg(s, 0, "perfil", h.HuevosDe(0), 24f); List<Evento> f = EnHub.Usar(s, 0, new V3(0, 0, 0.6f)); Ver.Si(EnHub.Hay(f, TipoEvento.Hub, "huevo|corona", 0) && h.HuevosDe(0) == 4095, "con los 24 amigos sale el último");
+        }
+        [Prueba] static void SeSubeALaBarraABailar()
+        {
+            Sala s = EnHub.Sala(1); EnHub.Msg(s, 0, "caer"); EnHub.Pasar(s, 1.5f); Monito m = s.MonitoDe(0); m.Curadera = 14f; EnHub.Poner(s, m, new V3(-9.4f, 0, 3.6f)); int k = 0; bool arriba = false; EnHub.Pasar(s, 1.5f, () => { V3 l = EnHub.Local(s, m); arriba |= MedidasHub.SobreBarra(l) && m.Mov.EnSuelo; s.Entrada(0, new Entrada { Mover = new V2(arriba ? 0f : -1f, 0), Rumbo = -1.57f, Botones = !arriba && k++ > 3 ? Boton.Saltar : Boton.Nada }); });
+            Ver.Si(arriba, "se sube de un salto: " + EnHub.Local(s, m)); EnHub.Pasar(s, 0.5f, () => EnHub.Quieto(s, 0)); EnHub.Msg(s, 0, "baile", 1); Ver.Si(EnHub.Hay(s.Eventos, TipoEvento.Hub, "huevo|barra", 0), "y baila arriba");
         }
         [Prueba] static void ElVipLoManejaElAnfitrion()
         {

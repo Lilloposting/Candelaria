@@ -183,7 +183,7 @@ namespace Cande
                 Puesto p = De(i); if (p == null) continue; Monito m = S.Buscar(p.A.MonitoId) as Monito;
                 if (m != null) { Ordenar(m, p.Orden); if (p.Cayo) { m.Curadera = p.Curadera; m.Waja = Math.Min(p.Waja, 0.6f); m.Tragos = p.Tragos; Bolsillear(m, p.Lucas); m.Contactos.AddRange(p.Contactos); } } p.NocheNueva();
             }
-            recienSalieron = true;
+            foreach (Monito m in S.Monitos) m.Extra = (byte)Mate.Limitar((int)m.Curadera, 0, 100); recienSalieron = true;          // para que en la salida cada uno se tambalee según lo que tomó
         }
         /// <summary>El primer tick de la noche, con todos los módulos ya armados: avisa "salieron" y un "instagram" por cada contacto que trae alguien.</summary>
         public override void Tick(float dt)

@@ -62,7 +62,7 @@ namespace Cande
                     else if (c.R == "lentes" && S.Run.Hora >= Reglas.HoraSol) m.Sueno -= d * 0.75f;
                 }
                 if (c.R == "cepillo" && m.Peste != "" && Gastar(c, "cepillo", "Te lavaste los dientes a tiempo: no te pegó nada")) Sanar(m);
-                if (c.R == "toalla" && m.Tiene("lento") && S.Mundo.EnRio(m.Pos.X, m.Pos.Z)) m.Sacar("lento");
+                if (c.Rio) { c.Rio = false; if (c.R == "toalla") { m.Sacar("lento"); m.Marcar(Marca.Mojado, false); } }          // salió del río seco
                 if (c.Sifilis) Arrastrar(c);
             }
         }
@@ -78,7 +78,7 @@ namespace Cande
         public override float AlDanar(Cuerpo victima, Entidad quien, float dano, string causa)
         {
             Monito m = victima as Monito; Cuenta c; if (m == null || dano <= 0f || !cuentas.TryGetValue(m.Id, out c)) return dano;
-            if ((c.R == "alitas" || c.R == "toalla") && causa != null && causa.IndexOf("Mapocho", StringComparison.Ordinal) >= 0) return 0f;
+            if ((c.R == "alitas" || c.R == "toalla") && causa != null && causa.IndexOf("Mapocho", StringComparison.Ordinal) >= 0) { c.Rio = true; return 0f; }
             if (quien != null && c.R == "cono" && m.Mov.Estado != Estado.Caido && Gastar(c, "cono", c.Usos > 1 ? "El cono aguantó" : "El cono aguantó. Ya no da más")) { m.Poner("escudo", 0.2f); S.Sonido("golpe", m.Pos, 0.6f, 25f); S.Visual("chispas", m.Pos + new V3(0, 1.8f, 0), 0.6f, m.Id); return 0f; }
             return dano;
         }

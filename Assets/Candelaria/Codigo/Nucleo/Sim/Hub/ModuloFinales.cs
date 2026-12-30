@@ -12,7 +12,7 @@ namespace Cande
         /// <summary>Lo que se anota de cada amigo durante la noche.</summary>
         sealed class Cuenta
         {
-            public Monito M; public string R = ""; public int Usos, Monjes, BotadasAntes; public bool Sifilis, Jefa, Historica; public float SuenoAntes, Colchon, TBistec = -1f, TBanca = -1f; public string PesteAntes = "";
+            public Monito M; public string R = ""; public int Usos, Monjes, BotadasAntes; public bool Sifilis, Jefa, Historica, Rio; public float SuenoAntes, Colchon, TBistec = -1f, TBanca = -1f; public string PesteAntes = "";
             public readonly List<string> Tiendas = new List<string>(); public readonly List<int> Golpeados = new List<int>();
         }
         /// <summary>El resultado del grupo, para la pantalla final y el simulador.</summary>

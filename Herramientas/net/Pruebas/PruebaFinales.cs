@@ -76,7 +76,7 @@ namespace Cande.Pruebas
 
         [Prueba] static void Crocs_Toalla_Alitas()
         {
-            Sala s; Monito m = Uno("ian", "crocs", out s); Ver.Si(m.Tiene("no_resbala"), "no resbala"); m.Poner("resbala", 5f); s.Avanzar(); Ver.Si(!s.Param(m).Resbala, "ni en aceite"); m = Uno("ian", "toalla", out s); Ver.Si(m.Tiene("seco"), "seca"); s.Danar(m, null, 22f, "se lo llevó el Mapocho"); Ver.Si(m.Vida >= m.VidaMax, "el río no moja"); s.Run.Mods = Modificador.Lluvia; m.Poner("resbala", 5f); s.Avanzar(); Ver.Si(!s.Param(m).Resbala, "la lluvia tampoco");
+            Sala s; Monito m = Uno("ian", "crocs", out s); Ver.Si(m.Tiene("no_resbala"), "no resbala"); m.Poner("resbala", 5f); s.Avanzar(); Ver.Si(!s.Param(m).Resbala, "ni en aceite"); m = Uno("ian", "toalla", out s); Ver.Si(m.Tiene("seco"), "seca"); s.Danar(m, null, 22f, "se lo llevó el Mapocho"); m.Poner("lento", 12f, 0.8f); s.Avanzar(); Ver.Si(m.Vida >= m.VidaMax && !m.Tiene("lento"), "el río no moja"); s.Run.Mods = Modificador.Lluvia; m.Poner("resbala", 5f); s.Avanzar(); Ver.Si(!s.Param(m).Resbala, "la lluvia tampoco");
             m = Uno("ian", "alitas", out s); s.Danar(m, null, 22f, "se lo llevó el Mapocho"); Ver.Si(m.Vida >= m.VidaMax, "alitas"); s.Danar(m, null, 22f, "otra cosa"); Ver.Si(m.Vida < m.VidaMax, "solo el río");
         }
         [Prueba] static void CincoEstrellas_Llave_Tarjeta_Donuts()

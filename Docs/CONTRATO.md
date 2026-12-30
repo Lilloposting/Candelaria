@@ -95,11 +95,13 @@ Charcos de la disco: `Objeto` `Vomito` (el del Wajeado y las wajas) y `Charco` c
 - Evento `Final` con `Para` = slot: `Txt = "id|título|recuerdo|puntos"`, `A` = monito, `N` = 0 por ahora (todavía lo pueden despertar o llevar) o 1 definitivo. Al acabar la noche salen primero los especiales y al último el principal: **el perfil guarda solo los que traen N = 1**. `Para` = −1 es la noche del grupo: `Txt = "noche|titular||estrellas"`, `A` = puntos, `B` = personas.
 - Escucha los avisos `plan` (txt = `casa:<x>` o `lugar:<id>`, o vacío), `noche_historica` (quien; su final bueno vale 1 más), `monje` (quien le pegó a uno; los golpes a `el_monje` ya los cuenta solo), `boto_jefa` (quien) y `waja`.
 - `S.Gratis(m, que)`: preguntar justo antes de cobrar. `"uber"` (y queda el efecto `uber_seguro` 180 s), `"tienda:<lugar>"`, `"reja"` (un acierto menos), `"pacos"` (ya lo usa `S.Preso`).
+- Balance: `CANDE_NOCHES=200 dotnet run --project Pruebas.csproj -v q -- balance` juega 200 noches por amigo, solo y en grupos de 4, con todo lo que esté unido, y falla si alguno queda a más de 8 puntos del promedio (descontado el margen de error). `CANDE_GRUPO=4` corre solo los grupos; `CANDE_AMIGOS=ian,abdo` acota. `SimuladorBalance.Noche` juega una sola.
 - Efectos que deja un recuerdo: `no_resbala`, `seco` (río y lluvia no molestan), `uber_seguro`, `rapido_zapatillas`, `encantada` y `bailando` en la gente.
 
 ## Avisos internos (`Sala.Aviso(clave, quien, txt)`)
 `ruido` (txt = radio en metros; lo escuchan las enemigas) · `compro` (txt = item) · `encontro_llaves` · `abriendo_reja` / `fallo_reja` / `abrio_reja` (txt = índice de casa) · `subio_uber` / `bajo_uber` · `durmio` · `poder` (txt = poder_id) · `llamar_jefa` (txt = índice de casa) · `sol`.
 `tomo` (txt = trago) · `waja` · `volado`.
+`salieron` (primer tick de la noche, con todos los módulos armados: el gancho para la votación) · `instagram` (quien trae el contacto, txt = ficha de la mina; uno por contacto, en ese mismo tick).
 La vista inclina el cuerpo con `Movimiento.Tambaleo(curadera)`: la propia sale de `Yo.Curadera`; la de los demás monitos viaja en `Extra` (0..100).
 Favores: lo que pide un npc viaja como evento `Efecto` Txt = "antojo:<item>", A = npc, N = segundos (0 = ya no quiere).
 Convención de `Extra`: Monito = curadera; Npc = fase visual de su ataque (0 nada, 1 avisa, 2 ataca, 3 cansada); Auto = estado (0 anda, 1 espera, 2 lleno); Objeto = variante.
