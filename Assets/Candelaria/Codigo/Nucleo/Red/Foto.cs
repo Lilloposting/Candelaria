@@ -7,7 +7,8 @@ namespace Cande
     public struct EntidadRed
     {
         public ushort Id, Modelo, Marcas; public short X, Y, Z; public byte Cuerpo, Rumbo, Vida, Extra, Slot;
-        const float Paso = 0.02f;
+        public const float Paso = 0.025f;      // 2,5 cm: alcanza para mapas de +-819 m
+       
         public Clase Clase { get { return (Clase)(Cuerpo >> 4); } }
         public Estado Pose { get { return (Estado)(Cuerpo & 15); } }
         public V3 Pos { get { return new V3(X * Paso, Y * Paso, Z * Paso); } }

@@ -216,7 +216,7 @@ namespace Cande
             {
                 Ocupar(v, m, 9999f); m.Poner("regenera", 12f, 3f); m.Curar(-15f); m.DarPila(50f); m.Recarga = 0f; S.Parada(m, l.Id); S.CrearObjeto(TipoObjeto.Vela, m.Pos, -1f, m.Id); S.Visual("luz", m.Pos, 3f); S.Sonido("magia", m.Pos);
                 string id = S.Run.Caidos.Count > 0 ? S.Run.Caidos[k++ % S.Run.Caidos.Count].Split('|')[0] : ""; FichaJugable f = S.Fichas.Jugable(id); S.Toast(m, f != null ? "Una vela por " + f.Nombre + ". Volviste con todo" : "Volviste con todo", 1);
-            });
+            }); v.Prioridad = 1; v.LugarId = l.Id;
         }
 
         public override void Tick(float dt)

@@ -41,6 +41,16 @@ namespace Cande
         public bool Lejos;
         /// <summary>Fuera del mapa (Chicureo, Escuela Militar): el Uber sale por una salida y ahí termina la noche.</summary>
         public bool Afuera;
+        /// <summary>La calle verdadera todavía no se sabe.</summary>
+        public bool PorConfirmar;
+        /// <summary>Quienes viven ahí (casi siempre uno).</summary>
+        public List<string> Amigos = new List<string>();
+        /// <summary>Es la casa de ese amigo (id de ficha o apodo, sin importar mayúsculas).</summary>
+        public bool EsDe(string ficha)
+        {
+            if (string.Equals(Apodo, ficha, System.StringComparison.OrdinalIgnoreCase)) return true;
+            for (int i = 0; i < Amigos.Count; i++) if (string.Equals(Amigos[i], ficha, System.StringComparison.OrdinalIgnoreCase)) return true; return false;
+        }
     }
 
     public enum ModoRuta : byte { Calle, Libre }

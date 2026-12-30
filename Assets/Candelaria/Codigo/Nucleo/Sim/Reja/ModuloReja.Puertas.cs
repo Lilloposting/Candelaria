@@ -30,7 +30,7 @@ namespace Cande
         string TextoPuerta(Puerta p, Monito m)
         {
             Monito a = m.Cargando != 0 ? S.Buscar(m.Cargando) as Monito : null; if (a != null) return "Acostar a " + a.Ficha.Nombre;
-            return !S.PuedeDormir(m) ? "Todavía no tienes sueño" : EsCasaDe(p.Casa, m.Ficha.Id) ? "Acostarte en tu casa" : p.TxtEntrar;
+            return !S.PuedeDormir(m) ? "Todavía no tienes sueño" : p.Casa.EsDe(m.Ficha.Id) ? "Acostarte en tu casa" : p.TxtEntrar;
         }
         static bool Dentro(Puerta p, V2 q) { return V2.Punto(q - p.Casa.Reja, p.Adentro) > 0.3f && V2.Dist(q, p.Casa.Pos) < Math.Max(p.Casa.Tam.X, p.Casa.Tam.Z) * 0.5f + 14f; }
         void PonerReja(Puerta p, int e) { rejas[p.I] = (byte)e; S.Emitir(new Evento { Tipo = TipoEvento.Reja, A = p.I, N = e, Pos = p.Pos, Para = -1 }); }
@@ -39,7 +39,7 @@ namespace Cande
             for (int i = 0; i < S.Monitos.Count; i++) { Monito m = S.Monitos[i]; if (m.EnPie && V3.Dist(m.Pos, p.Pos) < 7f && TieneLlaves(p, m)) return true; }
             return false;
         }
-        static bool TieneLlaves(Puerta p, Monito m) { for (int i = 0; i < m.Items.Length; i++) if (m.Cantidad[i] > 0 && Cosas.Tipo(m.Items[i]) == Cosas.Llaves && EsCasaDe(p.Casa, Cosas.De(m.Items[i]))) return true; return false; }
+        static bool TieneLlaves(Puerta p, Monito m) { for (int i = 0; i < m.Items.Length; i++) if (m.Cantidad[i] > 0 && Cosas.Tipo(m.Items[i]) == Cosas.Llaves && p.Casa.EsDe(Cosas.De(m.Items[i]))) return true; return false; }
         void LlamarJefa(Puerta p, Monito m) { if (p.Llamo) return; p.Llamo = true; S.Aviso("llamar_jefa", m, p.Txt); }
         void Ruido(Monito m, string radio) { S.Aviso("ruido", m, radio); }
 
@@ -102,7 +102,7 @@ namespace Cande
         }
         void Abrir(Puerta p, Monito m)
         {
-            SoltarMini(p, true); p.Avance = 0; p.YaCedio = true; p.TAbierta = 0f; p.JefaDentro = JefaAdentro(p); PonerReja(p, 2); S.Mundo.AbrirReja(p.I, true); Cuenta c = De(m); c.Abrio++; if (!p.ConLlaves) c.Forzo++; else if (!EsCasaDe(p.Casa, m.Ficha.Id)) c.Llaves++;
+            SoltarMini(p, true); p.Avance = 0; p.YaCedio = true; p.TAbierta = 0f; p.JefaDentro = JefaAdentro(p); PonerReja(p, 2); S.Mundo.AbrirReja(p.I, true); Cuenta c = De(m); c.Abrio++; if (!p.ConLlaves) c.Forzo++; else if (!p.Casa.EsDe(m.Ficha.Id)) c.Llaves++;
             S.Sonido("reja_abre", p.Pos, 1f, 70f); S.Visual("confeti", p.Pos, 2f, m.Id); S.DecirUna(m, m.Ficha.FrasesReja, 60f); S.Toast(-1, m.Ficha.Nombre + " abrió la reja de " + p.TxtDueno, 1); S.Aviso("abrio_reja", m, p.Txt);
         }
         void Cerrar(Puerta p, Monito quien)

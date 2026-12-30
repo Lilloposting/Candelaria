@@ -20,7 +20,7 @@ namespace Cande
             abierta = new bool[d.Casas.Count]; cortado = new bool[cortables]; choques = new Choques(d.Min, d.Max); nav = new Navegacion(d.Min, d.Max, choques) { Cerrada = c => false };
             foreach (CerroMapa c in d.Cerros) { V2 a, b; Terreno.Caja(c.Contorno, out a, out b); cerroMin.Add(a); cerroMax.Add(b); }
             PintarSuelo(); Solidos(); Lugar ini = BuscarLugar("candelaria"); V2 semilla = ini != null ? ini.Acceso : d.Calles.Count > 0 ? d.Calles[0].Puntos[0] : (min + max) * 0.5f; nav.Conectar(semilla);
-            PonerRampas(); nav.Conectar(semilla); d.PonerCasetas(); nav.Cercar(d.Sectores, semilla); rutas = new Rutas(d, nav, cortado); rutas.BorrarCiegas(); nav.PrepararSalidas();
+            PonerRampas(); nav.Conectar(semilla); nav.Cercar(d.Sectores, semilla); rutas = new Rutas(d, nav, cortado); rutas.BorrarCiegas(); nav.PrepararSalidas();
             terreno = new Terreno(d); choques.T = terreno; choques.Cerrar(abierta.Length + cortables); for (int i = 0; i < cortables; i++) choques.Llaves[abierta.Length + i] = false;
             nav.Cerrada = RejaCerrada;
             foreach (BancaMapa b in d.Bancas) bancas.Add(b.Pos.Con(terreno.Altura(b.Pos.X, b.Pos.Z)));
@@ -51,6 +51,7 @@ namespace Cande
             MapaDatos d = Datos;
             foreach (EdificioMapa e in d.Edificios) Obra(e.Pos, e.Tam, e.Rot, 0f, e.Alto, Duro);
             foreach (CasaAmigo c in d.Casas) if (!c.Afuera) Obra(c.Pos, c.Tam, c.Rot, 0f, c.Alto, Duro);
+            foreach (SectorMapa s in d.Sectores) foreach (CasetaMapa k in s.Casetas) if (k.TamGarita.X > 0f) Obra(k.Garita, k.TamGarita, k.RotGarita, 0f, k.AltoGarita, Duro);
             foreach (BloqueMapa b in d.Bloques)
             {
                 Rasgo r = b.Base > Reglas.Alto ? Rasgo.Pisable : b.Alto <= Reglas.TreparMax ? Trepa : Duro; if (b.Parte == "pilar") r |= Rasgo.Transparente;
@@ -148,7 +149,7 @@ namespace Cande
         public V2 Max { get { return Datos.Max; } }
         public Lugar BuscarLugar(string id) { foreach (Lugar l in Datos.Lugares) if (l.Id == id) return l; return null; }
         /// <summary>Por apodo o por id de ficha, sin importar mayúsculas.</summary>
-        public CasaAmigo BuscarCasa(string apodo) { foreach (CasaAmigo c in Datos.Casas) if (string.Equals(c.Apodo, apodo, StringComparison.OrdinalIgnoreCase) || c.Id == apodo) return c; return null; }
+        public CasaAmigo BuscarCasa(string apodo) { foreach (CasaAmigo c in Datos.Casas) if (string.Equals(c.Apodo, apodo, StringComparison.OrdinalIgnoreCase) || c.Id == apodo) return c; foreach (CasaAmigo c in Datos.Casas) if (c.EsDe(apodo)) return c; return null; }
 
         /// <summary>Altura del suelo sin puentes ni cosas encima. Sirve para hacer la malla de cerros, canal, rampas y río.</summary>
         public float AlturaTerreno(float x, float z) { return terreno.Altura(x, z); }
@@ -167,7 +168,7 @@ namespace Cande
         {
             foreach (SectorMapa s in Datos.Sectores)
             {
-                if (!s.Dentro(p.X, p.Z) || s.Dentro(de.X, de.Z)) continue; V2 n = (p.XZ - s.Pos).Normal, q = s.Pos + n * (s.Radio + 0.01f);
+                if (!s.Dentro(p.X, p.Z) || s.Dentro(de.X, de.Z)) continue; V2 b = s.Borde(p.XZ), n = (b - p.XZ).Normal, q = b + n * 0.01f;
                 if (choques.Hundido(q.X, q.Z, p.Y, radio, alto) > choques.Hundido(de.X, de.Z, de.Y, radio, alto) + 0.01f) q = de.XZ; p.X = q.X; p.Z = q.Z; c.Muro = true; c.Tope = 1000f; c.Trepable = false; c.Normal = n;
             }
         }
@@ -196,8 +197,9 @@ namespace Cande
             SectorMapa sd = EnSector(de), sa = EnSector(a); nav.Abierto = sd; try
             {
                 if (sa != null && sa != sd)       // a pata no se entra: hasta la caseta más cercana
-                { V2 p = sa.Pos + (de - sa.Pos).Normal * (sa.Radio + 1f); float md = 1e9f; foreach (CasetaMapa k in sa.Casetas) { float x = V2.Dist2(k.Pos, de); if (x < md) { md = x; p = k.Pos + Mate.Dir(k.Rumbo) * 1.5f; } } rutas.APie(de, p, puntos, modo); return false; }
-                int dd = Encerrado(de), da = Encerrado(a); if (dd == da) return rutas.APie(de, a, puntos, modo);
+                { V2 p = sa.Borde(de); float md = 1e9f; foreach (CasetaMapa k in sa.Casetas) { float x = V2.Dist2(k.Pos, de); if (x < md) { md = x; p = k.Pos + Mate.Dir(k.Rumbo) * 1.5f; } } rutas.APie(de, p, puntos, modo); return false; }
+                int dd = Encerrado(de); for (int i = 0; i < abierta.Length; i++) { CasaAmigo x = Datos.Casas[i]; if (!abierta[i] && !x.Afuera && V2.Dist2(a, x.Reja) < 0.8f) a = MapaDatos.Junto(x.Reja, x.RumboReja, 0f, dd == i ? -0.7f : 0.7f); }      // el medio del portón cerrado: se queda de su lado
+                int da = Encerrado(a); if (dd == da) return rutas.APie(de, a, puntos, modo);
                 CasaAmigo c = Datos.Casas[dd >= 0 ? dd : da]; rutas.APie(de, dd >= 0 ? MapaDatos.Junto(c.Reja, c.RumboReja, 0f, -1f) : c.Acceso, puntos, modo); return false;
             }
             finally { nav.Abierto = null; }

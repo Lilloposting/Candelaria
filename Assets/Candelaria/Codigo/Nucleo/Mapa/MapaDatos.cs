@@ -51,9 +51,20 @@ namespace Cande
     public sealed class ParqueMapa { public string Id = "", Nombre = "", Tipo = ""; public List<V2> Contorno = new List<V2>(); }
     public sealed class BarrioMapa { public string Id = "", Nombre = "", Estilo = ""; public V2 Pos; public List<V2> Anclas = new List<V2>(); }
     public sealed class LoteMapa { public V2 Pos, Tam; public float Rot; }
-    /// <summary>Condominio de una casa lejos: un disco cerrado a la gente de a pie. En cada caseta la calle cruza el borde y hay barrera (Rumbo mira hacia afuera).</summary>
-    public sealed class SectorMapa { public int Casa; public V2 Pos; public float Radio; public List<CasetaMapa> Casetas = new List<CasetaMapa>(); public bool Dentro(float x, float z) { x -= Pos.X; z -= Pos.Z; return x * x + z * z < Radio * Radio; } }
-    public sealed class CasetaMapa { public V2 Pos; public float Rumbo, Ancho; }
+    /// <summary>Barrio cerrado de las casas lejos: solo entran autos. En cada caseta una calle cruza el borde y hay barrera (Rumbo mira hacia afuera).</summary>
+    public sealed class SectorMapa
+    {
+        public string Id = "", Nombre = "", Gag = ""; public List<V2> Contorno = new List<V2>(); public V2 Min, Max; public List<CasetaMapa> Casetas = new List<CasetaMapa>();
+        public bool Dentro(float x, float z)
+        {
+            if (x <= Min.X || x >= Max.X || z <= Min.Z || z >= Max.Z) return false; bool r = false;
+            for (int i = 0, k = Contorno.Count - 1; i < Contorno.Count; k = i++) { V2 a = Contorno[i], b = Contorno[k]; if (a.Z > z != b.Z > z && x < (b.X - a.X) * (z - a.Z) / (b.Z - a.Z) + a.X) r = !r; } return r;
+        }
+        /// <summary>El punto del borde mas cercano.</summary>
+        public V2 Borde(V2 p) { V2 r = p; float md = 1e18f, t; for (int i = 0, k = Contorno.Count - 1; i < Contorno.Count; k = i++) { float d = Mate.DistSegmento(p, Contorno[k], Contorno[i], out t); if (d < md) { md = d; r = V2.Mezcla(Contorno[k], Contorno[i], t); } } return r; }
+    }
+    /// <summary>Garita con su barrera. Pos = donde la calle cruza el borde; Garita = centro de la casucha.</summary>
+    public sealed class CasetaMapa { public string Calle = ""; public V2 Pos, Garita, TamGarita; public float Rumbo, Ancho, RotGarita, AltoGarita = 2.8f; }
     public sealed class EdificioMapa { public string Id = "", Barrio = "", Tipo = "", Color = "", Techo = "", ColorTecho = "", Toldo = ""; public V2 Pos, Tam; public float Rot, Alto; public int Pisos = 1; public bool Local; public LoteMapa Lote; }
     /// <summary>Muro, reja o seto por una polilínea. Los de lote parten y terminan en el portón: si el dueño es una casa amiga ese hueco lo cierra su reja; en las demás está siempre abierto.</summary>
     public sealed class MuroMapa { public string Id = "", Tipo = "muro", Color = "", De = ""; public float Alto = 2f; public List<V2> Puntos = new List<V2>(); public float Grosor { get { return Tipo == "reja" ? 0.12f : Tipo == "seto" ? 0.7f : 0.25f; } } }
@@ -83,7 +94,7 @@ namespace Cande
         public readonly List<BancaMapa> Bancas = new List<BancaMapa>(); public readonly List<SalidaMapa> Salidas = new List<SalidaMapa>(); public readonly List<PuntoMapa> Puntos = new List<PuntoMapa>(); public readonly List<AficheMapa> Afiches = new List<AficheMapa>(); public readonly List<EstacionamientoMapa> Estacionamientos = new List<EstacionamientoMapa>();
         public readonly List<Lugar> Lugares = new List<Lugar>(); public readonly List<CasaAmigo> Casas = new List<CasaAmigo>(); public readonly List<BloqueMapa> Bloques = new List<BloqueMapa>();
         public List<string> CasasPorConfirmar = new List<string>();
-        /// <summary>Donde solo entran autos (casas lejos). La vista dibuja la caseta y el cierre.</summary>
+        /// <summary>Donde solo entran autos (casas lejos). La vista dibuja la garita, la barrera y el cierre.</summary>
         public readonly List<SectorMapa> Sectores = new List<SectorMapa>();
         /// <summary>Red de rutas: nodos en los cruces y quiebres; cada arista es {nodo, nodo, índice de calle}.</summary>
         public readonly List<V2> Nodos = new List<V2>(); public readonly List<int[]> Aristas = new List<int[]>();
@@ -137,44 +148,28 @@ namespace Cande
             }
             foreach (Json x in d["casas"].Lista)
             {
-                CasaAmigo c = new CasaAmigo { Indice = o.Casas.Count, Id = x["id"].S(), Apodo = x["apodo"].S(), Calle = x["calle"].S(), Barrio = x["barrio"].S(), Forma = x["forma"].S("casa"), Gag = x["gag"].S(), Color = x["color"].S("#e9d8b8"), Pos = P(x["pos"]), Tam = T(x["tam"]), Rot = R(x["rot"]), Alto = x["alto"].F(7f), Entrada = P(x["entrada"]), Reja = P(x["reja"]), Acceso = P(x["acceso"]), Lote = Lote(x["lote"]) };
+                CasaAmigo c = new CasaAmigo { Indice = o.Casas.Count, Id = x["id"].S(), Apodo = x["apodo"].S(), Calle = x["calle"].S(), Barrio = x["barrio"].S(), Forma = x["forma"].S("casa"), Gag = x["gag"].S(), Color = x["color"].S("#e9d8b8"), Pos = P(x["pos"]), Tam = T(x["tam"]), Rot = R(x["rot"]), Alto = x["alto"].F(7f), Entrada = P(x["entrada"]), Reja = P(x["reja"]), Acceso = P(x["acceso"]), Lote = Lote(x["lote"]), Lejos = x["lejos"].B(), Afuera = x["afuera"].B(), PorConfirmar = x["por_confirmar"].B(), Amigos = x["amigos"].Textos() };
                 c.RumboReja = c.Lote != null ? c.Lote.Rot : c.Rot; o.Casas.Add(c);
             }
-            o.CasasPorConfirmar = d["casas_por_confirmar"].Textos(); o.Lejanas(d);
+            o.CasasPorConfirmar = d["casas_por_confirmar"].Textos();
+            foreach (Json x in d["zonas_uber"].Lista)
+            {
+                SectorMapa s = new SectorMapa { Id = x["id"].S(), Nombre = x["nombre"].S(), Gag = x["gag"].S(), Contorno = Ps(x["contorno"]) }; if (s.Contorno.Count < 3) continue; Terreno.Caja(s.Contorno, out s.Min, out s.Max); o.Sectores.Add(s);
+                foreach (Json y in x["accesos"].Lista) s.Casetas.Add(new CasetaMapa { Calle = y["calle"].S(), Pos = P(y["pos"]), Rumbo = R(y["rot"]), Ancho = y["ancho"].F(8.5f), Garita = P(y["caseta"]["pos"]), TamGarita = T(y["caseta"]["tam"]), RotGarita = R(y["caseta"]["rot"]), AltoGarita = y["caseta"]["alto"].F(2.8f) });
+            }
             foreach (Json x in d["red"]["nodos"].Lista) o.Nodos.Add(P(x));
             foreach (Json x in d["red"]["aristas"].Lista) o.Aristas.Add(new[] { x[0].I(), x[1].I(), x[2].I() });
             return o;
         }
-        /// <summary>Casas adonde a pata no se llega (DISENO, "Casas lejos"). El json puede traer "lejos"; si no, manda esta lista.</summary>
-        static readonly string[] lejos = { "Lillo", "Maluk", "Tala", "Oriol" };
-        /// <summary>Viven fuera del mapa: el Uber sale por esa salida.</summary>
-        static readonly string[,] afuera = { { "Vicho", "Chicureo", "salida_chicureo" }, { "Tfer", "Escuela Militar", "salida_apoquindo" } };
-        void Lejanas(Json d)
-        {
-            int i = 0; foreach (Json x in d["casas"].Lista) { CasaAmigo c = Casas[i++]; c.Lejos = x["lejos"].B(Array.IndexOf(lejos, c.Apodo) >= 0); if (c.Lejos && c.Lote != null) Sectores.Add(new SectorMapa { Casa = c.Indice, Pos = V2.Mezcla(c.Acceso, c.Lote.Pos, 0.6f), Radio = 23f }); }
-            for (int k = 0; k < afuera.GetLength(0); k++)
-            {
-                SalidaMapa s = Salidas.Find(x => x.Id == afuera[k, 2]); string de = afuera[k, 0]; if (s == null || Casas.Exists(x => x.Apodo == de)) continue;
-                Casas.Add(new CasaAmigo { Indice = Casas.Count, Id = "casa_" + de.ToLowerInvariant(), Apodo = de, Calle = afuera[k, 1], Forma = "afuera", Pos = s.Pos, Entrada = s.Pos, Reja = s.Pos, Acceso = s.Pos, Lejos = true, Afuera = true, Gag = s.Gag });
-            }
-        }
-        /// <summary>Pone una caseta donde cada calle entra a un sector.</summary>
-        internal void PonerCasetas()
-        {
-            foreach (SectorMapa s in Sectores)
-            {
-                s.Casetas.Clear(); foreach (CalleMapa c in Calles) for (int i = 0; i + 1 < c.Puntos.Count; i++)
-                    {
-                        float t0, t1; V2 a = c.Puntos[i], v = c.Puntos[i + 1] - a; if (!Cruza(s, a, v, out t0, out t1)) continue;
-                        for (int k = 0; k < 2; k++) { float t = k == 0 ? t0 : t1; if (t < 0f || t > 1f) continue; s.Casetas.Add(new CasetaMapa { Pos = a + v * t, Rumbo = Mate.Rumbo(k == 0 ? -v : v), Ancho = c.Ancho }); }
-                    }
-            }
-        }
-        /// <summary>Parámetros (pueden caer fuera de 0..1) donde la recta a + v·t entra y sale del disco. False si no toca el tramo.</summary>
+        /// <summary>Tramo t0..t1 de la recta a + v·t (0..1) que pasa por el sector. False si no lo toca. Si parte o termina adentro, se pasa un poco de 0 o de 1.</summary>
         internal static bool Cruza(SectorMapa s, V2 a, V2 v, out float t0, out float t1)
         {
-            V2 o = a - s.Pos; float A = v.Largo2, B = V2.Punto(o, v), q = B * B - A * (o.Largo2 - s.Radio * s.Radio); t0 = t1 = 0f; if (A < 1e-6f || q <= 0f) return false;
-            q = (float)Math.Sqrt(q); t0 = (-B - q) / A; t1 = (-B + q) / A; return t1 > 0f && t0 < 1f;
+            t0 = 2f; t1 = -1f; for (int i = 0, k = s.Contorno.Count - 1; i < s.Contorno.Count; k = i++)
+            {
+                V2 p = s.Contorno[k], w = s.Contorno[i] - p; float c = V2.Cruz(v, w); if (Math.Abs(c) < 1e-6f) continue; float t = V2.Cruz(p - a, w) / c, u = V2.Cruz(p - a, v) / c;
+                if (t < 0f || t > 1f || u < 0f || u > 1f) continue; t0 = Math.Min(t0, t); t1 = Math.Max(t1, t);
+            }
+            V2 b = a + v; if (s.Dentro(a.X, a.Z)) { t0 = -0.01f; t1 = Math.Max(t1, 0f); } if (s.Dentro(b.X, b.Z)) { t1 = 1.01f; t0 = Math.Min(t0, 1f); } return t1 >= t0;
         }
         static LoteMapa Lote(Json x) { return x.Existe ? new LoteMapa { Pos = P(x["pos"]), Tam = T(x["tam"]), Rot = R(x["rot"]) } : null; }
 

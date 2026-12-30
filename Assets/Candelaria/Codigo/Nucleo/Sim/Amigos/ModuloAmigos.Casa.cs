@@ -10,7 +10,7 @@ namespace Cande
         static float Pensada { get { return CadaPensar * Reglas.Dt; } }
 
         // ---------- casas ----------
-        static bool EsDe(CasaAmigo c, string ficha) { return string.Equals(c.Apodo, ficha, StringComparison.OrdinalIgnoreCase); }
+        static bool EsDe(CasaAmigo c, string ficha) { return c.EsDe(ficha); }
         /// <summary>Entre la reja y la puerta. Detrás de la casa no cuenta.</summary>
         static bool EnElPatio(CasaAmigo c, V2 p)
         {

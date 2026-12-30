@@ -89,7 +89,7 @@ namespace Cande
         /// <summary>Cierra los sectores a la gente de a pie: el pueblo es lo que queda conectado sin pasar por ellos.</summary>
         public void Cercar(List<SectorMapa> sectores, V2 semilla)
         {
-            if (sectores.Count == 0) return; foreach (SectorMapa s in sectores) Disco(s.Pos, s.Radio, 0, Sector);
+            if (sectores.Count == 0) return; foreach (SectorMapa s in sectores) Poligono(s.Contorno, 0, Sector);
             for (int c = 0; c < C.Length; c++) if ((C[c] & Sector) == 0) C[c] &= unchecked((byte)~Pueblo); Conectar(semilla, NoPasa | Sector);
         }
         /// <summary>Paso (0..3) que acerca a la calle más próxima caminando, desde cada celda que no es calle; más de 3 = no hay.</summary>

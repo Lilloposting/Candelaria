@@ -81,7 +81,7 @@ namespace Cande
             V2 suma = new V2(0, 0); int n = 0; for (int v = 0; v < 2 && n == 0; v++) foreach (CasaAmigo c in S.Mundo.Casas) if (!c.Lejos && !c.Afuera && (v == 1 || DelGrupo(c))) { suma = suma + c.Reja; n++; }
             if (n == 0) return ini; suma = suma * (1f / n); V2 r = ini; float md = 1e9f; foreach (CasaAmigo c in S.Mundo.Casas) { float d = V2.Dist(c.Reja, suma); if (!c.Lejos && !c.Afuera && d < md && (n < 2 || V2.Dist(c.Reja, ini) > 150f)) { md = d; r = c.Reja; } } return r;
         }
-        bool DelGrupo(CasaAmigo c) { foreach (Monito m in S.Monitos) if (string.Equals(c.Apodo, m.Ficha.Id, StringComparison.OrdinalIgnoreCase)) return true; return false; }
+        bool DelGrupo(CasaAmigo c) { foreach (Monito m in S.Monitos) if (c.EsDe(m.Ficha.Id)) return true; return false; }
 
         // ---------- modificadores ----------
         static readonly Modificador[] Todos = { Modificador.CorteDeLuz, Modificador.Lluvia, Modificador.Niebla, Modificador.PartidoCDA, Modificador.ControlPacos, Modificador.PuenteCortado, Modificador.NocheDeMinas, Modificador.UberCaro, Modificador.Quiltros, Modificador.Velaton };

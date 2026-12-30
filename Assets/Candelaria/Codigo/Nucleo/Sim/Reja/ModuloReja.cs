@@ -37,7 +37,6 @@ namespace Cande
             foreach (Monito m in S.Monitos) Cuentas.Add(new Cuenta { M = m, Slot = m.Jugador });
             for (int i = 0; i < S.Mundo.Casas.Count; i++) if (!S.Mundo.Casas[i].Afuera) Registrar(i);
         }
-        static bool EsCasaDe(CasaAmigo c, string ficha) { return string.Equals(c.Apodo, ficha, StringComparison.OrdinalIgnoreCase); }
 
         // ---------- tick ----------
         public override void Tick(float dt)
@@ -97,7 +96,7 @@ namespace Cande
         void Termino(Monito m)
         {
             if (m.Fantasma) return; Cuenta c = De(m); if (S.Run.Hora >= Reglas.HoraSol && !Bien(m)) c.Sol = 1;
-            if (Bien(m)) { if (c.Orden == 0) c.Orden = ++llegados; if (string.Equals(Cosas.De(m.Donde), m.Ficha.Id, StringComparison.OrdinalIgnoreCase)) c.SuCasa = 1; S.Sonido("victoria", m.Pos, 0.8f); }
+            if (Bien(m)) { if (c.Orden == 0) c.Orden = ++llegados; CasaAmigo d = m.Donde != "mina" ? S.Mundo.BuscarCasa(Cosas.De(m.Donde)) : null; if (d != null && d.EsDe(m.Ficha.Id)) c.SuCasa = 1; S.Sonido("victoria", m.Pos, 0.8f); }
         }
         void Cerrar()
         {
@@ -118,7 +117,7 @@ namespace Cande
             if (n > 1 && juntos >= 3 && juntos < t) op.AddRange(TextosReja.Juntos); if (sol >= 2) op.AddRange(TextosReja.Sol); if (n > 1 && forzada && d != null) op.AddRange(TextosReja.SinLlaves);
             return S.Azar.Uno(op).Replace("{c}", d != null ? "la casa de " + NombreDueno(d) : "una casa ajena").Replace("{n}", n.ToString()).Replace("{j}", juntos.ToString()).Replace("{t}", t.ToString()).Replace("{k}", sol.ToString()).Replace("{q}", unico != null ? unico.Ficha.Nombre : "Nadie");
         }
-        string NombreDueno(CasaAmigo c) { foreach (FichaJugable f in S.Fichas.Jugables) if (EsCasaDe(c, f.Id)) return f.Nombre; return c.Apodo; }
+        string NombreDueno(CasaAmigo c) { foreach (FichaJugable f in S.Fichas.Jugables) if (string.Equals(c.Apodo, f.Id, StringComparison.OrdinalIgnoreCase)) return f.Nombre; return c.Apodo; }
 
         // ---------- estadisticas ----------
         public Cuenta De(Monito m)

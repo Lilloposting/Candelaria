@@ -214,7 +214,7 @@ namespace Cande
                 f.N = 0; float cerca = r * r, lejos = (r + Holgura) * (r + Holgura);
                 for (int i = 0; i < nTodas && f.N < Foto.Max; i++)
                 {
-                    float dx = todas[i].X * 0.02f - centro.X, dz = todas[i].Z * 0.02f - centro.Z, d = dx * dx + dz * dz;
+                    float dx = todas[i].X * EntidadRed.Paso - centro.X, dz = todas[i].Z * EntidadRed.Paso - centro.Z, d = dx * dx + dz * dz;
                     if (todas[i].Clase == Clase.Monito || d <= cerca || d <= lejos && antes != null && antes.Indice(todas[i].Id) >= 0) f.Agregar(todas[i]);
                 }
                 if (f.N < Foto.Max || r < 5f) break;
