@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Banco de pruebas del ambiente: exporta los sonidos a WAV y las texturas, cielo y partículas a archivos para mirarlos. No va al juego. -->
+  <PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><AssemblyName>Cande.Atmosfera</AssemblyName><RootNamespace>Cande.Pruebas</RootNamespace><StartupObject>Cande.Pruebas.ExportarAtmosfera</StartupObject></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="ExportarAtmosfera/**/*.cs" /><Compile Include="Pruebas/Programa.cs" /><Compile Include="$(Codigo)Vista/Audio/Puro/**/*.cs" /><Compile Include="$(Codigo)Vista/Atmosfera/Puro/**/*.cs" />
+    <ProjectReference Include="Nucleo.csproj" />
+  </ItemGroup>
+  <!-- con la ciudad en el mismo árbol, además saca tomas del pueblo real con el cielo y los halos encima -->
+  <PropertyGroup Condition="Exists('$(Codigo)Vista/Ciudad/Puro')"><DefineConstants>$(DefineConstants);CON_CIUDAD</DefineConstants></PropertyGroup>
+  <ItemGroup Condition="Exists('$(Codigo)Vista/Ciudad/Puro')"><Compile Include="$(Codigo)Vista/Ciudad/Puro/**/*.cs" /></ItemGroup>
+</Project>

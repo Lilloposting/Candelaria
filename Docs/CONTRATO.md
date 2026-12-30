@@ -16,6 +16,16 @@
 ## Carpetas
 `Assets/Candelaria/Codigo/Nucleo/{Comun,Datos,Mapa,Sim,Red}` · `Codigo/Vista/{Base,Ciudad,Monitos,UI,Audio,Atmosfera,RedUnity}` · `Codigo/Editor` · `Resources/{Datos,Shaders,UI}` · `Herramientas/net` (compilar y probar sin Unity).
 
+## Ambiente, efectos y audio
+- Todo es `static` y se puede llamar antes de que haya partida. `SistemaAtmosfera`: `AgregarLuz` (luz real con halo), `AgregarHalo` (solo el brillo: para lo que ya está en el mapa de luz de la ciudad), `MoverLuz`, `QuitarLuz`, `Destello`, el enchufe `Faroles`, y de lectura `Noche`, `LuzPueblo`, `Mojado`, `Interior`, `Vaiven`, `CampoExtra`, `NivelMareo`. `SistemaEfectos`: `Lanzar`, `Numero`, `Sacudir`, `Temblor`. `SistemaAudio`: `Tocar`, `TocarEn`, `Persecucion`, `FinalBueno`.
+- `Interior` = la cámara está bajo y = -20 (la disco y los locales por dentro): se apagan lluvia, halos, relámpagos y ruido de calle.
+- `Efecto`: la posición puede ser los pies, la cabeza o algo entremedio. Si `A` es un monito o npc, el efecto sale de su cuerpo a la altura que toca. La cámara tiembla sola con explosion, onda, petardo y grito.
+- `Sonido`: N es el volumen, menos en `musiquita` (velocidad). Los largos (cumbia, celular, sirena, himno, musiquita, tarareo, timbre, temblor) no se pisan: se puede repetir el aviso cada segundo y suena una sola vez. `aguja` corta el `himno` que suene a menos de 10 m.
+- La vista toca sola, y los módulos no tienen que mandar: pasos por superficie, saltos, caídas, daño, golpes al aire, items, avisos (`Toast`, `Telefono`, `Mini`), el final de cada uno, motores, truenos y ambiente.
+- Sonidos propios de la vista: paso_asfalto, paso_pasto, paso_tierra, paso_agua, paso_techo, paso_adentro, salto, aterriza, manotazo, item, botar, curar, revivir, dano, alerta, trepar, clic, mover, error, aviso, latido, cuenta, mareo, lejos_perro, lejos_moto, lejos_alarma, lejos_grito.
+- Sonidos ya hechos para otros módulos: tuf, cachipun, pisoton, campana, musiquita, reja_cierra, puerta, pelotazo, pelota, tarareo, aguja, trombon, timbre, regadera, palitroques, llanto, himno, foto, bombo, temblor, viento, fuegos.
+- Efectos propios de la vista: golpe, revivir, curar, susto, duda, petardo, vidrio, magia, mareo, hojas, burbujas. También dibuja ja, risa, escudo, manos, queso, torta, flash, flecha, linea y tema. `papelito` y `antojo:` son de la interfaz.
+
 ## Compilar y probar
 ```bash
 cd Herramientas/net && CANDE_OBJ=<carpeta propia> dotnet run --project Pruebas.csproj -v q -- <filtro>
