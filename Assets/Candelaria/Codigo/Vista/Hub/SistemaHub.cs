@@ -39,6 +39,8 @@ namespace Cande.Vista
         public static Action<bool> AlTapar;
         /// <summary>true mientras se muestra la escena de amanecer: el resumen espera.</summary>
         public static Func<bool> Amaneciendo;
+        /// <summary>Corta las escenas de amanecer: se llama si a los TopeAmanecer segundos todavía no llega el resumen (la fase dura 45).</summary>
+        public static Action CortarAmanecer; public static float TopeAmanecer = 24f;
         /// <summary>Se está escribiendo en el chat: no se leen teclas.</summary>
         public static Func<bool> Escribiendo;
 
@@ -116,7 +118,7 @@ namespace Cande.Vista
         public override void Cuadro(float dt)
         {
             KitHub.Medir(); if (escenario.Revisar()) fotosAl = true; IPartida p = J.Partida; EstadoRun r = Run; bool lobby = p != null && r != null && fase == Fase.Lobby, final_ = p != null && r != null && fase == Fase.Final;
-            if (lobby) { if (!presentado) Presentar(p, r); Lobby(p, dt); } else if (p != null && fase == Fase.Run) { if ((tGente -= dt) <= 0f) { tGente = 0.5f; Anotar(p, r); } } else if (final_) Final(p, r, dt);
+            if (lobby) { if (!presentado) Presentar(p, r); Lobby(p, dt); } else if (p != null && r != null && (fase == Fase.Run || fase == Fase.Intro && r.TFase > 1f)) { if ((tGente -= dt) <= 0f) { tGente = 0.5f; Anotar(p, r); } } else if (final_) Final(p, r, dt);
             bool ver = lobby || resumen.Abierta; escenario.Ver(ver, origen); if (ver) { escenario.Codigo(r.Codigo); escenario.Corona(Perfil.Yo.D.Salidas.Count >= 24); if (fotosAl && escenario.Listo) { fotosAl = false; escenario.Fotos(Perfil.Yo.D.Tiene); } escenario.Cuadro(dt, p.Entidades, centro); }
             if (previa.Abierta) KitHub.Ver(previa.Raiz, !(elegir.Abierta || muro.Abierta || casilleros.Abierta || vip.Abierta)); Munecos(dt, lobby && elegir.Abierta); Teclas(); if (cierra > 0f && (cierra -= dt) <= 0f) charla.Cerrar(); for (int i = 0; i < todas.Count; i++) if (todas[i].Abierta) todas[i].Cuadro(dt);
             Tapar(elegir.Abierta || resumen.Abierta || muro.Abierta || casilleros.Abierta || vip.Abierta); bool o = Ocupa; if (o) { J.Ocupado = true; ocupe = true; } else if (ocupe) { ocupe = false; J.Ocupado = false; }          // si está la interfaz, ella lo vuelve a calcular con OtroOcupa
@@ -129,7 +131,7 @@ namespace Cande.Vista
         }
         void Final(IPartida p, EstadoRun r, float dt)
         {
-            tFinal += dt; if ((tGente -= dt) <= 0f) { tGente = 0.5f; Anotar(p, r); Ordenar(p, r); } bool espera = tFinal < 1.2f || Amaneciendo != null && Amaneciendo(); if (!espera && !resumen.Abierta) { Anotar(p, r); Ordenar(p, r); resumen.Abrir(); tCam = 0f; } if (espera && resumen.Abierta) resumen.Cerrar();
+            tFinal += dt; if ((tGente -= dt) <= 0f) { tGente = 0.5f; Anotar(p, r); Ordenar(p, r); } bool viene = Amaneciendo != null && Amaneciendo(); if (viene && tFinal > TopeAmanecer && CortarAmanecer != null) { CortarAmanecer(); viene = false; } bool espera = tFinal < 1.2f || viene; if (!espera && !resumen.Abierta) { Anotar(p, r); Ordenar(p, r); resumen.Abrir(); tCam = 0f; } if (espera && resumen.Abierta) resumen.Cerrar();
         }
         public override void CuadroTarde(float dt)
         {

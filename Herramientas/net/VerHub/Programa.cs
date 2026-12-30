@@ -18,7 +18,16 @@ namespace Cande.Previa
             Stopwatch w = Stopwatch.StartNew(); DecoradoHub d = new DecoradoHub(); Console.WriteLine("disco " + w.ElapsedMilliseconds + " ms"); w.Restart(); byte[][] capas = new byte[CapaHub.Total][]; for (int i = 0; i < capas.Length; i++) capas[i] = TexturasHub.Capa(i); Console.WriteLine("texturas " + w.ElapsedMilliseconds + " ms"); w.Restart(); byte[] at = AtlasHub.Pintar(capas); Console.WriteLine("atlas " + w.ElapsedMilliseconds + " ms");
             Func<string, bool> tiene = id => (id.Length * 7 + id[0]) % 3 != 0; Dictionary<string, MallaHub> ms = new Dictionary<string, MallaHub> { { "Fijo", d.Fijo }, { "Bola", d.Bola }, { "Vinilo", d.Vinilo }, { "Cabezal", d.Cabezal }, { "Hoja", d.Hoja }, { "Saco", d.Saco }, { "Haz", d.Haz }, { "Codigo", DecoradoHub.Codigo("KDZ7QM") }, { "Fotos", DecoradoHub.Fotos(tiene) }, { "Corona", DecoradoHub.Corona() } };
             foreach (KeyValuePair<string, MallaHub> k in ms) { Revisar(k.Value, k.Key); Console.WriteLine("  " + k.Key.PadRight(8) + " vértices " + k.Value.Nv.ToString().PadLeft(7) + "  triángulos " + (k.Value.Ni / 3).ToString().PadLeft(7)); }
-            if (a.Length > 0) Exportar(ms, capas, at, a[0]); Console.WriteLine(mal == 0 ? "todo bien" : mal + " cosas MAL"); return mal == 0 ? 0 : 1;
+            Perfiles(); if (a.Length > 0) Exportar(ms, capas, at, a[0]); Console.WriteLine(mal == 0 ? "todo bien" : mal + " cosas MAL"); return mal == 0 ? 0 : 1;
+        }
+        /// <summary>El perfil aguanta versiones viejas, nuevas y texto roto, y no pierde nada al guardarse.</summary>
+        static void Perfiles()
+        {
+            foreach (string t in new[] { null, "", "hola", "{", "[1,2]", "{\"finales\":7,\"huevos\":\"x\",\"bolsillos\":[\"llaves\"],\"noches\":-4,\"mejor\":99}" }) { PerfilDatos r = PerfilDatos.Leer(t); Exige(r.Finales.Count == 0 && r.Bolsillos[0] == "billetera" && r.Noches == 0 && r.MejorNoche <= 3, "perfil roto: " + t); }
+            PerfilDatos v = PerfilDatos.Leer("{\"finales\":[\"mi_casa\",\"copec\"],\"ficha\":\"tala\"}"); Exige(v.Leida == 1 && v.Tiene("copec") && v.Finales["mi_casa"] == 1 && v.Ficha == "tala", "versión 1");
+            PerfilDatos p = PerfilDatos.Leer("{\"v\":9,\"finales\":{\"mi_casa\":3,\"final_del_futuro\":2},\"recuerdo\":\"cono\",\"ficha\":\"pe\\\"po\",\"buenos\":[\"pepo\",\"pepo\"],\"huevos\":[\"patente\",\"nuevo\"],\"bolsillos\":[\"celular\",\"llaves\",\"billetera\"],\"sifilis\":true,\"noches\":12,\"mejor\":2,\"cosa\":{\"a\":[1]}}");
+            Exige(!p.Final("mi_casa", true, "lillo") && p.Final("vieja", false, "abdo"), "nuevo o repetido"); Exige(p.Finales["mi_casa"] == 4 && p.Buenos.Count == 2 && p.Salidas.Contains("abdo") && p.Sifilis, "anota"); Exige(!p.Huevo("patente") && p.Huevo("helado") && p.Mascara(new[] { "patente", "abejas", "helado" }) == 5, "secretos"); Exige(!p.Ordenar(new[] { "celular", "celular", "llaves" }), "bolsillos repetidos");
+            PerfilDatos q = PerfilDatos.Leer(p.Escribir()); Exige(q.Escribir() == p.Escribir() && q.Finales["final_del_futuro"] == 2 && q.Ficha == "pe\"po" && q.Bolsillos[2] == "billetera" && q.Huevos.Contains("nuevo") && q.Leida == PerfilDatos.Version, "ida y vuelta: " + p.Escribir()); Console.WriteLine("perfil revisado");
         }
         static void Revisar(MallaHub m, string n)
         {

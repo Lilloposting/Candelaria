@@ -28,7 +28,7 @@ namespace Cande.Vista
         sealed class Puesto { public VisualElement Raiz; public FotoHub Cara; public Label Nombre, Estado; public string Ficha = ""; }
         static readonly string[] Atributos = { "Velocidad", "Aguante", "Suerte", "Hígado", "Labia" };
         readonly List<Carta> cartas = new List<Carta>(); readonly List<Puesto> puestos = new List<Puesto>(); readonly BotonHub[] bolsillos = new BotonHub[3]; readonly Label[] cosas = new Label[3]; readonly DibujoHub[] barras = new DibujoHub[5], iconos = new DibujoHub[3];
-        VisualElement grilla, cajaCod, fraseCaja, mini, cajaVuelve; Label titulo, codigo, copiado, recN, recQ, cuantos, nombre, sub, casa, lejos, poder, poderT, miniN, miniT, ojo, frase; DibujoHub recI; BotonHub caer, copiar; FichaJugable vista, mia; string pide = ""; float tPide, tFoto, tDatos, tFrase, tCopia; int nFrase;
+        VisualElement grilla, cajaCod, fraseCaja, mini, cajaVuelve, cajaJs; Label titulo, codigo, copiado, recN, recQ, cuantos, nombre, sub, casa, lejos, poder, poderT, miniN, miniT, ojo, frase; DibujoHub recI; BotonHub caer, copiar; FichaJugable vista, mia; string pide = ""; float tPide, tFoto, tDatos, tFrase, tCopia; int nFrase;
         /// <summary>El que se está mirando: SistemaHub lo pone en 3D al centro.</summary>
         public string Mirando { get { return vista != null ? vista.Id : ""; } }
         public bool Guardarropia;
@@ -48,7 +48,7 @@ namespace Cande.Vista
 
             // centro: volver, lo que dice y quiénes están
             cajaVuelve = KitHub.Caja("el-vuelve", new BotonHub("Salir al menú", () => S.SalirAlMenu(), "hb-bm")); Raiz.Add(cajaVuelve); frase = KitHub.Texto("", "el-frase-t"); fraseCaja = KitHub.Caja("el-frase", frase); Raiz.Add(fraseCaja);
-            cuantos = KitHub.Texto("", "hb-h tt"); VisualElement js = KitHub.Caja("el-js"); for (int i = 0; i < Reglas.MaxJugadores; i++) { Puesto p = new Puesto(); p.Cara = KitHub.Cara(() => p.Ficha, 36f, 10f, "el-j-c"); p.Nombre = KitHub.Texto("", "el-j-n tt"); p.Estado = KitHub.Texto("", "el-j-s"); p.Raiz = KitHub.Caja("el-j", p.Cara, KitHub.Caja("hb-crece", p.Nombre, p.Estado)); js.Add(p.Raiz); puestos.Add(p); } Raiz.Add(KitHub.Caja("hb-p el-cen", cuantos, js));
+            cuantos = KitHub.Texto("", "hb-h tt"); VisualElement js = KitHub.Caja("el-js"); for (int i = 0; i < Reglas.MaxJugadores; i++) { Puesto p = new Puesto(); p.Cara = KitHub.Cara(() => p.Ficha, 36f, 10f, "el-j-c"); p.Nombre = KitHub.Texto("", "el-j-n tt"); p.Estado = KitHub.Texto("", "el-j-s"); p.Raiz = KitHub.Caja("el-j", p.Cara, KitHub.Caja("hb-crece", p.Nombre, p.Estado)); js.Add(p.Raiz); puestos.Add(p); } cajaJs = KitHub.Caja("hb-p el-cen", cuantos, js); Raiz.Add(cajaJs);
 
             // derecha: la ficha
             nombre = KitHub.Texto("", "el-dn tt"); sub = KitHub.Texto("", "el-dt"); casa = KitHub.Texto("", "el-casa-t"); lejos = KitHub.Texto("Queda lejos: ahí solo se llega en Uber", "el-lejos"); poder = KitHub.Texto("", "el-po-n tt"); poderT = KitHub.Texto("", "el-po-t"); miniN = KitHub.Texto("", "el-po-n el-po-m tt"); miniT = KitHub.Texto("", "el-po-t"); ojo = KitHub.Texto("", "el-ojo");
@@ -98,7 +98,7 @@ namespace Cande.Vista
 
         void Refrescar()
         {
-            EstadoRun r = S.Run; if (r == null) return; KitHub.Ver(cajaCod, !string.IsNullOrEmpty(r.Codigo)); KitHub.Poner(codigo, r.Codigo); JugadorRun yo = S.Jugador(S.MiSlot); FichaJugable f = yo != null ? S.Fichas.Jugable(yo.Ficha) : null; if (f != mia) { bool igual = vista == mia || vista == null; mia = f; if (pide == "" || f != null && f.Id == pide) { pide = ""; tPide = 0f; } if (igual) Mostrar(f); }
+            EstadoRun r = S.Run; if (r == null) return; bool sala = !string.IsNullOrEmpty(r.Codigo); KitHub.Ver(cajaCod, sala); KitHub.Ver(cajaJs, sala || r.Jugadores.Count > 1); KitHub.Poner(codigo, r.Codigo); JugadorRun yo = S.Jugador(S.MiSlot); FichaJugable f = yo != null ? S.Fichas.Jugable(yo.Ficha) : null; if (f != mia) { bool igual = vista == mia || vista == null; mia = f; if (pide == "" || f != null && f.Id == pide) { pide = ""; tPide = 0f; } if (igual) Mostrar(f); }
             string marca = tPide > 0f && pide != "" ? pide : f != null ? f.Id : "";
             foreach (Carta c in cartas)
             {
