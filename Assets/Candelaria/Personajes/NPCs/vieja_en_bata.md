@@ -1,7 +1,8 @@
 ---
 id: vieja_en_bata
-nombre: La Vieja en Bata
+nombre: La Vieja del Pepo
 apodos:
+  - La Vieja en Bata
   - Chancla Certera
   - La de la Luz del Porche
 tipo: npc
@@ -30,15 +31,15 @@ como_se_vence: Pasa caminando y no se prende la luz; si ya despertó, atrápale 
 frases:
   - ¡Son las cuatro de la mañana, cabros de miéchica!
   - ¿Ustedes creen que están en su casa?
-  - Yo no soy familiar de nadie aquí, que quede claro
+  - ¿Dónde está el Pepo? ¡PEPO!
   - Los estoy viendo. A los cuatro. Al del arbusto también.
   - Ya los reporté. Los reporté antes de que llegaran.
   - Esa risa la escucho todos los viernes
   - ¡Bájenle al volumen a esa cara!
-  - Un día voy a dormir y ustedes se van a preocupar
+  - El Pepo no sale más con ustedes. Ya se lo dije el viernes pasado.
   - ¡El pasto no es baño!
   - Tengo dos chanclas y todo el tiempo del mundo
-  - ¿Se perdieron? Qué bueno. Piérdanse más allá.
+  - ¿Comieron algo? No me importa, igual los voy a chanclear.
   - En esta esquina no se grita ningún gol
 frases_ataque:
   - ¡Chanclazo!
@@ -51,11 +52,11 @@ frases_derrota:
   - Mañana hablamos con la directiva
 ---
 
-# La Vieja en Bata — son las cuatro de la mañana, cabros
+# La Vieja del Pepo — son las cuatro de la mañana, cabros
 
 ## Quién es
-Vive en la esquina y tiene el sueño más liviano de La Dehesa. No es familiar de nadie, lo aclara ella misma y lo aclara seguido.
-Nunca sale de su antejardín. No le hace falta: tiene dos chanclas, brazo de olímpica y el teléfono de los vecinos en marcado rápido. Es el semáforo del barrio: caminando pasan todos, corriendo no pasa nadie.
+La vieja del Pepo, en bata, en la esquina de su casa, con el sueño más liviano de La Dehesa. Está esperando que llegue el Pepo, y mientras tanto le toca al que pase.
+Nunca sale del antejardín. No le hace falta: tiene dos chanclas, brazo de olímpica y el teléfono de los vecinos en marcado rápido. Es el semáforo del barrio: caminando pasan todos, corriendo no pasa nadie.
 
 ## Cómo se ve
 - Monita rosada bajita, bata celeste acolchada hasta el suelo, tubos en el pelo que tiritan cuando apunta.
@@ -95,7 +96,8 @@ Nunca sale de su antejardín. No le hace falta: tiene dos chanclas, brazo de ol�
 - **Te quita:** 9 de vida por golpe y te manda al segurito encima.
 
 ## Guiños
-- La señora no es nada de nadie: es vecina, y con eso basta. Por eso lo primero que dice es que no es familiar.
+- Si el Pepo viene en el grupo, los chanclazos son todos para él y le sale una frase especial cada vez. A los demás los deja pasar si van callados.
+- Si el Pepo llega dormido o a caballito, no le pega a nadie: abre la reja, los reta en voz baja y deja desayuno servido.
 - Lo de reportar viene de los avisos del barrio que cada cierto rato alguien manda al grupo. Ella escribe todos.
 - "Tala, córrete." "No." Si el que está parado en la luz es Tala, ella le pide que se corra dos veces y a la tercera se rinde.
 - Si Maluk está cerca, lo saluda de colega: entre sapos se respetan. A él demora 3 s más en reportarlo.
