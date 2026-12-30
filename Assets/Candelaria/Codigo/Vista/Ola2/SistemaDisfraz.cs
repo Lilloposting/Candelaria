@@ -10,7 +10,7 @@ namespace Cande.Vista
     public sealed class SistemaDisfraz : Sistema
     {
         public static SistemaDisfraz Yo { get; private set; }
-        sealed class Disfraz { public int Id, Modelo; public float Queda; public int Cambia; }
+        sealed class Disfraz { public int Id, Modelo, Suyo = -1; public float Queda; public int Cambia; }
         readonly List<Disfraz> l = new List<Disfraz>(); readonly List<EntidadVista> prestadas = new List<EntidadVista>(); readonly List<int> modelos = new List<int>();
         protected override void Crear() { Yo = this; }
         public override void PartidaNueva(IPartida p) { l.Clear(); prestadas.Clear(); modelos.Clear(); }
@@ -23,9 +23,9 @@ namespace Cande.Vista
             IPartida p = J.Partida; prestadas.Clear(); modelos.Clear(); if (p == null) return;
             for (int i = l.Count - 1; i >= 0; i--)
             {
-                Disfraz d = l[i]; EntidadVista e = p.Buscar(d.Id); if (e == null || e.Clase != Clase.Monito) { l.RemoveAt(i); continue; } bool antes = d.Queda > 0f; d.Queda -= dt; if (antes && d.Queda <= 0f) d.Cambia = 1;
-                if (e.Modelo == d.Modelo) { if (d.Queda <= 0f) l.RemoveAt(i); continue; }           // Abdo no necesita disfraz
-                if (d.Cambia > 0) { d.Cambia--; prestadas.Add(e); modelos.Add(e.Modelo); e.Clase = Clase.Objeto; e.Modelo = (int)TipoObjeto.Proyectil; continue; } if (d.Queda <= 0f) l.RemoveAt(i); else e.Modelo = d.Modelo;
+                Disfraz d = l[i]; EntidadVista e = p.Buscar(d.Id); if (e == null || e.Clase != Clase.Monito) { l.RemoveAt(i); continue; } if (d.Suyo < 0) d.Suyo = e.Modelo; if (d.Suyo == d.Modelo) { l.RemoveAt(i); continue; }          // Abdo no necesita disfraz
+                bool antes = d.Queda > 0f; d.Queda -= dt; if (antes && d.Queda <= 0f) d.Cambia = 1; e.Modelo = d.Queda > 0f ? d.Modelo : d.Suyo;
+                if (d.Cambia > 0) { d.Cambia--; prestadas.Add(e); modelos.Add(e.Modelo); e.Clase = Clase.Objeto; e.Modelo = (int)TipoObjeto.Proyectil; } else if (d.Queda <= 0f) l.RemoveAt(i);
             }
         }
         /// <summary>Devuelve los que este cuadro se mostraron como objeto. Lo llama SistemaEfectosOla2, que va después de los monitos.</summary>

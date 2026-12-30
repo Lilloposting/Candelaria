@@ -21,6 +21,7 @@ namespace Cande.Vista
         /// <summary>Destello de luz: posición, color, alcance, fuerza, segundos.</summary>
         public static Action<Vector3, Color, float, float, float> Alumbrar;
 
+        const float Boca_ = 1.27f, PorSegundo = 260f;          // altura de la boca y gotas por segundo
         struct Boca { public int De; public float Largo, T; public Vector3 Pos; public Vector3 Ade; }
         struct Llama { public int De; public float Queda, TLuz; }
         sealed class Lugar_ { public HazPunto Haz; public Vector3 Pos; public float Queda; public Color C; }
@@ -108,8 +109,8 @@ namespace Cande.Vista
         {
             for (int i = bocas.Count - 1; i >= 0; i--)
             {
-                Boca b = bocas[i]; EntidadVista n = J.Partida.Buscar(b.De); float antes = b.T; b.T += dt; if (b.T > 0.5f) { bocas.RemoveAt(i); continue; } bocas[i] = b; Vector3 o = b.Pos; if (n != null) { o = Kit.Cabeza(n) + b.Ade * 0.28f - Vector3.up * 0.12f; } float piso = n != null ? n.Pos.Y : b.Pos.y - 1.4f; Vector3 lado = Vector3.Cross(Vector3.up, b.Ade);
-                int van = Mathf.RoundToInt(b.T * 190f) - Mathf.RoundToInt(antes * 190f); for (int k = 0; k < van; k++)
+                Boca b = bocas[i]; EntidadVista n = J.Partida.Buscar(b.De); float antes = b.T; b.T += dt; if (b.T > 0.5f) { bocas.RemoveAt(i); continue; } bocas[i] = b; Vector3 o = b.Pos; if (n != null) o = n.Pos.U() + b.Ade * 0.3f + Vector3.up * Boca_; float piso = n != null ? n.Pos.Y : b.Pos.y - 1.4f; Vector3 lado = Vector3.Cross(Vector3.up, b.Ade);
+                int van = Mathf.RoundToInt(b.T * PorSegundo) - Mathf.RoundToInt(antes * PorSegundo); for (int k = 0; k < van; k++)
                 {
                     float ang = Az(-0.62f, 0.62f), l = b.Largo * Mathf.Sqrt(Az(0.06f, 1f)), sube = Az(0.4f, 2.1f), alto = Mathf.Max(0.5f, o.y - piso), vuela = (sube + Mathf.Sqrt(sube * sube + 2f * 9.8f * alto)) / 9.8f; Vector3 d = b.Ade * Mathf.Cos(ang) + lado * Mathf.Sin(ang);
                     agua.Agregar(new Gota { Pos = o + d * 0.08f, Vel = d * (l / vuela) + Vector3.up * sube, Color = Az() < 0.3f ? new Color32(255, 255, 255, 235) : new Color32(178, 222, 246, 215), Dura = vuela + 0.6f, Tam0 = Az(0.018f, 0.042f), Tam1 = Az(0.022f, 0.045f), Cae = 9.8f, Estira = 0.42f, Piso = piso, Salpica = true });

@@ -9,7 +9,7 @@ namespace Cande
     /// </summary>
     public sealed partial class ModuloExtras : Modulo
     {
-        public const float Primero = 45f, Entre1 = 50f, Entre2 = 80f, JefaCerca = 40f, ApuradoCerca = 11f;
+        public const float Primero = 45f, Entre1 = 50f, Entre2 = 80f, JefaCerca = 40f, ApuradoCerca = 11f, TrasEncuentro = 20f;
         public const int LancesPorRun = 6;
 
         Lance actual; readonly List<Lance> mazo = new List<Lance>(); float tLance; int hechos, turno; Encuesta encuesta;
@@ -94,7 +94,10 @@ namespace Cande
             if (S.Fase != Fase.Run || x.Tipo != "chat" && x.Tipo != "frase") return; Monito m = S.MonitoDe(slot); if (m == null || m.Fantasma || !m.EnPie) return; Hablo(m); ReglaHablo(m);
         }
         void AlGolpear(Monito m, Cuerpo c) { if (actual != null && !actual.Fin) actual.AlGolpear(m, c); GolpeConItem(m, c); }
-        void AlAviso(string clave, Entidad quien, string txt) { if (S.Fase == Fase.Run) AvisoItems(clave, quien, txt); }
+        void AlAviso(string clave, Entidad quien, string txt)
+        {
+            if (S.Fase != Fase.Run) return; if (clave == "encuentro" || clave == "favor") tLance = Math.Max(tLance, TrasEncuentro); AvisoItems(clave, quien, txt);          // recién les pasó algo: que respiren
+        }
         /// <summary>A los personajes de un lance y al Regador no se les hace daño.</summary>
         public override float AlDanar(Cuerpo victima, Entidad quien, float dano, string causa)
         {

@@ -59,7 +59,8 @@ Orden de los módulos en la sala: Hub, Reja, Director, Encuentros, Lugares, Item
 `ruido` (txt = radio en metros; lo escuchan las enemigas) · `compro` (txt = item) · `encontro_llaves` · `abriendo_reja` / `fallo_reja` / `abrio_reja` (txt = índice de casa) · `subio_uber` / `bajo_uber` · `durmio` · `poder` (txt = poder_id) · `llamar_jefa` (txt = índice de casa) · `sol`.
 `tomo` (txt = trago) · `waja` · `volado`.
 La vista inclina el cuerpo con `Movimiento.Tambaleo(curadera)`: la propia sale de `Yo.Curadera`; la de los demás monitos viaja en `Extra` (0..100).
-Favores: lo que pide un npc viaja como evento `Efecto` Txt = "antojo:<item>", A = npc, N = segundos (0 = ya no quiere).
+Favores: lo que pide un npc viaja como evento `Efecto` Txt = "antojo:<item>", A = npc, N = segundos (0 = ya no quiere), B = avance 0..100. Al cumplir: `Efecto` "favor:<npc>|<premios>" y aviso `favor`.
+Las claves nuevas de la ola 2 (efectos, sonidos, puntos y votos) están en `OLA2_MENSAJES.md`.
 Convención de `Extra`: Monito = curadera; Npc = fase visual de su ataque (0 nada, 1 avisa, 2 ataca, 3 cansada); Auto = estado (0 anda, 1 espera, 2 lleno); Objeto = variante.
 
 ## Minijuegos de encuentros

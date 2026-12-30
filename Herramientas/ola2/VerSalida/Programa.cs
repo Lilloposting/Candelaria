@@ -17,7 +17,7 @@ namespace VerSalida
         static readonly string[] ids = { "pablo", "lillo", "abdo", "tuto", "tala", "pascal", "ian" }; static readonly int[] curado = { 72, 58, 91, 66, 48, 77, 35 };
         static int Main(string[] a)
         {
-            cat = Catalogo.Leer(File.ReadAllText(a[0])); mundo = MapaPueblo.Leer(File.ReadAllText(a[1])); return a[2] == "revisar" ? Revisar() : Exportar(a);
+            cat = Catalogo.Leer(File.ReadAllText(a[0])); mundo = MapaPueblo.Leer(File.ReadAllText(a[1])); return a[2] == "revisar" ? Revisar() : a.Length > 3 && a[3] == "regador" ? Regador(a[2]) : Exportar(a);
         }
         static Coreografia Armar(string[] g, int[] cu, int semilla)
         {
@@ -55,6 +55,16 @@ namespace VerSalida
                 for (int i = 0; i < cs.Count; i++) { Cuerpo x = cs[i]; if (i > 0) s.Append(','); bool ve = x.Q == null || k.Paso(x.Q, t).Afuera; s.Append("{\"v\":" + (ve ? 1 : 0) + ",\"p\":["); N(s, x.Pos.X); N(s, x.Pos.Y); N(s, x.Pos.Z); N(s, x.Rumbo, true); s.Append("],\"h\":["); for (int h = 0; h < H.Total; h++) { if (h > 0) s.Append(','); Animador an = x.A; N(s, an.Pos[h].X); N(s, an.Pos[h].Y); N(s, an.Pos[h].Z); N(s, an.Rot[h].X); N(s, an.Rot[h].Y); N(s, an.Rot[h].Z); N(s, an.Rot[h].W); N(s, an.Esc[h].X); N(s, an.Esc[h].Y); N(s, an.Esc[h].Z, true); } s.Append("]}"); } s.Append("]}");
             }
             s.Append("]}"); File.WriteAllText(a[2], s.ToString()); string d = Path.GetDirectoryName(Path.GetFullPath(a[2])); File.WriteAllBytes(Path.Combine(d, "atlas.bin"), Atlas.Pintar()); File.WriteAllBytes(Path.Combine(d, "pelo.bin"), TexturaPelo.Pintar()); Console.WriteLine("listo " + a[2]); return 0;
+        }
+        /// <summary>El Regador hablandole en la cara a Lillo: para mirar la rociada (monitos3.js, tomaRegador) con los monitos de verdad.</summary>
+        static int Regador(string salida)
+        {
+            Lugar c = mundo.BuscarLugar("candelaria"); float r = c.RumboEntrada; V2 d = Mate.Dir(r), p = c.Entrada + d * 4f; Cuerpo[] cs = { Nuevo("el_regador", Rasgos.De(cat.Npc("el_regador")), null), Nuevo("lillo", Rasgos.De(cat.Jugable("lillo")), null) }; for (int i = 0; i < 2; i++) { V2 q = p + d.Derecha * (i * 1.8f - 0.9f); cs[i].Pos = q.Con(mundo.Suelo(q.X, q.Z, 3f)); cs[i].Rumbo = Mate.Rumbo(d.Derecha * (i == 0 ? 1f : -1f)); cs[i].Curadera = i == 0 ? 30f : 60f; }
+            cs[0].A.Decir("Es que si te cuento no me vai a creer, perro, en serio"); foreach (Cuerpo x in cs) for (int i = 0; i < 40; i++) x.A.Paso(new EntradaAnim { Pose = Estado.DePie, Rumbo = x.Rumbo, Curadera = x.Curadera, TPose = i / 60f }, 1f / 60f);
+            StringBuilder s = new StringBuilder("{\"gente\":["); for (int i = 0; i < 2; i++) { if (i > 0) s.Append(','); s.Append("{\"id\":\"" + cs[i].Id + "\",\"padre\":[" + string.Join(",", H.Padre) + "],\"abs\":["); for (int h = 0; h < H.Total; h++) { if (h > 0) s.Append(','); N(s, cs[i].C.Abs[h].X); N(s, cs[i].C.Abs[h].Y); N(s, cs[i].C.Abs[h].Z, true); } s.Append("],\"malla\":"); Escribe(cs[i].C.M, s); s.Append('}'); }
+            s.Append("],\"puerta\":["); N(s, c.Entrada.X); N(s, mundo.Suelo(c.Entrada.X - 1f, c.Entrada.Z, 3f)); N(s, c.Entrada.Z); N(s, r, true); V2 cam = p + d * 4.2f + d.Derecha * 0.5f; s.Append("],\"charco\":["); N(s, cs[0].Pos.X); N(s, cs[0].Pos.Y); N(s, cs[0].Pos.Z, true); s.Append("],\"tomas\":[{\"t\":3,\"cam\":["); N(s, cam.X); N(s, cs[0].Pos.Y + 1.7f); N(s, cam.Z); N(s, p.X); N(s, cs[0].Pos.Y + 0.85f); N(s, p.Z); N(s, 42f, true); s.Append("],\"cuerpos\":[");
+            for (int i = 0; i < 2; i++) { Animador an = cs[i].A; if (i > 0) s.Append(','); s.Append("{\"v\":1,\"p\":["); N(s, cs[i].Pos.X); N(s, cs[i].Pos.Y); N(s, cs[i].Pos.Z); N(s, cs[i].Rumbo, true); s.Append("],\"h\":["); for (int h = 0; h < H.Total; h++) { if (h > 0) s.Append(','); N(s, an.Pos[h].X); N(s, an.Pos[h].Y); N(s, an.Pos[h].Z); N(s, an.Rot[h].X); N(s, an.Rot[h].Y); N(s, an.Rot[h].Z); N(s, an.Rot[h].W); N(s, an.Esc[h].X); N(s, an.Esc[h].Y); N(s, an.Esc[h].Z, true); } s.Append("]}"); }
+            s.Append("]}]}"); File.WriteAllText(salida, s.ToString()); string dir = Path.GetDirectoryName(Path.GetFullPath(salida)); File.WriteAllBytes(Path.Combine(dir, "atlas.bin"), Atlas.Pintar()); File.WriteAllBytes(Path.Combine(dir, "pelo.bin"), TexturaPelo.Pintar()); Console.WriteLine("listo " + salida); return 0;
         }
         static Cuerpo Nuevo(string id, Rasgos r, QuienSale q) { Cuerpo3 c = Cuerpo3.Armar(r, 1f); return new Cuerpo { Id = id, C = c, A = new Animador(c), Q = q, Curadera = q != null ? q.Curadera : 25f }; }
         static void Anima(Coreografia k, Cuerpo x, float t, float dt) { EntradaAnim e = new EntradaAnim { Pose = x.Pose, Rumbo = x.Rumbo, Curadera = x.Curadera, TPose = t }; if (x.Q != null) { PasoSalida p = k.Paso(x.Q, t); x.Pos = p.Pos; x.Rumbo = p.Rumbo; e.Pose = p.Pose; e.Vel = p.Vel; e.Rumbo = p.Rumbo; e.TPose = p.TPose; } x.A.Paso(e, dt); }
