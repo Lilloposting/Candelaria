@@ -16,6 +16,8 @@ namespace Cande
         public List<string> Frases = new List<string>(), FrasesPoder = new List<string>(), FrasesBotado = new List<string>(), FrasesRescate = new List<string>(), FrasesReja = new List<string>();
         /// <summary>Multiplicador desde un atributo 1..5 (3 = neutro).</summary>
         public static float Mult(int atributo, float porPunto) { return 1f + (atributo - 3) * porPunto; }
+        /// <summary>Copia para prestarle otro poder a un monito por un rato (mismo Id e Indice, listas compartidas).</summary>
+        public FichaJugable Copia() { return (FichaJugable)MemberwiseClone(); }
     }
 
     /// <summary>Personaje no jugable. Sale de personajes.json.</summary>
