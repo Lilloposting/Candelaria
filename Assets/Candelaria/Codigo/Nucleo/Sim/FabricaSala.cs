@@ -14,7 +14,7 @@ namespace Cande
             return new Sala(mundo, fichas, semilla)
                 .Con(new ModuloReja()).Con(director)
                 .Con(new ModuloLugares()).Con(new ModuloItems()).Con(new ModuloPestes()).Con(new ModuloUber())
-                .Con(poderes).Con(new ModuloGente()).Con(new ModuloAmigos { Asesor = poderes });
+                .Con(new ModuloMiniPoderes()).Con(poderes).Con(new ModuloGente()).Con(new ModuloAmigos { Asesor = poderes });
         }
     }
 }

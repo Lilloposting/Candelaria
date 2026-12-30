@@ -54,7 +54,7 @@ namespace Cande
             string no = !m.EnPie || m.Mov.Estado == Estado.EnAuto ? "Ahora no puedes" : mio != null ? "Ya viene uno en camino" : andando >= MaxAutos ? "No hay conductores cerca" : !m.TieneCelular ? "Sin celular no hay Uber" : m.Bateria < Bateria ? "Sin batería no hay Uber" : !m.TieneBilletera ? "Sin billetera no puedes pagar" : null;
             if (no == null) { int hay = EntreTodos(m); if (hay < sale) no = "Sin plata no viene: sale " + sale + " y hay " + hay; } if (no != null) { S.Toast(m, no, 2); return false; }
             Pagar(m, sale); m.Bateria -= Bateria; float r; Viaje n = new Viaje { Pidio = m.Id, Costo = sale, Espera = S.Azar.Entre(15f, 40f) * (m.Ficha.Id == "ilabaca" ? 2f : 1f), Recogida = S.Mundo.PuntoAuto(m.Pos.XZ, out r), Cerrado = S.Azar.Prob(0.25f) };
-            n.Pedido = Punto(S.Mundo, lugar ?? "", m.Ficha.Id, out n.Nombre, out n.Casa); viajes.Add(n); S.Telefono(m, "Uber", "Tu conductor va en camino", "A " + n.Nombre + ". Llega en " + (int)n.Espera + " s. −" + sale + " lucas"); return true;
+            n.Pedido = Punto(S.Mundo, lugar ?? "", m.Ficha.Id, out n.Nombre, out n.Casa); viajes.Add(n); m.Poner("espera_uber", n.Espera + Paciencia + 6f); S.Telefono(m, "Uber", "Tu conductor va en camino", "A " + n.Nombre + ". Llega en " + (int)n.Espera + " s. −" + sale + " lucas"); return true;
         }
         /// <summary>A medias: ponen los amigos que estén al lado, primero el que lo pide.</summary>
         bool Pone(Monito m, Monito a) { return a == m || a.EnPie && a.Plata > 0 && V3.Dist(a.Pos, m.Pos) < 8f; }
@@ -66,7 +66,7 @@ namespace Cande
         }
         bool Cancelar(Monito m, Viaje v)
         {
-            if (v == null || Pasajeros(v) > 0) return false; S.DarPlata(m, v.Costo - 2); S.Toast(m, "Uber cancelado: se quedó con 2 lucas", 0); Irse(v); return true;
+            if (v == null || Pasajeros(v) > 0) return false; S.DarPlata(m, v.Costo - 2); m.Sacar("espera_uber"); S.Toast(m, "Uber cancelado: se quedó con 2 lucas", 0); Irse(v); return true;
         }
 
         // ---------- cada tick ----------

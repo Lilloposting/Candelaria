@@ -70,6 +70,8 @@ namespace Cande
         public string Aviso = ""; public int AvisoId;              // texto que ve en pantalla
         public float EsperaGolpe, EsperaGesto, SinDano;                         // segundos de invulnerabilidad
         public string Mini = "";                                   // minijuego abierto
+        /// <summary>Qué tanto lo ven las enemigas: multiplica la distancia a la que lo notan y a la que lo pierden. La sala lo deja en 1 al partir el tick y cada módulo lo multiplica en su Tick.</summary>
+        public float Visible = 1f;
         public object Mente;                                       // estado privado de la IA
         // estadísticas para los premios
         public float Waja;                                         // 0..1: al llegar a 1 se va de waja

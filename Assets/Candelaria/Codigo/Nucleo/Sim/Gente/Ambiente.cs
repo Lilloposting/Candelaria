@@ -192,7 +192,7 @@ namespace Cande
             Monito m = c as Monito; if (m != null && !Blanco(m)) return; bool viene = V2.Punto(v, Mate.Dir(N.Mov.Rumbo)) * cruce < 0f; float a = Math.Abs(cruce);
             if (!c.Mov.EnSuelo) { if (m != null && a < 0.35f && m.Mov.Vel.Y > 1.5f) { hasta[c.Id] = S.Tiempo + 3f; m.Poner("rapido", 2f, 1.35f); S.Toast(m, "¡Lo saltaste justo!", 1); } return; }
             if (a > 0.45f || !viene && a > 0.2f) return; hasta[c.Id] = S.Tiempo + (m != null ? 4f : 30f); sinBotar = 0f; alto = Math.Min(0.6f, alto + 0.05f);
-            S.Sonido("tropiezo", c.Pos); S.Flop(c, (v.Normal * 4f).Con(3.2f), 1.7f); G.Ruido(Yo, 16f, c); if (m != null) { S.Danar(m, N, N.Ficha.Dano, "un lomo de toro"); S.Toast(m, "Lomo de toro nuevo", 2); Frase(N.Ficha.FrasesAtaque, 3f); }
+            S.Sonido("tropiezo", c.Pos); S.Flop(c, (v.Normal * 4f).Con(3.2f), 1.7f, Reglas.SueltaTropiezo, "tropiezo"); G.Ruido(Yo, 16f, c); if (m != null) { S.Danar(m, N, N.Ficha.Dano, "un lomo de toro"); S.Toast(m, "Lomo de toro nuevo", 2); Frase(N.Ficha.FrasesAtaque, 3f); }
         }
     }
 

@@ -197,7 +197,7 @@ namespace Cande
                 foreach (Monito m in S.Monitos)
                 {
                     if (m.Mov.Estado != Estado.DePie || V3.Dist(m.Pos, o.Pos) > o.Radio || m.Id == o.Dueno && o.T < 3f || m.Tiene("escudo") || m.Tiene("no_resbala")) continue; if (pegajoso) { m.Poner("lento", 0.4f, 0.6f); continue; }
-                    m.Poner("resbala", 0.3f); if (m.Vel.XZ.Largo < 3.8f || !S.Azar.Prob(2.2f * dt)) continue; S.Flop(m, (m.Vel.XZ * 0.5f).Con(2.2f), 1.2f); S.Sonido("tropiezo", m.Pos); if (o.Tipo == TipoObjeto.Helado) o.Borrar = true;
+                    m.Poner("resbala", 0.3f); if (m.Vel.XZ.Largo < 3.8f || !S.Azar.Prob(2.2f * dt)) continue; S.Flop(m, (m.Vel.XZ * 0.5f).Con(2.2f), 1.2f, Reglas.SueltaTropiezo, "tropiezo"); S.Sonido("tropiezo", m.Pos); if (o.Tipo == TipoObjeto.Helado) o.Borrar = true;
                 }
             }
         }

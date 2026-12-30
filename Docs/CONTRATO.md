@@ -43,6 +43,45 @@ De los poderes. Sonido: tuf, cachipun. Efecto: ja (letras sobre cada una que se 
 `encantada` con `De` = id de lo que sigue (monito, soldadito o queso): no persigue ni pega; su daño a los amigos vale 0. Con `De` = 0 es de otro módulo y los poderes no la tocan. · `harto`: ya picó en ese queso, no vuelve. · `aceitada`: se acaba de resbalar en el aceite (inmune mientras dure). · `duelo`: en pleno cachipún, no recibe daño. · `maquina`: Camilo no resbala ni tropieza. · Toda clave que parta con `lento` o `rapido` multiplica la velocidad (`Cuerpo.Rapidez()`), así cada módulo usa la suya sin pisar la de otro.
 El soldadito es un `Npc` de la ficha `maximini` (clase `aliado`, la agrega `Catalogo.AgregarInvocados`), con `Dueno`; aguanta 3 golpes sin importar el daño. El Impreza es un `Auto` con `EstadoAuto = "barre"`. El aceite y el queso los maneja solo ModuloPoderes. `Objeto.Extra`: Paquete = items que quedan, Queso = mordiscos (0 a 3).
 
+### Mini poderes
+Sonidos nuevos: `llanto`, `bombo`, `foto`, `palitroques`, `campana`.
+Visuales nuevos (`A` = de quién es; `N` = segundos que dura y 0 = se acabó, salvo que diga otra cosa). Los que duran se repiten cada 2 s, así que no hay que contar con ver el primero:
+| Clave | A | N |
+|---|---|---|
+| `mini_carga` | dueño, solo para ese jugador | 0..1: medidor de su tarjeta (1 = listo o lleno) |
+| `mini_bola` · `mini_palos` | Valde | segundos · palos que lleva en esta rodada |
+| `mini_rabia` · `mini_regador` | Lillo | segundos imparable · segundos girando (el giro ya viene en su `Rumbo`; no girarlo otra vez) |
+| `mini_chorro` | Lillo | alcance en metros; va hacia su `Rumbo` |
+| `mini_lata` · `mini_rebote` | Tala | segundos hablando · una vez |
+| `mini_solo` · `mini_cono` | Ian | 1 solo, 0 acompañado · 1 llega, 0 se va, −1 lo aplastaron |
+| `mini_llanto` | Abdo | segundos |
+| `mini_pena` · `mini_stickers` | la enemiga | segundos |
+| `mini_cerro` · `mini_touch` · `mini_compas` · `mini_tren` · `mini_linea` | Risv · Maluk · Tuto · Vicho · Cleme | segundos |
+| `mini_foto` | el que se cayó | segundos que flota la foto |
+| `mini_costra` | Tfer | segundos; −1 se quebró |
+| `mini_mullet` | Kevin | 1 latigazo a la derecha, −1 a la izquierda |
+| `mini_nel` | Facuse | segundos hasta que se recarga |
+| `mini_a50` | Ilabaca | id de la que golpea; 0 = volvió a la mano |
+| `mini_vaso` | Pascal | segundos |
+| `mini_ultima_hora` | el caído (`B` = Oriol), para todos | segundos |
+| `mini_punteado` · `mini_aparece` | Pepo | segundos borrándose · 1 al lado, 0 en otra cuadra |
+| `mini_pez` | Pedro | rumbo en radianes hacia la enemiga |
+| `mini_gancho` | Camilo | 1, 2 o 3: cuántos lleva |
+
+Los charcos de Abdo son `Objeto` `Charco` con `Item = "lagrimas"`; los de Lillo, `Vomito` con `Item` `regador` o `chorro`.
+
+## Ganchos de `Modulo` (los estrenan los mini poderes, sirven para todos: recuerdos, items, poderes)
+- `AlMover(m, ref ParamMov p)`: último toque a cómo se mueve. Solo lee estado: la red lo llama también para mandar el resultado al cliente, que predice con él. No tocar `p.Curadera`, porque la interfaz la lee de ahí.
+- `ParamMov.Modo` (`ModoMov`, un byte entero, **viaja por la red**): rueda, cerro, trepador, caminante, pesado, firme, gira. Lo entiende `Movimiento.Paso`, igual en la sala y en el cliente.
+- `AlFlop(c, causa, ref impulso, ref segundos, ref suelta)`: false = no se cae. `S.Flop(c, impulso, segundos, suelta, causa)` devuelve si se cayó. Causas: `empujon`, `tropiezo`, `waja`, `caida`, o vacía. Quien haga tropezar a alguien (charco, hielo, lomo de toro) pasa `causa: "tropiezo"`.
+- `AlEmpujar(c, ref impulso)`: false = ni se inmuta. `AlPegar(quien, a, ref impulso, ref flop)`: el empujón ya conectado. `Golpe(m, dir)`: true = este módulo hizo el empujón a su manera.
+- `AlAturdir(c, ref segundos)`: false = no queda viendo estrellas. Lo pregunta `S.Aturdir`; poner el efecto `aturdido` a mano se lo salta.
+- El módulo que hace el empujón a su manera (`Golpe` = true) avisa con `S.Conecto(m, a)` por cada alcanzado, para que suene `AlGolpear`. `S.AlAlcance(m, dir)` dice a quién le llegaría el empujón normal.
+- Evento `S.AlBotar(cuerpo, causa)`: alguien se cayó de verdad.
+- Efecto `espera_uber`: lo pone `ModuloUber` al que pidió uno, mientras dure la espera. Pepo no se borra con eso puesto.
+- `Monito.Visible`: multiplica la distancia a la que lo ven y lo pierden las enemigas. La sala lo deja en 1 en cada tick y cada módulo lo multiplica en su `Tick`.
+- Todo efecto cuya clave parta con `lento` o `rapido` multiplica la velocidad (`Cuerpo.Rapidez`), así uno no pisa al otro.
+
 ## Quién hace cada cosa (nombres fijos: los demás los van a usar)
 | Módulo | Clases públicas | Carpeta |
 |---|---|---|

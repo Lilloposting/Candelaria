@@ -183,7 +183,7 @@ namespace Cande
             if (m != null)
             {
                 if (!Blanco(m) || m.Tiene("invisible")) return false;
-                if (m.Es(Marca.Agachado)) alcance *= 0.55f; if (m.Linterna) alcance *= 1.25f; if (m.Tiene("volado")) alcance *= 0.65f; if (m.Peste == "sifilis") alcance *= 1.5f;
+                alcance *= m.Visible; if (m.Es(Marca.Agachado)) alcance *= 0.55f; if (m.Linterna) alcance *= 1.25f; if (m.Tiene("volado")) alcance *= 0.65f; if (m.Peste == "sifilis") alcance *= 1.5f;
                 marcado = m.Tiene("marcada"); if (marcado) alcance = Math.Max(alcance, 40f);
             }
             V2 d = c.Pos.XZ - Yo; float l2 = d.Largo2; if (l2 > alcance * alcance) return false; if (marcado) return true;

@@ -9,7 +9,7 @@ namespace Cande
     /// <summary>Cómo se escribe y se lee cada cosa que viaja. Escribir y Leer van siempre juntos aquí: si cambia el formato, sube Version.</summary>
     public static class Protocolo
     {
-        public const int Version = 2, Magia = 0x4E43;                       // "CN"; magia y versión van primero y no se mueven nunca
+        public const int Version = 3, Magia = 0x4E43;                       // "CN"; magia y versión van primero y no se mueven nunca
         public const int MaxDelCliente = 1024, MaxDeSala = 16000;           // bytes por paquete
         public const int MaxTexto = 160, Redundancia = 3;
 
@@ -72,13 +72,13 @@ namespace Cande
         public static void Escribir(Escritor e, in EstadoMov m, in ParamMov p)
         {
             e.F32(m.Pos.X); e.F32(m.Pos.Y); e.F32(m.Pos.Z); e.F32(m.Vel.X); e.F32(m.Vel.Y); e.F32(m.Vel.Z); e.F32(m.Rumbo); e.F32(m.Pila); e.F32(m.T); e.F32(m.EsperaPila); e.Byte((int)m.Estado | (m.EnSuelo ? 128 : 0)); e.U16((int)m.Antes);
-            e.F32(p.Velocidad); e.F32(p.Aguante); e.F32(p.Curadera); e.Byte((p.SinFrenos ? 1 : 0) | (p.PilaInfinita ? 2 : 0) | (p.Resbala ? 4 : 0) | (p.Quieto ? 8 : 0));
+            e.F32(p.Velocidad); e.F32(p.Aguante); e.F32(p.Curadera); e.Byte((p.SinFrenos ? 1 : 0) | (p.PilaInfinita ? 2 : 0) | (p.Resbala ? 4 : 0) | (p.Quieto ? 8 : 0)); e.Byte((int)p.Modo);
         }
         public static void Leer(Lector l, out EstadoMov m, out ParamMov p)
         {
             m = new EstadoMov(); p = new ParamMov(); float x = Real(l), y = Real(l), z = Real(l); m.Pos = new V3(x, y, z); x = Real(l); y = Real(l); z = Real(l); m.Vel = new V3(x, y, z); m.Rumbo = Mate.Limitar(l.F32(), -10f, 10f); m.Pila = l.F32(); m.T = l.F32(); m.EsperaPila = l.F32();
             int b = l.Byte(); m.Estado = (Estado)(b & 127); m.EnSuelo = b > 127; m.Antes = (Boton)l.U16();
-            p.Velocidad = l.F32(); p.Aguante = l.F32(); p.Curadera = l.F32(); b = l.Byte(); p.SinFrenos = (b & 1) != 0; p.PilaInfinita = (b & 2) != 0; p.Resbala = (b & 4) != 0; p.Quieto = (b & 8) != 0;
+            p.Velocidad = l.F32(); p.Aguante = l.F32(); p.Curadera = l.F32(); b = l.Byte(); p.SinFrenos = (b & 1) != 0; p.PilaInfinita = (b & 2) != 0; p.Resbala = (b & 4) != 0; p.Quieto = (b & 8) != 0; p.Modo = (ModoMov)l.Byte();
         }
         static float Real(Lector l) { return Mate.Limitar(l.F32(), -5000f, 5000f); }
         /// <summary>Lo que cambia poco: va fiable solo cuando cambia. m es null si el jugador no tiene monito.</summary>
