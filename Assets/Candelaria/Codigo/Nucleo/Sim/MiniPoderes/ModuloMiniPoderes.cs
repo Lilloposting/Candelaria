@@ -71,7 +71,6 @@ namespace Cande
                 }
                 if (m.Jugador >= 0 && Toca(e, 5)) Carga(e);
             }
-            if (S.Tick % 2 == 0) Charcos(dt * 2f);
         }
         public override void Despues(float dt)
         {
@@ -264,20 +263,6 @@ namespace Cande
             }
             int c = (int)(Mate.Uno(v) * 10f); if (c == e.Carga && e.Slot == e.M.Jugador) return; e.Carga = c; e.Slot = e.M.Jugador;
             S.Emitir(new Evento { Tipo = TipoEvento.Efecto, Txt = "mini_carga", A = e.M.Id, N = c / 10f, Para = e.Slot });
-        }
-        /// <summary>La waja y las lágrimas resbalan también a los amigos (a las enemigas las bota ModuloGente). El que lo dejó no se cae altiro en lo suyo.</summary>
-        void Charcos(float dt)
-        {
-            for (int i = 0; i < S.Objetos.Count; i++)
-            {
-                Objeto o = S.Objetos[i]; bool llanto = o.Tipo == TipoObjeto.Charco && o.Item == "lagrimas"; if (o.Borrar || !llanto && o.Tipo != TipoObjeto.Vomito) continue;
-                for (int j = 0; j < S.Monitos.Count; j++)
-                {
-                    Monito m = S.Monitos[j]; if (m.Mov.Estado != Estado.DePie || !m.Mov.EnSuelo || o.Dueno == m.Id && (llanto || o.T < 5f) || V3.Dist(o.Pos, m.Mov.Pos) > o.Radio) continue;
-                    m.Poner("resbala", 0.2f); V2 v = m.Mov.Vel.XZ; if (v.Largo > 4f && S.Azar.Prob(1.5f * dt) && S.Flop(m, (v * 0.5f).Con(2f), 1.1f, Reglas.SueltaTropiezo, "tropiezo")) S.Sonido("tropiezo", m.Pos);
-                }
-                for (int j = 0; j < S.Npcs.Count; j++) { Npc n = S.Npcs[j]; if (Mala(n) && V3.Dist(o.Pos, n.Mov.Pos) < o.Radio) n.Poner("resbala", 0.2f); }
-            }
         }
     }
 }
