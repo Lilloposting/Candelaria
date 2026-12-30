@@ -66,6 +66,7 @@ namespace Cande
                 case "dj": return new ConductaDj();
                 case "bruja_tarot": return new ConductaBruja();
                 case "la_cobra": return new ConductaCobra();
+                case "tia_pocha": return new ConductaPocha();
                 case "la_del_after": return new ConductaAfter();
                 case "pacos": return new ConductaPaco();
                 case "segurito": return new ConductaSegurito();
@@ -137,7 +138,7 @@ namespace Cande
             {
                 case "ruido": if (quien != null) Ruido(quien.Pos.XZ, Numero(txt, 20f), quien); break;
                 case "susto": if (quien != null) Susto(quien.Pos.XZ, Numero(txt, 10f), 3.5f); break;
-                case "poder": { Monito m = quien as Monito; if (m == null) break; Ruido(m.Pos.XZ, 24f, m); for (int i = 0; i < gente.Count; i++) gente[i].AlPoder(m); break; }
+                case "poder": { Monito m = quien as Monito; if (m == null) break; if (txt != "stealth_puke" && txt != "contacto") Ruido(m.Pos.XZ, 24f, m); for (int i = 0; i < gente.Count; i++) gente[i].AlPoder(m); break; }
                 case "compro": { Monito m = quien as Monito; if (m != null) for (int i = 0; i < gente.Count; i++) if (V2.Dist(gente[i].N.Mov.Pos.XZ, m.Pos.XZ) < 5f) gente[i].AlComprar(m, txt); break; }
                 case "abriendo_reja": if (quien != null) Ruido(quien.Pos.XZ, 16f, quien); break;
                 case "fallo_reja": if (quien != null) { Ruido(quien.Pos.XZ, 32f, quien); for (int i = 0; i < gente.Count; i++) { ConductaJefa j = gente[i] as ConductaJefa; if (j != null) j.Enfurecer(quien.Pos.XZ); } } break;

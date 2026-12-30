@@ -25,7 +25,7 @@ namespace Cande
         public readonly HashSet<string> Mios = new HashSet<string>
         {
             "hartmann", "rena", "vieja_en_bata", "viejo_120", "ninja_pudahuel", "quiltro", "choma_hackeado", "la_cobra", "la_ex", "la_del_after", "influencer", "promotora", "dj", "bruja_tarot", "pacos", "segurito", "guardia_candelaria",
-            "acomodador", "velero", "don_comedia", "meta_ai", "lomo_de_toro", "micrero", "heladero", "tia_completo", "rive_mods", "bartender", "cajera_mcdo", "cajero_pronto", "farmaceutica", "dependiente_liquidos", "el_monje"
+            "acomodador", "velero", "don_comedia", "meta_ai", "lomo_de_toro", "micrero", "heladero", "tia_completo", "rive_mods", "bartender", "cajera_mcdo", "cajero_pronto", "farmaceutica", "dependiente_liquidos", "el_monje", "tia_pocha"
         };
         /// <summary>Para pruebas o partidas a la carta: si no es null, se usan estos modificadores.</summary>
         public Modificador? Fijos;
@@ -97,7 +97,7 @@ namespace Cande
             int n = S.Mundo.Puentes; if (n > 0) { int de = S.Azar.Entre(0, n); for (int k = 0; k < n; k++) { int i = (de + k) % n; S.Mundo.CortarPuente(i, true); if (S.Mundo.Ruta(ini, meta, camino, ModoRuta.Calle)) return; S.Mundo.CortarPuente(i, false); } }
             S.Run.Mods &= ~Modificador.PuenteCortado;
         }
-        /// <summary>La Vieja en Bata original vive donde el Pepo; en el camino hay un par de vecinas igual de sapas, separadas entre si.</summary>
+        /// <summary>La Vieja del Pepo original vive donde el Pepo; en el camino hay un par de vecinas igual de sapas, separadas entre si.</summary>
         void Vecinas() { FichaNpc f = S.Fichas.Npc("vieja_en_bata"); for (int i = 0; f != null && i < 3; i++) { V2 q = DelCamino(0.22f + 0.25f * i + S.Azar.Entre(-0.06f, 0.06f)); Poner(f, S.Mundo.PuntoCalle(S.Azar, q, 4f, 12f), Mate.Rumbo(q - meta)); } }
         void TercerTiempo()
         {
