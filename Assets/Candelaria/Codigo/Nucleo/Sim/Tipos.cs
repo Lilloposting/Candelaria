@@ -55,7 +55,8 @@ namespace Cande
         Reja,           // A = casa índice, N = 0 cerrada, 1 abriendo, 2 abierta
         Premio,         // A = slot, Txt = "título|detalle"
         Baile,          // A, N = cuál
-        Jefa            // A = npc, N = 1 aparece, 0 se va
+        Jefa,           // A = npc, N = 1 aparece, 0 se va
+        Final           // un final conseguido: Txt = "id|título|recuerdo_id|estrellas", Para = slot o -1
     }
 
     /// <summary>Algo que pasó una vez. Se manda fiable y en orden.</summary>

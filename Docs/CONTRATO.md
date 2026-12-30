@@ -24,6 +24,7 @@ Cada módulo trae su archivo `Herramientas/net/Pruebas/Prueba<Modulo>.cs` con m�
 elegir(Txt ficha) · listo(A) · empezar(A semilla) · lobby · chat(Txt) · casilla(A) · frase(A índice) · baile(A) · mini(Txt tipo, A rondas ganadas, N 1 ganó / 0 perdió / 0.5 acierto parcial) · tienda(Txt item, A interactuable) · uber(Txt lugar) · telefono(Txt app) · fantasma(Txt accion) · bot(A 1 agrega / 0 saca, Txt ficha opcional; solo el anfitrión, en el lobby)
 
 Los amigos sin jugador mandan los mismos mensajes con su propio slot: `Sala.SlotDe(m)` (de -1000 para abajo). `S.MonitoDe(slot)` los encuentra igual, así que un módulo no necesita saber si contestó una persona o la IA. Los eventos `Mini` y `Tienda` con `Para = -1` se descartan: eran para uno de ellos, que no tiene pantalla.
+La IA busca los `Interactuable` por `Tipo`: `llaves`, `reja`, `sostener`, `puerta`, `tienda`, `banca`, `uber`, `pasar`, `cajero`, `pega`, `velaton`, `cargador`, y las cosas del suelo por `Sigue`. Para el poder le pregunta al módulo que implemente `IAsesorPoder`.
 
 ## Claves de sonido (Evento.Sonido) y visuales (Evento.Efecto)
 Sonido: paso, tropiezo, golpe, caida, agua, bocina, frenazo, motor, reja_abre, reja_falla, reja_acierto, compra, plata, comer, tomar, eructo, vomito, perro, grito, risa, chancleta, celular, mensaje, sirena, silbato, trueno, magia, poder, jefa, victoria, muerte, cumbia, petardo, vidrio, uber_llega.
@@ -41,6 +42,7 @@ Un módulo puede agregar claves nuevas si las anota aquí.
 | lugares | `ModuloLugares : Modulo` (tiendas, bancas, noche, farmacia, plata), `ModuloItems : Modulo`, `ModuloPestes : Modulo`, `ModuloUber : Modulo` | Nucleo/Sim/Lugares |
 | reja | `ModuloReja : Modulo` (destino, llaves, minijuego de la reja, muros, llegada, final, premios, sol) | Nucleo/Sim/Reja |
 | mini poderes | `ModuloMiniPoderes : Modulo` y la tabla estática `MiniPoderes` (por id de ficha: nombre, descripción, `EscalaAlto`, `EscalaAncho`, radio) que usa también la vista | Nucleo/Sim/MiniPoderes |
+| hub y finales | `ModuloHub`, `MundoConHub`, `ModuloFinales`, tablas `Finales` y `Recuerdos`; en la vista `SistemaHub`, `Perfil` | Nucleo/Sim/Hub, Vista/Hub |
 | encuentros | `ModuloEncuentros : Modulo` (lo que pasa en el camino: cornetes, COBS, mods, banquita, after…) y `CartaLugares` (qué vende cada lugar) | Nucleo/Sim/Encuentros |
 | minis | `SistemaMinis : Sistema` (todos los minijuegos menos la reja) | Vista/Minis |
 | ciudad | `SistemaCiudad : Sistema` | Vista/Ciudad |
@@ -49,9 +51,7 @@ Un módulo puede agregar claves nuevas si las anota aquí.
 | atmosfera | `SistemaAtmosfera`, `SistemaEfectos`, `SistemaAudio : Sistema` | Vista/Atmosfera, Vista/Audio |
 | integración | `SistemaCamara`, `SistemaEntrada`, `Arranque`, `Codigo/Editor` | Vista/Base, Editor |
 
-La IA busca los `Interactuable` por `Tipo`: `llaves`, `reja`, `sostener`, `puerta`, `tienda`, `banca`, `uber`, `pasar`, `cajero`, `pega`, `velaton`, `cargador`, y las cosas del suelo por `Sigue`. Para el poder le pregunta al módulo que implemente `IAsesorPoder`.
-
-Orden de los módulos en la sala: Reja, Director, Encuentros, Lugares, Items, Pestes, Uber, MiniPoderes, Poderes, Gente, Amigos.
+Orden de los módulos en la sala: Hub, Reja, Director, Encuentros, Lugares, Items, Pestes, Uber, MiniPoderes, Poderes, Gente, Amigos, Finales.
 
 ## Avisos internos (`Sala.Aviso(clave, quien, txt)`)
 `ruido` (txt = radio en metros; lo escuchan las enemigas) · `compro` (txt = item) · `encontro_llaves` · `abriendo_reja` / `fallo_reja` / `abrio_reja` (txt = índice de casa) · `subio_uber` / `bajo_uber` · `durmio` · `poder` (txt = poder_id) · `llamar_jefa` (txt = índice de casa) · `sol`.

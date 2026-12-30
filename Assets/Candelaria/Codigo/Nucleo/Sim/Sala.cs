@@ -5,7 +5,7 @@ namespace Cande
 {
     public sealed class Asiento
     {
-        public int Slot; public string Nombre = "", Ficha = ""; public bool Listo, Conectado = true, EsBot; public int MonitoId, Ping;
+        public int Slot; public string Nombre = "", Ficha = "", Recuerdo = ""; public bool Listo, Conectado = true, EsBot; public int MonitoId, Ping;
         public readonly Queue<Entrada> Entradas = new Queue<Entrada>(); public ushort UltimaSeq; public Entrada Ultima;
     }
 

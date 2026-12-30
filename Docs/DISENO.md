@@ -3,7 +3,7 @@
 Friendslop online de 1 a 8 jugadores, en tercera persona. Son las 4:07 AM, cierra la disco Candelaria y hay que volver a la casa. Algunos amigos murieron en el proceso (se quedaron pegados en la disco). Cada run toca un grupo distinto, otro clima, otra casa y otras minas en el camino. Dura 8 a 12 minutos.
 
 ## El hilo de una run
-1. **Lobby.** Cada uno elige a su amigo (24, no se repiten). El anfitrión aprieta empezar.
+1. **Lobby.** Es la disco por dentro y se puede jugar: cada uno elige a su amigo (24, no se repiten) y un recuerdo. Parte cuando salen por la puerta. Objetivo, hub, finales y recuerdos: `FINALES.md`.
 2. **Intro (9 s).** Afuera de Candelaria. Se muestra quién murió en el proceso y de qué. Aparece el destino: "Hoy se duerme donde <amigo>", su calle, y los modificadores de la noche.
 3. **La vuelta.** A pata, en Uber o como se pueda, cruzando el pueblo. En el camino hay comida, bencineras, farmacia, bancas, gente rara y minas que te persiguen. Unas dan poderes, otras los roban.
 4. **Las llaves.** En 60% de las runs nadie las tiene: quedaron en un lugar de los que visitaron (pista por WhatsApp). Si no aparecen, se puede trepar el muro o forzar la reja con el minijuego más difícil.
