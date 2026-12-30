@@ -41,6 +41,8 @@ namespace Cande.Previa
         public MallaHub Eje(float x, float y, float z, V3 eje) { o = new V3(x, y, z); uy = eje.Normal; ux = Cruz(uy, Math.Abs(uy.Y) > 0.9f ? new V3(0, 0, 1) : new V3(0, 1, 0)).Normal; uz = Cruz(ux, uy); return this; }
         /// <summary>Ladea el marco actual sobre su propio eje Z (cuadros chuecos).</summary>
         public MallaHub Ladear(float g) { float c = Mate.Cos(g), s = Mate.Sen(g); V3 a = ux, b = uy; ux = a * c + b * s; uy = b * c - a * s; return this; }
+        /// <summary>Marco cualquiera (ejes perpendiculares de largo 1): para cuerpos acostados.</summary>
+        public MallaHub Marco(V3 org, V3 x, V3 y, V3 z) { o = org; ux = x; uy = y; uz = z; return this; }
         public MallaHub Suelta() { return En(0f, 0f, 0f); }
         public V3 P(V3 p) { return o + D(p); }
         V3 D(V3 p) { return ux * p.X + uy * p.Y + uz * p.Z; }
@@ -62,6 +64,8 @@ namespace Cande.Previa
         public void T(int a, int b, int c) { if (Ni + 3 > I.Length) Array.Resize(ref I, I.Length * 2); I[Ni++] = a; I[Ni++] = b; I[Ni++] = c; }
         /// <summary>Cuadrado plano a,b,c,d: mira hacia cruz(b-a, d-a).</summary>
         public void Cara(V3 a, V3 b, V3 c, V3 d, PintaHub q) { V3 n = Cruz(b - a, d - a).Normal; int i = Auto(a, n, q); Auto(b, n, q); Auto(c, n, q); Auto(d, n, q); T(i, i + 1, i + 2); T(i, i + 2, i + 3); }
+        /// <summary>Un triángulo suelto que se ve por los dos lados.</summary>
+        public void Poli_(V3 a, V3 b, V3 c, PintaHub q) { for (int s = 0; s < 2; s++) { V3 n = Cruz(b - a, c - a).Normal; int i = Auto(a, n, q); Auto(b, n, q); Auto(c, n, q); T(i, i + 1, i + 2); V3 t = b; b = c; c = t; } }
         /// <summary>Igual, con uv 0..1: u de a hacia d, v de a hacia b.</summary>
         public void CaraUv(V3 a, V3 b, V3 c, V3 d, PintaHub q, float u1 = 1f, float v1 = 1f) { V3 n = Cruz(b - a, d - a).Normal; int i = Ver(a, n, q, 0f, 0f); Ver(b, n, q, 0f, v1); Ver(c, n, q, u1, v1); Ver(d, n, q, u1, 0f); T(i, i + 1, i + 2); T(i, i + 2, i + 3); }
         /// <summary>Cara grande partida en cuadritos, para que la sombra de contacto tenga dónde dibujarse.</summary>

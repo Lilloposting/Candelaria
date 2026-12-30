@@ -148,7 +148,7 @@ namespace Cande.Previa
             switch (id)
             {
                 case "patente": Lamina(m, "patente", x, y, z, 0.62f, 0.223f, rumbo, 0.06f, false, 0f, 0.02f); break;
-                case "foto_banca": Cuadro("cuadro_banca", x + 0.02f, y, z, 0.42f, 0.42f, rumbo, Bronce, 0.05f); break;
+                case "foto_banca": Cuadro("banca_vacia", x + 0.02f, y, z, 0.42f, 0.42f, rumbo, Bronce, 0.05f); break;
                 case "encuesta": Lamina(m, "encuesta", x, y, z, 0.6f, 0.75f, rumbo, 0.04f, false, 0f, 0.012f); break;
                 case "falta_1": m.En(x, y, z, rumbo).Ladear(-0.05f); m.Caja(-0.43f, -0.23f, -0.02f, 0.43f, 0.23f, 0.03f, Q(0xB99560), 31); m.Suelta(); Lamina(m, "falta1", x, y, z, 0.8f, 0.4f, rumbo, -0.05f, false, 0f, 0.026f); break;
                 case "contacto": Servilleta("contacto", x + 0.1f, y + 0.002f, z - 0.15f, 0.24f, 0.187f, 0.5f); break;

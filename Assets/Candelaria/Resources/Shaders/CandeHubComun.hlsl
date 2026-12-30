@@ -12,6 +12,21 @@ float4 _HubLuzD[HUB_LUCES];      // xyz hacia donde apunta, w coseno del medio a
 float4 _HubGente[HUB_GENTE];     // xyz pies, w radio: sombrita en el piso
 float4 _HubBola;                 // xyz centro, w giro en radianes
 float _HubTiempo, _HubGolpe, _HubAnimo, _HubPuerta;
+float4 _HubOrigen;               // centro del piso de la disco en el mundo
+float4 _HubTele;                 // x = cuanto se corre la V de lo que brilla en el atlas (la pelicula del VIP)
+CBUFFER_START(UnityPerMaterial)
+    float4 _HubCabezal;          // rgb lineal de este cabezal (lente y haz)
+CBUFFER_END
+
+struct EntradaHub
+{
+    float3 pos : POSITION;
+    float4 nor : NORMAL;         // w = sombra de contacto
+    float4 col : COLOR;          // a = cuanto brilla
+    float4 uvx : TEXCOORD0;      // u, v, capa, efecto + fase
+    UNITY_VERTEX_INPUT_INSTANCE_ID
+};
+float3 HubLineal(float3 c) { return c * (c * (c * 0.305306011 + 0.682171111) + 0.012522878); }
 
 float3 HubTono(float h) { return saturate(abs(frac(float3(h, h + 0.6667, h + 0.3333)) * 6.0 - 3.0) - 1.0); }
 float HubAzar(float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
@@ -51,6 +66,7 @@ float3 HubEmision(float3 p, float3 n, float3 v, float3 base, float luz, float2 u
     if (ef < 5.5) { float3 c = HubTono(frac((p.x + p.y + p.z) * 0.045 + t * 0.10 + fase)); return lerp(base, c * c, 0.7) * luz * 1.9; }
     if (ef < 6.5) return base * luz * (0.9 + _HubPuerta * (1.6 + 1.4 * sin(t * 7.0)));
     if (ef < 7.5) { float k = HubAzar(float2(floor(t * 5.0 + fase * 31.0), floor(fase * 997.0))); return float3(0.10, 0.09, 0.13) + HubTono(frac(fase * 7.0 + t * 0.1)) * pow(k, 7.0) * 3.0 + pow(k, 18.0) * 4.0; }
+    if (ef > 9.5) return _HubCabezal.xyz * (1.2 + 2.2 * pow(frente, 6.0));
     if (ef > 8.5 && ef < 9.5) return base * _HubGolpe * 0.9 + float3(0.10, 0.01, 0.05) * _HubGolpe;
     return float3(0.0, 0.0, 0.0);
 }
@@ -75,7 +91,7 @@ float3 HubReflejo(float3 p, float3 r)
 }
 float3 CandeDisco(float3 p, float3 n, float3 v, float3 alb, float brillo, float ao, float luz, float4 uv, float ef, float fase)
 {
-    float3 suma = lerp(float3(0.020, 0.013, 0.030), float3(0.050, 0.034, 0.070), n.y * 0.5 + 0.5) * ao * ao; float3 lustre = float3(0.0, 0.0, 0.0); float ac = lerp(1.0, ao, 0.7);
+    float3 suma = lerp(float3(0.040, 0.027, 0.056), float3(0.090, 0.066, 0.125), n.y * 0.5 + 0.5) * ao * ao; float3 lustre = float3(0.0, 0.0, 0.0); float ac = lerp(1.0, ao, 0.7);
     [loop] for (int i = 0; i < 18; i++)
     {
         float3 d = _HubLuzP[i].xyz - p; float d2 = dot(d, d); float r = _HubLuzP[i].w; float w = saturate(1.0 - d2 * d2 / (r * r * r * r)); if (w <= 0.0) continue; d = d / sqrt(d2 + 0.0001); w = w * w / (1.0 + d2 * 0.42);

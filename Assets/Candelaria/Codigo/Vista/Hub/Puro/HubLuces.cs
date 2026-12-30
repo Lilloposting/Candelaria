@@ -23,7 +23,7 @@ namespace Cande.Previa
         static readonly LuzDisco[] fijas = Fijar();
         static LuzDisco[] Fijar()
         {
-            Func<float, float, float, float, uint, float, LuzDisco> p = (x, y, z, r, c, f) => new LuzDisco { Pos = new V3(x, y, z), Alcance = r, Color = L(c, f), Dir = new V3(0, -1, 0), Abre = -1f };
+            Func<float, float, float, float, uint, float, LuzDisco> p = (x, y, z, r, c, f) => new LuzDisco { Pos = new V3(x, y, z), Alcance = r * 1.2f, Color = L(c, f * 1.35f), Dir = new V3(0, -1, 0), Abre = -1f };
             return new[]
             {
                 p(0f, 3.9f, 0.6f, 11f, 0xB070FF, 2.4f),          // pista (cambia de color)
