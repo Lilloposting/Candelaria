@@ -1,4 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><AssemblyName>Cande.Pruebas</AssemblyName><RootNamespace>Cande.Pruebas</RootNamespace></PropertyGroup>
-  <ItemGroup><Compile Include="Pruebas/**/*.cs" /><ProjectReference Include="Nucleo.csproj" /></ItemGroup>
+  <ItemGroup><Compile Include="Pruebas/**/*.cs" /><Compile Include="$(Codigo)Vista/Minis/Logica/**/*.cs" /><Compile Include="$(Codigo)Vista/Minis/Dibujo/**/*.cs" /><ProjectReference Include="Nucleo.csproj" /></ItemGroup>
 </Project>
