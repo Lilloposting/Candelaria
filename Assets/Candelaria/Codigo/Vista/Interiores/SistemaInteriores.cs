@@ -87,7 +87,7 @@ namespace Cande.Vista
             if (e.Txt == "polvo") { if (torre && !torreBotada && actual != null && EnTorre(e.Pos)) BotarTorre(e.Pos); return; }
             // la sala hace sonar y humear las paradas que se ven de lejos: por ahí se sabe dónde quedaron la plaza y el after de esta noche
             if (e.Txt == "humo" && (e.Pos.U() - ultimaRisa - Vector3.up * 3f).sqrMagnitude < 0.1f) { PonerFrente("plaza", new Vector3(e.Pos.X, e.Pos.Y - 3f, e.Pos.Z), 0f); return; }
-            if (e.Txt == "luz" && mundo != null && (e.Pos.U() - ultimaCumbia - Vector3.up * 3f).sqrMagnitude < 0.1f) { foreach (LocalInterior l in mundo.Locales) if (l.Casa != null && V2.Dist(l.Afuera, e.Pos.XZ) < 1.5f) { if (after != l) { after = l; QuitarFrente("after"); V2 q = l.Casa.Reja; PonerFrente("after", new Vector3(q.X, e.Pos.Y - 4f, q.Z), l.RumboAfuera); } break; } return; }
+            if (e.Txt == "luz" && mundo != null && (e.Pos.U() - ultimaCumbia - Vector3.up * 3f).sqrMagnitude < 0.1f) { foreach (LocalInterior l in mundo.Locales) if (l.Casa != null && V2.Dist(l.Afuera, e.Pos.XZ) < 1.5f) { if (after != l) { after = l; QuitarFrente("after"); V2 q = l.Casa.Reja; PonerFrente("after", new Vector3(q.X, mundo.Suelo(l.Afuera.X, l.Afuera.Z, 3f), q.Z), l.RumboAfuera); } break; } return; }
             if (AvisosParada.Es(e, AvisosParada.Cortina)) { if (actual != null && e.A == actual.Indice) cortina = e.N; return; }
             if (AvisosParada.Es(e, AvisosParada.Suceso) && actual != null && e.B == actual.Indice)
             {

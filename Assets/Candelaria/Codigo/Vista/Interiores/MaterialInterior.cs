@@ -27,7 +27,7 @@ namespace Cande.Vista
         public Material Aire(Pz.DecoradoI d) { if (aire == null || !aire.isSupported) return null; Material m = new Material(aire) { name = "Aire", renderQueue = (int)RenderQueue.Transparent + 5 }; if (d != null) Datos(m, d); return m; }
         void Datos(Material m, Pz.DecoradoI d)
         {
-            Color c = Lin(d.Tinte) * d.Exposicion; c.a = 1f; m.SetVector(PTin, c); m.SetVector(PB, Lin(d.ColorB) * d.FuerzaB); m.SetVector(PBri, new Vector4(2.4f * d.Brillo, 1.5f, 0f, 0f)); ZonaInterior z; m.SetVector(PMoj, d.Pl.Zona("trapeado", out z) ? new Vector4(z.X0, z.Z0, z.X1, z.Z1) : new Vector4(1f, 1f, -1f, -1f));
+            Color c = Lin(d.Tinte) * d.Exposicion; c.a = 1f; m.SetVector(PTin, c); m.SetVector(PB, Lin(d.ColorB) * d.FuerzaB); m.SetVector(PBri, new Vector4(2.4f * d.Brillo, 1f, 0f, 0f)); ZonaInterior z; m.SetVector(PMoj, d.Pl.Zona("trapeado", out z) ? new Vector4(z.X0, z.Z0, z.X1, z.Z1) : new Vector4(1f, 1f, -1f, -1f));
             Vector4[] a = new Vector4[16], b = new Vector4[16]; for (int i = 0; i < 16; i++) { a[i] = new Vector4(0f, 0f, -9f, -9f); if (i >= d.Reflejos.Count) continue; float[] r = d.Reflejos[i]; a[i] = new Vector4(r[0], r[1], r[2], r[3]); b[i] = new Vector4(r[4], r[5], r[6], 0f); } m.SetVectorArray(PPan, a); m.SetVectorArray(PPanC, b);
         }
         public static Color Lin(uint rgb) { float r, g, b; Pz.FocoI.Lineal(rgb, out r, out g, out b); return new Color(r, g, b, 1f); }

@@ -9,8 +9,9 @@ using System.Text;
 namespace Cande.Interiores
 {
     /// <summary>
-    /// dotnet run -- ver carpeta [calidad 0..2] [ids]   : arma, cocina y exporta para el visor.
+    /// dotnet run -- ver carpeta [calidad 0..2] [ids]   : arma, cocina y exporta para el visor. Con CANDE_LUZ=carpeta usa los .bytes ya cocinados. ids: mcdo, liquidos, copec, farmacia, after, laminas, fachadas.
     /// dotnet run -- guardar Assets/Candelaria/Resources/Interiores [ids] : cocina con calidad 2 y deja los .bytes del juego.
+    /// dotnet run -- sellos carpeta : los timbres de cada parada en RGBA crudo de 192 x 192.
     /// dotnet run -- revisar carpetaBytes : dice si la luz guardada calza con las medidas de ahora.
     /// </summary>
     static class Programa
@@ -18,12 +19,14 @@ namespace Cande.Interiores
         static int Main(string[] a)
         {
             string modo = a.Length > 0 ? a[0] : "ver", dir = a.Length > 1 ? a[1] : "salida"; int cal = 1, k = 2; if (modo == "ver" && a.Length > 2 && int.TryParse(a[2], out cal)) k = 3; if (modo == "guardar") cal = 2; HashSet<string> ids = new HashSet<string>(); for (; k < a.Length; k++) foreach (string s in a[k].Split(',')) ids.Add(s); int mal = 0; Directory.CreateDirectory(dir);
+            if (modo == "sellos") { string[] l = { "mcdo", "copec", "liquidos", "plaza", "farmacia", "pronto", "after", "cerro", "cda", "portal", "kfc", "streat", "pumptrack", "banquita" }; Bytes(Path.Combine(dir, "sellos.bin"), f => { foreach (string s in l) { PapelI p = new PapelI(192, 192); LaminasI.PintarSello(p, s, 192); f.Write(p.Px); } }); return 0; }
             if (modo == "ver") { Bytes(Path.Combine(dir, "capas.bin"), f => { for (int i = 0; i < CapaI.Total; i++) f.Write(CapaI.Hacer(i)); }); Stopwatch w0 = Stopwatch.StartNew(); byte[][] l = LaminasI.Pintar(); Console.WriteLine("laminas " + l.Length + " paginas " + w0.ElapsedMilliseconds + " ms"); Bytes(Path.Combine(dir, "laminas.bin"), f => { foreach (byte[] b in l) f.Write(b); }); File.WriteAllText(Path.Combine(dir, "comun.json"), "{\"capas\":" + CapaI.Total + ",\"laminas\":" + l.Length + "}"); if (ids.Contains("laminas")) return 0; }
+            if (modo == "ver" && ids.Contains("fachadas")) { foreach (FachadaI f in FachadasI.Todas) Fachada(f, Path.Combine(dir, "f_" + f.Id)); return 0; }
             foreach (PlanoInterior p in MedidasInteriores.Todos)
             {
                 if (ids.Count > 0 && !ids.Contains(p.Id)) continue; Stopwatch w = Stopwatch.StartNew(); DecoradoI d = DecoradoI.De(p); long t0 = w.ElapsedMilliseconds; mal += Revisar(d.M, p.Id); mal += Revisar(d.Aire, p.Id + " aire"); foreach (ParteI q in d.Partes) mal += Revisar(q.M, p.Id + " " + q.Id);
                 if (modo == "revisar") { string r = Path.Combine(dir, p.Id + ".bytes"); LuzGuardada g = File.Exists(r) ? LuzGuardada.Leer(File.ReadAllBytes(r)) : null; bool ok = g != null && g.Firma == d.Firma() && g.Vertices.Length == d.M.Nv * 4; Console.WriteLine(p.Id + (ok ? " calza" : " NO calza")); if (!ok) mal++; continue; }
-                HornoI h = new HornoI(d.M, d.Focos, d.Ambiente, new V3(-p.MedioX, 0f, -p.MedioZ), new V3(p.MedioX, p.Alto, p.MedioZ), cal); h.Cocinar(); LuzGuardada lz = LuzGuardada.De(h, d.Firma()); byte[] b = lz.Escribir(); int tapa = 0; foreach (bool x in d.M.Tapa) if (x) tapa++;
+                HornoI h = new HornoI(d.M, d.Focos, d.Ambiente, new V3(-p.MedioX, 0f, -p.MedioZ), new V3(p.MedioX, p.Alto, p.MedioZ), cal); string lista = Environment.GetEnvironmentVariable("CANDE_LUZ"); LuzGuardada ya = modo == "ver" && lista != null ? LuzGuardada.Leer(File.ReadAllBytes(Path.Combine(lista, p.Id + ".bytes"))) : null; if (ya != null && ya.Firma == d.Firma()) { h.Mapa = ya.Mapa; h.Vertices = ya.Vertices; h.Sondas = ya.Sondas; } else h.Cocinar(); LuzGuardada lz = LuzGuardada.De(h, d.Firma()); byte[] b = lz.Escribir(); int tapa = 0; foreach (bool x in d.M.Tapa) if (x) tapa++;
                 Console.WriteLine(p.Id.PadRight(9) + " verts " + d.M.Nv + " tris " + d.M.Ni / 3 + " tapan " + tapa + " paños " + d.M.Panos.Count + " mapa " + h.Ancho + "x" + h.Alto + " focos " + d.Focos.Count + " aire " + d.Aire.Nv + " partes " + d.Partes.Count + "; armar " + t0 + " ms, cocinar " + (w.ElapsedMilliseconds - t0) + " ms, guardado " + b.Length / 1024 + " KB");
                 if (modo == "guardar") { File.WriteAllBytes(Path.Combine(dir, p.Id + ".bytes"), b); LuzGuardada c = LuzGuardada.Leer(b); if (c == null || c.Firma != lz.Firma || !new ReadOnlySpan<byte>(c.Mapa).SequenceEqual(lz.Mapa) || !new ReadOnlySpan<byte>(c.Sondas).SequenceEqual(lz.Sondas)) { Console.WriteLine("  MAL: no se lee igual"); mal++; } }
                 else Exportar(d, h, Path.Combine(dir, p.Id));
@@ -41,6 +44,12 @@ namespace Cande.Interiores
         static string N(float v) { return v.ToString("0.#####", CultureInfo.InvariantCulture); }
         static string Col(uint c) { float r, g, b; FocoI.Lineal(c, out r, out g, out b); return "[" + N(r) + "," + N(g) + "," + N(b) + "]"; }
         static void Malla(FileStream f, MallaI m, StringBuilder j) { long v = f.Position; f.Write(MemoryMarshal.AsBytes(new ReadOnlySpan<VertI>(m.V, 0, m.Nv))); long i = f.Position; f.Write(MemoryMarshal.AsBytes(new ReadOnlySpan<int>(m.I, 0, m.Ni))); j.Append("\"v\":" + v + ",\"nv\":" + m.Nv + ",\"i\":" + i + ",\"ni\":" + m.Ni); }
+        /// <summary>La fachada con un muro y una vereda de mentira, para juzgar letreros, humo y halos.</summary>
+        static void Fachada(FachadaI f, string dir)
+        {
+            MallaI m = new MallaI(), a = new MallaI(); FachadasI.Armar(f, m, a); m.Pano(new V3(-12f, 0f, -4f), new V3(-12f, 0f, 9f), new V3(12f, 0f, -4f), 1f, new PintaI(0x8a8680, CapaI.Concreto, 0.5f)); if (f.Id != "plaza") { m.Caja(-9f, 0f, -6f, 9f, 4.6f, 0f, new PintaI(0x8a7a62, CapaI.Ladrillo, 0.7f), 59); m.Caja(-1.1f, 0f, 0f, 1.1f, 2.4f, 0.03f, new PintaI(0xffe2b0).Brilla(0.35f), 43); } m.Cerrar(); a.Cerrar(); for (int i = 0; i < m.Nv; i++) m.V[i].L = 0x00484040u;
+            Directory.CreateDirectory(dir); StringBuilder j = new StringBuilder("{"); using (FileStream x = File.Create(Path.Combine(dir, "mallas.bin"))) { j.Append("\"fija\":{"); Malla(x, m, j); j.Append("},\"aire\":{"); Malla(x, a, j); j.Append("},\"partes\":["); } j.Append("],\"mapa\":[1,1],\"alto\":50,\"medio\":[9,9],\"expo\":1,\"brillo\":1,\"tinte\":[1,1,1],\"colorB\":[1,0.1,0.6],\"fuerzaB\":1,\"reflejos\":[],\"mojado\":null,\"sitios\":["); bool co = false; foreach (GenteA g in f.Gente) { if (co) j.Append(","); co = true; j.Append("[" + N(-g.X) + "," + N(g.Z) + "," + N(g.Rumbo) + "]"); } j.Append("]}"); File.WriteAllText(Path.Combine(dir, "escena.json"), j.ToString()); File.WriteAllBytes(Path.Combine(dir, "mapa.bin"), new byte[4]);
+        }
         static void Exportar(DecoradoI d, HornoI h, string dir)
         {
             Directory.CreateDirectory(dir); HornoI.Poner(d.M, h.Vertices); StringBuilder j = new StringBuilder("{"); using (FileStream f = File.Create(Path.Combine(dir, "mallas.bin")))

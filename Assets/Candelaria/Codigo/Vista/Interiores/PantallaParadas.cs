@@ -85,7 +85,7 @@ namespace Cande.Vista
         void Premio(string id, string n, int usos, float q)
         {
             PremioU p = premios.Find(x => x.Id == id); if (q == 0f || usos == 0) { if (p != null) { p.V.RemoveFromHierarchy(); premios.Remove(p); } return; }
-            if (p == null) { p = new PremioU { Id = id }; p.V = Fila(); Placa(p.V, C(0x1f1c22, 0.93f), 11f); p.V.style.paddingLeft = p.V.style.paddingRight = 12f; p.V.style.paddingTop = 4f; p.V.style.paddingBottom = 5f; p.V.style.marginTop = 6f; p.T = Texto("", 15f, Crema, null); p.V.Add(p.T); cajaPremios.Add(p.V); premios.Add(p); } p.Usos = usos; p.Queda = q; p.T.text = n + (usos > 0 ? "  x" + usos + "  ·  usar con la mano vacía" : "");
+            if (p == null) { p = new PremioU { Id = id }; p.V = Fila(); Placa(p.V, C(0x1f1c22, 0.93f), 11f); p.V.style.paddingLeft = p.V.style.paddingRight = 12f; p.V.style.paddingTop = 4f; p.V.style.paddingBottom = 5f; p.V.style.marginTop = 6f; p.T = Texto("", 15f, Crema, null); p.V.Add(p.T); cajaPremios.Add(p.V); premios.Add(p); } p.Usos = usos; p.Queda = q; p.T.text = n + (usos > 0 ? "  x" + usos + "  ·  con la mano vacía" : "");
         }
 
         public void Cuadro(float dt, IPartida p, LocalInterior aqui, float cortina)

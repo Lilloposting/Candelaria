@@ -8,7 +8,7 @@ namespace Cande.Interiores
         const uint Ve = 0x1f9a60, VeO = 0x0f5a3a; public DecoFarmacia() : base(MedidasInteriores.Farmacia) { }
         protected override void Armar()
         {
-            Tinte = 0xfafffc; ColorClave = 0xf0fff8; FuerzaClave = 0.7f; ColorB = 0x4affa0; Exposicion = 1.3f; PintaI mar = Pi(VeO, CapaI.Metal);
+            Tinte = 0xfafffc; ColorClave = 0xf0fff8; FuerzaClave = 0.7f; ColorB = 0x4affa0; Exposicion = 1.12f; PintaI mar = Pi(VeO, CapaI.Metal);
             M.Densidad = 10f; Piso(-MedX, -MedZ, MedX, MedZ, Pi(0xe2ebe6, CapaI.Baldosa, 1.5f)); Muros(Pi(0xf2f7f2, CapaI.Yeso), Pi(0xbfe2ce, CapaI.Azulejo, 1f), 1.0f, new[] { null, null, new[] { Hc(2, -1f, 1f, 0f, 2.35f), Hc(2, -5.6f, -1.6f, 0.7f, 2.5f), Hc(2, 1.6f, 3.4f, 0.7f, 2.5f) }, null }); Cielo(-MedX, -MedZ, MedX, MedZ, Pi(0xf6f8f6, CapaI.CieloFalso, 1f)); M.Densidad = 0f; for (int l = 0; l < 4; l++) { float t = l % 2 == 0 ? MedX : MedZ; Pared(l, 0f); M.Caja(-t, 2.62f, -0.02f, t, 2.8f, 0f, Pi(Ve, CapaI.Plastico), 28); if (l != 2) M.Caja(-t, 0f, -0.02f, t, 0.1f, 0f, Pi(VeO), 24); } M.Suelta();
             PuertaVidrio(VeO); Ventanal(2, -5.6f, -1.6f, 0.7f, 2.5f, 2, mar); Ventanal(2, 1.6f, 3.4f, 0.7f, 2.5f, 1, mar); Calle(-MedZ, 24f, 0x5a5c5a); for (int i = 0; i < 3; i++) for (int j = 0; j < 2; j++) PanelLuz(-4f + i * 4f, -2.8f + j * 3.6f, 1.2f, 0.6f, 0xf4fff8, 17f, i == 0 && j == 1 ? EfectoI.Tubo + 0.4f : 0f); PanelLuz(0f, 3.75f, 1.8f, 0.3f, 0xf4fff8, 14f);
             // estante del fondo
