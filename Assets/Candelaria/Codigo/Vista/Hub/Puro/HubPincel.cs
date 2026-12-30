@@ -66,7 +66,7 @@ namespace Cande.Previa
             int k = Math.Max(3, (int)(Math.Abs(g1 - g0) / 9f)); float d = r - g * 0.5f, f = r + g * 0.5f; for (int i = 0; i < k; i++) { float u = Mate.Mezcla(g0, g1, i / (float)k) * Mate.PI / 180f, v = Mate.Mezcla(g0, g1, (i + 1.02f) / k) * Mate.PI / 180f; float o = Orilla; Orilla = Math.Min(o, g * 0.4f); n = 0; P(x + Mate.Cos(u) * d, y + Mate.Sen(u) * d); P(x + Mate.Cos(u) * f, y + Mate.Sen(u) * f); P(x + Mate.Cos(v) * f, y + Mate.Sen(v) * f); P(x + Mate.Cos(v) * d, y + Mate.Sen(v) * d); Llenar(c, a); Orilla = o; }
         }
         public void Estrella(float x, float y, float r, uint c, int puntas = 5, float hondo = 0.45f, float giro = -90f)
-        { float[] ex_ = new float[puntas * 2], ey_ = new float[puntas * 2]; for (int i = 0; i < puntas * 2; i++) { float g = (giro + i * 180f / puntas) * Mate.PI / 180f, q = i % 2 == 0 ? r : r * hondo; ex_[i] = x + Mate.Cos(g) * q; ey_[i] = y + Mate.Sen(g) * q; } for (int i = 0; i < puntas; i++) { int a = i * 2, b = (a + 1) % (puntas * 2), d = (a + puntas * 2 - 1) % (puntas * 2); Poli(c, ex_[a], ey_[a], ex_[b], ey_[b], x, y, ex_[d], ey_[d]); } }
+        { n = 0; for (int i = 0; i < puntas * 2; i++) { float g = (giro + i * 180f / puntas) * Mate.PI / 180f, q = i % 2 == 0 ? r : r * hondo; P(x + Mate.Cos(g) * q, y + Mate.Sen(g) * q); } Llenar(c); }
         /// <summary>Texto a pulso con las letras de LetrasHub. y = base de las letras. centro: -1 parte en x, 0 centrado, 1 termina en x.</summary>
         public void Texto(string s, float x, float y, float alto, float g, uint c, float anchoMax = 0f, int lado = 0)
         {

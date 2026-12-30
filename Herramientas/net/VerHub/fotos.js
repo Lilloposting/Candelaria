@@ -9,7 +9,7 @@ const tomas = {
   // las mismas camaras de SistemaHub
   elegir: { pos: [-0.722, 1.562, -7.100], mira: [-0.722, -0.111, 2.900], fov: 40, k: 1, quienes: 'elegir' }, elegir2: { pos: [-0.722, 1.562, -7.100], mira: [-0.722, -0.111, 2.900], fov: 40, k: 3, quienes: 'elegir2' },
   noche: { pos: [3.6, 1.9, -6.6], mira: [-0.6, 1.1, 1.6], fov: 60, k: 1, quienes: 'noche' }, noche_barra: { pos: [-6.6, 1.8, 0.2], mira: [-12.4, 1.2, 3.2], fov: 58, k: 2, quienes: 'noche' }, noche_wajeado: { pos: [-4.0, 1.9, 1.2], mira: [-6.8, 0.4, 4.4], fov: 55, k: 5, quienes: 'noche' }, noche_muro: { pos: [8.6, 1.9, 2.2], mira: [14, 1.6, 0.6], fov: 58, k: 4, quienes: 'noche' }, noche_puerta: { pos: [0.8, 1.9, -2.6], mira: [1.4, 1.5, -9], fov: 60, k: 2, puerta: 1, abre: 0.7, quienes: 'noche' },
-  resumen: { pos: [11.975, 1.748, 1.837], mira: [14, 1.748, 1.837], fov: 40, k: 4 }
+  resumen: { pos: [11.975, 2.578, -0.123], mira: [14, 2.578, -0.123], fov: 40, k: 4 }
 };
 const srv = http.createServer((q, a) => { const u = decodeURIComponent(q.url.split('?')[0]), f = u.startsWith('/three/') ? path.join(three, u.slice(7)) : u.startsWith('/salida/') ? path.join(salida, u.slice(8)) : u === '/comun.hlsl' ? path.join(__dirname, '../../../Assets/Candelaria/Resources/Shaders/CandeHubComun.hlsl') : path.join(__dirname, 'visor.html'); fs.readFile(f, (e, d) => { a.writeHead(e ? 404 : 200, { 'content-type': tipos[path.extname(f)] || 'application/octet-stream' }); a.end(d); }); });
 srv.listen(0, async () => {
