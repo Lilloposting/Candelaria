@@ -77,7 +77,7 @@ namespace Cande
         public void Salir(int slot)
         {
             Asiento a = Asientos[slot]; if (a == null) return;
-            Monito m = MonitoDe(slot); if (m != null) { m.Jugador = -1; m.Ent = new Entrada { Rumbo = m.Rumbo }; m.Mini = ""; }
+            Monito m = MonitoDe(slot); if (m != null && m.Fantasma) { Monito c = CuerpoDe(slot); if (c != null) c.SlotDueno = -1; porId.Remove(m.Id); Monitos.Remove(m); } else if (m != null) { m.Jugador = -1; m.Ent = new Entrada { Rumbo = m.Rumbo }; m.Mini = ""; }
             Asientos[slot] = null;
         }
         string FichaLibre(string quiere)
@@ -115,6 +115,8 @@ namespace Cande
         /// <summary>El slot de quien maneja a ese monito, sea jugador o IA. Úsalo para Mensaje, no para Evento.Para.</summary>
         public static int SlotDe(Monito m) { return m.Jugador >= 0 ? m.Jugador : SlotIA - m.Id; }
         public Monito MonitoDe(int slot) { if (slot <= SlotIA) { Monito x = Buscar(SlotIA - slot) as Monito; return x != null && x.Jugador < 0 ? x : null; } if (slot < 0) return null; foreach (Monito m in Monitos) if (m.Jugador == slot) return m; return null; }
+        /// <summary>El cuerpo de ese jugador: el que maneja o, si anda de fantasma, el que dejó durmiendo.</summary>
+        public Monito CuerpoDe(int slot) { Monito r = MonitoDe(slot); if (r != null && !r.Fantasma || slot < 0) return r; foreach (Monito m in Monitos) if (m.SlotDueno == slot) return m; return null; }
         public int Jugadores { get { int n = 0; foreach (Asiento a in Asientos) if (a != null) n++; return n; } }
 
         // ---------- fases ----------

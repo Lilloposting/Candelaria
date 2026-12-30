@@ -83,7 +83,7 @@ namespace Cande.Pruebas
         {
             foreach (FichaNpc f in Fichas().Npcs) for (int sem = 1; sem <= 3; sem++)
                 {
-                    Sala s = Nueva(3, sem, new MundoMuros().Muro(8, 40, 10, 60).Muro(-30, 30, -10, 32)); Azar az = new Azar(sem * 31); s.Run.Vaca = 60; HashSet<string> estados = new HashSet<string>();
+                    Sala s = Nueva(3, sem, new MundoMuros().Muro(8, 40, 10, 60).Muro(-30, 30, -10, 32)); Azar az = new Azar(sem * 31); Vaca(s, 60); HashSet<string> estados = new HashSet<string>();
                     s.Mandar(s.MonitoDe(0), new V2(0, 50)); s.Mandar(s.MonitoDe(1), new V2(2, 52)); s.Mandar(s.MonitoDe(2), new V2(-14, 60)); Npc n = s.CrearNpc(f.Id, new V2(0, 59)), par = f.Id == "pacos" ? s.CrearNpc(f.Id, new V2(3, 59)) : null; Entrada[] e = new Entrada[3]; int t = 0;
                     try
                     {
@@ -141,7 +141,7 @@ namespace Cande.Pruebas
             for (int k = 0; k < 2; k++) { s = Nueva(1); m = Solo(s, new V2(0, -100)); if (k == 1) m.Poner("volado", 9f); n = s.CrearNpc("matona", new V2(0, -87.5f), Mate.PI); Quieto(s, 0.6f); Ver.Si(n.Es(Marca.Persiguiendo) == (k == 0), "volado te ven de mas cerca: " + k + n.EstadoIA); }
             Armarla(); s.CrearObjeto(TipoObjeto.Vela, m.Pos, 25f).Radio = 4f; Quieto(s, 7f); Ver.Si(m.Vida >= m.VidaMax && V2.Dist(n.Pos.XZ, m.Pos.XZ) > 3f, "no entra al circulo de la vela: " + V2.Dist(n.Pos.XZ, m.Pos.XZ));
         }
-        [Prueba] static void SeVenceAEmpujones() { Sala s = Nueva(1); Monito m = Solo(s, new V2(0, -100)); Npc n = s.CrearNpc("matona", new V2(0, -94), Mate.PI); int v = s.Run.Vaca; Armar.Correr(s, 25f, () => { bool cerca = V2.Dist(n.Pos.XZ, m.Pos.XZ) < 2f; s.Entrada(0, new Entrada { Rumbo = Mate.Rumbo(n.Pos.XZ - m.Pos.XZ), Botones = cerca && s.Tick % 4 == 0 ? Boton.Golpe : 0 }); }); Ver.Si(n.Vida <= 0f && !n.Hostil && s.Run.Vaca > v, "se rinde y se va: " + n.Vida + " " + n.EstadoIA + " a ti te quedo " + m.Vida); }
+        [Prueba] static void SeVenceAEmpujones() { Sala s = Nueva(1); Monito m = Solo(s, new V2(0, -100)); Npc n = s.CrearNpc("matona", new V2(0, -94), Mate.PI); Armar.Correr(s, 25f, () => { bool cerca = V2.Dist(n.Pos.XZ, m.Pos.XZ) < 2f; s.Entrada(0, new Entrada { Rumbo = Mate.Rumbo(n.Pos.XZ - m.Pos.XZ), Botones = cerca && s.Tick % 4 == 0 ? Boton.Golpe : 0 }); }); Ver.Si(n.Vida <= 0f && !n.Hostil && s.Objetos.Exists(o => o.Item == Cosas.Lucas), "se rinde y suelta una luca y se va: " + n.Vida + " " + n.EstadoIA + " a ti te quedo " + m.Vida); }
 
         // ---------- con nombre propio ----------
         [Prueba] static void LaViejaDuermeSiCaminas()
@@ -226,8 +226,8 @@ namespace Cande.Pruebas
         }
         [Prueba] static void LaCobraCobraOEmbarga()
         {
-            Sala s = Nueva(1, 6); Monito m = Solo(s, new V2(0, -100)); s.Run.Vaca = 30; m.Recarga = 60f; s.CrearNpc("la_cobra", new V2(0, -90)); Quieto(s, 25f); Ver.Si(s.Run.Vaca == 18 && m.Recarga <= 0f, "paga 12 y queda cargado: " + s.Run.Vaca + " " + m.Recarga);
-            s = Nueva(1, 6); m = Solo(s, new V2(0, -100)); s.Run.Vaca = 0; s.CrearNpc("la_cobra", new V2(0, -90)); Quieto(s, 25f); Ver.Si(s.Mod<ModuloGente>().SinPoder(m), "sin plata, embargo");
+            Sala s = Nueva(1, 6); Monito m = Solo(s, new V2(0, -100)); Vaca(s, 10); m.Recarga = 60f; s.CrearNpc("la_cobra", new V2(0, -90)); Quieto(s, 25f); Ver.Si(s.Run.Vaca == 4 && m.Recarga <= 0f, "paga 6 y queda cargado: " + s.Run.Vaca + " " + m.Recarga);
+            s = Nueva(1, 6); m = Solo(s, new V2(0, -100)); s.CrearNpc("la_cobra", new V2(0, -90)); Quieto(s, 25f); Ver.Si(s.Mod<ModuloGente>().SinPoder(m), "sin plata, embargo");
         }
         [Prueba] static void LaDelAfterInvita()
         {
@@ -249,8 +249,8 @@ namespace Cande.Pruebas
             Ver.Si(linea && m.Tiene("pase") && s.Run.Vaca == 10, "derecho pasa: linea " + linea + " vaca " + s.Run.Vaca);
             s = Nueva(1, 6); m = Solo(s, new V2(0, -100)); m.Curadera = 60f; Vaca(s, 10); s.CrearNpc("pacos", new V2(0, -94)); s.CrearNpc("pacos", new V2(3, -94)); linea = false; Quieto(s, 14f); Ver.Si(s.Run.Vaca == 6, "sin moverse, parte de 4: " + s.Run.Vaca);
         }
-        [Prueba] static void LosPacosHuelenLaMota() { Sala s = Nueva(1, 6); Monito m = Solo(s, new V2(0, -100)); m.Curadera = 14f; Vaca(s, 10); s.Dar(m, "mota"); s.CrearNpc("pacos", new V2(0, -92)); s.CrearNpc("pacos", new V2(3, -92)); Quieto(s, 14f); Ver.Si(!m.TieneItem("mota") && s.Run.Vaca == 6, "se la quitan y va el parte: " + s.Run.Vaca); }
-        static V2 meta, ini; static void Vaca(Sala s, int n) { s.Run.Vaca = n; }
+        [Prueba] static void LosPacosHuelenLaMota() { Sala s = Nueva(1, 6); Monito m = Solo(s, new V2(0, -100)); m.Curadera = 14f; Vaca(s, 10); s.Dar(m, "mota"); s.CrearNpc("pacos", new V2(0, -92)); s.CrearNpc("pacos", new V2(3, -92)); Quieto(s, 14f); Ver.Si(m.Llego && m.Donde == "preso", "se va en cana: " + m.Donde); }
+        static V2 meta, ini; static void Vaca(Sala s, int n) { s.DarPlata(s.MonitoDe(0), n); }
         [Prueba] static void ElQueCorreEnElControlYLasDonuts()
         {
             Sala s = Nueva(1, 6); Monito m = Solo(s, new V2(-12, -100)); Npc n = s.CrearNpc("pacos", new V2(0, -94)); s.CrearNpc("pacos", new V2(3, -94)); bool persigue = false; Armar.Correr(s, 4f, () => { persigue |= n.EstadoIA == Ia.Persigue; s.Entrada(0, Armar.Ent(new V2(1, 0), Boton.Correr)); }); Ver.Si(persigue, "corriendo te siguen");
@@ -268,7 +268,7 @@ namespace Cande.Pruebas
                 Armar.Correr(s, 150f, () =>
                 {
                     float t = s.TFase * 0.05f; for (int i = 0; i < 2; i++) s.Entrada(i, Armar.Ent(Mate.Dir(t + i), s.Tick / 200 % 2 == 0 ? Boton.Correr : 0)); Ver.Si(s.Npcs.Count <= ModuloDirector.MaxNpcs, "nunca mas de 26: " + s.Npcs.Count);
-                    foreach (Npc n in s.Npcs) { if (!ya.Add(n.Id) || s.TFase < 18f || n.TEstado > 0.1f || n.Dueno != 0) continue; bool suelto = n.Ficha.Id == "matona" || n.Ficha.Id == "la_cobra" || n.Ficha.Id == "la_ex" || n.Ficha.Id == "ninja_pudahuel"; if (!suelto) continue; nuevas++; foreach (Monito m in s.Monitos) if (m.Vivo) Ver.Si(V2.Dist(m.Pos.XZ, n.Pos.XZ) > 22f, n.Ficha.Id + " aparece a " + V2.Dist(m.Pos.XZ, n.Pos.XZ)); }
+                    foreach (Npc n in s.Npcs) { if (!ya.Add(n.Id) || s.TFase < 18f || n.TEstado > 0.1f || n.Dueno != 0) continue; bool suelto = n.Ficha.Id == "matona" || n.Ficha.Id == "la_cobra" || n.Ficha.Id == "la_ex" || n.Ficha.Id == "ninja_pudahuel"; if (!suelto) continue; nuevas++; foreach (Monito m in s.Monitos) if (m.EnPie) Ver.Si(V2.Dist(m.Pos.XZ, n.Pos.XZ) > 22f, n.Ficha.Id + " aparece a " + V2.Dist(m.Pos.XZ, n.Pos.XZ)); }
                 });
             }
             Ver.Si(nuevas >= 10, "aparece gente: " + nuevas);
@@ -280,7 +280,7 @@ namespace Cande.Pruebas
             Ver.Si(d.Tension < max * 0.5f && respiro && durante == 0, "baja a " + d.Tension + " y nadie aparece en el respiro (" + durante + ")");
         }
         [Prueba] static void SubeConElTiempoYElAvance()
-        { Sala s = Nueva(1, 4, null, Todo(Modificador.Nada)); ModuloDirector d = s.Mod<ModuloDirector>(); Monito m = Solo(s, new V2(0, 12)); Quieto(s, 0.5f); Ver.Si(d.Avance < 0.15f, "parte en cero: " + d.Avance); s.Mandar(m, new V2(0, 125)); Quieto(s, 0.5f); Ver.Si(d.Avance > 0.85f, "llegando: " + d.Avance); }
+        { Sala s = Nueva(1, 4, null, Todo(Modificador.Nada)); ModuloDirector d = s.Mod<ModuloDirector>(); Monito m = Solo(s, new V2(0, 12)); Quieto(s, 0.5f); Ver.Si(d.Avance < 0.15f, "parte en cero: " + d.Avance); m.Sueno = 90f; Quieto(s, 0.5f); Ver.Si(d.Avance > 0.85f, "cayéndose de sueño: " + d.Avance); }
         [Prueba] static void CadaUnoEnSuLugar()
         {
             Sala s = Nueva(1, 4, null, Todo(Modificador.Nada)); ModuloDirector d = s.Mod<ModuloDirector>(); V2 p; float r; Ver.Si(d.Ubicar("Pronto Copec", true, out p, out r) && V2.Dist(p, new V2(60, 28)) < 4f, "Pronto " + p); Ver.Si(d.Ubicar("callejón detrás de Candelaria", false, out p, out r) && V2.Dist(p, new V2(0, 10)) < 16f, "Candelaria " + p); Ver.Si(d.Ubicar("esquina de la casa del Lillo", false, out p, out r) && V2.Dist(p, new V2(0, 136)) < 18f, "casa " + p);
@@ -302,7 +302,7 @@ namespace Cande.Pruebas
         }
         [Prueba] static void NocheCompletaConTodosAdentro()
         {
-            Sala s = Nueva(8, 9, new MundoMuros().Muro(-30, 40, -8, 44).Muro(8, 70, 40, 74), Todo(Modificador.NocheDeMinas | Modificador.Quiltros | Modificador.PartidoCDA | Modificador.Lluvia)); Azar az = new Azar(3); Entrada[] e = new Entrada[8]; int max = 0; s.Run.Vaca = 60;
+            Sala s = Nueva(8, 9, new MundoMuros().Muro(-30, 40, -8, 44).Muro(8, 70, 40, 74), Todo(Modificador.NocheDeMinas | Modificador.Quiltros | Modificador.PartidoCDA | Modificador.Lluvia)); Azar az = new Azar(3); Entrada[] e = new Entrada[8]; int max = 0; Vaca(s, 60);
             Armar.Correr(s, 300f, () => { if (s.Tick % 30 == 0) for (int i = 0; i < 8; i++) { Monito m = s.MonitoDe(i); if (m == null) continue; if (m.Mov.Estado == Estado.Caido) s.Revivir(m, null, 60f); e[i] = new Entrada { Mover = (new V2(az.Entre(-60f, 60f), Math.Min(130f, s.TFase * 0.6f)) - m.Pos.XZ).Normal, Rumbo = az.Entre(-3f, 3f), Botones = (az.Prob(0.4f) ? Boton.Correr : 0) | (az.Prob(0.4f) ? Boton.Usar : 0) | (az.Prob(0.3f) ? Boton.Golpe : 0) }; } for (int i = 0; i < 8; i++) s.Entrada(i, e[i]); if (s.TFase > 150f && s.Tick % 300 == 0) s.Aviso("llamar_jefa", s.Monitos[0], "0"); max = Math.Max(max, s.Npcs.Count); Ver.Si(s.Npcs.Count <= 26, "tope 26: " + s.Npcs.Count); });
             Ver.Si(max >= 12, "hay harta gente: " + max);
         }

@@ -99,14 +99,14 @@ namespace Cande
             if (atras > 0) { foreach (Foto x in fotos) if (x.Tick == tick - atras) antes = x; if (antes == null) return; }
             int i = fotos.Count; while (i > 0 && fotos[i - 1].Tick >= tick) i--; if (i < fotos.Count && fotos[i].Tick == tick || i == 0 && fotos.Count >= FotosMax) return;
             Foto f = libres.Count > 0 ? libres.Pop() : new Foto(); f.Run = (byte)l.Byte(); f.Fase = (Fase)l.Byte(); f.Hora = l.F32(); f.TFase = l.F32(); int marca = l.U16(), guardada = l.U16();
-            int id = l.U16(); ushort seq = (ushort)l.U16(); EstadoMov m = new EstadoMov(); ParamMov p = new ParamMov(); float vida = 0, bateria = 0, recarga = 0, caido = 0, progreso = 0; bool enBrazos = false;
-            if (id != 0) { Protocolo.Leer(l, out m, out p); vida = l.U16() / 10f; bateria = l.U16() / 10f; recarga = l.U16() / 10f; caido = l.U16() / 10f; progreso = l.Uno8(); enBrazos = l.Bool(); }
+            int id = l.U16(); ushort seq = (ushort)l.U16(); EstadoMov m = new EstadoMov(); ParamMov p = new ParamMov(); float vida = 0, bateria = 0, recarga = 0, caido = 0, progreso = 0, sueno = 0; bool enBrazos = false;
+            if (id != 0) { Protocolo.Leer(l, out m, out p); vida = l.U16() / 10f; bateria = l.U16() / 10f; recarga = l.U16() / 10f; caido = l.U16() / 10f; sueno = l.U16() / 10f; progreso = l.Uno8(); enBrazos = l.Bool(); }
             if (!f.Leer(l, antes)) { libres.Push(f); return; }
             f.Tick = tick; bool ultima = i == fotos.Count; fotos.Insert(i, f); if (fotos.Count > FotosMax) { libres.Push(fotos[0]); fotos.RemoveAt(0); }
             Llegada(f, ultima); if (!ultima) return;
             float ida = (ushort)((ushort)(int)(reloj * 1000f) - marca) - guardada; if (marca != 0 && ida >= 0f && ida < 5000f) PingMs = PingMs <= 0f ? ida : PingMs + (ida - PingMs) * 0.1f;
             Run.Hora = f.Hora; if (f.Fase == Run.Fase) Run.TFase = f.TFase;
-            Yo.Vida = vida; Yo.Bateria = bateria; Yo.Recarga = recarga; Yo.TCaido = caido; Yo.Progreso = progreso; Yo.Param = p; Yo.Curadera = p.Curadera; Yo.SeqConfirmada = seq;
+            Yo.Vida = vida; Yo.Bateria = bateria; Yo.Recarga = recarga; Yo.TCaido = caido; Yo.Sueno = sueno; Yo.Progreso = progreso; Yo.Param = p; Yo.Curadera = p.Curadera; Yo.SeqConfirmada = seq;
             bool otro = Yo.MonitoId != id; Yo.MonitoId = id; pasivo = id == 0 || enBrazos || f.Fase != Fase.Run || !SeMueve(m.Estado); Reconciliar(seq, m, otro);
         }
         /// <summary>Cuánto se adelanta o atrasa cada foto dice qué tan pareja está la red: de ahí sale el colchón.</summary>

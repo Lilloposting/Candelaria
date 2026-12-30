@@ -178,8 +178,8 @@ namespace Cande
         protected override void Iniciar()
         {
             Pasar(Ia.Espera);
-            Ofrecer("tarot", 2.4f, 1f, m => En(Ia.Espera) && !YaPaso(Hecho.Tarot, m) ? "Sentarse a que te lean las cartas (un item)" : null, m =>
-            { UnaVez(Hecho.Tarot, m); for (int i = 0; i < m.Items.Length; i++) if (!string.IsNullOrEmpty(m.Items[i])) { S.Quitar(m, m.Items[i]); break; } cliente = m; S.Azar.Barajar(cartas); Di("Elige una. Todo estaba planeado."); S.Visual("magia", N.Pos, 1.5f, N.Id); Pasar(Lee); });
+            Ofrecer("tarot", 2.4f, 1f, m => En(Ia.Espera) && !YaPaso(Hecho.Tarot, m) ? "Sentarse a que te lean las cartas (un item o una luca)" : null, m =>
+            { UnaVez(Hecho.Tarot, m); bool pago = false; for (int i = 0; i < m.Items.Length && !pago; i++) if (!string.IsNullOrEmpty(m.Items[i]) && !Cosas.Personal(m.Items[i])) pago = S.Quitar(m, m.Items[i]); if (!pago && !S.Pagar(m, 1)) Di("Me lo pagas en otra vida"); cliente = m; S.Azar.Barajar(cartas); Di("Elige una. Todo estaba planeado."); S.Visual("magia", N.Pos, 1.5f, N.Id); Pasar(Lee); });
             Ofrecer("carta", 2.8f, 0f, m => En(Lee) && m == cliente && N.TEstado > 0.3f ? Lado(m) == 0 ? "Carta de la izquierda" : Lado(m) == 1 ? "Carta del medio" : "Carta de la derecha" : null, m => Destino(cartas[Lado(m)]), 2);
         }
         int Lado(Monito m) { float l = V2.Punto(m.Pos.XZ - Yo, Mate.Dir(N.Mov.Rumbo).Derecha); return l > 0.5f ? 0 : l < -0.5f ? 2 : 1; }

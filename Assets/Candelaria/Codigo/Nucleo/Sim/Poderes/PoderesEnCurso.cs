@@ -122,7 +122,7 @@ namespace Cande
             public override void Tick(float dt)
             {
                 for (int i = M.Efectos.Count - 1; i >= 0; i--) if (M.Efectos[i].Clave == "resbala" || M.Efectos[i].Clave.StartsWith("lento", StringComparison.Ordinal)) M.Efectos.RemoveAt(i);
-                if (M.Cargando != 0) M.Poner("rapido_carga", 0.05f, 1f / 0.62f);
+                if (M.Cargando != 0) M.Poner("cargador", 0.05f, 1f);
             }
             public override void Acabar()
             {

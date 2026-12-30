@@ -34,13 +34,12 @@ namespace Cande
 
         readonly List<Conexion> conexiones = new List<Conexion>(); readonly Dictionary<long, Recuerdo> recuerdos = new Dictionary<long, Recuerdo>();
         readonly Escritor e = new Escritor(4096); Escritor run = new Escritor(1024), runAntes = new Escritor(1024); readonly Lector lector = new Lector(new byte[0]);
-        readonly byte[] rejas; readonly bool[] llego = new bool[Reglas.MaxJugadores]; EntidadRed[] todas = new EntidadRed[128]; int nTodas;
+        readonly byte[] rejas; EntidadRed[] todas = new EntidadRed[128]; int nTodas;
         float acumulado; int leidos; bool cerrado; readonly int huella;
 
         public ServidorPartida(Sala sala, ITransporteServidor transporte)
         {
             Sala = sala; red = transporte; rejas = new byte[sala.Mundo.Casas.Count]; huella = Protocolo.Huella(sala.Fichas, sala.Mundo);
-            sala.AlLlegar += m => { if (m.Jugador >= 0) llego[m.Jugador] = true; };
         }
 
         /// <summary>Una vez por cuadro con el dt real. La sala avanza siempre de a Reglas.Dt, sean como sean los cuadros.</summary>
@@ -101,7 +100,7 @@ namespace Cande
             if (h != huella) { Rechazar(c, "Tu juego trae otros personajes u otro mapa. Pónganse todos la misma versión."); return; }
             if (ident != 0) for (int i = conexiones.Count - 1; i >= 0; i--) if (conexiones[i] != c && conexiones[i].Identidad == ident) { Conexion vieja = conexiones[i]; red.Echar(vieja.Id); Soltar(vieja); }     // volvió antes de que se cayera la anterior
             int slot = Sala.Entrar(nombre); if (slot < 0) { Rechazar(c, "La sala está llena."); return; }
-            c.Slot = slot; c.Identidad = ident; llego[slot] = false; Asiento a = Sala.Asientos[slot]; if (Sala.Fase == Fase.Intro) Sala.TomarNpc(a);
+            c.Slot = slot; c.Identidad = ident; Asiento a = Sala.Asientos[slot]; if (Sala.Fase == Fase.Intro) Sala.TomarNpc(a);
             Recuerdo r; if (ident != 0 && recuerdos.TryGetValue(ident, out r)) Recuperar(a, r); else if (Sala.Fichas.Jugable(ficha) != null) Sala.Mensaje(slot, new MensajeCliente { Tipo = "elegir", Txt = ficha });
             e.Limpiar(); e.Byte((int)Msj.Bienvenida); e.Byte(slot); Enviar(c, e, true);
             ArmarRun(); Enviar(c, run, true);
@@ -116,7 +115,7 @@ namespace Cande
         void Rechazar(Conexion c, string motivo) { e.Limpiar(); e.Byte((int)Msj.Rechazo); e.Texto(motivo); Enviar(c, e, true); c.Echar = 1.5f; }
         void Soltar(Conexion c)
         {
-            conexiones.Remove(c); if (c.Slot < 0) return; Asiento a = Sala.Asientos[c.Slot]; Monito m = Sala.MonitoDe(c.Slot);
+            conexiones.Remove(c); if (c.Slot < 0) return; Asiento a = Sala.Asientos[c.Slot]; Monito m = Sala.CuerpoDe(c.Slot);
             if (c.Identidad != 0 && a != null) { if (recuerdos.Count > 64) recuerdos.Clear(); recuerdos[c.Identidad] = new Recuerdo { Ficha = a.Ficha, MonitoId = m != null ? m.Id : 0, Numero = Sala.Run.Numero }; }
             Sala.Salir(c.Slot); c.Slot = -1;
         }
@@ -155,7 +154,7 @@ namespace Cande
             c.ColaMin = Math.Min(c.ColaMin, q.Count); if (++c.ColaT < 60) return;
             if (c.ColaMin >= 3 && q.Peek().Botones == a.Ultima.Botones) q.Dequeue(); c.ColaMin = 99; c.ColaT = 0;
         }
-        void ArmarRun() { run.Limpiar(); run.Byte((int)Msj.Run); Protocolo.EscribirRun(run, Sala, Codigo, rejas, llego); }
+        void ArmarRun() { run.Limpiar(); run.Byte((int)Msj.Run); Protocolo.EscribirRun(run, Sala, Codigo, rejas); }
         void MandarRun()
         {
             ArmarRun(); if (Protocolo.Iguales(run, runAntes)) return;
@@ -163,7 +162,7 @@ namespace Cande
         }
         void MandarPropio(Conexion c, Monito m)
         {
-            c.Propio.Limpiar(); c.Propio.Byte((int)Msj.Propio); Protocolo.EscribirPropio(c.Propio, m, llego[c.Slot]); if (Protocolo.Iguales(c.Propio, c.PropioAntes)) return;
+            c.Propio.Limpiar(); c.Propio.Byte((int)Msj.Propio); Protocolo.EscribirPropio(c.Propio, m); if (Protocolo.Iguales(c.Propio, c.PropioAntes)) return;
             Enviar(c, c.Propio, true); Escritor t = c.Propio; c.Propio = c.PropioAntes; c.PropioAntes = t;
         }
 
@@ -175,7 +174,7 @@ namespace Cande
             {
                 Evento v = l[leidos];
                 if (v.Tipo == TipoEvento.Reja && v.A >= 0 && v.A < rejas.Length) rejas[v.A] = (byte)Mate.Limitar((int)v.N, 0, 2);
-                if (v.Tipo == TipoEvento.Fase && (int)v.N <= (int)Fase.Intro) { Array.Clear(rejas, 0, rejas.Length); Array.Clear(llego, 0, llego.Length); }
+                if (v.Tipo == TipoEvento.Fase && (int)v.N <= (int)Fase.Intro) Array.Clear(rejas, 0, rejas.Length);
                 foreach (Conexion c in conexiones)
                 {
                     if (c.Slot < 0 || !LeToca(v, c.Slot)) continue; if (c.EventosTick >= MaxEventosPorTick && (v.Tipo == TipoEvento.Sonido || v.Tipo == TipoEvento.Efecto)) continue;
@@ -192,10 +191,10 @@ namespace Cande
             V3 p = v.Pos; if (p.X == 0f && p.Y == 0f && p.Z == 0f) { Entidad x = Sala.Buscar(v.A); if (x == null) return true; p = x.Pos; }     // evento sin lugar: el de su entidad
             V3 centro; return !Centro(slot, m, out centro) || V3.Dist(p, centro) <= v.Radio;
         }
-        /// <summary>Desde dónde mira: su monito o, si murió o ya llegó, el amigo vivo más cercano.</summary>
+        /// <summary>Desde dónde mira: su monito o su fantasma; si no tiene, el amigo despierto más cercano.</summary>
         bool Centro(int slot, Monito m, out V3 p)
         {
-            p = m != null ? m.Pos : new V3(0, 0, 0); if (m != null && m.Vivo && !m.Llego) return true; Monito mejor = null; float md = 1e9f;
+            p = m != null ? m.Pos : new V3(0, 0, 0); if (m != null && (m.Fantasma || m.Vivo && !m.Llego)) return true; Monito mejor = null; float md = 1e9f;
             foreach (Monito o in Sala.Monitos) if (o.Vivo && !o.Llego) { float d = V3.Dist(o.Pos, p); if (d < md) { md = d; mejor = o; } }
             if (mejor != null) p = mejor.Pos; return m != null || mejor != null;
         }
@@ -227,10 +226,12 @@ namespace Cande
         }
         void EscribirCuerpo(Monito m)
         {
-            Protocolo.Escribir(e, m.Mov, Sala.Param(m)); Decimo(m.Vida); Decimo(m.Bateria); Decimo(m.Recarga); Decimo(m.TCaido);
-            float p = 0f; if (m.Mov.Estado == Estado.Caido) p = m.Reviviendo / Reglas.TiempoRevivir; else if (m.Usando < 0) p = m.TUsando / Reglas.TiempoRevivir; else if (m.Usando > 0) foreach (Interactuable i in Sala.Interactuables) if (i.Id == m.Usando) { p = m.TUsando / Math.Max(0.1f, i.Segundos); break; }
+            Protocolo.Escribir(e, m.Mov, Sala.Param(m)); Decimo(m.Vida); Decimo(m.Bateria); Decimo(m.Recarga); Decimo(m.TCaido); Decimo(m.Sueno);
+            float p = 0f; if (m.Mov.Estado == Estado.Caido) p = m.Reviviendo / Reglas.TiempoRevivir; else if (m.Mov.Estado == Estado.Durmiendo) p = m.Reviviendo / Reglas.SegundosDespertar; else if (m.Usando < 0) p = m.TUsando / Demora(m, Sala.Buscar(-m.Usando) as Monito); else if (m.Usando > 0) foreach (Interactuable i in Sala.Interactuables) if (i.Id == m.Usando) { p = m.TUsando / Math.Max(0.1f, i.Segundos); break; }
             e.Uno8(p); e.Bool(m.CargadoPor != 0);
         }
+        /// <summary>Cuanto hay que mantener apretado con ese amigo: cargarlo, despertarlo o revivirlo.</summary>
+        static float Demora(Monito m, Monito a) { return a == null || a.Llego || m.Ent.Tiene(Boton.Agachar) ? Reglas.CargarSegundos : a.Mov.Estado == Estado.Durmiendo ? Reglas.SegundosDespertar : Reglas.TiempoRevivir; }
         void Decimo(float v) { e.U16((int)Mate.Limitar(v * 10f + 0.5f, 0f, 65535f)); }
     }
 }

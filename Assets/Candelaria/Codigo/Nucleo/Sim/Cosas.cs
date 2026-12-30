@@ -6,7 +6,12 @@ namespace Cande
     public static class Cosas
     {
         public const string Celular = "celular", Billetera = "billetera", Llaves = "llaves", Lucas = "lucas";
-        public static string Tipo(string cosa) { if (string.IsNullOrEmpty(cosa)) return ""; int i = cosa.IndexOf(':'); return i < 0 ? cosa : cosa.Substring(0, i); }
+        /// <summary>Sin el dueño. Las personales se miran en cada tick: no crean texto nuevo.</summary>
+        public static string Tipo(string cosa)
+        {
+            if (string.IsNullOrEmpty(cosa)) return ""; int i = cosa.IndexOf(':'); if (i < 0) return cosa;
+            for (int k = 0; k < 3; k++) if (Chicas[k].Length == i && string.CompareOrdinal(cosa, 0, Chicas[k], 0, i) == 0) return Chicas[k]; return cosa.Substring(0, i);
+        }
         public static string De(string cosa) { if (string.IsNullOrEmpty(cosa)) return ""; int i = cosa.IndexOf(':'); return i < 0 ? "" : cosa.Substring(i + 1); }
         public static bool Personal(string cosa) { string t = Tipo(cosa); return t == Celular || t == Billetera || t == Llaves; }
         static readonly string[] Chicas = { Celular, Billetera, Llaves, Lucas, "curita", "antibiotico", "mota", "cargador", "petardo", "bocina", "oregano", "suero" };

@@ -9,7 +9,7 @@ namespace Cande
     /// <summary>Cómo se escribe y se lee cada cosa que viaja. Escribir y Leer van siempre juntos aquí: si cambia el formato, sube Version.</summary>
     public static class Protocolo
     {
-        public const int Version = 1, Magia = 0x4E43;                       // "CN"; magia y versión van primero y no se mueven nunca
+        public const int Version = 2, Magia = 0x4E43;                       // "CN"; magia y versión van primero y no se mueven nunca
         public const int MaxDelCliente = 1024, MaxDeSala = 16000;           // bytes por paquete
         public const int MaxTexto = 160, Redundancia = 3;
 
@@ -82,29 +82,29 @@ namespace Cande
         }
         static float Real(Lector l) { return Mate.Limitar(l.F32(), -5000f, 5000f); }
         /// <summary>Lo que cambia poco: va fiable solo cuando cambia. m es null si el jugador no tiene monito.</summary>
-        public static void EscribirPropio(Escritor e, Monito m, bool llego)
+        public static void EscribirPropio(Escritor e, Monito m)
         {
-            e.Byte((m != null && m.ConLlaves ? 1 : 0) | (m == null || !m.Vivo ? 2 : 0) | (llego ? 4 : 0)); e.Byte(m != null ? m.Casilla : 0); e.F32(m != null ? m.VidaMax : 100f);
+            e.Byte((m != null && m.ConLlaves ? 1 : 0) | (m == null || !m.Vivo ? 2 : 0) | (m != null && m.Llego ? 4 : 0)); e.Byte(m != null ? m.Casilla : 0); e.F32(m != null ? m.VidaMax : 100f);
             for (int i = 0; i < Reglas.Casillas; i++) { e.Texto(m != null ? m.Items[i] : ""); e.Byte(m != null ? m.Cantidad[i] : 0); }
-            e.Texto(m != null ? m.Peste : ""); e.Texto(m != null ? m.Aviso : ""); e.Texto(m != null ? m.Mini : ""); e.Texto(m != null ? m.Ficha.PoderId : "");
+            e.Texto(m != null ? m.Peste : ""); e.Texto(m != null ? m.Aviso : ""); e.Texto(m != null ? m.Mini : ""); e.Texto(m != null ? m.Ficha.PoderId : ""); e.U16(m != null ? Math.Min(65535, m.Plata) : 0); e.Byte(m != null ? Math.Min(255, m.Paradas.Count) : 0);
         }
         public static void LeerPropio(Lector l, EstadoPropio y)
         {
             int f = l.Byte(); y.ConLlaves = (f & 1) != 0; y.Muerto = (f & 2) != 0; y.Llego = (f & 4) != 0; y.Casilla = (byte)Mate.Limitar(l.Byte(), 0, Reglas.Casillas - 1); y.VidaMax = l.F32();
             for (int i = 0; i < Reglas.Casillas; i++) { y.Items[i] = l.Texto(); y.Cantidad[i] = l.Byte(); }
-            y.Peste = l.Texto(); y.Aviso = l.Texto(); y.Mini = l.Texto(); y.Poder = l.Texto();
+            y.Peste = l.Texto(); y.Aviso = l.Texto(); y.Mini = l.Texto(); y.Poder = l.Texto(); y.Plata = l.U16(); y.Paradas = l.Byte();
         }
 
         // ---------- estado de la run ----------
-        public static void EscribirRun(Escritor e, Sala s, string codigo, byte[] rejas, bool[] llego)
+        public static void EscribirRun(Escritor e, Sala s, string codigo, byte[] rejas)
         {
-            InfoRun r = s.Run; int vivos = 0; foreach (Monito m in s.Monitos) if (m.Vivo) vivos++;
+            InfoRun r = s.Run; int vivos = 0; foreach (Monito m in s.Monitos) if (m.Vivo && !m.Llego && !m.Fantasma) vivos++;      // los que siguen con su noche
             e.Byte((int)s.Fase); e.U16(r.Numero); e.I32(r.Semilla); Var(e, r.CasaDestino); Var(e, r.Vaca); e.Byte(vivos); e.Byte(r.Total); e.U16((int)r.Mods); e.Texto(codigo); e.Texto(r.Titular);
             int host = s.Anfitrion(); e.Byte(s.Jugadores);
             foreach (Asiento a in s.Asientos)
             {
-                if (a == null) continue; Monito m = s.MonitoDe(a.Slot); e.Byte(a.Slot); e.U16(m != null ? m.Id : 0); e.U16(a.Ping); e.Texto(a.Nombre); e.Texto(a.Ficha);
-                e.Byte((a.Listo ? 1 : 0) | (m != null && m.Vivo ? 2 : 0) | (llego[a.Slot] ? 4 : 0) | (a.EsBot ? 8 : 0) | (a.Slot == host ? 16 : 0));
+                if (a == null) continue; Monito m = s.MonitoDe(a.Slot), c = s.CuerpoDe(a.Slot); e.Byte(a.Slot); e.U16(m != null ? m.Id : 0); e.U16(a.Ping); e.Texto(a.Nombre); e.Texto(a.Ficha); e.Texto(a.Recuerdo); e.Texto(c != null && c.Llego ? c.Donde : "");
+                e.Byte((a.Listo ? 1 : 0) | (m != null && m.Vivo ? 2 : 0) | (m != null && m.Llego ? 4 : 0) | (a.EsBot ? 8 : 0) | (a.Slot == host ? 16 : 0));
             }
             Lista(e, r.Caidos); Lista(e, r.Premios);
             int n = Math.Min(255, s.Mundo.Casas.Count); e.Byte(n); for (int i = 0; i < n; i++) e.Byte(s.Mundo.RejaAbierta(i) ? 2 : i < rejas.Length && rejas[i] == 1 ? 1 : 0);
@@ -119,7 +119,7 @@ namespace Cande
             int n = Math.Min(l.Byte(), Reglas.MaxJugadores); while (r.Jugadores.Count > n) r.Jugadores.RemoveAt(r.Jugadores.Count - 1); while (r.Jugadores.Count < n) r.Jugadores.Add(new JugadorRun());
             for (int i = 0; i < n; i++)
             {
-                JugadorRun j = r.Jugadores[i]; j.Slot = l.Byte(); j.MonitoId = l.U16(); j.Ping = l.U16(); j.Nombre = l.Texto(); j.Ficha = l.Texto(); int f = l.Byte();
+                JugadorRun j = r.Jugadores[i]; j.Slot = l.Byte(); j.MonitoId = l.U16(); j.Ping = l.U16(); j.Nombre = l.Texto(); j.Ficha = l.Texto(); j.Recuerdo = l.Texto(); j.Donde = l.Texto(); int f = l.Byte();
                 j.Listo = (f & 1) != 0; j.Vivo = (f & 2) != 0; j.Llego = (f & 4) != 0; j.EsBot = (f & 8) != 0; j.Anfitrion = (f & 16) != 0;
             }
             LeerLista(l, r.Caidos); LeerLista(l, r.Premios);

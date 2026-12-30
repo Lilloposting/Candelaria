@@ -164,7 +164,7 @@ namespace Cande.Pruebas
         }
         [Prueba] static void PaqueteUsa()
         {
-            Mesa t = new Mesa("kevin"); t.Usar(1.5f); Objeto o = t.Objeto(TipoObjeto.Paquete); Ver.Si(o != null && o.Pos.Y < 0.1f && V3.Dist(o.Pos, t.A.Pos) <= 3f && o.Extra == 3, "cae la caja"); t.S.Mandar(t.A, o.Pos.XZ); t.Botones = Boton.Usar; t.Correr(1f); Ver.Si(t.Objeto(TipoObjeto.Paquete) == null, "se abre"); int n = t.S.Objetos.FindAll(x => x.Tipo == TipoObjeto.Item).Count; foreach (int c in t.A.Cantidad) n += c; Ver.Si(n == 3, "tres items: " + n);
+            Mesa t = new Mesa("kevin"); t.Usar(1.5f); Objeto o = t.Objeto(TipoObjeto.Paquete); Ver.Si(o != null && o.Pos.Y < 0.1f && V3.Dist(o.Pos, t.A.Pos) <= 3f && o.Extra == 3, "cae la caja"); t.S.Mandar(t.A, o.Pos.XZ); t.Botones = Boton.Usar; t.Correr(1f); Ver.Si(t.Objeto(TipoObjeto.Paquete) == null, "se abre"); int n = t.S.Objetos.FindAll(x => x.Tipo == TipoObjeto.Item).Count; for (int i = 0; i < t.A.Items.Length; i++) if (!Cosas.Personal(t.A.Items[i])) n += t.A.Cantidad[i]; Ver.Si(n == 3, "tres items: " + n);
             t = new Mesa("kevin"); Npc v = t.Vieja(0, 52.5f); t.Usar(1f); Ver.Si(v.Tiene("aturdido"), "si le cae encima la aturde"); t.Correr(5f); Ver.Si(t.Objeto(TipoObjeto.Paquete).Extra < 3, "si la pisa se lleva uno"); t.S.Npcs.Clear(); t.Correr(16f); Ver.Si(t.Objeto(TipoObjeto.Paquete) == null && t.S.Interactuables.Count == 0, "la aduana");
         }
         [Prueba] static void Animo()
@@ -220,7 +220,7 @@ namespace Cande.Pruebas
         }
         [Prueba] static void ModoMaquina()
         {
-            Mesa t = new Mesa("camilo"); t.S.Tumbar(t.B, null, "x"); t.Mover = new V2(0, 1); t.Botones = Boton.Correr; t.Usar(3f); Ver.Si(t.A.Cargando == t.B.Id && t.A.Vel.XZ.Largo > 6f, "carga y corre igual: " + t.A.Vel.XZ.Largo); Ver.Cerca(t.A.Mov.Pila, 100f, 1f, "pila infinita"); t.A.Poner("resbala", 3f); t.Correr(0.1f); Ver.Si(!t.A.Tiene("resbala"), "no resbala"); t.Correr(5.2f); Ver.Si(t.A.Rapidez() < 0.7f, "jadeo"); t.Correr(2.2f); Ver.Cerca(t.A.Rapidez(), 1f, 0.01f, "se le pasa");
+            Mesa t = new Mesa("camilo"); t.S.Tumbar(t.B, null, "x"); t.Mover = new V2(0, 1); t.Botones = Boton.Correr; t.Usar(3f); Ver.Si(t.A.Cargando == t.B.Id && t.A.Vel.XZ.Largo > 5.4f, "carga y corre igual: " + t.A.Vel.XZ.Largo); Ver.Cerca(t.A.Mov.Pila, 100f, 1f, "pila infinita"); t.A.Poner("resbala", 3f); t.Correr(0.1f); Ver.Si(!t.A.Tiene("resbala"), "no resbala"); t.Correr(5.2f); Ver.Si(t.A.Rapidez() < 0.7f, "jadeo"); t.Correr(2.2f); Ver.Cerca(t.A.Rapidez(), 1f, 0.01f, "se le pasa");
         }
         [Prueba] static void Reposera()
         {

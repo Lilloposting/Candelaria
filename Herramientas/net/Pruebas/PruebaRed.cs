@@ -124,7 +124,7 @@ namespace Cande.Pruebas
             Ver.Si(pa.Buscar(n.Id) != null && pc.Buscar(n.Id) == null, "la enemiga lejana no se manda"); Ver.Si(pc.Buscar(a.Id) != null, "los amigos siempre"); foreach (Banco.Jugador j in b.Js) j.Ev.Clear();
             b.Correr(0.02f, () => { }); b.Sala.Sonido("perro", n.Pos); b.Sala.Toast(1, "solo tú"); b.Sala.Dar(c, "completo"); b.Sala.Emitir(new Evento { Tipo = TipoEvento.Toast, Txt = "todos", Para = -1 }); b.Correr(0.5f);
             string x = "", y = ""; foreach (Evento e in b.Js[0].Ev) x += e.Tipo + ":" + e.Txt + " "; foreach (Evento e in b.Js[1].Ev) y += e.Tipo + ":" + e.Txt + " "; Ver.Si(x == "Sonido:perro Toast:todos ", "al de cerca: " + x); Ver.Si(y == "Toast:solo tú Item:completo Toast:todos ", "al de lejos: " + y);
-            Ver.Si(pc.Yo.Items[0] == "completo" && pc.Yo.Cantidad[0] == 1 && pa.Yo.Items[0] == "", "lo propio"); Ver.Cerca(pc.Yo.Vida, c.Vida, 0.1f, "vida");
+            int k = c.CasillaDe("completo"); Ver.Si(k >= 0 && pc.Yo.Items[k] == "completo" && pc.Yo.Cantidad[k] == 1 && pa.Yo.Items[k] != "completo", "lo propio"); Ver.Cerca(pc.Yo.Vida, c.Vida, 0.1f, "vida");
             for (int i = 0; i < 400; i++) b.Sala.CrearObjeto(TipoObjeto.Torta, new V3(-150 + (i % 20) * 3, 0, i / 20 * 3)); b.Correr(0.6f); Ver.Si(pa.Entidades.Count > 100 && pa.Entidades.Count <= Foto.Max && pa.Mia != null, "con demasiadas cosas manda las más cercanas: " + pa.Entidades.Count);
         }
         [Prueba] static void EntrarTardeSalirYVolver()
@@ -149,7 +149,7 @@ namespace Cande.Pruebas
         [Prueba] static void RejasLleganAlInvitado()
         {
             Banco b = new Banco(0.05f); b.Partir(2); ClientePartida p = b.Js[1].P; Ver.Si(p.Run.Rejas.Length == 1 && p.Run.Rejas[0] == 0 && !p.Mundo.RejaAbierta(0), "cerrada"); b.Sala.Emitir(new Evento { Tipo = TipoEvento.Reja, A = 0, N = 1, Para = -1 }); b.Correr(0.3f); Ver.Si(p.Run.Rejas[0] == 1, "abriendo");
-            b.Sala.Mundo.AbrirReja(0, true); b.Sala.Run.Vaca = -7; b.Sala.Run.Titular = "Ñandú suelto"; b.Correr(0.3f); Ver.Si(p.Run.Rejas[0] == 2 && p.Mundo.RejaAbierta(0) && p.Run.Vaca == -7 && p.Run.Titular == "Ñandú suelto", "abierta también en su mundo"); Ver.Cerca(p.Run.Hora, b.Sala.Run.Hora, 0.01f, "reloj");
+            b.Sala.Mundo.AbrirReja(0, true); b.Sala.DarPlata(b.Sala.MonitoDe(b.Js[0].P.MiSlot), 7); b.Sala.Run.Titular = "Ñandú suelto"; b.Correr(0.3f); Ver.Si(p.Run.Rejas[0] == 2 && p.Mundo.RejaAbierta(0) && p.Run.Vaca == 7 && b.Js[0].P.Yo.Plata == 7 && p.Yo.Plata == 0 && p.Run.Titular == "Ñandú suelto", "abierta también en su mundo"); Ver.Cerca(p.Run.Hora, b.Sala.Run.Hora, 0.01f, "reloj");
         }
         [Prueba] static void Rechazos()
         {
@@ -204,8 +204,8 @@ namespace Cande.Pruebas
         {
             Banco b = new Banco(0.05f, 0.02f); b.Partir(2); ClientePartida p = b.Js[0].P, q = b.Js[1].P; Monito m = b.Sala.MonitoDe(p.MiSlot), o = b.Sala.MonitoDe(q.MiSlot); foreach (Monito x in b.Sala.Monitos) if (x != m && x != o) b.Sala.Matar(x, null, "x"); m.Curadera = o.Curadera = 0f; b.Sala.Mandar(m, new V2(0, 50)); b.Sala.Mandar(o, new V2(0, 51.2f)); b.Correr(0.5f); int k = 0;
             b.Js[0].Juega = j => new Entrada { Rumbo = 0f, Botones = k++ == 5 ? Boton.Golpe : Boton.Nada }; bool volo = false; b.Js[1].Juega = j => { volo |= j.P.Mia.Pose == Estado.Flop; return new Entrada(); }; b.Correr(0.5f); Ver.Si(volo && o.Pos.Z > 51.5f, "un clic de un solo cuadro alcanza a botarlo"); b.Correr(2f); Ver.Cerca(V3.Dist(q.Mia.Pos, o.Pos), 0f, 0.05f, "queda donde mismo"); Ver.Si(q.Mia.Pose == Estado.DePie, "se para: " + q.Mia.Pose);
-            b.Sala.Cargar(m, o); b.Js[0].Juega = j => new Entrada { Mover = new V2(1, 0) }; float peor = 0f; V3 antes = q.Mia.Pos; b.Correr(0.3f); antes = q.Mia.Pos; b.Js[1].Juega = j => { peor = Math.Max(peor, V3.Dist(j.P.Mia.Pos, antes)); antes = j.P.Mia.Pos; return new Entrada(); }; b.Correr(3f); Ver.Si(q.Mia.Pose == Estado.Cargado && peor < 0.25f, "en brazos se mueve suave: " + peor + " " + q.Mia.Pose); b.Js[0].Juega = null; b.Correr(1f); Ver.Cerca(V3.Dist(q.Mia.Pos, o.Pos), 0f, 0.1f, "y calza");
-            b.Sala.Matar(o, null, "x"); b.Correr(0.5f); Ver.Si(q.Yo.Muerto && q.Mia != null && q.Mia.Pose == Estado.Muerto, "muerto se sigue viendo");
+            b.Sala.Tumbar(o, null, "x"); Ver.Si(b.Sala.Cargar(m, o), "lo toma en brazos"); b.Js[0].Juega = j => new Entrada { Mover = new V2(1, 0) }; float peor = 0f; V3 antes = q.Mia.Pos; b.Correr(0.3f); antes = q.Mia.Pos; b.Js[1].Juega = j => { peor = Math.Max(peor, V3.Dist(j.P.Mia.Pos, antes)); antes = j.P.Mia.Pos; return new Entrada(); }; b.Correr(3f); Ver.Si(q.Mia.Pose == Estado.Caido && peor < 0.25f, "en brazos se mueve suave: " + peor + " " + q.Mia.Pose); b.Js[0].Juega = null; b.Correr(1f); Ver.Cerca(V3.Dist(q.Mia.Pos, o.Pos), 0f, 0.1f, "y calza");
+            o.Sueno = 41.3f; b.Correr(0.2f); Ver.Cerca(q.Yo.Sueno, o.Sueno, 0.2f, "ve su sueño"); b.Sala.Matar(o, null, "x"); b.Correr(0.5f); Ver.Si(q.Yo.Muerto && q.Yo.Llego && q.Mia != null && q.Mia.Es(Marca.Fantasma) && q.Yo.MonitoId != o.Id, "queda de fantasma"); Ver.Si(p.Buscar(o.Id) != null && p.Buscar(o.Id).Pose == Estado.Muerto, "y su cuerpo sigue ahí"); b.Sala.Reubicar(o, "casa:lillo"); b.Correr(0.3f); JugadorRun jo = p.Run.Jugadores.Find(x => x.Slot == q.MiSlot), jm = p.Run.Jugadores.Find(x => x.Slot == p.MiSlot); Ver.Si(jo.Donde == "casa:lillo" && jo.Llego && !jm.Llego, "todos saben dónde amanece: " + jo.Donde);
         }
         [Prueba] static void SinBasuraPorCuadro()
         {
