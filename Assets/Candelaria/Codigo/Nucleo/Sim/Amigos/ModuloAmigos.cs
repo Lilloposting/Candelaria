@@ -16,6 +16,8 @@ namespace Cande
 
         /// <summary>Quién decide si conviene usar el poder. Si nadie lo pone, se busca un módulo que implemente IAsesorPoder y si no, AsesorFichas.</summary>
         public IAsesorPoder Asesor;
+        /// <summary>1 = cada noche alguno roba, se le ocurre ir lejos o calcula mal cuánto aguanta. 0 = todos juiciosos (pruebas).</summary>
+        public float Locura = 1f;
 
         // lo que ve el grupo, se refresca cada CadaGrupo ticks
         readonly List<Monito> humanos = new List<Monito>(); readonly List<Npc> amenazas = new List<Npc>();
@@ -44,7 +46,7 @@ namespace Cande
             Mente b = m.Mente as Mente; if (b != null) return b;
             b = new Mente { C = Caracter.De(m.Ficha), Destino = m.Mov.Pos.XZ, MetaRuta = m.Mov.Pos.XZ, PosMuestra = m.Mov.Pos.XZ, RumboG = m.Mov.Rumbo, Casilla = (byte)m.Casilla, Seq = m.Ent.Seq, Ultima = m.Ent };
             int i = S.Monitos.IndexOf(m), n = Math.Max(1, S.Monitos.Count); b.Angulo = i * Mate.DosPI / n + S.Azar.Entre(-0.3f, 0.3f); b.Lado = ((i & 1) == 0 ? 1f : -1f) * S.Azar.Entre(1.4f, 3.6f);
-            CasaAmigo suya = S.Mundo.BuscarCasa(m.Ficha.Id); b.ViveLejos = suya != null && (suya.Lejos || suya.Afuera); b.Ratero = S.Azar.Prob(0.1f); b.Antojo = S.Azar.Prob(b.C.Explora ? 0.45f : 0.2f); b.Tope = S.Azar.Entre(76f, 114f);      // cada noche calcula distinto cuánto aguanta: algunos se pasan
+            CasaAmigo suya = S.Mundo.BuscarCasa(m.Ficha.Id); b.ViveLejos = suya != null && (suya.Lejos || suya.Afuera); b.Ratero = S.Azar.Prob(0.1f * Locura); b.Antojo = S.Azar.Prob((b.C.Explora ? 0.45f : 0.2f) * Locura); b.Tope = Mate.Mezcla(84f, S.Azar.Entre(76f, 114f), Locura);      // cada noche calcula distinto cuánto aguanta: algunos se pasan
             b.TCallado = S.Azar.Entre(2f, b.C.HablaCada); b.TPajareo = S.Azar.Entre(8f, 25f); b.TArranque = S.TFase < 3f ? b.C.SaleTarde : 0f; m.Mente = b; return b;
         }
 

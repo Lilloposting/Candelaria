@@ -34,7 +34,7 @@ namespace Cande
         }
         public override void IniciarRun()
         {
-            foreach (Lugar l in S.Mundo.Lugares) Abrir(l);
+            foreach (Lugar l in S.Mundo.Lugares) { int n = S.Interactuables.Count; Abrir(l); for (; n < S.Interactuables.Count; n++) S.Interactuables[n].LugarId = l.Id; }
             for (int i = 0; i < S.Mundo.Bancas.Count; i++) PonerBanca(S.Mundo.Bancas[i], i == 0);
             TirarPlata();
         }
@@ -62,7 +62,7 @@ namespace Cande
         void Abrir(Lugar l)
         {
             string q = CatalogoItems.Normal(l.Id + " " + l.Tipo + " " + l.Nombre); bool farmacia = Tiene(l, "farmacia"), vende = farmacia || Tiene(l, "compra", "cura", "tienda"); int k = 0;
-            bool copec = CatalogoItems.Algo(q, "copec", "shell", "petro", "bencin");
+            bool copec = CatalogoItems.Algo(q, "copec", "shell", "petro", "bencin"), hay = vende;
             if (vende) PonerVenta(l.Id, l.Nombre, Puesto(l, k++));
             if (Tiene(l, "cajero") || CatalogoItems.Algo(q, "pronto", "portal", "vivo", "lider", "jumbo")) PonerCajero(Puesto(l, k++));
             if (copec) PonerCargador(Puesto(l, k++));
@@ -70,7 +70,7 @@ namespace Cande
             if (Tiene(l, "refugio")) PonerRefugio(l, Puesto(l, k++));
             if (Tiene(l, "pega") || vende && !farmacia) PonerPega(l, q, copec, Puesto(l, k++));
             if (Tiene(l, "banca") && !HayBanca(l.Entrada)) PonerBanca(Puesto(l, k++), false);
-            if (k == 0) PonerVisita(l, Puesto(l, 0));
+            if (!hay && !Tiene(l, "refugio", "pega")) PonerVisita(l, Puesto(l, k));       // sin plata no se puede apostar: que igual haya algo que hacer
         }
         /// <summary>Lo que no vende ni presta nada igual sirve para pasar el rato: una vez por persona. Donde es peligroso, a veces te sacan.</summary>
         void PonerVisita(Lugar l, V3 p)
@@ -80,7 +80,7 @@ namespace Cande
             {
                 Ocupar(i, m, 9999f); S.Parada(m, l.Id); m.DarPila(40f); if (l.Gag != "") S.Toast(m, l.Gag, 0);
                 if (feo && S.Azar.Prob(0.3f)) { S.Sonido("grito", p, 0.8f); S.Danar(m, null, 12f, "lo sacaron de " + l.Nombre); S.Flop(m, (Mate.Dir(l.RumboEntrada) * 6f).Con(3f), 1.4f); S.Toast(m, "Te sacaron volando", 2); } else if (S.Azar.Prob(0.25f)) Pagar(m, 1, "Encontraste una luca tirada");
-            }); i.LugarId = l.Id;
+            });
         }
 
         /// <summary>true si ese monito ya puede usar ese puesto otra vez.</summary>

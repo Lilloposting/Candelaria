@@ -130,5 +130,39 @@ namespace Cande.Pruebas
             Resumen r = Simulador.Jugar(20, 9001); Console.Write("       " + r.Texto(Simulador.Fichas(), Simulador.Pueblo()).Replace("\n", "\n       ")); Console.WriteLine();
             Ver.Si(r.Excepciones == 0, "sin excepciones: " + (r.Fallas.Count > 0 ? r.Fallas[0] : "")); Ver.Si(r.Colgadas == 0, "ninguna se cuelga: " + (r.Fallas.Count > 0 ? r.Fallas[0] : "")); Ver.Si(r.Fuera == 0, "nadie se sale del mundo");
         }
+
+        /// <summary>Le sopla a cada cliente lo que haría un amigo de la máquina en su lugar. El cliente lo aprieta, viaja por la red y la sala usa lo que llegó.</summary>
+        sealed class Apuntador : Modulo
+        {
+            public readonly Entrada[] Sopla = new Entrada[Reglas.MaxJugadores];
+            public override void Tick(float dt) { foreach (Asiento a in S.Asientos) { if (a == null) continue; a.Conectado = false; Monito m = S.MonitoDe(a.Slot); if (m == null || m.Fantasma || m.Llego) { Sopla[a.Slot] = new Entrada(); continue; } Sopla[a.Slot] = m.Ent; m.Ent = a.Ultima; m.EntAntes = antes[a.Slot]; antes[a.Slot] = a.Ultima; } }
+            readonly Entrada[] antes = new Entrada[Reglas.MaxJugadores];
+        }
+        [Prueba] static void CuatroClientesJueganUnaNocheEntera()
+        {
+            TransporteMemoria red = new TransporteMemoria(7) { Latencia = 0.05f, Variacion = 0.02f, Perdida = 0.03f, Duplicados = 0.01f, Desorden = 0.03f }; Catalogo f = Simulador.Fichas(); Apuntador ap = new Apuntador(); Sala s = FabricaSala.Nueva(Simulador.Pueblo(), f, 4).Con(ap);
+            List<IPartida> ps = new List<IPartida>(); PartidaLocal h = new PartidaLocal(s, "Dueño", "lillo", red, "NOCHE1"); ps.Add(h); int[] cons = new int[4]; for (int i = 1; i < 4; i++) ps.Add(new ClientePartida(red.NuevoCliente(out cons[i]), Simulador.Pueblo(), f, "Visita " + i, new[] { "", "abdo", "pepo", "risv" }[i], 500 + i));
+            StringBuilder[] vio = { new StringBuilder(), new StringBuilder(), new StringBuilder(), new StringBuilder() }; List<float> corr = new List<float>(); int[] van = new int[4]; float[] falta = new float[4]; Azar az = new Azar(3); bool empezo = false; Evento e; const float paso = 0.008f; float t = 0f, peorTick = 0f; int fallas = 0;
+            for (; t < 60f * Simulador.MaxMinutos && s.Fase != Fase.Final; t += paso)
+            {
+                red.Avanzar(paso); if (!empezo && t > 1f) { empezo = true; foreach (IPartida p in ps) Ver.Si(p.Conectada, "conectado: " + p.Error); h.Mensaje("empezar", 77); }
+                for (int i = 0; i < 4; i++)
+                {
+                    falta[i] -= paso; if (falta[i] > 0f) continue; float dt = (i == 0 ? 0.0167f : 0.02f + i * 0.004f) * az.Entre(0.8f, 1.2f); falta[i] += dt; IPartida p = ps[i]; double a = i == 0 ? Reloj.Ms() : 0; p.Actualizar(dt, ap.Sopla[p.MiSlot < 0 ? 0 : p.MiSlot]); if (i == 0 && t > 15f) peorTick = Math.Max(peorTick, (float)(Reloj.Ms() - a));
+                    while (p.SacarEvento(out e)) if (e.Tipo == TipoEvento.Fase || e.Tipo == TipoEvento.Dormido || e.Tipo == TipoEvento.Muerto || e.Tipo == TipoEvento.Revivido || e.Tipo == TipoEvento.Reja || e.Tipo == TipoEvento.Premio || e.Tipo == TipoEvento.Jefa) vio[i].Append(e.Tipo + ":" + e.A + ":" + e.N.ToString("0") + " ");
+                    ClientePartida c = p as ClientePartida; if (c == null) continue; if (c.Correcciones != van[i]) { van[i] = c.Correcciones; corr.Add(c.UltimaCorreccion); } fallas = Math.Max(fallas, c.Fallas); Ver.Si(t < 1f || c.Conectada, "sigue conectado a los " + (int)s.TFase + " s: " + c.Error);
+                }
+            }
+            Ver.Si(s.Fase == Fase.Final, "la noche termina: van " + (int)s.TFase + " s"); for (int k = 0; k < 400; k++) { red.Avanzar(paso); for (int i = 0; i < 4; i++) { ps[i].Actualizar(paso, new Entrada()); while (ps[i].SacarEvento(out e)) if (e.Tipo == TipoEvento.Fase || e.Tipo == TipoEvento.Dormido || e.Tipo == TipoEvento.Muerto || e.Tipo == TipoEvento.Revivido || e.Tipo == TipoEvento.Reja || e.Tipo == TipoEvento.Premio || e.Tipo == TipoEvento.Jefa) vio[i].Append(e.Tipo + ":" + e.A + ":" + e.N.ToString("0") + " "); } }
+            Ver.Si(fallas == 0, "ningún paquete hizo saltar a un cliente"); long x, y, z, w; float baja = 0f; for (int i = 1; i < 4; i++) { red.Medir(cons[i], out x, out y, out z, out w); baja = Math.Max(baja, (x + y * 40) / t / 1024f); }
+            for (int i = 0; i < 4; i++)
+            {
+                IPartida p = ps[i]; Ver.Si(p.Run.Fase == Fase.Final && p.Run.Titular == s.Run.Titular && p.Run.Titular != "", "el mismo titular: " + p.Run.Titular); Ver.Si(vio[i].ToString() == vio[0].ToString(), "vieron lo mismo en el mismo orden, " + i); Ver.Si(p.Run.Premios.Count == s.Run.Premios.Count && p.Run.Premios.Count >= 4, "premios");
+                foreach (JugadorRun j in p.Run.Jugadores) { Monito c = s.CuerpoDe(j.Slot); Ver.Si(j.Llego && j.Donde == c.Donde, "todos saben dónde amaneció " + j.Ficha + ": " + j.Donde + " / " + c.Donde); }
+                for (int k = 0; k < s.Mundo.Casas.Count; k++) { Ver.Si(p.Mundo.RejaAbierta(k) == s.Mundo.RejaAbierta(k), "la misma reja " + k); } for (int k = 0; k < s.Mundo.Puentes; k++) Ver.Si(p.Mundo.PuenteCortado(k) == s.Mundo.PuenteCortado(k), "el mismo puente");
+            }
+            string dondes = ""; foreach (JugadorRun j in h.Run.Jugadores) dondes += j.Ficha + " " + (j.Donde == "" ? "calle" : j.Donde) + ", ";
+            Console.WriteLine("       noche de " + (t / 60f).ToString("0.0") + " min con 4 clientes: corrección p95 " + Banco.P95(corr).ToString("0.00") + " m, baja " + baja.ToString("0.0") + " KB/s, peor cuadro del anfitrión " + peorTick.ToString("0.0") + " ms; " + dondes + s.Run.Titular); Ver.Si(Banco.P95(corr) < 0.4f && corr.Count > 3000, "corrección p95 " + Banco.P95(corr) + " en " + corr.Count); Ver.Si(baja < 40f, "baja " + baja);
+        }
     }
 }

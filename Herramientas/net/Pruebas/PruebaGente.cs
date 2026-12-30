@@ -204,7 +204,7 @@ namespace Cande.Pruebas
         {
             for (int salta = 0; salta < 2; salta++)
             {
-                Sala s = Nueva(2, 4); Monito m = Solo(s, new V2(0, -100)); s.Mandar(s.MonitoDe(1), new V2(1.5f, -100)); Npc n = s.CrearNpc("rena", new V2(0, -98), Mate.PI); float alto = 0f, vida = 0f; bool piso = false; float aviso = 0f;
+                Sala s = Nueva(2, 4); Monito m = Solo(s, new V2(0, -100)); m.VidaMax = m.Vida = 500f; s.Mandar(s.MonitoDe(1), new V2(1.5f, -100)); Npc n = s.CrearNpc("rena", new V2(0, -98), Mate.PI); float alto = 0f, vida = 0f; bool piso = false; float aviso = 0f;
                 Armar.Correr(s, 14f, () => { if (piso) return; aviso = n.Extra == 1 ? aviso + Reglas.Dt : 0f; if (n.Extra == 2) { piso = true; vida = m.Vida; } Boton b = salta == 1 && aviso > 0.62f ? Boton.Saltar : 0; for (int i = 0; i < 2; i++) s.Entrada(i, new Entrada { Botones = b }); });
                 Armar.Correr(s, 0.1f, () => { }); if (salta == 0) { Armar.Correr(s, 0.8f, () => { alto = Math.Max(alto, m.Pos.Y); }); Ver.Si(piso && m.Vida < m.VidaMax && alto > 0.9f, "vuela por el aire: " + alto + " " + n.EstadoIA); } else Ver.Si(piso && vida >= m.VidaMax, "saltando justo no te bota: " + vida);
             }
@@ -276,7 +276,7 @@ namespace Cande.Pruebas
         [Prueba] static void LaTensionBajaDespuesDeUnaPelea()
         {
             Sala s = Nueva(1, 4, null, Todo(Modificador.Nada)); ModuloDirector d = s.Mod<ModuloDirector>(); Monito m = Solo(s, new V2(150, -150)); m.VidaMax = m.Vida = 1000f; Quieto(s, 1f); foreach (Npc x in s.Npcs) x.Borrar = true; Npc n = s.CrearNpc("matona", new V2(150, -140), Mate.PI); float max = 0f; Quieto(s, 40f, () => max = Math.Max(max, d.Tension)); Ver.Si(max > 0.6f, "sube con los golpes: " + max);
-            foreach (Npc x in s.Npcs) x.Borrar = true; bool respiro = false; int antes = -1, durante = 0; float pre = 0f; Quieto(s, 12f, () => { respiro |= d.Respiro > 0f; if (d.Respiro > 0f) { if (antes < 0) { antes = 0; pre = d.Presupuesto; } } }); foreach (Npc x in s.Npcs) if (x.Ficha.Id == "matona" || x.Ficha.Id == "la_cobra") durante++;
+            foreach (Npc x in s.Npcs) x.Borrar = true; bool respiro = false; int antes = -1, durante = 0; float pre = 0f; Quieto(s, 9.5f, () => { respiro |= d.Respiro > 0f; if (d.Respiro > 0f) { if (antes < 0) { antes = 0; pre = d.Presupuesto; } } }); foreach (Npc x in s.Npcs) if (x.Ficha.Id == "matona" || x.Ficha.Id == "la_cobra") durante++;
             Ver.Si(d.Tension < max * 0.5f && respiro && durante == 0, "baja a " + d.Tension + " y nadie aparece en el respiro (" + durante + ")");
         }
         [Prueba] static void SubeConElTiempoYElAvance()

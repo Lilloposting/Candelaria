@@ -9,7 +9,7 @@ namespace Cande
     /// </summary>
     public sealed partial class ModuloUber : Modulo
     {
-        public const int Cupos = 4, MaxAutos = 2; public const float Bateria = 5f, Paciencia = 14f, ViajeMax = 70f, DanoChoque = 12f, DuraChocado = 90f, MaxEscondido = 20f;
+        public const int Cupos = 4, MaxAutos = 2; public const float Bateria = 5f, Paciencia = 14f, ViajeMax = 110f, DanoChoque = 12f, DuraChocado = 90f, MaxEscondido = 20f;
         public enum Final : byte { Llega = 0, Copec = 1, Choque = 2, OtroBarrio = 3, SePasa = 4 }
         /// <summary>Lo que se reparten los finales que no son llegar: Copec, choque, otro barrio, se pasa.</summary>
         static readonly float[] Resto = { 25f, 15f, 10f, 5f };
@@ -198,7 +198,7 @@ namespace Cande
             if (v.A == null) return; if (llego && v.Como == Final.Choque) v.Como = Final.Llega; string casa = llego && v.Como == Final.Llega && v.Casa != null && v.Casa.Afuera ? "casa:" + v.Casa.Apodo.ToLowerInvariant() : null; bool puerta = llego && v.Copec != null && V2.Dist(v.A.Pos.XZ, v.Copec.Entrada) > 22f;
             for (int i = 0; i < Cupos; i++)
             {
-                Monito m = Vaciar(v, i); if (m == null) continue; if (casa != null) { S.Aviso("bajo_uber", m, Clave[0]); if (m.Llego) S.Reubicar(m, casa); else S.Llegar(m, casa); continue; } if (puerta) S.Dejar(m, v.Copec.Entrada + Mate.Dir(i * 1.6f) * 1.5f, S.Mundo.Suelo(v.Copec.Entrada.X, v.Copec.Entrada.Z, 2f)); else Sacar(v, i, m);
+                Monito m = Vaciar(v, i); if (m == null) continue; if (casa != null) { m.Poner(v.A.Pos); S.Aviso("bajo_uber", m, Clave[0]); if (m.Llego) S.Reubicar(m, casa); else S.Llegar(m, casa); continue; } if (puerta) S.Dejar(m, v.Copec.Entrada + Mate.Dir(i * 1.6f) * 1.5f, S.Mundo.Suelo(v.Copec.Entrada.X, v.Copec.Entrada.Z, 2f)); else Sacar(v, i, m);
                 m.SinDano = 1.5f; S.Aviso("bajo_uber", m, llego ? Clave[(int)v.Como] : ""); if (llego) S.Toast(m, v.Como == Final.Llega ? "Milagro: llegaron a " + v.Nombre : v.Como == Final.Copec ? "La app dice que es aquí: la Copec" : v.Como == Final.SePasa ? "Se pasó contando algo" : "Otro barrio. \"La aplicación decía\"", v.Como == Final.Llega ? 1 : 0);
             }
             if (llego) { S.Sonido("frenazo", v.A.Pos, 0.8f); S.Decir(v.A, "Hasta acá nomás llego. Son cinco estrellas, ¿cierto?"); }

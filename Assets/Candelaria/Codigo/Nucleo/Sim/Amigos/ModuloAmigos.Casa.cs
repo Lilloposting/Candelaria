@@ -41,7 +41,7 @@ namespace Cande
             for (int i = 0; i < l.Count; i++) { CasaAmigo c = l[i]; if (c.Lejos || c.Afuera) continue; float x = V2.Dist(m.Pos.XZ, c.Reja); d = Math.Min(d, x); }
             return Caminata(m, d);
         }
-        static float Caminata(Monito m, float metros) { return metros * 1.35f / (3.9f * FichaJugable.Mult(m.Ficha.Velocidad, 0.045f)) * Reglas.SuenoPorSeg * Copete.Sueno(m.Curadera); }
+        static float Caminata(Monito m, float metros) { return metros * 1.35f / 3.9f * Reglas.SuenoPorSeg * Copete.Sueno(m.Curadera); }
         /// <summary>Vive lejos y anda juntando para el Uber: no gasta, se fija más en el suelo y da más vueltas.</summary>
         static bool Ahorra(Monito m, Mente b) { return b.ViveLejos && !b.SinUber && m.Plata < Reglas.UberLucas; }
         void Pasear(Monito m, Mente b)
@@ -62,7 +62,7 @@ namespace Cande
         Interactuable ElegirParada(Monito m, Mente b)
         {
             Interactuable r = null; float mc = 1e9f, capricho = b.C.Explora ? 900f : 240f; CasaAmigo mia = S.Mundo.BuscarCasa(m.Ficha.Id); V2 yo = m.Pos.XZ;
-            if (b.Antojo && paradas.Count > 0) { b.Antojo = false; float md = 0f; for (int i = 0; i < 4; i++) { Interactuable x = S.Azar.Uno(paradas); float d = V2.Dist(x.Pos.XZ, yo); if (d > md && SirveDeParada(m, b, x)) { md = d; r = x; } } if (r != null) { b.Terco = true; return r; } }      // hoy se le ocurrió ir a la cresta
+            if (b.Antojo && paradas.Count > 0) { b.Antojo = false; float md = 0f; for (int k = 0; k < 4; k++) { string id = S.Azar.Uno(S.Mundo.Lugares).Id; for (int i = 0; i < paradas.Count; i++) { Interactuable x = paradas[i]; float d = x.LugarId == id ? V2.Dist(x.Pos.XZ, yo) : 0f; if (d > md && SirveDeParada(m, b, x)) { md = d; r = x; } } } if (r != null) { b.Terco = true; return r; } }      // hoy se le ocurrió ir a la cresta
             for (int i = 0; i < paradas.Count; i++)
             {
                 Interactuable x = paradas[i]; V2 p = x.Pos.XZ; if (!SirveDeParada(m, b, x) || b.YaVio(p)) continue;
@@ -126,11 +126,11 @@ namespace Cande
         }
 
         // ---------- la reja ----------
-        static bool EnElLote(CasaAmigo c, V2 p) { LoteMapa l = c.Lote; if (l == null) return EnElPatio(c, p); V2 v = p - l.Pos, f = Mate.Dir(l.Rot); return Math.Abs(V2.Punto(v, f)) < l.Tam.Z * 0.5f && Math.Abs(V2.Punto(v, f.Derecha)) < l.Tam.X * 0.5f; }
+        static bool EnElLote(CasaAmigo c, V2 p) { LoteMapa l = c.Lote; V2 v = p - l.Pos, f = Mate.Dir(l.Rot); return Math.Abs(V2.Punto(v, f)) < l.Tam.Z * 0.5f && Math.Abs(V2.Punto(v, f.Derecha)) < l.Tam.X * 0.5f; }
         /// <summary>Quedó adentro de un patio con la reja cerrada y no venía a dormir ahí: va al portón y lo trepa.</summary>
         bool SalirDelPatio(Monito m, Mente b)
         {
-            V2 yo = m.Pos.XZ; IList<CasaAmigo> l = S.Mundo.Casas; CasaAmigo c = null; for (int i = 0; i < l.Count; i++) if (V2.Dist2(l[i].Reja, yo) < 1600f && !(b.ADormir && b.Casa == i) && !S.Mundo.RejaAbierta(i) && !l[i].Afuera && EnElLote(l[i], yo)) c = l[i];
+            V2 yo = m.Pos.XZ; IList<CasaAmigo> l = S.Mundo.Casas; CasaAmigo c = null; for (int i = 0; i < l.Count; i++) if (l[i].Lote != null && V2.Dist2(l[i].Reja, yo) < 1600f && !(b.ADormir && b.Casa == i) && !S.Mundo.RejaAbierta(i) && !l[i].Afuera && EnElLote(l[i], yo)) c = l[i];
             if (c == null || b.Sigue != null && EnElLote(c, b.Sigue.Pos.XZ) || m.Cargando != 0) return false; V2 afuera = Mate.Dir(c.RumboReja); b.Pasar(Tarea.Reja); b.Trepa = V2.Dist(yo, c.Reja) < 2.2f; Ir(b, c.Reja + afuera * (b.Trepa ? 2f : -1.2f), 0.7f, false, true); return true;
         }
         /// <summary>La casa a la que el jugador está tratando de entrar, o -1. Pasar por fuera de una no cuenta.</summary>

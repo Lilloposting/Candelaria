@@ -153,7 +153,7 @@ namespace Cande
             Medir(dt); if (S.Tick % 15 == 0) { Revisar(); Limpiar(0.5f); } Clima(dt);
             if (Respiro > 0f) { Respiro -= dt; Presupuesto += Ritmo() * 0.3f * dt; return; }
             Presupuesto = Math.Min(5f, Presupuesto + Ritmo() * dt); reintento -= dt; if (S.Tick % 30 == 0) SinApuros();
-            if (reintento <= 0f && !sol && S.TFase > 18f && !(jefa != 0 && humanos < 5)) { reintento = 0.5f; Invocar(); }
+            if (reintento <= 0f && !sol && !(pico && perseguidores == 0) && S.TFase > 18f && !(jefa != 0 && humanos < 5)) { reintento = 0.5f; Invocar(); }
         }
         /// <summary>Presupuesto por segundo.</summary>
         float Ritmo() { return 0.085f * (1f + S.TFase / 60f * 0.16f + Avance * 0.9f + Mate.Uno(calma / 45f)) * (0.6f + 0.13f * Math.Min(7, humanos)); }
