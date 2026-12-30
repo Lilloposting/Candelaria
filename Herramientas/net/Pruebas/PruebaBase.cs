@@ -47,9 +47,38 @@ namespace Cande.Pruebas
             Armar.Correr(s, 0.3f, () => s.Entrada(0, new Entrada { Rumbo = 0f, Botones = k++ == 2 ? Boton.Golpe : Boton.Nada })); Ver.Si(b.Mov.Estado == Estado.Flop && b.Pos.Z > 51.5f, "sale volando: " + b.Mov.Estado + b.Pos); Armar.Correr(s, 3f); Ver.Si(b.Mov.Estado == Estado.DePie, "se para solo: " + b.Mov.Estado);
             s.Danar(b, null, 500, "prueba"); Ver.Si(b.Mov.Estado == Estado.Caido, "cae"); s.Mandar(a, b.Pos.XZ + new V2(0, -1)); Armar.Correr(s, 6f, () => s.Entrada(0, new Entrada { Botones = Boton.Usar })); Ver.Si(b.Mov.Estado == Estado.DePie && a.Rescates == 1, "lo revive: " + b.Mov.Estado);
             b.SinDano = 0; s.Danar(b, null, 500, "prueba"); s.Mandar(a, new V2(100, 0)); Armar.Correr(s, Reglas.TiempoCaido + 1f, () => s.Entrada(0, new Entrada())); Ver.Si(b.Mov.Estado == Estado.Muerto, "muere si nadie llega: " + b.Mov.Estado);
-            s.Matar(a, null, "x"); s.Avanzar(); Ver.Si(s.Fase == Fase.Final, "sin nadie vivo se acaba: " + s.Fase);
+            s.Matar(a, null, "x"); s.Avanzar(); Ver.Si(s.Fase == Fase.Final, "sin nadie en pie se acaba: " + s.Fase);
         }
-        [Prueba] static void AlMorirTomaUnAmigo() { Sala s = Armar.Sala(1); Monito m = s.MonitoDe(0); int solos = s.Monitos.Count - 1; Ver.Si(solos >= 2, "hay amigos de la IA: " + solos); s.Matar(m, null, "x"); Monito n = s.MonitoDe(0); Ver.Si(n != null && n != m && n.Vivo, "maneja a otro"); }
+        [Prueba] static void NoqueadoQuedaDeFantasmaYSuCuerpoAhi()
+        {
+            Sala s = Armar.Sala(2); Monito m = s.MonitoDe(0); s.Mandar(m, new V2(0, 40)); s.Matar(m, null, "x"); Monito f = s.MonitoDe(0);
+            Ver.Si(f != null && f != m && f.Fantasma, "anda de fantasma"); Ver.Si(m.Llego && m.Donde == "noqueado" && m.SlotDueno == 0 && s.Monitos.Contains(m), "el cuerpo queda ahí"); s.Avanzar(); Ver.Si(s.Fase == Fase.Run, "los demás siguen");
+            s.Revivir(m, null, 50f); Ver.Si(s.MonitoDe(0) == m && !m.Llego && !s.Monitos.Contains(f), "si lo reviven vuelve a su cuerpo");
+        }
+        [Prueba] static void CosasBolsillosYManos()
+        {
+            Sala s = Armar.Sala(1); Monito m = s.MonitoDe(0); string id = m.Ficha.Id;
+            Ver.Si(m.TieneCelular && m.TieneBilletera && m.ConLlaves && m.Plata == 0, "sale con las tres cosas y sin plata"); Ver.Si(m.Items[Reglas.ManoIzq] == "celular:" + id && m.Items[Reglas.ManoDer] == null, "una va en la mano y la otra queda libre");
+            Ver.Si(!s.Pagar(m, 1), "sin lucas no paga"); s.DarPlata(m, 7); Ver.Si(m.Plata == 7 && s.Pagar(m, 5) && m.Plata == 2, "paga el uber: " + m.Plata);
+            Ver.Si(s.Dar(m, "completo"), "completo a la mano libre"); Ver.Si(!s.Dar(m, "papas"), "ya no le cabe nada más"); Ver.Si(s.Sacar(m, 0) && m.Items[0] == "celular:" + id && m.Items[Reglas.ManoIzq] == "billetera:" + id && m.Items[Reglas.ManoDer] == "completo", "saca la billetera y guarda el celular; el completo no cabe en el bolsillo"); Ver.Si(s.Sacar(m, 0) && m.Items[Reglas.ManoIzq] == "celular:" + id, "y de vuelta");
+            s.Soltarse(m, 1f); Ver.Si(!m.TieneCelular && m.TieneBilletera && m.ConLlaves, "se cae lo de las manos, no lo de los bolsillos"); Objeto o = s.Objetos.Find(x => x.Item == "celular:" + id); Ver.Si(o != null, "queda en el suelo"); Ver.Si(s.Recoger(m, o) && m.TieneCelular && o.Borrar, "lo recoge");
+            m.Items[0] = null; m.Cantidad[0] = 0; Ver.Si(!m.TieneBilletera && m.Plata == 0, "sin billetera se queda sin plata"); s.DarPlata(m, 3); Ver.Si(m.Plata == 3 && m.CasillaDe("lucas") >= 0, "lucas sueltas en la mano");
+        }
+        [Prueba] static void ElSuenoLoVence()
+        {
+            Sala s = Armar.Sala(2); Monito a = s.MonitoDe(0), b = s.MonitoDe(1); s.Mandar(a, new V2(0, 50)); s.Mandar(b, new V2(0, 51)); a.Sueno = 99.9f; a.Curadera = b.Curadera = 20f; b.Sueno = 0f; Armar.Correr(s, 1f); Ver.Si(a.Mov.Estado == Estado.Durmiendo && !a.Llego, "cabecea");
+            Armar.Correr(s, 3f, () => s.Entrada(1, new Entrada { Botones = Boton.Usar })); Ver.Si(a.Mov.Estado == Estado.DePie && a.Sueno < 75f, "el amigo lo despierta: " + a.Mov.Estado);
+            s.Entrada(1, new Entrada()); a.Sueno = 99.9f; s.Mandar(b, new V2(60, 0)); Armar.Correr(s, Reglas.TiempoDespertar + 2f, () => s.Entrada(1, new Entrada())); Ver.Si(a.Llego && a.Mov.Estado == Estado.Durmiendo && s.MonitoDe(0).Fantasma, "nadie lo despertó: ahí terminó");
+            Sala t = Armar.Sala(1); Monito m = t.MonitoDe(0); m.Curadera = 20f; m.Sueno = 0f; float seg = 0f; while (m.Mov.Estado != Estado.Durmiendo && seg < 900f) { m.Curadera = 20f; Armar.Correr(t, 1f); seg += 1f; } Ver.Cerca(seg, 540f, 15f, "sin hacer nada se duerme a los 9 minutos");
+        }
+        [Prueba] static void EntreDosLoLlevanACaballito()
+        {
+            Sala s = Armar.Sala(3); Monito a = s.MonitoDe(0), b = s.MonitoDe(1), c = s.MonitoDe(2); foreach (Monito o in s.Monitos) o.Curadera = 0f; s.Mandar(a, new V2(0, 50)); s.Mandar(b, new V2(-0.9f, 50)); s.Mandar(c, new V2(0.9f, 50)); s.Dar(b, "completo");
+            s.Matar(a, null, "x"); Ver.Si(a.Llego && a.Donde == "noqueado", "noqueado"); Armar.Correr(s, 1.3f, () => { s.Entrada(1, new Entrada { Botones = Boton.Usar }); s.Entrada(2, new Entrada { Botones = Boton.Usar }); });
+            Ver.Si(s.Cargadores(a) == 2, "lo llevan los dos: " + s.Cargadores(a)); Ver.Si(string.IsNullOrEmpty(b.Items[2]) && string.IsNullOrEmpty(b.Items[3]), "las dos manos ocupadas"); Ver.Si(s.Objetos.Exists(o => o.Item == "completo") && !b.TieneItem("completo"), "el completo quedó en el suelo"); Ver.Si(!b.TieneCelular, "y el celular también, porque los bolsillos iban llenos");
+            float z = a.Pos.Z; Armar.Correr(s, 4f, () => { s.Entrada(1, Armar.Ent(new V2(0, 1))); s.Entrada(2, Armar.Ent(new V2(0, 1))); }); float av = a.Pos.Z - z; Ver.Si(av > 8f && av < 12.5f, "avanzan entre dos " + av);
+            s.Llegar(b, "casa:lillo"); Ver.Si(a.Donde == "casa:lillo" && a.Mov.Estado == Estado.Adentro, "le salvaron la noche: " + a.Donde);
+        }
         [Prueba] static void CadaRunDistinta()
         {
             HashSet<string> v = new HashSet<string>(); for (int i = 1; i <= 12; i++) { Sala s = Armar.Sala(1, i); string k = ""; foreach (Monito m in s.Monitos) k += m.Ficha.Id + ","; foreach (string c in s.Run.Caidos) k += c; v.Add(k); Ver.Si(s.Run.Caidos.Count >= 3, "algunos murieron en el proceso"); } Ver.Si(v.Count >= 11, "runs distintas " + v.Count);
