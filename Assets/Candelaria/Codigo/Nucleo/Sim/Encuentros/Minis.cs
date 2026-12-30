@@ -6,7 +6,7 @@ using System.Text;
 namespace Cande
 {
     /// <summary>Un minijuego listo para mandar: el texto del evento y lo que la sala necesita para revisar la respuesta.</summary>
-    public sealed class Juego
+    public sealed class JuegoMini
     {
         public string Tipo = "", Titulo = "", Instruccion = "", Dato = "";
         /// <summary>Segundos que dura sí o sí (0 = puede terminar antes).</summary>
@@ -43,7 +43,7 @@ namespace Cande
         /// Lo que la sala acepta de una respuesta que llegó a los t segundos de abierta. Antes del mínimo o pasada la hora vale 0;
         /// si el puntaje pide más tiempo del que hubo, se recorta a lo que se podía; los que van por partes se ajustan a la parte más cercana.
         /// </summary>
-        public static int Aceptar(Juego j, int puntaje, float t)
+        public static int Aceptar(JuegoMini j, int puntaje, float t)
         {
             Regla r = Buscar(j.Tipo); if (r == null || t < r.Min + Entrada || t > r.Max + Entrada + Salida + Gracia) return 0;
             int p = Mate.Limitar(puntaje, 0, 100); float jugo = t - Entrada + Holgura; bool entero = jugo >= j.Largo;
@@ -66,21 +66,21 @@ namespace Cande
         public static string Limpio(string t) { if (string.IsNullOrEmpty(t)) return ""; return t.IndexOfAny(Malos) < 0 ? t : t.Replace('|', ' ').Replace(';', ',').Replace('/', '-'); }
         static readonly char[] Malos = { '|', ';', '/' };
 
-        public static Juego Cornetes(string rival, int aguante, int fuerza) { return new Juego { Tipo = "cornetes", Titulo = "¡CORNETES!", Instruccion = "A y D esquivan, S se agacha, Espacio pega", Dato = rival + ";" + aguante + ";" + fuerza, Aguante = aguante, Fuerza = fuerza }; }
-        public static Juego Mods(string mod, string nombre, int clavadas = 3, int fallos = 3) { return new Juego { Tipo = "mods", Titulo = "Instalando " + nombre, Instruccion = "Espacio justo en el 100%", Dato = mod + ";" + clavadas + ";" + fallos }; }
-        public static Juego Banquita(bool codazos) { return new Juego { Tipo = "banquita", Titulo = "La banquita de Abdo", Instruccion = "Espacio de a poquito, sin pelar el ojo", Dato = "15;" + (codazos ? "1" : "0"), Largo = 15f }; }
-        public static Juego Beerpong(int aciertosRival, string rival) { return new Juego { Tipo = "beerpong", Titulo = "Beerpong", Instruccion = "Apunta, mantén Espacio y suelta", Dato = "6;4;" + aciertosRival + ";" + rival, Partes = 4 }; }
-        public static Juego Baile(string pose, string sonido = "cumbia") { return new Juego { Tipo = "baile", Titulo = "La pista", Instruccion = "Flechas al ritmo", Dato = sonido + ";24;" + pose, Largo = 24f }; }
-        public static Juego Scrum(float fuerza, string rival) { return new Juego { Tipo = "scrum", Titulo = "Scrum contra el COBS", Instruccion = "A y D alternadas, sin patinar. Espacio aguanta", Dato = N(fuerza, "0.00") + ";" + rival, Fuerza = fuerza }; }
-        public static Juego FondoBlanco(float dif, string rival) { return new Juego { Tipo = "fondo_blanco", Titulo = "Fondo blanco", Instruccion = "Mantén Espacio para empinar, suelta para bajar", Dato = N(Mate.Mezcla(11f, 8.8f, dif)) + ";" + rival }; }
-        public static Juego Mano(string vigila, int sospechas = 3) { return new Juego { Tipo = "mano", Titulo = "Hacer mano", Instruccion = "Mantén Espacio cuando no mire. Después copia el saludo", Dato = vigila + ";" + sospechas }; }
-        public static Juego Derecho(bool aliento, string mira) { return new Juego { Tipo = "derecho", Titulo = "Camine derechito", Instruccion = "A y D para no salirte", Dato = "10;3;" + mira + ";" + (aliento ? "1.25" : "1"), Largo = 10f }; }
-        public static Juego Timbre(int segundos, bool sujeto, string dueno) { return new Juego { Tipo = "timbre", Titulo = "El que toca el timbre pierde", Instruccion = "Aleja el dedo con el mouse o WASD", Dato = segundos + ";" + (sujeto ? "1" : "0") + ";" + Limpio(dueno), Largo = segundos }; }
-        public static Juego Empanadas(string ladron) { return new Juego { Tipo = "empanadas", Titulo = "Las empanadas de Bils", Instruccion = "Palmada a las manos, menos a la de la señora", Dato = "10;22;" + ladron, Largo = 22f, Partes = 10 }; }
+        public static JuegoMini Cornetes(string rival, int aguante, int fuerza) { return new JuegoMini { Tipo = "cornetes", Titulo = "¡CORNETES!", Instruccion = "A y D esquivan, S se agacha, Espacio pega", Dato = rival + ";" + aguante + ";" + fuerza, Aguante = aguante, Fuerza = fuerza }; }
+        public static JuegoMini Mods(string mod, string nombre, int clavadas = 3, int fallos = 3) { return new JuegoMini { Tipo = "mods", Titulo = "Instalando " + nombre, Instruccion = "Espacio justo en el 100%", Dato = mod + ";" + clavadas + ";" + fallos }; }
+        public static JuegoMini Banquita(bool codazos) { return new JuegoMini { Tipo = "banquita", Titulo = "La banquita de Abdo", Instruccion = "Espacio de a poquito, sin pelar el ojo", Dato = "15;" + (codazos ? "1" : "0"), Largo = 15f }; }
+        public static JuegoMini Beerpong(int aciertosRival, string rival) { return new JuegoMini { Tipo = "beerpong", Titulo = "Beerpong", Instruccion = "Apunta, mantén Espacio y suelta", Dato = "6;4;" + aciertosRival + ";" + rival, Partes = 4 }; }
+        public static JuegoMini Baile(string pose, string sonido = "cumbia") { return new JuegoMini { Tipo = "baile", Titulo = "La pista", Instruccion = "Flechas al ritmo", Dato = sonido + ";24;" + pose, Largo = 24f }; }
+        public static JuegoMini Scrum(float fuerza, string rival) { return new JuegoMini { Tipo = "scrum", Titulo = "Scrum contra el COBS", Instruccion = "A y D alternadas, sin patinar. Espacio aguanta", Dato = N(fuerza, "0.00") + ";" + rival, Fuerza = fuerza }; }
+        public static JuegoMini FondoBlanco(float dif, string rival) { return new JuegoMini { Tipo = "fondo_blanco", Titulo = "Fondo blanco", Instruccion = "Mantén Espacio para empinar, suelta para bajar", Dato = N(Mate.Mezcla(11f, 8.8f, dif)) + ";" + rival }; }
+        public static JuegoMini Mano(string vigila, int sospechas = 3) { return new JuegoMini { Tipo = "mano", Titulo = "Hacer mano", Instruccion = "Mantén Espacio cuando no mire. Después copia el saludo", Dato = vigila + ";" + sospechas }; }
+        public static JuegoMini Derecho(bool aliento, string mira) { return new JuegoMini { Tipo = "derecho", Titulo = "Camine derechito", Instruccion = "A y D para no salirte", Dato = "10;3;" + mira + ";" + (aliento ? "1.25" : "1"), Largo = 10f }; }
+        public static JuegoMini Timbre(int segundos, bool sujeto, string dueno) { return new JuegoMini { Tipo = "timbre", Titulo = "El que toca el timbre pierde", Instruccion = "Aleja el dedo con el mouse o WASD", Dato = segundos + ";" + (sujeto ? "1" : "0") + ";" + Limpio(dueno), Largo = segundos }; }
+        public static JuegoMini Empanadas(string ladron) { return new JuegoMini { Tipo = "empanadas", Titulo = "Las empanadas de Bils", Instruccion = "Palmada a las manos, menos a la de la señora", Dato = "10;22;" + ladron, Largo = 22f, Partes = 10 }; }
 
         /// <summary>Una pregunta: las correctas van como índices de R (0..2) separados por coma, "*" si vale cualquiera o "=k" si es de memoria.</summary>
         public struct Pregunta { public string Texto, Ok; public string A, B, C; public Pregunta(string t, string ok, string a, string b, string c) { Texto = t; Ok = ok; A = a; B = b; C = c; } }
-        public static Juego Preguntas(string titulo, float segundos, float memoria, string texto, IList<Pregunta> ps, Azar az)
+        public static JuegoMini Preguntas(string titulo, float segundos, float memoria, string texto, IList<Pregunta> ps, Azar az)
         {
             StringBuilder s = new StringBuilder(N(segundos)); s.Append(';').Append(N(memoria)).Append(';').Append(Limpio(texto)); string[] op = new string[3]; int[] orden = { 0, 1, 2 };
             foreach (Pregunta p in ps)
@@ -89,24 +89,24 @@ namespace Cande
                 if (p.Ok[0] == '*' || p.Ok[0] == '=') s.Append(p.Ok); else { bool uno = false; for (int k = 0; k < 3; k++) if (p.Ok.IndexOf((char)('0' + orden[k])) >= 0) { if (uno) s.Append(','); s.Append(k + 1); uno = true; } }
                 for (int k = 0; k < 3; k++) s.Append(';').Append(Limpio(op[orden[k]]));
             }
-            return new Juego { Tipo = "preguntas", Titulo = titulo, Instruccion = "Contesta con A, S o D", Dato = s.ToString(), Partes = ps.Count };
+            return new JuegoMini { Tipo = "preguntas", Titulo = titulo, Instruccion = "Contesta con A, S o D", Dato = s.ToString(), Partes = ps.Count };
         }
 
         /// <summary>El de la barra de la disco: sin apuesta ni premio.</summary>
-        public static Juego DePractica(string tipo, Azar az)
+        public static JuegoMini DePractica(string tipo, Azar az)
         {
             switch (tipo)
             {
                 case "cornetes": return Cornetes("choro_copec", 6, 1); case "mods": return Mods("full_vanilla", "Full vanilla"); case "banquita": return Banquita(false); case "beerpong": return Beerpong(2, "anfitrion_after"); case "baile": return Baile("t");
                 case "scrum": return Scrum(1.25f, "del_cobs"); case "fondo_blanco": return FondoBlanco(0.3f, "del_cobs"); case "mano": return Mano("segurito"); case "derecho": return Derecho(false, "pacos"); case "timbre": return Timbre(15, false, "Lillo");
-                case "preguntas": return Banco.Erminio(az); case "empanadas": return Empanadas("beals");
+                case "preguntas": return BancoPreguntas.Erminio(az); case "empanadas": return Empanadas("beals");
             }
             return null;
         }
     }
 
     /// <summary>Las preguntas que hacen don Erminio (el chofer) y el portero de la vereda VIP.</summary>
-    public static class Banco
+    public static class BancoPreguntas
     {
         static readonly Minis.Pregunta Nietos = new Minis.Pregunta("¿Cuántos nietos tiene, don Erminio?", "*", "Siete", "Ninguno que llame", "Perdí la cuenta"), Memoria = new Minis.Pregunta("¿Cuántos nietos me dijo?", "=1", "Siete", "Ninguno que llame", "Perdí la cuenta");
         static readonly Minis.Pregunta[] Varias =
@@ -115,14 +115,14 @@ namespace Cande
             new Minis.Pregunta("¿Se tomó los remedios?", "0", "Con agüita", "Con piscola", "Setenta treinta"), new Minis.Pregunta("¿Le pongo su música?", "0", "Un tanguito", "Algo pa perrear", "¿Tiene aux?"),
             new Minis.Pregunta("¿Por qué huele a completo?", "0", "Es la colonia", "¿Quiere?", "Fue Beals"), new Minis.Pregunta("¿Y el bastón?", "0", "En el taller", "¿Cuál?", "Lo cambié por una chela"), new Minis.Pregunta("¿A qué hora se acuesta usted?", "0", "A las ocho", "Mañana", "Cuando cierren")
         };
-        public static Juego Erminio(Azar az)
+        public static JuegoMini Erminio(Azar az)
         {
             int a = az.Entre(0, Varias.Length), b = (a + az.Entre(1, Varias.Length)) % Varias.Length;
             return Minis.Preguntas("¿Don Erminio?", 4f, 0f, "", new[] { Nietos, Varias[a], Varias[b], Memoria }, az);
         }
         static readonly string[] Apodos = { "Pepo 3", "Tuto 3", "Lillo 3", "Valde 3", "Cleme 3", "Risv 3", "Tala 3", "Beals 3", "Ian 3", "Maluk 3" };
         /// <summary>La lista: cinco apodos, todos con el 3, uno tachado y un +1 de Risv.</summary>
-        public static Juego Lista(Azar az, float memoria)
+        public static JuegoMini Lista(Azar az, float memoria)
         {
             List<string> l = new List<string>(Apodos); az.Barajar(l); string tachado = l[1];
             string texto = l[0] + ", " + tachado + " (tachado), " + l[2] + ", " + l[3] + ", " + l[4] + ", +1 de Risv";
@@ -133,7 +133,7 @@ namespace Cande
     /// <summary>Un minijuego abierto en la pantalla de alguien.</summary>
     public sealed class Sesion
     {
-        public Encuentro E; public Monito M; public int Slot, Num, Semilla, Etiqueta; public Juego J; public float N, T;
+        public Encuentro E; public Monito M; public int Slot, Num, Semilla, Etiqueta; public JuegoMini J; public float N, T;
         /// <summary>Lo que apostó: si lo interrumpen se le devuelve entero.</summary>
         public int Apuesta;
         /// <summary>Lucas ganadas (o perdidas) que se muestran al cerrar.</summary>

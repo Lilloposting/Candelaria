@@ -4,13 +4,15 @@ using System.Collections.Generic;
 namespace Cande
 {
     /// <summary>Un item de la carta, con los textos y números finales de ENCUENTROS.md (parte 5).</summary>
-    public sealed class FichaItem
+    public sealed class ItemCarta
     {
         public string Id = "", Nombre = "", Descripcion = "", Icono = "", Matiz = "", Tipo = ""; public int Precio, Usos = 1;
+        /// <summary>Solo en los nuevos: con qué forma de ItemInfo.Icono se dibuja en la mano y en el suelo.</summary>
+        public string Forma = "";
         /// <summary>No estaba en el CatalogoItems de lugares: hay que agregarlo al final. Su efecto lo hace ModuloEncuentros.</summary>
         public bool Nuevo;
     }
-    public struct LineaCarta { public FichaItem Item; public int Precio; }
+    public struct LineaCarta { public ItemCarta Item; public int Precio; }
 
     /// <summary>
     /// Qué vende cada lugar y a cuánto. Función pura del lugar, la semilla y la hora: la sala y la pantalla calculan lo mismo.
@@ -20,32 +22,32 @@ namespace Cande
     {
         public static int Semilla; public static float Hora = Reglas.HoraInicio;
 
-        static FichaItem I(string id, string nombre, int precio, string tipo, string icono, string matiz, string desc, int usos = 1, bool nuevo = false) { return new FichaItem { Id = id, Nombre = nombre, Precio = precio, Tipo = tipo, Icono = icono, Matiz = matiz, Descripcion = desc, Usos = usos, Nuevo = nuevo }; }
-        static FichaItem N(string id, string nombre, int precio, string tipo, string icono, string matiz, string desc, int usos = 1) { return I(id, nombre, precio, tipo, icono, matiz, desc, usos, true); }
+        static ItemCarta I(string id, string nombre, int precio, string tipo, string icono, string matiz, string desc, int usos = 1, bool nuevo = false) { return new ItemCarta { Id = id, Nombre = nombre, Precio = precio, Tipo = tipo, Icono = icono, Matiz = matiz, Descripcion = desc, Usos = usos, Nuevo = nuevo }; }
+        static ItemCarta N(string id, string nombre, int precio, string tipo, string icono, string matiz, string forma, string desc, int usos = 1) { ItemCarta i = I(id, nombre, precio, tipo, icono, matiz, desc, usos, true); i.Forma = forma; return i; }
         /// <summary>Los 36 de la carta más oregano y bolsa_llena. Los Nuevo van al final de CatalogoItems.Todos en este mismo orden.</summary>
-        public static readonly FichaItem[] Items =
+        public static readonly ItemCarta[] Items =
         {
             // comida
             I("completo", "Completo", 4, "comida", "completo", "", "El bajón oficial. No lo dejes solo cerca de Beals"), I("hamburguesa", "Hamburguesa", 5, "comida", "hamburguesa", "", "Bigmac porfavor. Lo de siempre"), I("papas", "Papas", 2, "comida", "papas", "", "Se comparten. Es la ley"),
-            I("turbo_tasty", "Turbo Tasty", 7, "comida", "hamburguesa", "salsa naranja", "Vegetales no, más salsa sí. Quedas turbo pesado"), N("vasito_cheddar", "Vasito de cheddar", 2, "comida", "cafe", "amarillo", "No es la piscina. Nunca más va a ser la piscina"), I("piscina_cheddar", "Piscina de cheddar", 6, "lanzable", "caja", "dorada", "Ya no existe. Esta tampoco"),
-            N("cajita_feliz", "Cajita feliz de bloques", 4, "comida", "caja", "roja", "Trae juguete. No es pa niños, es pa Beals"), N("empanada", "Empanada", 3, "comida", "empanada", "", "Cómprala antes de que la vea Bils"), N("siete_carnes", "Burga de 7 carnes y 5 tocinos", 11, "comida", "hamburguesa", "alta", "Solo es una hazaña. Con amigos es una comida"),
-            N("balde_champions", "Balde Champions", 9, "comida", "caja", "a rayas", "Comer KFC solo es lo más triste que hay", 8), N("picante", "La picante moderada", 4, "comida", "papas", "con llama", "Pica, pero no se va en volá. A veces sí"), N("combo_499", "Combo de las 4:99", 5, "comida", "hamburguesa", "con reloj", "Cierran a las cinco. Corre"),
-            N("pizza", "Pizza de bordes quemados", 5, "comida", "torta", "roja", "Nadie cuida el horno. Suerte", 4), N("miguelayo", "Miguelayo", 6, "comida", "completo", "dorado", "¿Qué es un miguelayo?"), N("torta", "Torta topada", 8, "comida", "torta", "", "Hay que llevarla con cuidado. Y lejos de Valde", 4), N("trencito", "Trencito chico", 1, "comida", "barrita", "", "¿Qué es un trencito chico? Una barra de chocolate, wn"),
+            I("turbo_tasty", "Turbo Tasty", 7, "comida", "hamburguesa", "salsa naranja", "Vegetales no, más salsa sí. Quedas turbo pesado"), N("vasito_cheddar", "Vasito de cheddar", 2, "comida", "cafe", "amarillo", "vaso", "No es la piscina. Nunca más va a ser la piscina"), I("piscina_cheddar", "Piscina de cheddar", 6, "lanzable", "caja", "dorada", "Ya no existe. Esta tampoco"),
+            N("cajita_feliz", "Cajita feliz de bloques", 4, "comida", "caja", "roja", "caja", "Trae juguete. No es pa niños, es pa Beals"), N("empanada", "Empanada", 3, "comida", "empanada", "", "pan", "Cómprala antes de que la vea Bils"), N("siete_carnes", "Burga de 7 carnes y 5 tocinos", 11, "comida", "hamburguesa", "alta", "pan", "Solo es una hazaña. Con amigos es una comida"),
+            N("balde_champions", "Balde Champions", 9, "comida", "caja", "a rayas", "vaso", "Comer KFC solo es lo más triste que hay", 8), N("picante", "La picante moderada", 4, "comida", "papas", "con llama", "papas", "Pica, pero no se va en volá. A veces sí"), N("combo_499", "Combo de las 4:99", 5, "comida", "hamburguesa", "con reloj", "pan", "Cierran a las cinco. Corre"),
+            N("pizza", "Pizza de bordes quemados", 5, "comida", "torta", "roja", "caja", "Nadie cuida el horno. Suerte", 4), N("miguelayo", "Miguelayo", 6, "comida", "completo", "dorado", "pan", "¿Qué es un miguelayo?"), N("torta", "Torta topada", 8, "comida", "torta", "", "caja", "Hay que llevarla con cuidado. Y lejos de Valde", 4), N("trencito", "Trencito chico", 1, "comida", "barrita", "", "caja", "¿Qué es un trencito chico? Una barra de chocolate, wn"),
             // copete y para seguir
             I("chela", "Chela", 2, "trago", "chela", "", "1 chela, 1 km"), I("six_pack", "Six pack", 8, "trago", "chela", "caja", "Alcanza pa todos si no viene Tala"), I("piscola", "Piscola", 3, "trago", "piscola", "", "Setenta treinta. Setenta de pisco"), I("promo", "La promo con hielo y bebida", 7, "trago", "piscola", "botella", "¿Te alcanza pa la promo? Pa media sí"),
-            I("tropical_gin", "Tropical Gin al tiempo", 3, "trago", "piscola", "rosada", "El trago oficial de Beals"), N("tequila", "Tequila (que puede o no ser de chocolate)", 6, "trago", "agua", "dorada", "No se sabe hasta que se abre"), N("pipeno", "Bidón de pipeño", 3, "trago", "agua", "blanca", "Con helado de piña es otra cosa. Es un temblor", 4), N("fanta", "Cantidad sideral de fanta", 2, "bebida", "bebida", "naranja", "Comprar una fanta PLS", 3),
+            I("tropical_gin", "Tropical Gin al tiempo", 3, "trago", "piscola", "rosada", "El trago oficial de Beals"), N("tequila", "Tequila (que puede o no ser de chocolate)", 6, "trago", "agua", "dorada", "botella", "No se sabe hasta que se abre"), N("pipeno", "Bidón de pipeño", 3, "trago", "agua", "blanca", "botella", "Con helado de piña es otra cosa. Es un temblor", 4), N("fanta", "Cantidad sideral de fanta", 2, "bebida", "bebida", "naranja", "botella", "Comprar una fanta PLS", 3),
             // para despertar y salvarse
             I("agua", "Agüita", 1, "bebida", "agua", "", "La opción triste. Y la inteligente"), I("cafe", "Café sin azúcar, con 2 de amargor", 2, "bebida", "cafe", "", "Despierta. No mejora el ánimo"), I("monster", "Monster", 3, "bebida", "monster", "", "Mango loco, como Ian llegando a Europa"), I("suero", "Suero pa la caña", 5, "salud", "antibiotico", "azul", "Manito de electrolitos, porfavor"),
-            N("chicles", "Chicles para todo el año", 1, "util", "caja", "verde", "Revisa que no sean los que ya masticó Tala", 4), N("perfume", "Perfume pa la shorty", 3, "util", "antibiotico", "rosado", "Lo andaba buscando el micrero", 3), N("bolsa_waja", "Bolsa pa la waja", 1, "util", "caja", "blanca", "Duerme afuera, pero con bolsa"),
+            N("chicles", "Chicles para todo el año", 1, "util", "caja", "verde", "caja", "Revisa que no sean los que ya masticó Tala", 4), N("perfume", "Perfume pa la shorty", 3, "util", "antibiotico", "rosado", "frasco", "Lo andaba buscando el micrero", 3), N("bolsa_waja", "Bolsa pa la waja", 1, "util", "caja", "blanca", "papel", "Duerme afuera, pero con bolsa"),
             // para el camino
-            I("hielo", "Bolsa de hielo", 2, "lanzable", "hielo", "", "Todos piden. Nadie lleva"), I("donuts", "Caja de donuts", 3, "lanzable", "donuts", "", "Esa caja ya estaba abierta"), I("aceite_oliva", "Aceite de oliva", 5, "lanzable", "agua", "verde", "Está pa arbitrar. Buy high, sell low"), N("velas", "Velas, no linternas", 3, "util", "vela", "", "Más romántico. Y no gasta batería", 3), N("mota", "Mota", 1, "util", "mota", "verde, con humo", "Puede ser orégano"),
-            N("oregano", "Orégano", 0, "util", "mota", "seco", "Pablo lo agradece"), N("bolsa_llena", "Bolsa llena", 0, "lanzable", "caja", "blanca, con manchas", "No la abras. Tírala lejos")
+            I("hielo", "Bolsa de hielo", 2, "lanzable", "hielo", "", "Todos piden. Nadie lleva"), I("donuts", "Caja de donuts", 3, "lanzable", "donuts", "", "Esa caja ya estaba abierta"), I("aceite_oliva", "Aceite de oliva", 5, "lanzable", "agua", "verde", "Está pa arbitrar. Buy high, sell low"), N("velas", "Velas, no linternas", 3, "util", "vela", "", "frasco", "Más romántico. Y no gasta batería", 3), N("mota", "Mota", 1, "util", "mota", "verde, con humo", "papel", "Puede ser orégano"),
+            N("oregano", "Orégano", 0, "util", "mota", "seco", "papel", "Pablo lo agradece"), N("bolsa_llena", "Bolsa llena", 0, "lanzable", "caja", "blanca, con manchas", "trapo", "No la abras. Tírala lejos")
         };
         /// <summary>Precio de los que se venden en alguna parte y no tienen ficha en la carta (siguen igual que en CatalogoItems).</summary>
-        static readonly FichaItem[] Otros = { I("bebida", "Bebida", 1, "bebida", "bebida", "", ""), I("ron", "Ron", 2, "trago", "piscola", "", ""), I("helado", "Helado", 1, "comida", "helado", "", ""), I("cargador", "Cargador", 2, "util", "cargador", "", ""), I("linterna_buena", "Linterna buena", 3, "util", "linterna_buena", "", ""), I("bocina", "Bocina", 2, "util", "bocina", "", ""), I("petardo", "Petardo", 1, "lanzable", "petardo", "", "", 2), I("cura_peste", "Tratamiento", 3, "servicio", "antibiotico", "", ""), I("curita", "Curita", 1, "salud", "curita", "", ""), I("antibiotico", "Antibiótico", 3, "salud", "antibiotico", "", ""), I("parlante", "Parlante", 4, "lanzable", "parlante", "", ""), I("pano", "Paño de cocina", 1, "util", "pano", "", "", 2), I("cono", "Cono", 2, "util", "cono", "", "") };
-        static readonly Dictionary<string, FichaItem> porId = Indexar();
-        static Dictionary<string, FichaItem> Indexar() { Dictionary<string, FichaItem> d = new Dictionary<string, FichaItem>(); foreach (FichaItem i in Otros) d[i.Id] = i; foreach (FichaItem i in Items) d[i.Id] = i; return d; }
-        public static FichaItem Buscar(string id) { FichaItem i; return id != null && porId.TryGetValue(id, out i) ? i : null; }
+        static readonly ItemCarta[] Otros = { I("bebida", "Bebida", 1, "bebida", "bebida", "", ""), I("ron", "Ron", 2, "trago", "piscola", "", ""), I("helado", "Helado", 1, "comida", "helado", "", ""), I("cargador", "Cargador", 2, "util", "cargador", "", ""), I("linterna_buena", "Linterna buena", 3, "util", "linterna_buena", "", ""), I("bocina", "Bocina", 2, "util", "bocina", "", ""), I("petardo", "Petardo", 1, "lanzable", "petardo", "", "", 2), I("cura_peste", "Tratamiento", 3, "servicio", "antibiotico", "", ""), I("curita", "Curita", 1, "salud", "curita", "", ""), I("antibiotico", "Antibiótico", 3, "salud", "antibiotico", "", ""), I("parlante", "Parlante", 4, "lanzable", "parlante", "", ""), I("pano", "Paño de cocina", 1, "util", "pano", "", "", 2), I("cono", "Cono", 2, "util", "cono", "", "") };
+        static readonly Dictionary<string, ItemCarta> porId = Indexar();
+        static Dictionary<string, ItemCarta> Indexar() { Dictionary<string, ItemCarta> d = new Dictionary<string, ItemCarta>(); foreach (ItemCarta i in Otros) d[i.Id] = i; foreach (ItemCarta i in Items) d[i.Id] = i; return d; }
+        public static ItemCarta Buscar(string id) { ItemCarta i; return id != null && porId.TryGetValue(id, out i) ? i : null; }
 
         static readonly string[] Copete = { "chela", "six_pack", "piscola", "promo", "tropical_gin", "tequila", "pipeno", "fanta", "ron", "hielo" }, Super = { "trencito", "velas", "pipeno", "fanta", "hielo", "petardo", "parlante", "pano", "cargador" }, Cerrado = new string[0];
         /// <summary>Los que atienden las 24 horas menos el Burger King, que cierra a las 5.</summary>
@@ -69,9 +71,9 @@ namespace Cande
         /// <summary>La carta de un lugar (o de un personaje que vende). null = no está en la tabla, usar la lista de siempre; vacía = cerrado.</summary>
         public static List<LineaCarta> Ofertas(string lugar, IMundo mundo)
         {
-            string[] l = Lista(lugar); if (l == null) return null; List<LineaCarta> r = new List<LineaCarta>(l.Length); foreach (string s in l) { FichaItem i = porId[s]; r.Add(new LineaCarta { Item = i, Precio = PrecioEn(lugar, i, mundo) }); } return r;
+            string[] l = Lista(lugar); if (l == null) return null; List<LineaCarta> r = new List<LineaCarta>(l.Length); foreach (string s in l) { ItemCarta i = porId[s]; r.Add(new LineaCarta { Item = i, Precio = PrecioEn(lugar, i, mundo) }); } return r;
         }
-        static int PrecioEn(string lugar, FichaItem i, IMundo mundo)
+        static int PrecioEn(string lugar, ItemCarta i, IMundo mundo)
         {
             if (i.Id == "aceite_oliva") { Lugar l = mundo != null ? mundo.BuscarLugar(lugar) : null; return PrecioAceite(Semilla, Hora, l != null ? l.Indice : 0); } if (i.Id == "combo_499" && Hora >= ComboGratis && Hora < CierraBurger) return 0; return i.Precio;
         }

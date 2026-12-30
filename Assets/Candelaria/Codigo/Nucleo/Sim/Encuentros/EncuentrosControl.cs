@@ -15,10 +15,12 @@ namespace Cande
         public override int Personajes { get { return 2; } }
         /// <summary>La instancia que solo contesta a los pacos del pueblo.</summary>
         internal void Suelto() { Paso = Paso.ALaVista; }
-        public override bool ElegirLugar() { return M.EnLaCalle(this, true); }
+        /// <summary>Donde el mapa ya tiene control (evento alcotest), si queda a mano; si no, cruzados en la ruta.</summary>
+        public override bool ElegirLugar() { V2 p; if (ModuloEncuentros.Puntos.TryGetValue("alcotest", out p) && T.Dist(p) < 150f && M.Cabe(p, this)) { float r; Pos = S.Mundo.PuntoAuto(p, out r); Rumbo = r; return true; } return M.EnLaCalle(this, true); }
         protected override void Armar()
         {
-            propio = false; tOjo = 0f; V2 l = Mate.Dir(Rumbo).Derecha; for (int i = 0; i < 2; i++) { FichaNpc f = S.Fichas.Npc("pacos"); Npc n = f != null ? S.CrearNpc(f.Id, Pos + l * (i * 3f - 1.5f), Rumbo) : Crear("pacos", Pos + l * (i * 3f - 1.5f), Rumbo); pacos[i] = n; if (f != null) gente.Add(n); }
+            propio = false; tOjo = 0f; V2 l = Mate.Dir(Rumbo).Derecha; for (int i = 0; i < 2; i++) { FichaNpc f = S.Fichas.Npc("pacos"); Npc ya = S.NpcCerca(Pos.Con(0f), 30f, x => x.Ficha == f && x != pacos[0] && !(x.Mente is Encuentro)); if (f != null && ya != null) { pacos[i] = ya; continue; }           // el director ya puso un control aquí: se usa ese
+                Npc n = f != null ? S.CrearNpc(f.Id, Pos + l * (i * 3f - 1.5f), Rumbo) : Crear("pacos", Pos + l * (i * 3f - 1.5f), Rumbo); pacos[i] = n; if (f != null) gente.Add(n); }
             conos.Clear(); for (int i = 0; i < 4; i++) conos.Add(Poner(Utileria.Cono, Al((i - 1.5f) * 2.4f, 3.4f), Rumbo, 0.4f)); Poner(Utileria.Meta, Al(6f, 0f), Rumbo);
             Tecla("alcotest", Piso(Pos), 3f, 0f, m => yaFue.Contains(m.Id) || donuts || tConfusos > 0f || M.Jugandolo(this) > 0 ? null : "Caminar derechito", m => Probar(m, 0f));
             Tecla("correr_linea", Piso(Al(2.5f, 0f)), 2.4f, 0f, m => corrida || M.Jugandolo(this) == 0 && !yaFue.Contains(m.Id) ? null : "Correrles la línea", m => { corrida = true; Participa(m); if (S.Azar.Prob(0.6f)) { tConfusos = 4f; S.Toast(m, "Los pacos andan buscando la línea", 1); Di(pacos[0], "Ese no es el cono"); } else { S.Toast(m, "Te vieron. Te miraron feo", 2); Ruido(m, "20"); } });
@@ -156,7 +158,7 @@ namespace Cande
             List<Monito> l = new List<Monito>(junta.Quienes); junta.Vaciar(); foreach (Monito a in S.Monitos) if (l.Count < 4 && a.Jugador < 0 && a.EnPie && !a.Fantasma && a.Mov.Estado == Estado.DePie && a.Cargando == 0 && D(a, auto.Pos.XZ) < 9f) l.Add(a);
             V2 meta = M.Meta(l[0]); if (!S.Mundo.RutaAuto(auto.Pos.XZ, meta, ruta) || ruta.Count == 0) { ruta.Clear(); ruta.Add(meta); } iRuta = 0; arriba.Clear(); auto.Extra = 0; cliente = l[0];
             for (int i = 0; i < l.Count; i++) { arriba.Add(l[i]); Agarrar(l[i], Estado.EnAuto, auto.Pos, auto.Rumbo, auto, Lados[i]); }
-            Juego j = Banco.Erminio(S.Azar); int sem = M.NuevaSemilla(); Partida p = new Partida(); foreach (Monito m in l) if (m.Jugador >= 0) M.Abrir(this, m, j, propina ? -0.15f : 0f, sem, 0, 0, p); else { p.Maquina.Add(m); p.Puntos.Add(Mate.Limitar(M.PuntajeMaquina(m) + (m.Ficha.Id == "beals" ? 10 : m.Ficha.Id == "palacios" ? -15 : m.Ficha.Id == "oriol" ? -5 : 0), 0, 100)); }
+            JuegoMini j = BancoPreguntas.Erminio(S.Azar); int sem = M.NuevaSemilla(); Partida p = new Partida(); foreach (Monito m in l) if (m.Jugador >= 0) M.Abrir(this, m, j, propina ? -0.15f : 0f, sem, 0, 0, p); else { p.Maquina.Add(m); p.Puntos.Add(Mate.Limitar(M.PuntajeMaquina(m) + (m.Ficha.Id == "beals" ? 10 : m.Ficha.Id == "palacios" ? -15 : m.Ficha.Id == "oriol" ? -5 : 0), 0, 100)); }
             modo = Modo.Preguntas; rapidez = 0f; S.Sonido("motor", auto.Pos); if (p.Todas.Count == 0) Bajar(true); else S.Toast(l[0], "Voy lento por usted, don Erminio. Contesta bien y te lleva lejos", 0);
         }
         public override void AlTerminarPartida(Partida p)

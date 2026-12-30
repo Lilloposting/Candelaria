@@ -82,7 +82,9 @@ namespace Cande
             if (casa < 0 || T.Casas.Contains(casa)) return; CasaAmigo c = S.Mundo.Casas[casa]; if ((c.Lejos || c.Afuera) && casa != S.Run.CasaDestino) return;
             List<V2> r = new List<V2>(); if (!S.Mundo.Ruta(T.Inicio, c.Reja, r, ModoRuta.Calle) || r.Count == 0) return; r.Insert(0, T.Inicio); T.Agregar(r, casa);
         }
-        internal int CasaDe(string ficha) { IList<CasaAmigo> l = S.Mundo.Casas; for (int i = 0; i < l.Count; i++) if (string.Equals(l[i].Apodo, ficha, StringComparison.OrdinalIgnoreCase)) return i; return -1; }
+        /// <summary>Un solo punto para saber de quién es una casa (con el mapa definitivo puede vivir más de uno: CasaAmigo.EsDe).</summary>
+        static bool EsDe(CasaAmigo c, string ficha) { return string.Equals(c.Apodo, ficha, StringComparison.OrdinalIgnoreCase); }
+        internal int CasaDe(string ficha) { IList<CasaAmigo> l = S.Mundo.Casas; for (int i = 0; i < l.Count; i++) if (EsDe(l[i], ficha)) return i; return -1; }
         int CasaCerca(V2 p, float minimo) { int r = -1; float md = 1e9f; IList<CasaAmigo> l = S.Mundo.Casas; for (int i = 0; i < l.Count; i++) { float d = V2.Dist(l[i].Reja, p); if (!l[i].Lejos && !l[i].Afuera && d > minimo && d < md) { md = d; r = i; } } return r; }
         /// <summary>Hacia dónde va este: su casa si llega a pie, y si no la del trazado que tenga más cerca.</summary>
         internal V2 Meta(Monito m)

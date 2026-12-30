@@ -11,7 +11,7 @@ namespace Cande
         const int Late = 5; static readonly string[] Otros = { "portal", "copec_trapenses", "shell_trapenses" };
         static readonly string[] FMods = { "Noventa y nueve por ciento... ya casi...", "Es fake, pero fake del bueno", "Key europea, no necesitas VPN", "¿Reembolso? Reinicia y me cuentas" }, FAmigos = { "Sí o sí fue el mods", "¿Metiste otro mod full vanilla?", "Por favor no rive slang" };
         readonly int[] mesa = { -1, -1, -1 }; readonly bool[] vendido = new bool[3]; readonly string[] texto = new string[3], corto = new string[3]; readonly Dictionary<int, int> compras = new Dictionary<int, int>();
-        Npc riv; Auto auto; Interactuable caja; bool rebaja, baneado, donuts = true, lateUsado; int ganados;
+        Npc riv; Auto auto; bool saluda; bool rebaja, baneado, donuts = true, lateUsado; int ganados;
         protected override string Aviso { get { return M.DelGrupo("risv") != null ? "El Risv Mods está en el McDo" : LugarId == "mcdonalds" ? "El Mods está en el McDo" : "Anda el Mods por aquí"; } }
         public override int Personajes { get { return 1; } }
         public override bool ElegirLugar() { return M.Ubicar(this, McDo, 150f) || M.Ubicar(this, Otros, 150f) || M.EnLaCalle(this, true); }
@@ -33,7 +33,7 @@ namespace Cande
                 Tecla("mod", Piso(p), 1.9f, 0f, m => baneado || vendido[i] || Compras(m) >= 2 ? null : m.Plata >= Precio(i) ? texto[i] : corto[i], m => Instalar(m, i, o));
             }
             Tecla("rebaja", auto.Pos - (d * 1.6f).Con(0f), 1.6f, 1.5f, m => rebaja || baneado ? null : "Pedirle rebaja", m => { rebaja = true; Letreros(); Di(riv, "Ya, pero sale con ventanitas"); Participa(m); });
-            caja = Tecla("donuts", auto.Pos + (d.Derecha * 1.3f).Con(0f), 1.6f, 3f, m => donuts && !baneado ? M.Jugandolo(this) > 0 ? "Sacarle la caja de donuts (está distraído)" : "Sacarle la caja de donuts" : null, m => { Participa(m); Sacar(m, M.Jugandolo(this) > 0); });
+            Tecla("donuts", auto.Pos + (d.Derecha * 1.3f).Con(0f), 1.6f, 3f, m => donuts && !baneado ? M.Jugandolo(this) > 0 ? "Sacarle la caja de donuts (está distraído)" : "Sacarle la caja de donuts" : null, m => { Participa(m); Sacar(m, M.Jugandolo(this) > 0); });
         }
         int Compras(Monito m) { int n; return compras.TryGetValue(m.Id, out n) ? n : 0; }
         void Instalar(Monito m, int i, Objeto o)
@@ -81,6 +81,7 @@ namespace Cande
         }
         protected override void Pasar(float dt)
         {
+            if (!saluda && S.Tick % 15 == 0 && M.JugadorCerca(Pos, 25f) != null) { saluda = true; S.Visual("luz", auto.Pos + (Mate.Dir(auto.Rumbo) * 2f).Con(0.7f), 5f); M.En(0.4f, this, () => S.Visual("luz", auto.Pos + (Mate.Dir(auto.Rumbo) * 2f).Con(0.7f), 5f)); }        // dos cambios de luces
             if (S.Tick % 60 == 0 && !lateUsado && !baneado && mesa[0] != Late && mesa[1] != Late && mesa[2] != Late && Muerto() != null) for (int i = 0; i < 3; i++) if (!vendido[i]) { mesa[i] = Late; Letreros(); break; }        // solo aparece si ya cayó alguien
             if (!Ocupado && (baneado || vendido[0] && vendido[1] && vendido[2] && !donuts)) Cerrar();
         }

@@ -74,7 +74,7 @@ namespace Cande
         /// <summary>Come: la vida se multiplica por el bajón (el vasito dura una comida, el de volado lo que dure) y el orégano suma 8.</summary>
         void Comer(Monito m, float vida, float curadera, float pila)
         {
-            if (vida > 0f) { float k = m.Fuerza("bajon", 1f), extra = m.Fuerza("aderezo", 0f); if (k > 1f && k < 1.5f) m.Sacar("bajon"); if (extra > 0f) m.Sacar("aderezo"); S.Curar(m, vida * k + extra); S.Despabilar(m, 4f); }
+            if (vida > 0f) { float k = m.Fuerza("bajon", 1f), extra = m.Fuerza("aderezo", 0f); if (k > 1f && k < 1.5f) m.Sacar("bajon"); if (extra > 0f) m.Sacar("aderezo"); S.Curar(m, vida * k + extra); S.Despabilar(m, vida * 0.25f); }
             if (curadera != 0f) m.Curadera = Mate.Limitar(m.Curadera + curadera, Math.Min(m.Curadera, Reglas.CuraderaPiso), 100f); m.Mov.Pila = Mate.Limitar(m.Mov.Pila + pila, 0f, Reglas.PilaMax); S.Sonido("comer", m.Pos, 0.7f, 12f);
         }
         static int Quedan(Monito m) { return m.Cantidad[m.Casilla]; }
@@ -108,7 +108,7 @@ namespace Cande
                 Picado p = picados[i]; p.T -= dt; if (!p.M.EnPie || p.Tomo) { picados.RemoveAt(i); continue; } picados[i] = p; if (p.M.Tiene("picante") && S.Tick % 5 == 0) foreach (Npc n in S.Npcs) if (Mala(n) && n.Ficha.Clase != "jefa" && V3.Dist(n.Pos, p.M.Pos) < 3f && picadas.Add((long)p.M.Id << 32 | (uint)n.Id)) { S.Aturdir(n, 1.5f); S.Visual("vapor", n.Pos); }
                 if (p.T > 0f) continue; picados.RemoveAt(i); float d = Math.Min(10f, p.M.Vida - 10f); if (d > 0f) S.Danar(p.M, null, d, "la picante moderada"); S.Decir(p.M, "¡AGUA! ¡AGUA!"); S.Sonido("grito", p.M.Pos); S.Aviso("ruido", p.M, "25"); S.Toast(p.M, "No tomaste nada. Se fue en volá", 2);
             }
-            for (int i = seguidores.Count - 1; i >= 0; i--) { Npc q = seguidores[i]; Monito d = S.Buscar(q.Dueno) as Monito; if (q.Borrar || d == null) { seguidores.RemoveAt(i); continue; } V2 v = d.Pos.XZ - q.Mov.Pos.XZ; float l = v.Largo; S.MoverNpc(q, l > 2f ? v.Normal : new V2(0, 0), l > 2f ? Math.Min(6.5f, l) : 0f); if (S.Tick % 90 == 0) foreach (Npc n in S.Npcs) if (Mala(n) && n.Ficha.Clase != "jefa" && V3.Dist(n.Pos, q.Pos) < 8f) { S.Sonido("perro", q.Pos); n.Poner("lento", 2f, 0.5f); S.Empujar(n, ((n.Pos - q.Pos).XZ.Normal * 4f).Con(1f)); break; } }
+            for (int i = seguidores.Count - 1; i >= 0; i--) { Npc q = seguidores[i]; Monito d = S.Buscar(q.Dueno) as Monito; if (q.Borrar || d == null) { seguidores.RemoveAt(i); continue; } V2 v = d.Pos.XZ - q.Mov.Pos.XZ; float l = v.Largo; if (!Abajo(d) && (l > 22f || l > 5f && S.Tick % 45 == 0 && q.Mov.Vel.XZ.Largo < 2f)) { S.Mandar(q, d.Pos.XZ - Mate.Dir(d.Rumbo) * 2f); continue; } S.MoverNpc(q, l > 2f ? v.Normal : new V2(0, 0), l > 2f ? Math.Min(6.5f, l) : 0f); if (S.Tick % 90 == 0) foreach (Npc n in S.Npcs) if (Mala(n) && n.Ficha.Clase != "jefa" && V3.Dist(n.Pos, q.Pos) < 8f) { S.Sonido("perro", q.Pos); n.Poner("lento", 2f, 0.5f); S.Empujar(n, ((n.Pos - q.Pos).XZ.Normal * 4f).Con(1f)); break; } }
             for (int i = 0; i < S.Monitos.Count; i++)
             {
                 Monito m = S.Monitos[i]; if (m.Fantasma) continue; float antes; if (m.Tiene("ram")) { if (recargas.TryGetValue(m.Id, out antes) && m.Recarga > antes + 2f) { m.Recarga *= 0.5f; m.Sacar("ram"); S.Toast(m, "La ram europea hizo lo suyo: recarga a la mitad", 1); } recargas[m.Id] = m.Recarga; }

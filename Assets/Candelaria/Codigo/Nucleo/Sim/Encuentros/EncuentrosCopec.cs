@@ -155,7 +155,7 @@ namespace Cande
         protected override void Pasar(float dt)
         {
             if (tRobo > 0f) tRobo -= dt; if (!junta.Abierta || !junta.Lista(dt, m => M.Libre(m) && D(m, Pos) < 6f)) return;
-            Partida p = new Partida(); int sem = M.NuevaSemilla(); bool beals = false; foreach (Monito m in junta.Quienes) beals |= m.Ficha.Id == "beals"; Juego j = Minis.Empanadas(beals ? "quiltro" : "beals"); foreach (Monito m in junta.Quienes) M.Abrir(this, m, j, 0f, sem, 0, 0, p);
+            Partida p = new Partida(); int sem = M.NuevaSemilla(); bool beals = false; foreach (Monito m in junta.Quienes) beals |= m.Ficha.Id == "beals"; JuegoMini j = Minis.Empanadas(beals ? "quiltro" : "beals"); foreach (Monito m in junta.Quienes) M.Abrir(this, m, j, 0f, sem, 0, 0, p);
             junta.Vaciar(); jugando = p.Todas.Count > 0; robadas = 0;
         }
         public override void AlTerminarPartida(Partida p)

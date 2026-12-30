@@ -68,7 +68,7 @@ namespace Cande
         Npc curao; Auto auto; Interactuable empuja; float t; bool sentado, sacado, pacos; public SucChoque() { Dura = 90f; }
         protected override void Armar()
         {
-            Lugar mc = S.Mundo.BuscarLugar("mcdonalds"); float r; if (mc != null && V2.Dist(mc.Entrada, Pos) < 90f) Pos = mc.Entrada + Mate.Dir(mc.RumboEntrada) * 9f; Pos = S.Mundo.PuntoAuto(Pos, out r); auto = PonerAuto(TipoAuto.Transito, Pos, r + 0.7f); auto.Extra = 3; auto.EstadoAuto = "chocado"; curao = Crear("curao_bandejon", Pos + Mate.Dir(r).Derecha * 2.4f, r); S.Sonido("frenazo", auto.Pos); S.Visual("humo", auto.Pos, 20f);
+            Lugar mc = S.Mundo.BuscarLugar("mcdonalds"); float r; V2 b; if (ModuloEncuentros.Puntos.TryGetValue("choque_bandejon", out b) && V2.Dist(b, Pos) < 90f) Pos = b; else if (mc != null && V2.Dist(mc.Entrada, Pos) < 90f) Pos = mc.Entrada + Mate.Dir(mc.RumboEntrada) * 9f; Pos = S.Mundo.PuntoAuto(Pos, out r); auto = PonerAuto(TipoAuto.Transito, Pos, r + 0.7f); auto.Extra = 3; auto.EstadoAuto = "chocado"; curao = Crear("curao_bandejon", Pos + Mate.Dir(r).Derecha * 2.4f, r); S.Sonido("frenazo", auto.Pos); S.Visual("humo", auto.Pos, 20f);
             empuja = Tecla("empujar_auto", auto.Pos - (Mate.Dir(auto.Rumbo) * 1.8f).Con(0f), 2.4f, 9f, m => sacado ? null : "Empujarle el auto (entre dos es más rápido)", m => Sacar(m, null));
             if (curao != null) Tecla("sentar_curao", curao.Pos, 1.7f, 1f, m => sentado ? null : "Sentarlo en la vereda", m => { sentado = true; Participa(m); curao.Mov.Estado = Estado.Sentado; curao.EstadoIA = Propio; S.Curar(m, 20f); S.Decir(curao, "¿Quién puso esto aquí?"); }, curao);
         }
@@ -204,7 +204,7 @@ namespace Cande
         protected override void Suceder(float dt)
         {
             if (va == null) { if (metros >= 200f) Cerrar(); return; } Monito m = va; if (!m.EnPie || m.Mini != "" || m.Mov.Estado != Estado.DePie && m.Mov.Estado != Estado.Aire) { Bajar(); return; } metros += V2.Dist(antes, m.Pos.XZ); antes = m.Pos.XZ; Pos = antes; o.Pos = m.Pos; o.Rumbo = m.Rumbo;
-            m.Poner("sin_frenos", 0.3f, m.Ficha.Id == "lillo" ? 0.98f : 1.4f); if (metros >= 200f) { S.Toast(m, "Se le acabó la batería al scooter", 0); Bajar(); return; } if (m.Curadera > 70f && S.Azar.Prob(0.10f * dt)) { Bajar(); Castigar(m, 10f, "se fue a los arbustos en scooter"); S.Flop(m, (Mate.Dir(m.Rumbo) * 5f).Con(3f), 1.6f); S.Toast(m, "A los arbustos", 2); }
+            Rodar(m, m.Ficha.Id == "lillo" ? 6.3f : 9f); if (metros >= 200f) { S.Toast(m, "Se le acabó la batería al scooter", 0); Bajar(); return; } if (m.Curadera > 70f && S.Azar.Prob(0.10f * dt)) { Bajar(); Castigar(m, 10f, "se fue a los arbustos en scooter"); S.Flop(m, (Mate.Dir(m.Rumbo) * 5f).Con(3f), 1.6f); S.Toast(m, "A los arbustos", 2); }
         }
         protected override void AlCerrar() { Bajar(); } protected override void AlGuardar() { Bajar(); }
     }

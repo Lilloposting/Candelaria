@@ -26,7 +26,7 @@ namespace Cande
             Tecla("despertar", banca, 2.4f, 1f, m => AQuien(m) != null ? "Despertarlo (agachado: pintarle bigotes)" : null, m => { Dormido d = AQuien(m); if (d != null) { duermen.Remove(d); Listo(d.M, 0.5f); S.Toast(d.M, m.Ficha.Nombre + " te despertó", 0); m.Rescates++; } }).Prioridad = 3;
             TeclaBigotes();
         }
-        void TeclaBigotes() { Tecla("bigotes", banca + new V3(0, 0.6f, 0), 2.4f, 2f, m => AQuien(m) != null && m.Ent.Tiene(Boton.Agachar) ? "Pintarle bigotes" : null, m => { Dormido d = AQuien(m); if (d == null) return; d.M.Poner("bigotes", 9999f); S.Toast(d.M, "¿Quién me pintó esto?", 2); S.Sonido("risa", d.M.Pos); }).Prioridad = 4; }
+        void TeclaBigotes() { Tecla("bigotes", banca + new V3(0, 0.6f, 0), 2.4f, 2f, m => AQuien(m) != null && m.Ent.Tiene(Boton.Agachar) ? "Pintarle bigotes" : null, m => { Dormido d = AQuien(m); if (d == null) return; d.M.Poner("bigotes", 9999f); S.Visual("bigotes", d.M.Pos, 9999f, d.M.Id); S.Toast(d.M, "¿Quién me pintó esto?", 2); S.Sonido("risa", d.M.Pos); }).Prioridad = 4; }
         Dormido AQuien(Monito m) { foreach (Dormido d in duermen) if (d.M != m) return d; return null; }
         /// <summary>Puesto libre: 1 derecha, -1 izquierda, 0 llena. Con Tala cerca cabe uno solo: se queda con el resto.</summary>
         int Lado() { bool izq = false, der = false; foreach (KeyValuePair<int, int> k in lados) { if (k.Value < 0) izq = true; else der = true; } if (talaYa) return izq || der ? 0 : 1; return !der ? 1 : !izq ? -1 : 0; }

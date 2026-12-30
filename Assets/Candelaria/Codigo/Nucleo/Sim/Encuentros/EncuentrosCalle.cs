@@ -56,7 +56,7 @@ namespace Cande
             {
                 if (i >= carros.Count) continue; Carro c = carros[i]; if (c.Salio) { if (Vivo(c.Rival)) S.MoverNpc(c.Rival, new V2(0, 0), 0f); continue; } bool mio = c.Empuja != null; if (mio) { quedan = true; if (!c.Empuja.EnPie || c.Empuja.Mini != "" || V2.Dist(c.Pos, partida) > 110f) { S.Toast(c.Empuja, "Abandonaste la carrera", 2); Sacar(c); continue; } if (van > 60f) { S.Toast(c.Empuja, "Descalificado: más de un minuto", 2); Sacar(c); continue; } }
                 if (c.TPiso > 0f) { c.TPiso -= dt; if (mio) { if (c.TPiso <= 0f) { V2 v = c.Cono == 0 ? partida : conos[c.Cono - 1]; S.Mandar(c.Empuja, v); } } else S.MoverNpc(c.Rival, new V2(0, 0), 0f); continue; }
-                V2 meta = conos[c.Cono]; if (mio) { c.Empuja.Poner("sin_frenos", 0.3f, c.Va != null ? c.Va.Ficha.Id == "valde" ? 1.42f : 1.35f : 1.25f); Curva(c, dt); if (c.TPiso > 0f) continue; } else Ir(c.Rival, meta, c.Rapidez, 1.5f);
+                V2 meta = conos[c.Cono]; if (mio) { Rodar(c.Empuja, c.Va != null ? c.Va.Ficha.Id == "valde" ? 9.0f : 8.6f : 8.0f); Curva(c, dt); if (c.TPiso > 0f) continue; } else Ir(c.Rival, meta, c.Rapidez, 1.5f);
                 if (V2.Dist(c.Pos, meta) < 4f) { if (++c.Cono >= 5) { c.Cono = 0; c.Vuelta++; if (c.Vuelta >= 2) { Llega(c); continue; } } if (!mio && S.Azar.Prob(c.Cuota)) { c.TPiso = 3f; S.Flop(c.Rival, new V3(0, 2.5f, 0), 1.5f); S.Sonido("golpe", c.Rival.Pos); } }
                 for (int k = 0; k < i; k++) { Carro o = carros[k]; if (!o.Salio && o.TPiso <= 0f && V2.Dist(o.O.Pos.XZ, c.O.Pos.XZ) < 1.2f) Topon(c, o); }
             }
@@ -121,7 +121,7 @@ namespace Cande
             respiro += dt; if (S.Tick % 6 == 0) foreach (Npc n in S.Npcs) if (n.Ficha.Clase != "jefa" && !(n.Mente is Encuentro) && V2.Dist(n.Pos.XZ, Pos) < 35f) { n.Poner("quieto", 0.4f); if (n.Hostil) n.Poner("encantada", 0.4f); }       // tiesos todos, también las enemigas
             foreach (Fila f in filas)
             {
-                Monito m = f.M; if (f.Marcada || f.Perdonada || respiro < Mate.Mezcla(0.70f, 0.35f, Minis.Curado(m.Curadera))) continue;
+                Monito m = f.M; m.Quieto = 0f; if (f.Marcada || f.Perdonada || respiro < Mate.Mezcla(0.70f, 0.35f, Minis.Curado(m.Curadera))) continue;
                 if (m.Jugador < 0) { if (m.Ficha.Id == "tala") continue; if (!m.Tiene("quieto")) m.Poner("quieto", 0.3f); if (S.Azar.Prob(0.08f * dt / 3f)) Falta(f); continue; }
                 if (m.Mov.Vel.XZ.Largo > 0.6f) { ultimo = m; Falta(f); }
             }

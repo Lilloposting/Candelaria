@@ -27,7 +27,7 @@ namespace Cande
         void Hablar(Monito m, bool paga)
         {
             if (M.Perseguido(m) || paga && !S.Pagar(m, 1)) return; bool risv = M.DelGrupo("risv") != null && !S.Azar.Prob(0.1f); if (risv) { Monito r = M.DelGrupo("risv"); S.Decir(r, "Tengo lista"); }
-            if (M.Abrir(this, m, Banco.Lista(S.Azar, paga ? 4f : 2.5f), risv ? -0.15f : 0f, 0, paga ? 1 : 0) == null) { if (paga) S.DarPlata(m, 1); return; } intentos++; Participa(m); Di(portero, FPortero, true);
+            if (M.Abrir(this, m, BancoPreguntas.Lista(S.Azar, paga ? 4f : 2.5f), risv ? -0.15f : 0f, 0, paga ? 1 : 0) == null) { if (paga) S.DarPlata(m, 1); return; } intentos++; Participa(m); Di(portero, FPortero, true);
         }
         public override void AlTerminarMini(Sesion s)
         {
@@ -76,7 +76,7 @@ namespace Cande
             if (guardia != null) Tecla("guardia_lista", guardia.Pos, 2.6f, 0f, m => arriba.Count > 0 && !Esta(m) && tPara <= 0f && !preguntaron.Contains(m.Id) ? "Preguntarle por la lista" : null, m => { preguntaron.Add(m.Id); tPara = 4f; Participa(m); S.Decir(m, "Disculpe, ¿estoy en la lista?"); }, guardia);
         }
         bool Esta(Monito m) { foreach (Arriba a in arriba) if (a.M == m) return true; return false; }
-        void Subir(Monito m) { if (M.Perseguido(m)) return; if (arriba.Count == 0) { tShow = tTiron = pozo = 0f; paroSolo = false; preguntaron.Clear(); } subieron.Add(m.Id); arriba.Add(new Arriba { M = m }); V3 p = Piso(Pos + frente.Derecha * (arriba.Count == 1 ? -0.4f : 0.6f)); m.Poner(p); m.Poner("pose_t", 60f); Participa(m); S.Toast(m, "1 luca por segundo. Camina para no caerte, salta para bajarte y cobrar", 0); S.Sonido("cumbia", tarima.Pos); }
+        void Subir(Monito m) { if (M.Perseguido(m)) return; if (arriba.Count == 0) { tShow = tTiron = pozo = 0f; paroSolo = false; preguntaron.Clear(); } subieron.Add(m.Id); arriba.Add(new Arriba { M = m }); V3 p = Piso(Pos + frente.Derecha * (arriba.Count == 1 ? -0.4f : 0.6f)); m.Poner(p); m.Poner("pose_t", 60f); S.Visual("pose_t", m.Pos, 60f, m.Id); Participa(m); S.Toast(m, "1 luca por segundo. Camina para no caerte, salta para bajarte y cobrar", 0); S.Sonido("cumbia", tarima.Pos); }
         protected override void Pasar(float dt)
         {
             if (arriba.Count == 0) { if (Vivo(guardia)) Ir(guardia, puesto, 3f, 0.8f); Animar(dt); return; } tShow += dt; pozo = Math.Min(arriba.Count > 1 ? 20f : 14f, pozo + arriba.Count * dt);
@@ -97,10 +97,10 @@ namespace Cande
             Monito m = arriba.Count > 0 ? arriba[0].M : null; if (m == null) return; if (S.Tick % 90 == 0) Di(guardia, FGuardia); if (!Ir(guardia, m.Pos.XZ, 0.8f + 0.12f * tShow, 1.2f)) return;
             for (int i = arriba.Count - 1; i >= 0; i--) { Monito x = arriba[i].M; Bajar(arriba[i]); Castigar(x, 10f, "lo sacó el guardia de la tarima"); S.Flop(x, (frente * 8f).Con(3.5f), 1.5f); S.Toast(x, "Te agarró el guardia. No cobras", 2); } pozo = 0f; Fin();
         }
-        void Bajar(Arriba a) { arriba.Remove(a); a.M.Sacar("pose_t"); if (arriba.Count == 0) Fin(); }
+        void Bajar(Arriba a) { arriba.Remove(a); a.M.Sacar("pose_t"); S.Visual("pose_t", a.M.Pos, 0f, a.M.Id); if (arriba.Count == 0) Fin(); }
         void Cobro(Arriba a, float parte, string txt) { int n = (int)(pozo / arriba.Count * parte + 0.01f); pozo -= pozo / arriba.Count; float t = a.T; Monito m = a.M; Bajar(a); if (n > 0) Premiar(m, n); if (t >= 11f) CargarPoder(m); S.Toast(m, txt + (n > 0 ? "" : ". Nadie alcanzó a tirar plata"), n > 0 ? 1 : 0); S.Visual("confeti", m.Pos); }
         void Fin() { int quedan = 0; foreach (Monito m in S.Monitos) if (m.Jugador >= 0 && m.EnPie && !subieron.Contains(m.Id)) quedan++; if (quedan == 0) Cerrar(); }
-        protected override void AlCerrar() { foreach (Arriba a in arriba) a.M.Sacar("pose_t"); arriba.Clear(); }
+        protected override void AlCerrar() { foreach (Arriba a in arriba) { a.M.Sacar("pose_t"); S.Visual("pose_t", a.M.Pos, 0f, a.M.Id); } arriba.Clear(); }
         protected override void AlGuardar() { AlCerrar(); }
     }
 }

@@ -18,7 +18,7 @@ namespace Cande
         public readonly List<Encuentro> Noche = new List<Encuentro>();
         public readonly List<Sesion> Sesiones = new List<Sesion>();
         readonly List<Partida> partidas = new List<Partida>(); readonly List<Auto> restos = new List<Auto>();
-        sealed class Practica { public Juego J; public int Desde; }
+        sealed class Practica { public JuegoMini J; public int Desde; }
         readonly Dictionary<int, Practica> practicas = new Dictionary<int, Practica>();
         float sinNada; bool unJugador;
         /// <summary>Segundos desde que a alguien le pasó algo.</summary>
@@ -29,7 +29,10 @@ namespace Cande
             S.AlMensaje += AlMensaje; S.AlAviso += AlAviso; S.AlGolpear += AlGolpear;
             S.AlHerir += (c, quien, dano, causa) => { if (quien == null) return; for (int i = Sesiones.Count - 1; i >= 0; i--) if (Sesiones[i].M == c) Interrumpir(Sesiones[i]); };
         }
-        public override void IniciarRun() { sinNada = 0f; CartaLugares.Semilla = S.Run.Semilla; CartaLugares.Hora = S.Run.Hora; RepartirNoche(); PartirSucesos(); PartirItems(); }
+        public override void IniciarRun() { sinNada = 0f; CartaLugares.Semilla = S.Run.Semilla; CartaLugares.Hora = S.Run.Hora; RepartirNoche(); PartirSucesos(); PartirItems(); contarAfter = true; }
+        bool contarAfter;
+        /// <summary>En el primer tick, cuando ya partieron todos los módulos: les cuenta a las paradas en qué casa es el after (aviso "after_en", txt = índice).</summary>
+        void ContarAfter() { contarAfter = false; EncAfter a = Buscar("after") as EncAfter; if (a != null && a.Casa >= 0) S.Aviso("after_en", null, a.Casa.ToString()); }
         public override void TerminarRun()
         {
             for (int i = Sesiones.Count - 1; i >= 0; i--) if (i < Sesiones.Count) Interrumpir(Sesiones[i]); foreach (KeyValuePair<int, Practica> p in practicas) FinPractica(p.Key, p.Value.J.Tipo, 0f); practicas.Clear();
@@ -39,7 +42,7 @@ namespace Cande
         public override void Tick(float dt)
         {
             CartaLugares.Semilla = S.Run.Semilla; CartaLugares.Hora = S.Run.Hora; if (S.Tick % 30 == 1) unJugador = Jugadores() <= 1;
-            AtajarEmpujones(); TickMinis(dt); TickEncargos(dt);
+            if (contarAfter) ContarAfter(); AtajarEmpujones(); TickMinis(dt); TickEncargos(dt);
             for (int i = 0; i < Noche.Count; i++) Noche[i].Vivir(dt);
             sinNada += dt; if (Sesiones.Count > 0) sinNada = 0f; TickSucesos(dt); if (sinNada > 90f) Adelantar();
             TickItems(dt); if (S.Tick % 30 == 7) TickRejas();
@@ -54,9 +57,11 @@ namespace Cande
         int Jugadores() { int n = 0; foreach (Asiento a in S.Asientos) if (a != null && !a.EsBot) n++; return n; }
         /// <summary>Hay una sola persona jugando.</summary>
         public bool Solo { get { return unJugador; } }
-        public Monito JugadorCerca(V2 p, float radio) { Monito r = null; float md = radio * radio; foreach (Monito m in S.Monitos) if (m.Jugador >= 0 && m.EnPie) { float d = V2.Dist2(m.Mov.Pos.XZ, p); if (d < md) { md = d; r = m; } } return r; }
+        /// <summary>Anda en un interior (la disco, un local por dentro): viven bajo tierra en el mismo x/z de su lugar, así que para lo que pasa en la calle no está.</summary>
+        public static bool Abajo(Monito m) { return m.Mov.Pos.Y < -30f; }
+        public Monito JugadorCerca(V2 p, float radio) { Monito r = null; float md = radio * radio; foreach (Monito m in S.Monitos) if (m.Jugador >= 0 && m.EnPie && !Abajo(m)) { float d = V2.Dist2(m.Mov.Pos.XZ, p); if (d < md) { md = d; r = m; } } return r; }
         /// <summary>De pie, con las manos libres y sin nada abierto.</summary>
-        public bool Libre(Monito m) { return m.Jugador >= 0 && m.EnPie && m.Mini == "" && m.CargadoPor == 0 && m.Cargando == 0 && (m.Mov.Estado == Estado.DePie || m.Mov.Estado == Estado.Aire) && !m.Tiene("manos"); }
+        public bool Libre(Monito m) { return m.Jugador >= 0 && m.EnPie && !Abajo(m) && m.Mini == "" && m.CargadoPor == 0 && m.Cargando == 0 && (m.Mov.Estado == Estado.DePie || m.Mov.Estado == Estado.Aire) && !m.Tiene("manos"); }
         /// <summary>Viene una enemiga detrás de él: ahora no se puede jugar.</summary>
         public bool Perseguido(Monito m)
         {
@@ -71,14 +76,15 @@ namespace Cande
         }
         /// <summary>El amigo de la máquina que cumpla y esté más cerca.</summary>
         internal Monito Amigo(V2 p, float radio, Func<Monito, bool> si = null)
-        { Monito r = null; float md = radio; foreach (Monito m in S.Monitos) if (m.Jugador < 0 && m.EnPie && !m.Fantasma && (m.Mov.Estado == Estado.DePie || m.Mov.Estado == Estado.Aire) && m.Cargando == 0 && (si == null || si(m))) { float d = V2.Dist(m.Mov.Pos.XZ, p); if (d < md) { md = d; r = m; } } return r; }
-        internal Monito AmigoLlamado(string ficha, V2 p, float radio) { foreach (Monito m in S.Monitos) if (m.Jugador < 0 && m.Ficha.Id == ficha && m.EnPie && !m.Fantasma && V2.Dist(m.Mov.Pos.XZ, p) < radio) return m; return null; }
+        { Monito r = null; float md = radio; foreach (Monito m in S.Monitos) if (m.Jugador < 0 && m.EnPie && !m.Fantasma && !Abajo(m) && (m.Mov.Estado == Estado.DePie || m.Mov.Estado == Estado.Aire) && m.Cargando == 0 && (si == null || si(m))) { float d = V2.Dist(m.Mov.Pos.XZ, p); if (d < md) { md = d; r = m; } } return r; }
+        internal Monito AmigoLlamado(string ficha, V2 p, float radio) { foreach (Monito m in S.Monitos) if (m.Jugador < 0 && m.Ficha.Id == ficha && m.EnPie && !m.Fantasma && !Abajo(m) && V2.Dist(m.Mov.Pos.XZ, p) < radio) return m; return null; }
         /// <summary>Alguien del grupo (jugador o máquina) con esa ficha, en pie.</summary>
         internal Monito DelGrupo(string ficha) { foreach (Monito m in S.Monitos) if (m.Ficha.Id == ficha && !m.Fantasma && m.EnPie) return m; return null; }
         internal int ConBarra(Monito m, int lucas)
         {
             int n = 0; foreach (Monito a in S.Monitos) if (a != m && a.EnPie && !a.Fantasma && V3.Dist(a.Pos, m.Pos) < 5f) { if (a.Jugador >= 0 || Papeles.De(a.Ficha.Id) != Papel.Pasa && Papeles.De(a.Ficha.Id) != Papel.Estorba) n++; }
-            return (int)Math.Ceiling(lucas * FactorLucas * (1f + 0.1f * Math.Min(3, n)) - 0.001f);
+            int propina = 0; foreach (Monito a in S.Monitos) if (a.Jugador < 0 && a.EnPie && !a.Fantasma && Papeles.De(a.Ficha.Id) == Papel.Graba && V3.Dist(a.Pos, m.Pos) < 10f) propina = 1;           // el video subió al tiro
+            return (int)Math.Ceiling(lucas * FactorLucas * (1f + 0.1f * Math.Min(3, n)) - 0.001f) + propina;
         }
         internal void DarOBotar(Monito m, string item, int cuantos = 1)
         {
@@ -102,7 +108,7 @@ namespace Cande
         /// <summary>Casa a la que se le puede hacer una fiesta o tocar el timbre: su dueño no anda en el grupo, nadie va para allá y se llega caminando.</summary>
         internal bool CasaAjena(int i)
         {
-            CasaAmigo c = S.Mundo.Casas[i]; if (c.Lejos || c.Afuera || T.Casas.Contains(i) || i == S.Run.CasaDestino) return false; foreach (Monito m in S.Monitos) if (string.Equals(m.Ficha.Id, c.Apodo, StringComparison.OrdinalIgnoreCase)) return false; return true;
+            CasaAmigo c = S.Mundo.Casas[i]; if (c.Lejos || c.Afuera || T.Casas.Contains(i) || i == S.Run.CasaDestino) return false; foreach (Monito m in S.Monitos) if (EsDe(c, m.Ficha.Id)) return false; return true;
         }
         /// <summary>Casa del último after (casa distinta cada noche); se acuerda entre runs.</summary>
         internal int UltimoAfter = -1;

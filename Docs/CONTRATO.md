@@ -30,6 +30,7 @@ elegir(Txt ficha) · listo(A) · empezar(A semilla) · lobby · caer · votar(Tx
 Sonido: paso, tropiezo, golpe, caida, agua, bocina, frenazo, motor, reja_abre, reja_falla, reja_acierto, compra, plata, comer, tomar, eructo, vomito, perro, grito, risa, chancleta, celular, mensaje, sirena, silbato, trueno, magia, poder, jefa, victoria, muerte, cumbia, petardo, vidrio, uber_llega.
 Efecto: polvo, estrellas, corazones, onda, aceite, humo, chispas, teleport, pelos, notas, billetes, vapor, salpicon, confeti, grito, enojo, zzz, luz, explosion.
 Un módulo puede agregar claves nuevas si las anota aquí.
+Encuentros agrega. Sonido: timbre, himno, barra (gritos de los amigos), aguja (rasguño del parlante y mods), pelota, campana. Efecto: `bigotes` (A = monito, N = segundos) y `pose_t` (A = monito, N = segundos; 0 = ya no). Cine: `furgon` (N = 8 s).
 
 ## Quién hace cada cosa (nombres fijos: los demás los van a usar)
 | Módulo | Clases públicas | Carpeta |
@@ -60,6 +61,9 @@ Orden de los módulos en la sala: Hub, Reja, Director, Encuentros, Lugares, Item
 `tomo` (txt = trago) · `waja` · `volado`.
 La vista inclina el cuerpo con `Movimiento.Tambaleo(curadera)`: la propia sale de `Yo.Curadera`; la de los demás monitos viaja en `Extra` (0..100).
 Favores: lo que pide un npc viaja como evento `Efecto` Txt = "antojo:<item>", A = npc, N = segundos (0 = ya no quiere).
+Encuentros emite: `encuentro` (txt = id, al partir) · `gano_mini` / `perdio_mini` (txt = tipo) · `skip` (se durmió en la banquita) · `patrulla` (no tenía con qué pagar el parte) · `after_en` (txt = índice de la casa, un solo aviso al partir, quien = null) · `prueba_lista` (txt = 1, 0.5, 0, o vacío si lo interrumpieron). Escucha: `practicar` (txt = tipo, desde el hub), `prueba_paco` (quien = el controlado), `compro`, `waja`, `tomo`.
+Efectos que pone en los monitos: `puesto` (pedido a la IA: quédate a `Fuerza` metros de la entidad `De`), `manos` (lleva algo con las dos manos), `campeon`, `respeto_copec`, `en_after`, `bajon` y `aderezo` (la próxima comida), `aliento`, `funado` y `monje` (los mira la caja), `ram`, `picante`, `mojado`, `perfumado`, `bigotes`, `pose_t`.
+`TipoObjeto.Mesa` (`Extra` = patas que le quedan; 0 = la del after, entera), `Carrito` y `Utileria` (`Extra` = enum `Utileria`). `TipoAuto.Furgon`. Auto del encuentro: `Extra` 1 = esperando, 3 = chocado.
 Convención de `Extra`: Monito = curadera; Npc = fase visual de su ataque (0 nada, 1 avisa, 2 ataca, 3 cansada); Auto = estado (0 anda, 1 espera, 2 lleno); Objeto = variante.
 
 ## Minijuegos de encuentros

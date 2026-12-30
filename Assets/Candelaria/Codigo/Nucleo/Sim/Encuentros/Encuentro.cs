@@ -75,7 +75,7 @@ namespace Cande
         void Avisar()
         {
             if (Aviso == null) return;
-            foreach (Monito m in S.Monitos) if (m.Jugador >= 0 && m.EnPie && !avisados.Contains(m.Jugador) && V2.Dist(m.Pos.XZ, Pos) < RadioAviso) { avisados.Add(m.Jugador); S.Toast(m, Aviso, 0); AlAvisar(m); M.Actividad(); }
+            foreach (Monito m in S.Monitos) if (m.Jugador >= 0 && m.EnPie && !avisados.Contains(m.Jugador) && D(m, Pos) < RadioAviso) { avisados.Add(m.Jugador); S.Toast(m, Aviso, 0); AlAvisar(m); M.Actividad(); }
         }
         /// <summary>Se terminó para siempre. La gente se queda 20 s más y se va.</summary>
         public void Cerrar()
@@ -104,7 +104,9 @@ namespace Cande
             Npc n = S.CrearNpc(f.Id, p, rumbo); n.Dueno = -1; n.Mente = this; n.Hostil = false; n.EstadoIA = Quieto; n.Meta = n.Mov.Pos.XZ; gente.Add(n); return n;
         }
         /// <summary>Un ruedo de curados mirando al centro.</summary>
-        protected void Curados(int cuantos, V2 centro, float radio, float desde = 0f, float abanico = Mate.DosPI) { for (int i = 0; i < cuantos; i++) { float a = desde + abanico * (i + 0.5f) / cuantos; Crear("colado", centro + Mate.Dir(a) * radio, a + Mate.PI, true); } }
+        protected void Curados(int cuantos, V2 centro, float radio, float desde = 0f, float abanico = Mate.DosPI, bool adentro = false) { for (int i = 0; i < cuantos; i++) { float a = desde + abanico * (i + 0.5f) / cuantos; V2 p = centro + Mate.Dir(a) * radio; Npc n = Crear("colado", p, a + Mate.PI, true); if (adentro) Meter(n, p); } }
+        /// <summary>Lo pone justo ahí aunque sea adentro de un sitio con reja (Caminable lo dejaría en la vereda).</summary>
+        protected void Meter(Npc n, V2 p) { if (n == null) return; V3 q = Piso(p); if (S.Mundo.Libre(q + new V3(0, 0.05f, 0), Reglas.Radio, Reglas.Alto)) { n.Poner(q); n.Casa = n.Meta = p; } }
         protected Objeto Poner(TipoObjeto t, V2 p, int extra = 0, float rumbo = 0f, float radio = 0.5f) { Objeto o = S.CrearObjeto(t, Piso(p)); o.Extra = (byte)extra; o.Rumbo = rumbo; o.Radio = radio; cosas.Add(o); return o; }
         protected Objeto Poner(Utileria u, V2 p, float rumbo = 0f, float radio = 0.5f) { return Poner(TipoObjeto.Utileria, p, (int)u, rumbo, radio); }
         protected Auto PonerAuto(TipoAuto t, V2 p, float rumbo) { Auto a = S.CrearAuto(t, p, rumbo); autos.Add(a); return a; }
@@ -163,7 +165,7 @@ namespace Cande
         {
             for (int i = agarres.Count - 1; i >= 0; i--)
             {
-                Agarre a = agarres[i]; if (a.M.Mov.Estado != a.E || a.M.Llego || !a.M.Vivo) { agarres.RemoveAt(i); continue; }
+                Agarre a = agarres[i]; if (a.M.Mov.Estado != a.E || a.M.Llego || !a.M.Vivo) { agarres.RemoveAt(i); continue; } a.M.Quieto = 0f;          // está en algo: no se queda dormido por quedarse quieto
                 if (a.A != null) { if (a.A.Borrar) { Largar(a.M); continue; } V2 d = Mate.Dir(a.A.Rumbo); a.M.Mov.Pos = a.A.Pos + (d.Derecha * a.Lado).Con(0.35f); a.M.Mov.Rumbo = a.A.Rumbo; a.M.Pos = a.M.Mov.Pos; }
             }
         }
@@ -180,6 +182,8 @@ namespace Cande
         protected void Botar(Monito m, V2 hacia, float fuerza, float segundos) { S.Flop(m, (hacia.Largo2 > 0.001f ? hacia.Normal * fuerza : new V2(0, 0)).Con(2f), segundos); S.Visual("estrellas", m.Pos + new V3(0, 1.8f, 0), segundos, m.Id); }
         protected void CargarPoder(Monito m) { m.Recarga = 0f; S.Visual("chispas", m.Pos, 1f, m.Id); }
         protected void Curadera(Monito m, float n) { m.Curadera = Mate.Limitar(m.Curadera + n, Math.Min(m.Curadera, Reglas.CuraderaPiso), 100f); }
+        /// <summary>Va arriba de algo con ruedas: tantos metros por segundo sin cansarse, apriete o no el botón de correr, y le cuesta doblar.</summary>
+        protected static void Rodar(Monito m, float metros) { m.Poner("sin_frenos", 0.3f, metros / (m.Ent.Tiene(Boton.Correr) && !m.Ent.Tiene(Boton.Agachar) ? Reglas.Correr : Reglas.Caminar)); }
         protected void Ruido(Entidad de, string metros) { S.Aviso("ruido", de, metros); }
         protected void Regalar(Monito m, string item, int cuantos = 1) { M.DarOBotar(m, item, cuantos); }
         /// <summary>Le cuenta como parada y como que este encuentro ya se jugó.</summary>
@@ -188,7 +192,7 @@ namespace Cande
             Jugado = true; M.Actividad(); if (!paradas.Add(m.Id)) return; string l = LugarId != "" ? LugarId : "enc_" + Id; S.Parada(m, l); S.Aviso("encuentro", m, Id);
             foreach (Monito a in S.Monitos) if (a.Jugador < 0 && a.EnPie && V3.Dist(a.Pos, m.Pos) < 12f && paradas.Add(a.Id)) S.Parada(a, l);       // los amigos de la máquina que andan con él también estuvieron
         }
-        protected static float D(Monito m, V2 p) { return V2.Dist(m.Mov.Pos.XZ, p); }
+        protected static float D(Monito m, V2 p) { return ModuloEncuentros.Abajo(m) ? 1e6f : V2.Dist(m.Mov.Pos.XZ, p); }
         protected static bool EsComida(string item) { return Array.IndexOf(Comestibles, item) >= 0; }
         static readonly string[] Comestibles = { "completo", "hamburguesa", "papas", "helado", "pan_con_queso", "turbo_tasty", "empanada", "siete_carnes", "combo_499", "pizza", "miguelayo", "torta", "trencito", "cajita_feliz", "picante", "donuts", "snack_gringo", "papas_mayo", "calamar_frito", "barrita_proteina" };
         protected static bool EsTrago(string item) { return Array.IndexOf(Tragos, item) >= 0; }

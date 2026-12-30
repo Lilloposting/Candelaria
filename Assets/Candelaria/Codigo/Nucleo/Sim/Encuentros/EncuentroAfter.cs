@@ -35,7 +35,7 @@ namespace Cande
         {
             frente = Mate.Dir(Rumbo); CasaAmigo c = casa >= 0 ? S.Mundo.Casas[casa] : null; if (c == null) titulo = "Hay un after en un antejardín. Nadie sabe de quién es"; centro = c != null ? V2.Mezcla(c.Entrada, c.Reja, 0.45f) : Pos; puerta = c != null ? c.Entrada : Pos - frente * 6f; V2 l = frente.Derecha;
             V2 mesa = centro + l * 4f, pista = centro - l * 4f, cooler = centro - frente * 1.5f + l * 1.2f, sillon = centro - frente * 1.5f - l * 1.4f;
-            anfitrion = Crear("anfitrion_after", mesa + l * 1.6f, Mate.Rumbo(l * -1f)); Curados(2, pista, 2.2f); Curados(2, Entrada, 2f, Rumbo - 0.6f, 1.2f);
+            anfitrion = Crear("anfitrion_after", mesa + l * 1.6f, Mate.Rumbo(l * -1f)); Meter(anfitrion, mesa + l * 1.6f); Curados(2, pista, 2.2f, 0f, Mate.DosPI, true); Curados(2, Entrada, 2f, Rumbo - 0.6f, 1.2f);
             parlante = Poner(Utileria.Parlante, pista - l * 1.8f, Mate.Rumbo(l)); parlante.Marcar(Marca.Brillo, true); if (HayMesa) Poner(TipoObjeto.Mesa, mesa, 0, Rumbo); Poner(Utileria.Congelador, cooler, Rumbo); Poner(Utileria.Sillon, sillon, Rumbo); Poner(Utileria.Puerta, puerta + frente * 0.2f, Rumbo);
             Objeto v = Poner(TipoObjeto.Vela, centro, 0, 0f, Radio); v.Extra = 1;        // las comunes no entran a donde hay una vela: radio = el patio
             Tecla("after", Piso(Entrada), 2.4f, 0f, m => fiesta == Fiesta.Pacos || fiesta == Fiesta.Sigue || pagado ? null : trajeron ? "Entrar al after (gratis: trajeron la mesa)" : Regalo(m) != null ? "Entrar al after (con lo que traes)" : m.Plata >= 2 ? "Entrar al after (2 lucas)" : "Entrar al after (paga lo que tengas)", Entrar);
@@ -99,7 +99,7 @@ namespace Cande
         void Cerveza(Monito m, int vasos) { for (int i = 0; i < vasos; i++) S.Tomar(m, 8f, "beerpong"); }
         public override void AlTerminarMini(Sesion s)
         {
-            jugandoBeer = false; if (s.Interrumpida) return; int yo = Vasos(s.Puntaje), el = s.Etiqueta; s.Resultado = yo > el ? 1f : yo == el ? 0.5f : 0f; Cerveza(s.M, el);
+            jugandoBeer = false; if (s.Interrumpida) { partidos[s.M.Id] = Van(partidos, s.M) - 1; return; } int yo = Vasos(s.Puntaje), el = s.Etiqueta; s.Resultado = yo > el ? 1f : yo == el ? 0.5f : 0f; Cerveza(s.M, el);
             if (s.Gano) s.Lucas = Premiar(s.M, 5); S.Toast(s.M, yo + " a " + el + (s.Gano ? ". ¡Le ganaste al dueño de casa!" : yo == el ? ". Empate" : ". Te ganó el dueño de casa"), s.Gano ? 1 : 0);
         }
         // ---------- la pista ----------
