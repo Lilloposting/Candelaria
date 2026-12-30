@@ -55,3 +55,12 @@ El after (beerpong y baile), el cerro (llegar al mirador: se ve todo el mapa y m
 **Eventos para la vista:** en `AvisosParada` (misión, sello, premio, racha, suceso, cortina, bandeja y el fundido de la puerta). Sonido nuevo: `puerta`.
 **Items que solo viven en una misión:** `bandeja`, `pisco`, `vasos` (faltan en `CatalogoItems`, solo para que tengan nombre y dibujo).
 **Guata vacía:** a los 150 s sin parar en ninguna parte el sueño sube 1,5 veces más rápido y a los 240 s, 2,1. Cualquier parada lo borra. En la simulación (solo caminar, sin enemigas), 1.230 m directo no llega nadie; con una parada, cerca de 9 de 10; con dos, casi todos.
+
+## Cómo quedó en la vista (para quien une)
+**Enchufar.** `new SistemaInteriores()` en `Arranque.Sistemas`, **después** de Atmosfera, Ciudad y Camara (adentro pisa la luz ambiente, la neblina, la luna y el largo de la cámara en `CuadroTarde`, y al salir los suelta). Si el mundo de más afuera no es `MundoConInteriores`: `SistemaInteriores.Yo.MundoDe = m => ...`.
+- `SistemaInteriores.Adentro`: que Atmosfera no dibuje lluvia, halos ni relámpagos y Audio baje la calle mientras sea true.
+- Luces de verdad en las fachadas (opcional): `SistemaInteriores.AgregarLuz = (p, c, alcance, fuerza) => SistemaAtmosfera.AgregarLuz(TipoLuz.Letrero, p, c, alcance, fuerza)` y `QuitarLuz`.
+- `DibujarAfuera = false` si Ciudad prefiere poner los letreros a su manera: los datos (letreros, luces, humo, gente, sonido, frase gancho) están en `Cande.Interiores.FachadasI`, en metros desde la puerta.
+**La luz viene cocinada** en `Resources/Interiores/<id>.bytes`. Si se tocan `MedidasInteriores` o los `Deco*`, hay que cocinar de nuevo: `dotnet run -c Release --project Herramientas/net/VerInteriores -- guardar Assets/Candelaria/Resources/Interiores` (un minuto por local) y `-- revisar <carpeta>` dice si calza. Si no calza, el juego la rehace solo en otro hilo, en baja calidad y con un aviso en la consola.
+**Mirarlos sin Unity:** `-- ver <carpeta>` exporta y `fotos.js` saca las capturas de `tomas.json` con three.js.
+**Un interior nuevo:** plano en `MedidasInteriores`, una clase `Deco*` que dibuja cada mueble dentro de su caja, y sumarlo a `DecoradoI.De`.
