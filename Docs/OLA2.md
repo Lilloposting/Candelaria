@@ -117,4 +117,4 @@ Tabla `ItemsOla2` (nombre, texto, precio, icono, usos, si cabe en el bolsillo y 
 | `trombon`, `tubo_carton`, `malvavisco` | | ver arriba |
 
 ## Para que no se abuse
-Nada de esto entrega más de 6 lucas de una vez ni se repite sin límite: cada lance sale una vez, los premios son por persona y las lucas que vuelven (polera de la selección, fuegos) tienen tope. En las pruebas, mil mensajes al azar no crean plata, dólares ni despertadas de más.
+Nada de esto entrega más de 8 lucas de una vez (El Bus completo, 6% de las veces) ni se repite sin límite: cada lance sale una vez, los premios son por persona y las lucas que vuelven (polera de la selección, fuegos) tienen tope. En las pruebas, mil mensajes al azar no crean plata, dólares ni despertadas de más.
