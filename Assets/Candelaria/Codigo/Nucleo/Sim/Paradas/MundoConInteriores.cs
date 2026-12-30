@@ -12,15 +12,24 @@ namespace Cande
     public sealed class MundoConInteriores : IMundo
     {
         public readonly IMundo Base; public readonly List<LocalInterior> Locales = new List<LocalInterior>();
+        /// <summary>Locales donde alguien está usando algo en este tick (lo llena ModuloParadas): ahí Caminable, que no recibe altura, contesta con puntos de adentro.</summary>
+        public readonly List<LocalInterior> Apurados = new List<LocalInterior>();
         readonly float techo = -1e9f; readonly Dictionary<PlanoInterior, Grilla> grillas = new Dictionary<PlanoInterior, Grilla>();
 
         public MundoConInteriores(IMundo b)
         {
             Base = b; for (int i = 0; i < b.Lugares.Count; i++) { Lugar l = b.Lugares[i]; PlanoInterior p = MedidasInteriores.PlanoDe(l); if (p != null) Poner(p, l, null, l.Pos, l.Entrada, l.RumboEntrada); }
             // el after cambia de casa cada noche: todas las casas a las que se llega a pie tienen el suyo listo
-            for (int i = 0; i < b.Casas.Count; i++) { CasaAmigo c = b.Casas[i]; if (!c.Lejos && !c.Afuera) Poner(MedidasInteriores.After, null, c, c.Pos, c.Reja, c.RumboReja); }      // se toca y se entra desde la vereda: no hace falta abrir la reja
+            for (int i = 0; i < b.Casas.Count; i++) { CasaAmigo c = b.Casas[i]; if (!c.Lejos && !c.Afuera) Poner(MedidasInteriores.After, null, c, c.Pos, AlLado(c), c.RumboReja); }      // se toca y se entra desde la vereda: no hace falta abrir la reja
             foreach (LocalInterior l in Locales) techo = Math.Max(techo, l.Piso + l.Plano.Alto + 0.6f);
         }
+        /// <summary>La puerta del after va al lado de la reja y no encima: quien quiera dormir en esa casa tiene que poder abrirla. El lado que quede más libre.</summary>
+        V2 AlLado(CasaAmigo c)
+        {
+            V2 f = Mate.Dir(c.RumboReja), r = c.Reja + f.Derecha * Costado; float peor = 1e9f; for (int k = 1; k >= -1; k -= 2) { V2 q = c.Reja + f.Derecha * (Costado * k), a = Base.Caminable(q + f * 1.1f); float corre = V2.Dist(a, q + f * 1.1f) + (V2.Dist(a, c.Reja) < Costado - 0.6f ? 10f : 0f) + (k < 0 ? 0.3f : 0f); if (corre < peor) { peor = corre; r = q; } } return r;
+        }
+        /// <summary>Metros entre la reja y la puerta del after.</summary>
+        public const float Costado = 3.4f;
         void Poner(PlanoInterior p, Lugar l, CasaAmigo c, V2 centro, V2 entrada, float rumbo)
         {
             LocalInterior n = new LocalInterior { Indice = Locales.Count, Plano = p, Lugar = l, Casa = c, Centro = centro, RumboAfuera = rumbo };
@@ -35,7 +44,7 @@ namespace Cande
         // ---------- adentro ----------
         static float SueloLocal(PlanoInterior p, float x, float z, float y)
         {
-            float r = 0f; CajaInterior[] m = p.Muebles; for (int i = 0; i < m.Length; i++) if (m[i].Y1 > r && m[i].Y1 + Reglas.Alto <= p.Alto && m[i].Y1 <= y + Reglas.Escalon + 0.001f && x >= m[i].X0 && x <= m[i].X1 && z >= m[i].Z0 && z <= m[i].Z1) r = m[i].Y1; return r;
+            float r = 0f; CajaInterior[] m = p.Choques; for (int i = 0; i < m.Length; i++) if (m[i].Y1 > r && m[i].Y1 + Reglas.Alto <= p.Alto && m[i].Y1 <= y + Reglas.Escalon + 0.001f && x >= m[i].X0 && x <= m[i].X1 && z >= m[i].Z0 && z <= m[i].Z1) r = m[i].Y1; return r;
         }
         public float Suelo(float x, float z, float y)
         {
@@ -50,7 +59,7 @@ namespace Cande
             if (x != q.X || z != q.Z) { c.Muro = true; c.Trepable = false; c.Tope = l.Piso + p.Alto + 40f; c.Normal = new V2(x - q.X, z - q.Z).Normal; q.X = x; q.Z = z; }
             if (delta.Y > 0f)
             {
-                float sube = delta.Y, tope = p.Alto; for (int i = 0; i < p.Muebles.Length; i++) { CajaInterior m = p.Muebles[i]; if (m.Y0 >= q.Y + alto - 0.01f && m.Y0 < tope && Toca(m, q, radio)) tope = m.Y0; }
+                float sube = delta.Y, tope = p.Alto; for (int i = 0; i < p.Choques.Length; i++) { CajaInterior m = p.Choques[i]; if (m.Y0 >= q.Y + alto - 0.01f && m.Y0 < tope && Toca(m, q, radio)) tope = m.Y0; }
                 if (q.Y + alto + sube > tope) { sube = Math.Max(0f, tope - alto - q.Y); c.Techo = true; } q.Y += sube;
             }
             else q.Y += delta.Y;
@@ -62,7 +71,7 @@ namespace Cande
         /// <summary>Lo saca del mueble en que esté más metido. True si había que sacarlo.</summary>
         static bool Apartar(PlanoInterior p, float piso, ref V3 q, float r, float alto, ref Choque c)
         {
-            float peor = 0.0005f; V2 nor = new V2(0, 0); int cual = -1; CajaInterior[] l = p.Muebles;
+            float peor = 0.0005f; V2 nor = new V2(0, 0); int cual = -1; CajaInterior[] l = p.Choques;
             for (int i = 0; i < l.Length; i++)
             {
                 CajaInterior m = l[i]; if (q.X < m.X0 - r || q.X > m.X1 + r || q.Z < m.Z0 - r || q.Z > m.Z1 + r || !Estorba(m, q.Y, alto, p.Alto)) continue;
@@ -79,12 +88,12 @@ namespace Cande
         }
         static bool LibreLocal(PlanoInterior p, V3 q, float r, float alto)
         {
-            if (Math.Abs(q.X) > p.MedioX - r + 0.001f || Math.Abs(q.Z) > p.MedioZ - r + 0.001f) return false; for (int i = 0; i < p.Muebles.Length; i++) if (Estorba(p.Muebles[i], q.Y, alto, p.Alto) && Toca(p.Muebles[i], q, r - 0.001f)) return false; return true;
+            if (Math.Abs(q.X) > p.MedioX - r + 0.001f || Math.Abs(q.Z) > p.MedioZ - r + 0.001f) return false; for (int i = 0; i < p.Choques.Length; i++) if (Estorba(p.Choques[i], q.Y, alto, p.Alto) && Toca(p.Choques[i], q, r - 0.001f)) return false; return true;
         }
         public bool Ve(V3 a, V3 b)
         {
             LocalInterior l = En(a), k = En(b); if (l != k) return false; if (l == null) return Base.Ve(a, b);
-            V3 o = l.ALocal(a), d = b - a; CajaInterior[] m = l.Plano.Muebles;
+            V3 o = l.ALocal(a), d = b - a; CajaInterior[] m = l.Plano.Choques;
             for (int i = 0; i < m.Length; i++) { float t0 = 0f, t1 = 1f; if (Franja(o.X, d.X, m[i].X0, m[i].X1, ref t0, ref t1) && Franja(o.Y, d.Y, m[i].Y0, m[i].Y1, ref t0, ref t1) && Franja(o.Z, d.Z, m[i].Z0, m[i].Z1, ref t0, ref t1)) return false; }
             return true;
         }
@@ -156,7 +165,7 @@ namespace Cande
         public Lugar BuscarLugar(string id) { return Base.BuscarLugar(id); }
         public CasaAmigo BuscarCasa(string apodo) { return Base.BuscarCasa(apodo); }
         public bool Ruta(V2 de, V2 a, List<V2> puntos, ModoRuta modo) { return Base.Ruta(de, a, puntos, modo); }
-        public V2 Caminable(V2 p) { return Base.Caminable(p); }
+        public V2 Caminable(V2 p) { for (int i = 0; i < Apurados.Count; i++) { LocalInterior l = Apurados[i]; if (l.Planta(p.X, p.Z, 2.3f)) return CaminableEn(new V3(Mate.Limitar(p.X, l.Centro.X - l.Plano.MedioX, l.Centro.X + l.Plano.MedioX), l.Piso, Mate.Limitar(p.Z, l.Centro.Z - l.Plano.MedioZ, l.Centro.Z + l.Plano.MedioZ))).XZ; } return Base.Caminable(p); }
         public V2 PuntoCalle(Azar az, V2 centro, float min, float max) { return Base.PuntoCalle(az, centro, min, max); }
         public V2 PuntoAuto(V2 p, out float rumbo) { return Base.PuntoAuto(p, out rumbo); }
         public bool RutaAuto(V2 de, V2 a, List<V2> puntos) { return Base.RutaAuto(de, a, puntos); }

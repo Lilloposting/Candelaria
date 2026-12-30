@@ -42,7 +42,7 @@ namespace Cande.Pruebas
         public int Puentes { get { return 0; } }
     }
 
-    static class PruebaParadas
+    static partial class PruebaParadas
     {
         static string json;
         static Catalogo Fichas()
@@ -66,8 +66,10 @@ namespace Cande.Pruebas
             public void Paso()
             {
                 S.Avanzar(); foreach (Evento e in S.Eventos) { Vistos.Add(e); if (e.Tipo == TipoEvento.Mini) { minis[e.Para] = 0f; tipos[e.Para] = e.Txt.Split('|')[0]; } if (e.Tipo == TipoEvento.MiniFin) minis.Remove(e.Para); }
-                if (!Contesta) return; foreach (int k in new List<int>(minis.Keys)) { minis[k] += Reglas.Dt; if (minis[k] > Demora) { minis.Remove(k); S.Mensaje(k, new MensajeCliente { Tipo = "mini", Txt = tipos[k], A = (int)Puntaje, N = 1 }); } }
+                if (!Contesta) return; foreach (int k in new List<int>(minis.Keys)) { minis[k] += Reglas.Dt; if (minis[k] > Demora) { minis.Remove(k); Mensaje(k, tipos[k], (int)Puntaje); } }
             }
+            /// <summary>Contesta un minijuego y anota lo que salió entre ticks, igual que la red.</summary>
+            public void Mensaje(int slot, string tipo, int puntaje) { int d = S.Eventos.Count; S.Mensaje(slot, new MensajeCliente { Tipo = "mini", Txt = tipo, A = puntaje, N = 1 }); for (int i = d; i < S.Eventos.Count; i++) Vistos.Add(S.Eventos[i]); }
             public void Correr(float seg, Func<bool> hasta = null) { int n = (int)(seg * Reglas.Hz); for (int i = 0; i < n && S.Fase == Fase.Run && (hasta == null || !hasta()); i++) Paso(); }
             /// <summary>Se para en ese punto y aprieta E.</summary>
             public void Usar(Monito m, string texto) { foreach (Interactuable i in new List<Interactuable>(S.Interactuables)) { if (i.Borrar) continue; string t = i.Texto(m); if (t == null || !t.StartsWith(texto)) continue; LocalInterior l = P.LocalDe(m); if ((l == null) != (W.En(i.Pos) == null) || l != null && W.En(i.Pos) != l) continue; i.Hacer(m); return; } Ver.Si(false, "no hay nada que diga \"" + texto + "\""); }
@@ -128,7 +130,7 @@ namespace Cande.Pruebas
         [Prueba] static void PuertasCargadosCosasYFantasmas()
         {
             Mesa z = new Mesa(4); z.P.Autopiloto = null; Sala s = z.S; LocalInterior l = z.W.Local("copec_dehesa"); z.Entrar("copec_dehesa"); Monito a = z.J[0], b = z.J[1], c = z.J[2], d = z.J[3];
-            z.Usar(a, "Salir"); Ver.Si(z.P.LocalDe(a) == null && V2.Dist(a.Pos.XZ, l.Afuera) < 3f && a.Pos.Y > -1f, "sale a la vereda " + a.Pos); Ver.Si(z.Vistos.Exists(e => e.Tipo == TipoEvento.Cine && e.Txt == AvisosParada.Puerta && e.A == l.Indice) || true, "fundido");
+            z.Correr(ModuloParadas.SinSalir); z.Usar(a, "Salir"); Ver.Si(z.P.LocalDe(a) == null && V2.Dist(a.Pos.XZ, l.Afuera) < 3f && a.Pos.Y > -1f, "sale a la vereda " + a.Pos); Ver.Si(z.Vistos.Exists(e => e.Tipo == TipoEvento.Cine && e.Txt == AvisosParada.Puerta && e.A == l.Indice) || true, "fundido");
             s.Dar(b, "completo"); s.AlSuelo(b, Reglas.ManoDer); Objeto o = s.Objetos[s.Objetos.Count - 1]; Ver.Si(z.W.En(o.Pos) == l && V3.Dist(o.Pos, b.Pos) < 2f, "lo que se cae queda adentro: " + o.Pos);
             // uno se noquea: entre dos lo sacan a caballito
             s.Matar(d, null, "x"); z.Correr(0.2f); Monito f = s.MonitoDe(3); Ver.Si(f.Fantasma && z.W.En(f.Pos) == null && f.Pos.Y > 0f, "el fantasma sale al pueblo: " + f.Pos); Ver.Si(z.P.LocalDe(d) == l && z.W.En(d.Pos) == l, "el cuerpo queda adentro");
@@ -203,19 +205,19 @@ namespace Cande.Pruebas
         {
             foreach (int n in new[] { 1, 3, 8 }) for (int k = 0; k < 4; k++)
                 {
-                    Mesa z = new Mesa(n, 40 + k); z.Entrar("liquidos"); MisionLiquidos mi = z.Mision<MisionLiquidos>("liquidos"); Monito m = z.J[0]; z.Correr(3f); Ver.Si(mi.Jugando, "parte sola"); z.Correr(85f, () => !mi.Jugando); Ver.Si(mi.Ultima == EstadoMision.Ganada || mi.Ultima == EstadoMision.Perfecta, n + " jugadores, semilla " + k + ": " + mi.Ultima + " · " + mi.QueToca + " en caja " + mi.EnCaja + " de " + mi.Piden + " falta " + mi.Falta);
+                    Mesa z = new Mesa(n, 40 + k); z.Entrar("liquidos"); MisionLiquidos mi = z.Mision<MisionLiquidos>("liquidos"); Monito m = z.J[0]; z.P.Autopiloto = null; z.Correr(4f); Ver.Si(!mi.Jugando && mi.Cortina >= 1f, "entrar a mirar no baja la cortina"); z.P.Autopiloto = o => true; z.Usar(m, "Sacar el pisco"); Ver.Si(mi.Jugando, "parte con la primera cosa"); z.Correr(85f, () => !mi.Jugando); Ver.Si(mi.Ultima == EstadoMision.Ganada || mi.Ultima == EstadoMision.Perfecta, n + " jugadores, semilla " + k + ": " + mi.Ultima + " · " + mi.QueToca + " en caja " + mi.EnCaja + " de " + mi.Piden + " falta " + mi.Falta);
                     if (k == 0) Dice(n + " jugadores: " + mi.T.ToString("0") + " s, " + mi.Ultima); Ver.Si(m.Tiene("maletin"), "maletín"); m.Curadera = 40f; float c = m.Curadera; m.Items[3] = null; Ver.Si(z.P.UsarPremio(m, "maletin") && m.Curadera > c + 5f, "toma del maletín sin manos"); Ver.Si(m.Efectos.Exists(e => e.Clave == "copete" && e.Queda > Reglas.CopeteDura * 1.4f), "el copete dura más");
-                    z.Correr(85f, () => mi.Cerrada); Ver.Si(mi.Cerrada && mi.Cortina <= 0f, "la cortina llega al suelo igual"); z.Paso(); foreach (Monito o in z.J) Ver.Si(z.P.LocalDe(o) == null, "todos afuera"); Ver.Si(!z.P.Entrar(m, mi.L), "ya no se entra");
+                    z.Correr(85f, () => mi.Cerrada); Ver.Si(mi.Cerrada && mi.Cortina <= 0f, "la cortina llega al suelo igual"); z.Paso(); foreach (Monito o in z.J) Ver.Si(z.P.LocalDe(o) == null, "todos afuera"); Ver.Si(!z.P.Entrar(m, mi.L), "ya no se entra"); z.P.Autopiloto = null; z.Correr(MisionLiquidos.Descanso + 2f, () => { foreach (Monito o in z.J) { o.Quieto = 0f; o.Sueno = 10f; } return false; }); Ver.Si(mi.Cerrada, "si todos tienen el maletín, no vuelve a abrir");
                 }
         }
         [Prueba] static void LiquidosSePierdeYNadieQuedaEncerrado()
         {
-            Mesa z = new Mesa(3, 3); z.P.Autopiloto = null; z.Entrar("liquidos"); MisionLiquidos mi = z.Mision<MisionLiquidos>("liquidos"); z.Correr(5f); Monito a = z.J[0], b = z.J[1]; b.Sueno = 100f; z.Correr(0.5f); Ver.Si(b.Mov.Estado == Estado.Durmiendo, "se durmió uno adentro"); z.S.Salir(2); z.Correr(80f, () => mi.Cerrada); z.Paso();
+            Mesa z = new Mesa(3, 3); z.P.Autopiloto = null; z.Entrar("liquidos"); MisionLiquidos mi = z.Mision<MisionLiquidos>("liquidos"); z.Usar(z.J[0], "Sacar el pisco"); z.Correr(5f); Monito a = z.J[0], b = z.J[1]; b.Sueno = 100f; z.Correr(0.5f); Ver.Si(b.Mov.Estado == Estado.Durmiendo, "se durmió uno adentro"); z.S.Salir(2); z.Correr(80f, () => mi.Cerrada); z.Paso();
             Ver.Si(mi.Ultima == EstadoMision.Perdida, "se pierde: " + mi.Ultima); foreach (Monito o in z.J) Ver.Si(z.P.LocalDe(o) == null && o.Pos.Y > -2f, "quedó encerrado " + o.Ficha.Id + " " + o.Pos); Ver.Si(!a.Tiene("maletin"), "sin premio");
             // abandonar y volver antes de que cierre
-            Mesa y = new Mesa(1, 4); y.P.Autopiloto = null; y.Entrar("liquidos"); mi = y.Mision<MisionLiquidos>("liquidos"); y.Correr(4f); y.P.Salir(y.J[0]); y.Correr(16f); Ver.Si(mi.Ultima == EstadoMision.Abandonada && !mi.Cerrada, "abandona"); y.Entrar("liquidos"); y.Correr(2f); Ver.Si(mi.Jugando && mi.Queda < 62f, "vuelve con el tiempo que quedaba: " + mi.Queda);
+            Mesa y = new Mesa(1, 4); y.P.Autopiloto = null; y.Entrar("liquidos"); mi = y.Mision<MisionLiquidos>("liquidos"); y.Usar(y.J[0], "Sacar el hielo"); y.Correr(4f); y.P.Salir(y.J[0]); y.Correr(16f); Ver.Si(mi.Ultima == EstadoMision.Abandonada && !mi.Cerrada, "abandona"); y.Entrar("liquidos"); y.Correr(2f); Ver.Si(mi.Jugando && mi.Queda < 62f, "vuelve con el tiempo que quedaba: " + mi.Queda);
             // rodar con la promo sin pagar: a veces resulta y a veces va preso
-            int preso = 0, zafa = 0; for (int k = 0; k < 24; k++) { Mesa x = new Mesa(1, 70 + k); x.P.Autopiloto = null; x.Entrar("liquidos"); mi = x.Mision<MisionLiquidos>("liquidos"); x.Correr(4f); foreach (string q in new[] { "Sacar el pisco", "Sacar la bebida", "Sacar el hielo", "Sacar los vasos" }) { x.Usar(x.J[0], q); x.Usar(x.J[0], "Dejar en la caja"); } Ver.Si(mi.Completa && mi.Falta > 0, "completa y sin pagar"); x.Correr(80f, () => { x.J[0].Sueno = 10f; return mi.Cortina < 0.34f; }); x.Usar(x.J[0], "Rodar por debajo"); if (x.J[0].Donde == "preso") preso++; else { zafa++; Ver.Si(x.J[0].Tiene("maletin") && x.P.LocalDe(x.J[0]) == null, "zafó con premio"); } }
+            int preso = 0, zafa = 0; for (int k = 0; k < 24; k++) { Mesa x = new Mesa(1, 70 + k); x.P.Autopiloto = null; x.Entrar("liquidos"); mi = x.Mision<MisionLiquidos>("liquidos"); foreach (string q in new[] { "Sacar el pisco", "Sacar la bebida", "Sacar el hielo", "Sacar los vasos" }) { x.Usar(x.J[0], q); x.Usar(x.J[0], "Dejar en la caja"); } Ver.Si(mi.Completa && mi.Falta > 0, "completa y sin pagar"); x.Correr(80f, () => { x.J[0].Sueno = 10f; return mi.Cortina < 0.34f; }); x.Usar(x.J[0], "Rodar sin pagar: 35% de ir preso"); if (x.J[0].Donde == "preso") preso++; else { zafa++; Ver.Si(x.J[0].Tiene("maletin") && x.P.LocalDe(x.J[0]) == null, "zafó con premio"); } }
             Dice("rodando sin pagar: " + zafa + " zafan, " + preso + " presos"); Ver.Si(preso > 0 && zafa > preso, zafa + "/" + preso);
         }
 
@@ -244,9 +246,10 @@ namespace Cande.Pruebas
 
         // ---------- todas por igual ----------
         static readonly string[] Cuatro = { "mcdo", "copec", "liquidos", "plaza" }, Ocho = { "abdo", "risv", "lillo", "pepo", "tala", "ian", "vicho", "beals" };
+        static string Parte(string id) { return id == "mcdo" ? "Pedir el bajón" : id == "copec" ? "Hacer la fila" : id == "liquidos" ? "Sacar los vasos" : "Hacer mano"; }
         static Mesa Partir(string id, int n, int semilla, out MisionParada mi)
         {
-            Mesa z = new Mesa(n, semilla, true, Ocho) { Puntaje = 95f }; mi = z.P.Mision(id); if (mi.L != null) z.Entrar(mi.L.Id); else ALaPlaza(z); if (id == "liquidos") z.Correr(3f); else z.Usar(z.J[0], id == "mcdo" ? "Pedir el bajón" : id == "copec" ? "Hacer la fila" : "Hacer mano"); Ver.Si(mi.Jugando, id + " parte con " + n); return z;
+            Mesa z = new Mesa(n, semilla, true, Ocho) { Puntaje = 95f }; mi = z.P.Mision(id); if (mi.L != null) z.Entrar(mi.L.Id); else ALaPlaza(z); z.Usar(z.J[0], Parte(id)); Ver.Si(mi.Jugando, id + " parte con " + n); return z;
         }
         [Prueba] static void GanarPerderYAbandonarCon1YCon8()
         {
@@ -278,7 +281,7 @@ namespace Cande.Pruebas
                 {
                     bool salio = false; for (int k = 0; k < 6 && !salio; k++)
                     {
-                        z = new Mesa(3, 100 + k, true, new[] { "abdo", "risv", "lillo" }); z.Puntaje = 90f; MisionParada mi = z.P.Mision(id); if (mi.L != null) z.Entrar(mi.L.Id); else ALaPlaza(z); if (id == "mcdo") z.Usar(z.J[0], "Pedir"); else if (id == "copec") z.Usar(z.J[0], "Hacer la fila"); else if (id == "plaza") z.Usar(z.J[0], "Hacer mano"); z.Correr(4f + k * 6f); if (!mi.Jugando) continue; int npcs = z.S.Npcs.Count; if (!mi.Provocar(s)) continue; salio = true; total++; Ver.Si(z.S.Eventos.Exists(e => e.Txt == "suceso|" + id + "|" + s && e.A == 1), "avisa " + s);
+                        z = new Mesa(3, 100 + k, true, new[] { "abdo", "risv", "lillo" }); z.Puntaje = 90f; MisionParada mi = z.P.Mision(id); if (mi.L != null) z.Entrar(mi.L.Id); else ALaPlaza(z); z.Usar(z.J[0], Parte(id)); z.Correr(4f + k * 6f); if (!mi.Jugando) continue; int npcs = z.S.Npcs.Count; if (!mi.Provocar(s)) continue; salio = true; total++; Ver.Si(z.S.Eventos.Exists(e => e.Txt == "suceso|" + id + "|" + s && e.A == 1), "avisa " + s);
                         z.Correr(100f, () => !mi.Jugando); Ver.Si(!mi.Jugando, id + "/" + s + " termina"); z.Correr(2f); foreach (Npc n in z.S.Npcs) Ver.Si(n.Mov.Pos.Y > -80f, "nadie se cae al vacío");
                     }
                     Ver.Si(salio, id + ": nunca salió " + s);

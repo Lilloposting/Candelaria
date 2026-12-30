@@ -32,6 +32,10 @@ namespace Cande
     {
         public string Id, Nombre; public float MedioX, MedioZ, Alto = 3.4f, PuertaAncho = 2f;
         public CajaInterior[] Muebles = new CajaInterior[0]; public PuntoInterior[] Puntos = new PuntoInterior[0], Sitios = new PuntoInterior[0]; public ZonaInterior[] Zonas = new ZonaInterior[0];
+        /// <summary>Cosas chicas que la vista dibuja por su cuenta y que también chocan (plantas, el balde). Van aparte de Muebles para no cambiar la firma de la luz guardada.</summary>
+        public CajaInterior[] Estorbos = new CajaInterior[0]; CajaInterior[] choques;
+        /// <summary>Muebles y estorbos: todo lo que no se atraviesa.</summary>
+        public CajaInterior[] Choques { get { if (choques == null) { CajaInterior[] c = new CajaInterior[Muebles.Length + Estorbos.Length]; Muebles.CopyTo(c, 0); Estorbos.CopyTo(c, Muebles.Length); choques = c; } return choques; } }
         /// <summary>Donde se aprieta E para salir.</summary>
         public V3 Puerta { get { return new V3(0f, 0f, -MedioZ + 0.9f); } }
         /// <summary>Dónde aparece el que entra; k reparte a los que entran juntos. Mira al norte.</summary>
@@ -55,6 +59,8 @@ namespace Cande
         const float N = 0f, S = Mate.PI, E = Mate.PI * 0.5f, O = -Mate.PI * 0.5f;
 
         static CajaInterior M(string id, float x0, float z0, float x1, float z1, float y1, float y0 = 0f) { return new CajaInterior(id, x0, z0, x1, z1, y0, y1); }
+        /// <summary>Una planta de DecoradoI.Planta(x, z, alto): el macetero y las hojas. Más alta que Saltable para que nadie se trepe.</summary>
+        static CajaInterior H(float x, float z, float alto) { float r = alto * 0.21f; return new CajaInterior("planta", x - r, z - r, x + r, z + r, 0f, Saltable + 0.1f); }
         static PuntoInterior P(string id, float x, float z, float radio, float rumbo) { return new PuntoInterior(id, x, z, radio, rumbo); }
 
         // ---------- McDo ----------
@@ -78,6 +84,7 @@ namespace Cande
                 M("columna", 1.4f, -3.4f, 2f, -2.8f, 3.6f), M("basurero", -11.9f, -6f, -11.2f, -5.3f, 1.1f),
                 M("baranda", 7f, -8f, 7.1f, -2.8f, 1f), M("baranda", 7f, -1f, 7.1f, 3.6f, 1f), M("pelotero", 8.6f, 0.6f, 11.8f, 3.4f, 0.3f), M("tobogan", 9.8f, -6.4f, 11.6f, -2.4f, 2f)
             },
+            Estorbos = new[] { H(-11.4f, -7.35f, 1.35f), H(6.5f, -7.4f, 1.2f), H(6.4f, 3.05f, 1.3f), M("balde", -3.42f, -1.72f, -2.98f, -1.18f, 0.6f) },
             Puntos = new[]
             {
                 P("caja", -4.2f, 2.9f, 1.4f, N), P("caja2", -1.6f, 2.9f, 1.2f, N), P("retiro", 2.6f, 2.9f, 1.4f, N), P("mesa_grupo", -4.6f, -2.6f, 1.6f, O), P("mesa_fondo", -9.5f, 1.4f, 1.6f, O), P("mesa_cobs", 0.1f, 0.7f, 1.4f, O),
@@ -100,6 +107,7 @@ namespace Cande
                 M("repisa", -9f, -4f, -8.5f, 5f, 2f), M("gondola", -6.6f, -2.4f, -5.8f, 3.8f, 1.9f), M("gondola", -3.4f, -2.4f, -2.6f, 3.8f, 1.9f), M("gondola", -0.4f, -1f, 0.4f, 3.8f, 1.9f), M("gondola", 2.6f, -2.4f, 3.4f, 3.8f, 1.9f), M("gondola", 5.8f, -2.4f, 6.6f, 3.8f, 1.9f),
                 M("refrigerador", -8.4f, 6.2f, 4.6f, 7f, 2.2f), M("congelador", 5.4f, 6f, 8.6f, 7f, 1f), M("mostrador", 3.4f, -5f, 6.6f, -4.3f, 1.05f), M("mostrador", 6.3f, -7f, 6.6f, -5f, 1.05f), M("cajones", -8.8f, -6.8f, -7.2f, -5.4f, 1.2f)
             },
+            Estorbos = new[] { H(-8.4f, -4.6f, 1f) },
             Puntos = new[]
             {
                 P("pisco", -4.6f, 2.2f, 1.3f, O), P("bebida", -2f, 5.4f, 1.4f, N), P("hielo", 7f, 5.2f, 1.4f, N), P("vasos", 4.6f, 0.4f, 1.3f, E), P("caja", 5f, -3.6f, 1.6f, S), P("cajones", -7f, -4.8f, 1.4f, O),
@@ -123,6 +131,7 @@ namespace Cande
                 M("gondola", 3.6f, 0.4f, 4.4f, 4f, 1.5f), M("refrigerador", 7.3f, -3f, 8f, 4.6f, 2.1f), M("mesa_alta", -7.6f, -1.2f, -6.9f, -0.5f, 1.05f), M("mesa_alta", -7.6f, -4.4f, -6.9f, -3.7f, 1.05f),
                 M("banca", 3f, -6.5f, 5.2f, -6f, 0.45f), M("revistero", 6.4f, -6.5f, 7.8f, -5.9f, 1.5f)
             },
+            Estorbos = new[] { H(-7.5f, 2.6f, 1.2f) },
             Puntos = new[]
             {
                 P("caja", -2.2f, 2.7f, 1.3f, N), P("completos", -5.3f, 2.7f, 1.3f, N), P("cafe", 1.4f, 4.9f, 1.3f, N), P("cargador", 6.9f, -4.4f, 1.3f, E), P("ruedo", 0f, -1.4f, 1.5f, N), P("cooler", 3.7f, -3.2f, 1.2f, O), P("vidrio", -6f, -5.4f, 1.3f, S), P("puerta", 0f, -5.6f, 1.6f, S)
@@ -140,6 +149,7 @@ namespace Cande
                 M("estante", -6f, 4.4f, 6f, 5f, 2.3f), M("mostrador", -6f, 2.4f, 3.4f, 3.1f, 1.1f), M("gondola", -5.2f, -2.4f, -4.6f, 1f, 1.9f), M("gondola", -2.8f, -2.4f, -2.2f, 1f, 1.9f),
                 M("sillas", 3.6f, -4.7f, 5.8f, -4.2f, 0.45f), M("numeros", 2.3f, -2.9f, 2.6f, -2.6f, 1.2f), M("balanza", 4.8f, 0.2f, 5.6f, 1f, 0.15f)
             },
+            Estorbos = new[] { H(-5.5f, -4.5f, 1.3f), H(3.9f, 2.7f, 1.15f) },
             Puntos = new[] { P("caja", -0.5f, 1.7f, 1.4f, N), P("numero", 2.45f, -2f, 1.2f, S), P("balanza", 5.2f, 0.6f, 1f, E), P("sillas", 4.7f, -3.5f, 1.3f, N), P("puerta", 0f, -4.1f, 1.6f, S) },
             Sitios = new[] { P("farmaceutica", -0.5f, 3.75f, 0f, S), P("paciente", 0.9f, 1.5f, 0f, N) }
         };
@@ -160,6 +170,7 @@ namespace Cande
                 M("beerpong", -8.6f, -4.6f, -7.6f, -1.8f, 0.78f), M("cooler", 1.7f, -5.6f, 2.7f, -4.9f, 0.5f),
                 M("closet", 3.4f, 6.6f, 6.6f, 8f, 2.3f), M("cama", 7.6f, 5.2f, 9.8f, 7.8f, 0.5f), M("refri", 9.1f, -7.9f, 10f, -6.9f, 1.9f), M("meson", 3.4f, -8f, 8.6f, -7.3f, 1f), M("mesa_cocina", 5.4f, -4.4f, 7.2f, -3.2f, 0.8f)
             },
+            Estorbos = new[] { H(-9.4f, 7.3f, 1.7f), H(-9.4f, 0.35f, 1.5f), H(9.4f, 1.6f, 1.3f) },
             Puntos = new[] { P("beerpong", -6.9f, -3.2f, 1.5f, O), P("pista", -1.4f, 3.4f, 2.6f, N), P("cooler", 1.1f, -5.2f, 1.3f, E), P("sillon", -8.3f, 2f, 1.4f, O), P("closet", 5f, 5.8f, 1.5f, N), P("cocina", 8.3f, -6.4f, 1.4f, E), P("puerta", 0f, -7.1f, 1.6f, S) },
             Sitios = new[] { P("anfitrion", -4.6f, -5.2f, 0f, N), P("baila1", -3.4f, 4.4f, 0f, S), P("baila2", 0.9f, 4.8f, 0f, S), P("baila3", -0.8f, 1.6f, 0f, N), P("rival", -9.2f, -3.2f, 0f, E), P("cocina", 6.4f, -2.6f, 0f, S) },
             Zonas = new[] { new ZonaInterior("pista", -5f, 0.8f, 2.4f, 6.4f), new ZonaInterior("cocina", 3.2f, -8f, 10f, 2.2f), new ZonaInterior("pieza", 3.2f, 2.4f, 10f, 8f) }
@@ -188,7 +199,7 @@ namespace Cande
         public string Id { get { return Lugar != null ? Lugar.Id : Casa != null ? Casa.Id : ""; } }
         public V3 AMundo(V3 local) { return new V3(Centro.X + local.X, Piso + local.Y, Centro.Z + local.Z); }
         public V3 ALocal(V3 mundo) { return new V3(mundo.X - Centro.X, mundo.Y - Piso, mundo.Z - Centro.Z); }
-        public bool Planta(float x, float z) { return x > Centro.X - Plano.MedioX - 0.5f && x < Centro.X + Plano.MedioX + 0.5f && z > Centro.Z - Plano.MedioZ - 0.5f && z < Centro.Z + Plano.MedioZ + 0.5f; }
+        public bool Planta(float x, float z, float margen = 0.5f) { return x > Centro.X - Plano.MedioX - margen && x < Centro.X + Plano.MedioX + margen && z > Centro.Z - Plano.MedioZ - margen && z < Centro.Z + Plano.MedioZ + margen; }
         /// <summary>true si ese punto del mundo está adentro.</summary>
         public bool Tiene(V3 p) { return p.Y > Piso - 1f && p.Y < Piso + Plano.Alto + 0.6f && Planta(p.X, p.Z); }
     }

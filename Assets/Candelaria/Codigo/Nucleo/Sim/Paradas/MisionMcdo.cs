@@ -10,7 +10,7 @@ namespace Cande
     public sealed class MisionMcdo : MisionParada
     {
         enum Paso { Pedir, Pagar, Preparar, Llevar }
-        const float Segundos = 90f, PagoRiesgo = 0.35f;
+        const float Segundos = 90f, Terco = 15f;
         /// <summary>Lo que pide siempre cada uno. Sale de su ficha.</summary>
         static readonly Dictionary<string, string> Pedidos = new Dictionary<string, string>
         {
@@ -20,7 +20,7 @@ namespace Cande
         };
         public static string PedidoDe(string ficha) { string r; return Pedidos.TryGetValue(ficha, out r) ? r : "un bajón cualquiera"; }
 
-        Paso paso; float tPaso, vuelco, tVuelco, rumboAntes, tDecir; int costo, puesto, malas, caidas, iDecir, lleva; bool pidiendo, mesaTomada, mal, guardiaListo; readonly List<Monito> piden = new List<Monito>(); readonly HashSet<int> yaPidio = new HashSet<int>(); int enPelotero;
+        Paso paso; float tPaso, vuelco, tVuelco, rumboAntes, tDecir; int costo, puesto, malas, caidas, iDecir, lleva; bool pidiendo, mesaTomada, mal, guardiaListo; readonly List<Monito> piden = new List<Monito>(); readonly HashSet<int> yaPidio = new HashSet<int>();
         ModuloParadas.Actor cajera, colado, guardia; string[] cobs = { "cobs1", "cobs2", "cobs3" }; float tCobs; bool brindaron;
 
         public MisionMcdo(LocalInterior l) : base("mcdo", "El bajón") { }
@@ -33,20 +33,20 @@ namespace Cande
 
         protected override void Preparar()
         {
-            Punto("caja", 0f, m => Disponible(m) ? "Pedir el bajón del grupo" : null, m => Empezar(m, Segundos, "memoriza qué quiere cada uno, págalo y lleva la bandeja a la mesa"));
-            Punto("caja", 0f, m => Jugando && paso == Paso.Pedir && !pidiendo && iDecir >= piden.Count ? "Hacer el pedido" : null, Pedir, prioridad: 2, cede: 12f);
-            Punto("caja", 1.5f, m => Jugando && mal ? "Eso no era: corregir el pedido" : null, m => { mal = false; Resuelto = true; S.Toast(m, "Ahora sí. Lo anotó en la mano", 1); }, prioridad: 3);
-            Punto("retiro", 0.4f, m => Jugando && paso == Paso.Llevar && Quien() == null ? "Tomar la bandeja" : null, Tomar, prioridad: 2, cede: 6f);
-            Punto("mesa_grupo", 1.6f, m => Jugando && mesaTomada ? "Pedirle que se corra" : null, m => Liberar(m), prioridad: 3);
-            Punto("mesa_grupo", 0.4f, m => Jugando && paso == Paso.Llevar && !mesaTomada && m.TieneItem("bandeja") ? "Dejar la bandeja" : null, Servir, tarea: false, prioridad: 2);
-            Punto("caja2", 0f, m => Jugando && paso == Paso.Pagar && puesto < costo ? m.Plata > 0 ? "Poner una luca (faltan " + (costo - puesto) + ")" : null : null, m => { if (S.Pagar(m, 1)) { puesto++; Toca("Junten la plata en la caja", puesto, costo); } }, varios: true, prioridad: 2);
-            Punto("pelotero", 3f, m => Jugando && paso == Paso.Pagar && enPelotero > 0 && m.Plata == 0 ? "Buscar lucas en el pelotero" : null, m => { int n = Math.Min(enPelotero, S.Azar.Entre(1, 3)); enPelotero -= n; P.Plata(m, n); }, varios: true);
-            Punto("cocina", 3f, m => Jugando && paso == Paso.Pagar ? "Sacar la bandeja sin pagar" : null, Robar, tarea: false);
+            Invita = "Pidan el bajón en la caja"; Partida("caja", m => "Pedir el bajón del grupo", m => Empezar(m, Segundos, "memoriza qué quiere cada uno, págalo y lleva la bandeja a la mesa"));
+            Marcar(Punto("caja", 0f, m => Jugando && paso == Paso.Pedir && !pidiendo && iDecir >= piden.Count ? "Hacer el pedido" : null, Pedir, prioridad: 2, cede: 12f));
+            Marcar(Punto("caja", 1.5f, m => Jugando && mal ? "Eso no era: corregir el pedido" : null, m => { mal = false; Resuelto = true; S.Toast(m, "Ahora sí. Lo anotó en la mano", 1); }, prioridad: 3), 2);
+            Marcar(Punto("retiro", 0.4f, m => Jugando && paso == Paso.Llevar && Quien() == null ? "Tomar la bandeja" : null, Tomar, prioridad: 2, cede: 6f));
+            Marcar(Punto("mesa_grupo", 1.6f, m => Jugando && mesaTomada ? "Pedirle que se corra" : null, m => Liberar(m), prioridad: 3), 2);
+            Marcar(Punto("mesa_grupo", 0.4f, m => Jugando && paso == Paso.Llevar && !mesaTomada && m.TieneItem("bandeja") ? "Dejar la bandeja" : null, Servir, tarea: false, prioridad: 2));
+            Marcar(Punto("caja2", 0f, m => Jugando && paso == Paso.Pagar && puesto < costo && m.Plata > 0 ? "Poner una luca (faltan " + (costo - puesto) + ")" : null, m => { if (S.Pagar(m, 1)) puesto++; }, varios: true, prioridad: 2));
+            Marcar(Punto("pelotero", 3f, m => Jugando && paso == Paso.Pagar && m.Plata == 0 && (puesto + PlataAqui < costo || tPaso > Terco && puesto < costo) ? "Buscar lucas en el pelotero" : null, Pelotero, varios: true));
+            Punto("cocina", 3f, m => Jugando && paso == Paso.Pagar ? "Sacar la bandeja sin pagar" + Avisa(m, En("caja"), Curado) : null, Robar, tarea: false);
             // cosas que pasan
             Punto("mesa_fondo", 1.5f, m => Suceso == "rive_mods" && !yaPidio.Contains(m.Id) ? "Instalar un mod de prueba" : null, Mod);
             Punto("helados", 2.5f, m => Suceso == "maquina_helados" && !yaPidio.Contains(m.Id) ? "Sacarse un helado" : null, m => { yaPidio.Add(m.Id); if (S.Azar.Prob(0.35f)) { P.Regalo(m, "helado"); S.Curar(m, 12f); S.Toast(m, "¡Funcionó! Que nadie se entere", 1); Resuelto = true; } else { S.Sonido("reja_falla", m.Pos, 0.6f, 15f); S.Toast(m, "La máquina no funciona. Nunca ha funcionado", 2); } }, tarea: false);
             Punto("mesa_cobs", 1.5f, m => Suceso == "mesa_cobs" && !brindaron ? "Brindar con los del COBS" : null, m => { brindaron = Resuelto = true; S.Tomar(m, 8f, "brindis"); ATodos("Los del COBS los adoptaron por hoy", 1); });
-            Punto("pelotero", 2f, m => Suceso == "dormido_juegos" ? "Despertar al del pelotero" : null, m => { Resuelto = true; if (S.Azar.Prob(0.6f)) { S.Toast(m, "\"Gracias, compadre. ¿Qué día es?\"", 1); P.Plata(m, 2); } else { S.Toast(m, "Despertó de malas", 2); S.Flop(m, new V3(0f, 2.5f, -3f), 1f); } });
+            Punto("pelotero", 2f, m => Suceso == "dormido_juegos" ? "Despertar al del pelotero" : null, m => { Resuelto = true; if (S.Azar.Prob(0.6f)) { S.Toast(m, "\"Gracias, compadre. ¿Qué día es?\"", 1); if (PrimeraVez("dormido")) P.Plata(m, 2); } else { S.Toast(m, "Despertó de malas", 2); S.Flop(m, new V3(0f, 2.5f, -3f), 1f); } });
             Punto("puerta", 2f, m => Suceso == "guardia_cierra" && !guardiaListo ? "Un minuto más, jefe" : null, m => { guardiaListo = Resuelto = true; Queda += 5f; if (guardia != null) S.Decir(guardia.N, "Ya. Uno. Lo estoy contando"); }, prioridad: 2);
             Punto("caja2", 1.5f, m => Suceso == "piscina_cheddar" && !yaPidio.Contains(m.Id) ? "Preguntar por la piscina" : null, m => { yaPidio.Add(m.Id); if (S.Azar.Prob(0.25f)) { Resuelto = true; ATodos("¡Salió la piscina de cheddar! +25 de vida a todos. Esta tampoco existe", 1); foreach (Monito o in S.Monitos) if (Aqui(o)) S.Curar(o, 25f); } else S.Toast(m, "\"Eso ya no existe, joven\"", 2); }, tarea: false);
         }
@@ -54,7 +54,7 @@ namespace Cande
 
         protected override void AlEmpezar(Monito m)
         {
-            paso = Paso.Pedir; tPaso = 0f; vuelco = 0f; puesto = malas = caidas = iDecir = lleva = 0; pidiendo = mesaTomada = mal = brindaron = guardiaListo = false; tDecir = 0.6f; enPelotero = 5; yaPidio.Clear(); piden.Clear(); Aciertos = 0;
+            paso = Paso.Pedir; tPaso = 0f; vuelco = 0f; puesto = malas = caidas = iDecir = lleva = 0; pidiendo = mesaTomada = mal = brindaron = guardiaListo = false; tDecir = 0.6f; yaPidio.Clear(); piden.Clear(); Aciertos = 0;
             for (int v = 0; v < 2; v++) foreach (Monito o in S.Monitos) if (piden.Count < 4 && !piden.Contains(o) && !o.Fantasma && o.Vivo && !o.Llego && Aqui(o) == (v == 0)) piden.Add(o);      // primero los que están; si faltan, piden por WhatsApp
             S.Azar.Barajar(piden); int n = Math.Max(1, Presentes); costo = n <= 2 ? 2 : n <= 5 ? 3 : 4; Toca("Escucha qué quiere cada uno", 0, piden.Count);
         }
@@ -66,7 +66,7 @@ namespace Cande
                 case Paso.Pedir:
                     if (iDecir < piden.Count) { tDecir -= dt; if (tDecir <= 0f) { Monito o = piden[iDecir++]; tDecir = 1.3f; string que = PedidoDe(o.Ficha.Id); if (Aqui(o)) S.Decir(o, "Yo quiero " + que); ATodos(o.Ficha.Nombre + (Aqui(o) ? " quiere " : " pide por WhatsApp: ") + que); Toca("Escucha qué quiere cada uno", iDecir, piden.Count); if (iDecir == piden.Count) Toca("Haz el pedido en la caja"); } }
                     break;
-                case Paso.Pagar: if (puesto >= costo) { if (cajera != null) S.Decir(cajera.N, "Su número es el 43. El otro 43 ya se fue"); Pasar(Paso.Preparar); Toca("Guarden la mesa mientras sale el pedido"); } break;
+                case Paso.Pagar: if (puesto < costo) TocaPagar("Junten la plata en la caja", "busquen en el pelotero", puesto, costo); else { if (cajera != null) S.Decir(cajera.N, "Su número es el 43. El otro 43 ya se fue"); Pasar(Paso.Preparar); Toca("Guarden la mesa mientras sale el pedido"); } break;
                 case Paso.Preparar:
                     if (tPaso < 6f) break; Pasar(Paso.Llevar); S.Sonido("mensaje", En("retiro"), 1f, 25f); if (cajera != null) S.Decir(cajera.N, "¡Cuarenta y tres!"); Toca("Lleva la bandeja a la mesa. Despacito");
                     if (Barra(null, En("mesa_grupo"), 3f) == 0) { mesaTomada = true; colado = P.PonerEn(this, "", "colado", "curao_bandejon", "el_pegote"); ATodos("Se les sentaron en la mesa. Alguien que lo corra", 2); }
@@ -92,14 +92,17 @@ namespace Cande
                 pidiendo = false; if (!Jugando || paso != Paso.Pedir || puntaje < 0f) return; Aciertos = (int)Math.Round(puntaje / 100f * n);
                 if (puntaje < 34f && malas == 0) { malas++; Limpia = false; if (cajera != null) S.Decir(cajera.N, "No le entendí nada, joven. De nuevo"); return; }
                 if (Aciertos < n) { Limpia = false; ATodos("Pedido hecho: " + Aciertos + " de " + n + " bien. El resto, sorpresa", 0); } else ATodos("¡Pedido perfecto!", 1);
-                S.Sonido("compra", En("caja"), 0.8f, 20f); Pasar(Paso.Pagar); Toca("Junten la plata en la caja", 0, costo);
+                S.Sonido("compra", En("caja"), 0.8f, 20f); Pasar(Paso.Pagar); TocaPagar("Junten la plata en la caja", "busquen en el pelotero", 0, costo); if (PlataAqui < costo && cajera != null) S.Decir(cajera.N, Aciertos < n ? "¿Y la plata, joven? En el pelotero siempre se cae algo" : "Son " + Lucas(costo) + ". Si no tienen, en el pelotero siempre se cae algo");
             });
         }
         List<string> DeLosQuePiden() { List<string> l = new List<string>(); foreach (Monito o in piden) l.Add(PedidoDe(o.Ficha.Id)); if (l.Count < 2 || l.TrueForAll(x => x == l[0])) return new List<string>(Pedidos.Values); return l; }
-        /// <summary>A la mala: 35% de que lo pillen; menos si un amigo entretiene en la caja, más si va muy curado.</summary>
+        /// <summary>Lo que aparece entre las pelotas va derecho a la cuenta, y nunca más de lo que falta: así el pelotero paga el bajón pero no el Uber.</summary>
+        void Pelotero(Monito m) { int n = Math.Min(costo - puesto, S.Azar.Entre(1, 3)); if (n <= 0) return; puesto += n; S.Sonido("plata", m.Pos); ATodos(m.Ficha.Nombre + " encontró " + Lucas(n) + " entre las pelotas: a la cuenta", 1); }
+        protected override void Brilla() { S.Visual("luz", En("pelotero") + new V3(0f, 1f, 0f), 2f); }
+        const float Curado = 0.15f;
         void Robar(Monito m)
         {
-            float r = PagoRiesgo - (Barra(m, En("caja"), 3f) > 0 ? 0.2f : 0f) + (m.Curadera >= 75f ? 0.15f : 0f); Limpia = false; if (S.Azar.Prob(r)) { ATodos("Pillaron a " + m.Ficha.Nombre + " en la cocina", 2); S.Aviso("pillado", m, LugarId); S.Preso(m); return; }
+            float r = Riesgo(m, En("caja"), Curado); Limpia = false; if (S.Azar.Prob(r)) { ATodos("Pillaron a " + m.Ficha.Nombre + " en la cocina", 2); S.Aviso("pillado", m, LugarId); S.Preso(m); return; }
             S.Aviso("robo", m, "bandeja"); ATodos("Nadie vio nada. La bandeja ya viene", 1); puesto = costo;
         }
 
@@ -139,6 +142,8 @@ namespace Cande
             return false;
         }
         Interactuable Mesa(Monito m) { foreach (Interactuable i in S.Interactuables) if (i.Tipo == "parada" && V3.Dist(i.Pos, En("mesa_grupo")) < 0.1f && i.Texto(m) != null) return i; return null; }
+        /// <summary>Mientras sale el pedido, o si la bandeja la lleva otro: a guardar la mesa.</summary>
+        protected override bool DondeEsperar(Monito m, out V3 donde) { donde = En("mesa_grupo"); return paso == Paso.Preparar || paso == Paso.Llevar; }
         public override V3 PuestoDe(Monito m, int i)
         {
             if (Jugando && paso != Paso.Pedir && i % 2 == 0) return En("mesa_grupo") + (Mate.Dir(i * 1.1f) * 1.2f).Con(0f) + new V3(0.6f, 0f, 0f); return L.AMundo(new V3(-4.6f + (i % 4) * 1.5f, 0f, 2.2f - (i / 4) * 0.4f));

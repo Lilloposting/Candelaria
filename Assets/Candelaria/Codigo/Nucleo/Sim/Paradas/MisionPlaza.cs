@@ -10,8 +10,8 @@ namespace Cande
     public sealed class MisionPlaza : MisionParada
     {
         enum Paso { Plata, Saludo, Espera, Macetero }
-        const float Segundos = 85f, Ronda = 8f; const int Aguanta = 3;
-        Paso paso; int costo, puesto, sospecha, intentos, enPasto; float tVisto, distraido, angulo, tMira, congelado, tEspera; bool enMano, tutoVenia, avisado; string quieto = ""; V3 macetero, pasto; readonly Dictionary<int, float> preguntaron = new Dictionary<int, float>();
+        const float Segundos = 85f, Ronda = 8f, Terco = 15f; const int Aguanta = 3;
+        Paso paso; int costo, puesto, sospecha, intentos; float tVisto, distraido, angulo, tMira, congelado, tEspera; bool enMano, tutoVenia, avisado; string quieto = ""; V3 macetero, pasto; readonly Dictionary<int, float> preguntaron = new Dictionary<int, float>();
         ModuloParadas.Actor vende, segurito, perro, vago; Npc vendeAjeno, seguritoAjeno; Auto patrulla; V2 patrullaDir; Interactuable aSegurito;
         /// <summary>El Tuto mientras espera en la plaza (lo sujeta este módulo). Null si ya anda con el grupo o no hay cupo.</summary>
         public Monito Tuto { get; private set; }
@@ -26,11 +26,11 @@ namespace Cande
         protected override void Preparar()
         {
             macetero = Cerca(2.1f, 7f); pasto = Cerca(4.4f, 6f);
-            Interactuable i = EnPunto(Centro, 2.4f, 0f, m => Disponible(m) ? vendeAjeno != null ? "Hacer mano entre todos" : "Hacer mano" : null, m => Empezar(m, Segundos, "junten la plata, pásenla en el saludo y que no los cache el segurito")); i.LugarId = "plaza"; i.Tipo = "pega";      // "pega": los amigos de la máquina la cuentan entre sus paradas
-            EnPunto(Centro, 2.4f, 0f, m => Jugando && paso == Paso.Plata && m.Plata > 0 ? "Poner una luca (faltan " + (costo - puesto) + ")" : null, m => { if (S.Pagar(m, 1)) { puesto++; Pagado(); } }, varios: true, prioridad: 2);
-            EnPunto(pasto, 1.8f, 3f, m => Jugando && paso == Paso.Plata && enPasto > 0 && m.Plata == 0 ? "Buscar lucas en el pasto" : null, m => { int n = Math.Min(enPasto, S.Azar.Entre(1, 3)); enPasto -= n; P.Plata(m, n); }, varios: true);
-            EnPunto(Centro, 2.4f, 0f, m => Jugando && paso == Paso.Saludo && !enMano ? "Estirar la mano" + (Mirando ? " (está mirando)" : "") : null, Saludar, prioridad: 2, cede: 14f);
-            EnPunto(macetero, 1.8f, 1.2f, m => Jugando && paso == Paso.Macetero ? "Recoger el encargo" + (Mirando ? " (está mirando)" : "") : null, Recoger, prioridad: 2, cede: 6f);
+            Invita = "Hagan mano con el que está al medio"; Interactuable i = Partida(Centro, 2.4f, 0f, m => vendeAjeno != null ? "Hacer mano entre todos" : "Hacer mano", m => Empezar(m, Segundos, "junten la plata, pásenla en el saludo y que no los cache el segurito")); i.LugarId = "plaza"; i.Tipo = "pega";      // "pega": los amigos de la máquina la cuentan entre sus paradas
+            Marcar(EnPunto(Centro, 2.4f, 0f, m => Jugando && paso == Paso.Plata && m.Plata > 0 ? "Poner una luca (faltan " + (costo - puesto) + ")" : null, m => { if (paso == Paso.Plata && S.Pagar(m, 1)) { puesto++; Pagado(); } }, varios: true, prioridad: 2));
+            Marcar(EnPunto(pasto, 1.8f, 3f, m => Jugando && paso == Paso.Plata && m.Plata == 0 && (puesto + PlataAqui < costo || T > Terco) ? "Buscar lucas en el pasto" : null, Pasto, varios: true));
+            Marcar(EnPunto(Centro, 2.4f, 0f, m => Jugando && paso == Paso.Saludo && !enMano ? "Estirar la mano" + (Mirando ? " (está mirando)" : "") : null, Saludar, prioridad: 2, cede: 14f));
+            Marcar(EnPunto(macetero, 1.8f, 1.2f, m => Jugando && paso == Paso.Macetero ? "Recoger el encargo" + (Mirando ? " (está mirando)" : "") : null, Recoger, prioridad: 2, cede: 6f));
         }
         public override void Poblar(bool si)
         {
@@ -81,20 +81,26 @@ namespace Cande
             if (!Jugando) return; tVisto = 5f; sospecha += n; Limpia = false; if (Segurito != null) { S.Decir(Segurito, "¿Todo bien por aquí, jóvenes?"); S.Visual("enojo", Segurito.Pos + new V3(0, 2f, 0), 1f, Segurito.Id); } ATodos(porque + " (sospecha " + sospecha + " de " + Aguanta + ")", 2); if (sospecha < Aguanta) return;
             foreach (Monito m in Gente) if (P.Minis.Abierto(m)) P.Minis.Cerrar(m); S.Aviso("ruido", Gente.Count > 0 ? Gente[0] : null, "25"); S.Sonido("silbato", Centro, 1f, 45f); Perder("Los cachó el segurito: se queda con la plata y con el encargo");
         }
+        /// <summary>El Tuto que espera en la plaza no cuenta: si se van todos, él no sigue haciendo mano solo.</summary>
+        protected override bool Sostiene(Monito m) { return m != Tuto && base.Sostiene(m); }
         void Preguntar(Monito m) { preguntaron[m.Id] = S.Tiempo + 22f; distraido = 12f; tMira = 0f; if (segurito != null) { segurito.Anda = false; segurito.Puesto = segurito.N.Mov.Pos; segurito.N.Mov.Rumbo = Mate.Rumbo(segurito.N.Mov.Pos.XZ - Centro.XZ); S.Decir(segurito.N, S.Azar.Uno(Hora)); } ATodos(m.Ficha.Nombre + " tiene entretenido al segurito: 12 segundos", 1); }
         static readonly string[] Hora = { "¿La hora? Las cuatro y media. Joven, las cuatro y media", "Tengo reloj, pero no anda. Es de mi cuñado", "A ver, espérese que lo busco en el celular" };
 
         // ---------- misión ----------
         protected override void AlEmpezar(Monito m)
         {
-            paso = Paso.Plata; puesto = sospecha = intentos = 0; distraido = 0f; tVisto = 3f; enMano = false; enPasto = 5; quieto = ""; congelado = 0f; preguntaron.Clear(); Monito t = BuscarTuto(); tutoVenia = t != null && t != Tuto && t.EnPie && Aqui(t); int base4 = tutoVenia ? 2 : 4; costo = Presentes - (Tuto != null ? 1 : 0) <= 1 ? 2 : base4;
-            if (tutoVenia) S.Toast(m, "Precio de amigo: viene el Tuto", 1); if (Vende != null) S.DecirUna(Vende, Vende.Ficha.Frases); Toca("Junten la plata", 0, costo);
+            paso = Paso.Plata; puesto = sospecha = intentos = 0; distraido = 0f; tVisto = 3f; enMano = false; quieto = ""; congelado = 0f; preguntaron.Clear(); Monito t = BuscarTuto(); tutoVenia = t != null && t != Tuto && t.EnPie && Aqui(t); int base4 = tutoVenia ? 2 : 4; costo = Presentes - (Tuto != null ? 1 : 0) <= 1 ? 2 : base4;
+            if (tutoVenia) S.Toast(m, "Precio de amigo: viene el Tuto", 1); if (Vende != null) S.DecirUna(Vende, Vende.Ficha.Frases); Junten(); Monito q = Tuto ?? t; if (q != null && q.EnPie && PlataAqui < costo) S.Decir(q, "¿Andan cortos? En el pasto siempre hay monedas, mi perro");
         }
-        void Pagado() { if (puesto < costo) { Toca("Junten la plata", puesto, costo); return; } paso = Paso.Saludo; Toca("Pásala en el saludo cuando no mire el segurito"); }
+        void Junten() { TocaPagar("Pásenle la plata al de la mano", "busquen en el pasto", puesto, costo); }
+        /// <summary>Lo del pasto va derecho al pozo y nunca más de lo que falta: paga la mano, no el Uber.</summary>
+        void Pasto(Monito m) { int n = Math.Min(costo - puesto, S.Azar.Entre(1, 3)); if (n <= 0 || paso != Paso.Plata) return; puesto += n; S.Sonido("plata", m.Pos); ATodos(m.Ficha.Nombre + " encontró " + Lucas(n) + " en el pasto: al pozo", 1); Pagado(); }
+        protected override void Brilla() { S.Visual("luz", pasto + new V3(0f, 0.8f, 0f), 2f); }
+        void Pagado() { if (puesto < costo) { Junten(); return; } paso = Paso.Saludo; Toca("Pásala en el saludo cuando no mire el segurito"); }
         protected override void Jugar(float dt)
         {
             if (quieto != "") { congelado -= dt; foreach (Monito m in Gente) if (m.EnPie && Aqui(m) && m.Mov.Vel.XZ.Largo > 1.2f && congelado > 0f && congelado < 4.2f && tVisto <= 0f) { Sospechar(1, quieto + ": " + m.Ficha.Nombre + " se movió"); break; } if (congelado <= 0f) quieto = ""; }
-            if (patrulla != null) MoverPatrulla(dt); if (paso == Paso.Espera) { tEspera -= dt; if (tEspera <= 0f) { paso = Paso.Macetero; if (Vende != null) S.Decir(Vende, "Listo. Está en el macetero. Yo no te conozco"); Toca("Recoge el encargo en el macetero cuando no mire"); } }
+            if (paso == Paso.Plata) Junten(); if (patrulla != null) MoverPatrulla(dt); if (paso == Paso.Espera) { tEspera -= dt; if (tEspera <= 0f) { paso = Paso.Macetero; if (Vende != null) S.Decir(Vende, "Listo. Está en el macetero. Yo no te conozco"); Toca("Recoge el encargo en el macetero cuando no mire"); } }
         }
         /// <summary>El de la mano va a buscarlo: unos segundos caminando piola, sin correr.</summary>
         void Esperar() { paso = Paso.Espera; tEspera = 9f; if (Vende != null) S.Decir(Vende, "Espérense. Háganse los locos"); Toca("Háganse los locos un ratito. Sin correr"); }
@@ -118,7 +124,7 @@ namespace Cande
         }
         void Recoger(Monito m)
         {
-            foreach (Monito o in S.Monitos) if (Aqui(o) && o != Tuto) Participa(o); bool oregano = !oreganoPagado && S.Azar.Prob(0.25f); if (oregano && !Cambiar(m)) { Limpia = false; } if (Tuto != null) Participa(Tuto); Ganar(Limpia ? "Mano perfecta. Ni se enteró el segurito" : "En la dura");
+            bool oregano = !oreganoPagado && S.Azar.Prob(0.25f); if (oregano && !Cambiar(m)) { Limpia = false; } foreach (Monito o in S.Monitos) if (Aqui(o)) Participa(o); Ganar(Limpia ? "Mano perfecta. Ni se enteró el segurito" : "En la dura");
         }
         /// <summary>A veces sale orégano: el que recoge alega. Con labia lo cambian; si no, Pablo lo agradece para la carne.</summary>
         bool oreganoPagado; bool Cambiar(Monito m) { oreganoPagado = true; if (S.Azar.Prob(0.3f + 0.12f * m.Ficha.Labia)) { ATodos("Era orégano, pero " + m.Ficha.Nombre + " alegó y se lo cambiaron", 1); return true; } ATodos("La mitad es orégano. Pablo lo pide para la carne", 0); return false; }

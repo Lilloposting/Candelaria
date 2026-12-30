@@ -21,16 +21,16 @@ namespace Cande
         V3 En(string punto) { PuntoInterior p; if (!L.Plano.Punto(punto, out p)) L.Plano.Sitio(punto, out p); return L.AMundo(p.Pos); }
         protected override void Preparar()
         {
-            Punto("completos", 0f, m => Disponible(m) ? "Hacer la fila de los completos" : null, m => Empezar(m, Segundos, "el choro se cuela. A cornetes, a videos o a palabras, pero que avance la fila"));
-            Punto("completos", 1f, m => Jugando && fila <= 0 ? "Pedir los completos" : null, m => { foreach (Monito o in S.Monitos) if (Aqui(o) && V3.Dist(o.Mov.Pos, m.Mov.Pos) < 9f) Participa(o); S.Sonido("comer", m.Pos, 1f, 25f); Ganar(Limpia ? "Completos para todos y respeto en toda la Copec" : "Completos conseguidos"); }, prioridad: 2, cede: 6f);
-            Punto("ruedo", 0f, m => Jugando && !respetado && !peleando && !Pacos && distraido <= 0f && !yaPeleo.Contains(m.Id) ? "Buscarle el odio (cornetes)" : null, Pelear, prioridad: 1, cede: 14f);
-            Punto("completos", 3f, m => Jugando && fila > 0 && !respetado && !peleando && distraido <= 0f && !yaHablo.Contains(m.Id) ? "Convencerlo por las buenas" : null, Hablar, prioridad: 1, cede: 12f);
-            Punto("cooler", 2.5f, m => Jugando && !respetado && !peleando && distraido <= 0f && !yaVideo.Contains(m.Id) && m.TieneCelular && m.Bateria > 6f ? "Mostrarle un video al choro" : null, m => { yaVideo.Add(m.Id); m.Bateria -= 5f; distraido = 14f; if (choro != null) { S.Decir(choro.N, "Jajaja, mándamelo"); choro.Ir(En("cooler") + new V3(-1f, 0f, 0f), 3f); } Toca("El choro está pegado al celular: que avance la fila", 0, 0); }, prioridad: 2, cede: 9f);
+            Invita = "Háganse un lugar en la fila de los completos"; Partida("completos", m => "Hacer la fila de los completos", m => Empezar(m, Segundos, "el choro se cuela. A cornetes, a videos o a palabras, pero que avance la fila"));
+            Marcar(Punto("completos", 1f, m => Jugando && fila <= 0 ? "Pedir los completos" : null, m => { S.Sonido("comer", m.Pos, 1f, 25f); Ganar(Limpia ? "Completos para todos y respeto en toda la Copec" : "Completos conseguidos"); }, prioridad: 2, cede: 6f), 2);
+            Marcar(Punto("ruedo", 0f, m => Jugando && !respetado && !peleando && !Pacos && distraido <= 0f && !yaPeleo.Contains(m.Id) ? "Buscarle el odio (cornetes)" : null, Pelear, prioridad: 1, cede: 14f));
+            Marcar(Punto("completos", 3f, m => Jugando && fila > 0 && !respetado && !peleando && distraido <= 0f && !yaHablo.Contains(m.Id) ? "Convencerlo por las buenas" : null, Hablar, prioridad: 1, cede: 12f));
+            Marcar(Punto("cooler", 2.5f, m => Jugando && !respetado && !peleando && distraido <= 0f && !yaVideo.Contains(m.Id) && m.TieneCelular && m.Bateria > 6f ? "Mostrarle un video al choro" : null, m => { yaVideo.Add(m.Id); m.Bateria -= 5f; distraido = 14f; if (choro != null) { S.Decir(choro.N, "Jajaja, mándamelo"); choro.Ir(En("cooler") + new V3(-1f, 0f, 0f), 3f); } Toca("El choro está pegado al celular: que avance la fila", 0, 0); }, prioridad: 2, cede: 9f));
             Punto("cooler", 0f, m => peleando && Jugando && Apostado() < 6 && !yaPeleo.Contains(m.Id) && m.Plata > 0 ? "Apostarle una luca a tu amigo" : null, m => { if (S.Pagar(m, 1)) { int n; apuestas.TryGetValue(m, out n); apuestas[m] = n + 1; } }, tarea: false, varios: true, prioridad: 3);
-            Punto("caja", 2f, m => cajeroLento ? "Ayudarle con el sencillo" : null, m => { cajeroLento = false; Resuelto = true; fila = Math.Max(0, fila - 1); S.Toast(m, "\"Me salvó, joven\". Pasó uno más", 1); });
+            Marcar(Punto("caja", 2f, m => cajeroLento ? "Ayudarle con el sencillo" : null, m => { cajeroLento = false; Resuelto = true; fila = Math.Max(0, fila - 1); S.Toast(m, "\"Me salvó, joven\". Pasó uno más", 1); }), 2);
             Punto("vidrio", 4f, m => Suceso == "cafe_gratis" && cafes < 2 ? "Limpiar el vidrio de un auto (café gratis)" : null, m => { cafes++; S.Despabilar(m, 12f); m.Mov.Pila = Reglas.PilaMax; S.Sonido("tomar", m.Pos); S.Toast(m, "Café gratis: −12 de sueño", 1); if (cafes >= 2) Resuelto = true; });
             Punto("cargador", 3f, m => Suceso == "cargador_disputa" && m.TieneCelular && m.Bateria < 95f ? "Colarse en el enchufe" : null, m => { Resuelto = true; m.Bateria = Math.Min(100f, m.Bateria + 45f); S.Toast(m, "+45 de batería. Los otros dos siguen discutiendo", 1); }, prioridad: 2);
-            Punto("puerta", 2f, m => Suceso == "uber_espera" ? "\"Ya sale don Erminio\"" : null, m => { Resuelto = true; S.Toast(m, "El chofer te dio propina por el dato", 1); P.Plata(m, 1); }, prioridad: 2);
+            Punto("puerta", 2f, m => Suceso == "uber_espera" ? "\"Ya sale don Erminio\"" : null, m => { Resuelto = true; if (PrimeraVez("uber")) { S.Toast(m, "El chofer te dio propina por el dato", 1); P.Plata(m, 1); } else S.Toast(m, "\"Gracias, compadre\". Y siguió hablando", 0); }, prioridad: 2);
             Punto("completos", 2f, m => Suceso == "cobs_fila" ? "Cantar con los del COBS" : null, m => { Resuelto = true; fila = Math.Max(0, fila - 2); ATodos("\"¡Pase, perro, pase!\" Los dejaron pasar", 1); }, prioridad: 3);
         }
         public override void Poblar(bool si)
@@ -44,7 +44,7 @@ namespace Cande
         protected override void AlEmpezar(Monito m)
         {
             fila = Presentes <= 1 ? 3 : 5; tFila = Pasa1 * 0.6f; tCuela = 5f; distraido = tSolo = 0f; respetado = peleando = quiltroConCompleto = cajeroLento = false; cafes = 0; yaPeleo.Clear(); yaVideo.Clear(); yaHablo.Clear(); apuestas.Clear(); Formar(fila); if (choro != null) S.DecirUna(choro.N, choro.N.Ficha.Frases, 30f);
-            if (S.Tiempo - respetoDesde < 300f && S.Buscar(respetoDe) != null) Respetar("El choro se acuerda de lo de afuera"); else Toca("El choro no deja avanzar la fila", 0, fila);
+            if (S.Tiempo - respetoDesde < 300f && S.Buscar(respetoDe) != null) Respetar("El choro se acuerda de la última vez"); else Toca("El choro no deja avanzar la fila", 0, fila);
         }
         protected override void Jugar(float dt)
         {
@@ -75,7 +75,7 @@ namespace Cande
             int barra = Math.Min(4, Barra(m, m.Mov.Pos, 6f)); peleando = P.Minis.Abrir(m, new PedidoMini { Tipo = "cornetes", Titulo = "¡CORNETES!", Instruccion = "A y D esquivan, S se agacha, Espacio pega", Dato = "choro_copec;6;" + (m.Curadera >= 60f || m.Ficha.Id == "pablo" ? 2 : 1), Base = 0.30f, Extra = -0.04f * barra }, (q, p) =>
             {
                 peleando = false; if (!Jugando) return; float r = MinisParadas.Resultado("cornetes", p); if (r < 0f) { Devolver(); return; } yaPeleo.Add(q.Id); P.AvisarMini(q, r >= 1f, "cornetes");
-                if (r >= 1f) { int n = Apostado(); foreach (KeyValuePair<Monito, int> k in apuestas) P.Plata(k.Key, k.Value * 2); apuestas.Clear(); S.Visual("estrellas", En("choro"), 1.5f); Respetar(q.Ficha.Nombre + " se hizo respetar" + (n > 0 ? " y la barra cobró doble" : "")); return; }
+                if (r >= 1f) { int n = Apostado(); foreach (KeyValuePair<Monito, int> k in apuestas) P.Plata(k.Key, k.Value * 2); apuestas.Clear(); S.Visual("estrellas", En("choro"), 1.5f); respetoDe = q.Id; respetoDesde = S.Tiempo; Respetar(q.Ficha.Nombre + " se hizo respetar" + (n > 0 ? " y la barra cobró doble" : "")); return; }
                 Limpia = false; if (r > 0f) { Devolver(); distraido = 12f; S.Flop(q, new V3(0f, 2f, -2f), 1.2f); ATodos("Doble KO. El choro queda viendo estrellas un rato", 0); return; }
                 apuestas.Clear(); P.Pegarle(q, choro != null ? choro.N : null, 15f, "el choro de la Copec"); S.Flop(q, new V3(0f, 3f, -4f), 2.5f); S.Sonido("golpe", q.Pos); S.Visual("estrellas", q.Pos, 1.5f, q.Id); ATodos("Le dieron a " + q.Ficha.Nombre + ". Que pruebe otro, o por las buenas", 2);
             });
@@ -91,6 +91,8 @@ namespace Cande
             if (quiltro != null && a == quiltro.N && quiltroConCompleto) { Atrapar(quien); return; } if (!Jugando || choro == null || a != choro.N || respetado || peleando) return; Participa(quien);
             if (Pacos) { S.Toast(quien, "Los pacos te vieron: −2 lucas", 2); S.Pagar(quien, Math.Min(2, quien.Plata)); return; } if (S.Azar.Prob(0.35f)) { S.Flop(quien, (Mate.Dir(quien.Mov.Rumbo) * -4f).Con(3f), 1.4f); S.Decir(choro.N, "¿Qué mirai? No, en serio, ¿qué mirai?"); }
         }
+        /// <summary>En la pelea, a hacer barra; con la fila avanzando, a cuidar el puesto.</summary>
+        protected override bool DondeEsperar(Monito m, out V3 donde) { donde = En(peleando ? "ruedo" : "completos"); return !P.Minis.Abierto(m); }
         public override V3 PuestoDe(Monito m, int i)
         {
             if (peleando) return En("ruedo") + (Mate.Dir(i * 0.8f + 0.4f) * 2.6f).Con(0f); return Jugando ? En("fila1") + new V3(1.3f + (i % 3) * 0.8f, 0f, 0.4f - (i / 3) * 0.9f) : L.AMundo(new V3(-1.8f + (i % 4) * 1.2f, 0f, -2.4f - (i / 4) * 0.8f));

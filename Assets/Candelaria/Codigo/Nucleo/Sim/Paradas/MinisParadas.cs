@@ -59,8 +59,14 @@ namespace Cande
             if (e.Tipo != "mini" || S.Fase != Fase.Run) return;
             for (int i = 0; i < juegos.Count; i++) { Juego j = juegos[i]; if (j.Pantalla && j.Slot == slot && j.Tipo == e.Txt) { Fin(j, j.T < j.Min || j.T > j.Max + 4f ? 0f : Mate.Limitar(e.A, 0, 100)); return; } }
         }
+        /// <summary>El empujón de un amigo no saca del minijuego: le mueve la pantalla (el evento Golpe llega igual). Se cubre solo el tick del golpe, como en encuentros.</summary>
+        void Atajar()
+        {
+            if (juegos.Count == 0) return; for (int i = 0; i < S.Monitos.Count; i++) { Monito o = S.Monitos[i]; if (!o.EnPie || !o.Apreto(Boton.Golpe) || o.EsperaGolpe > Reglas.Dt) continue; for (int k = 0; k < juegos.Count; k++) if (juegos[k].M != o && V3.Dist(juegos[k].M.Mov.Pos, o.Mov.Pos) < 3f) juegos[k].M.Poner("escudo", Reglas.Dt * 2.5f); }
+        }
         public void Tick(float dt)
         {
+            Atajar();
             for (int i = juegos.Count - 1; i >= 0; i--)
             {
                 if (i >= juegos.Count) continue; Juego j = juegos[i]; j.T += dt; Monito m = j.M;

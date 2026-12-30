@@ -16,7 +16,7 @@ namespace Cande
         public int Sellos { get { return sellos.Count; } }
         public bool TieneSello(string parada) { return sellos.Contains(parada); }
         public bool EnRacha { get { return nivelRacha >= 1; } }
-        /// <summary>5 sellos: el final bueno vale 1 punto más. Finales también lo ve con el aviso "noche_historica" o el efecto del mismo nombre.</summary>
+        /// <summary>5 sellos: el final bueno vale 1 punto más. ModuloFinales lo suma con el aviso "noche_historica", que sale una vez por cada monito.</summary>
         public bool NocheHistorica { get { return nivelRacha >= 2; } }
 
         /// <summary>Todavía no tiene el premio de esa parada.</summary>
@@ -101,12 +101,13 @@ namespace Cande
             while (nivelRacha < nivel)
             {
                 nivelRacha++; bool dos = nivelRacha == 2; S.Emitir(new Evento { Tipo = TipoEvento.Toast, Txt = dos ? "NOCHE HISTÓRICA: el final bueno vale 1 punto más" : "¡EN RACHA! 3 sellos: todos 5% más rápido", N = 1, Para = -1 });
-                S.Emitir(new Evento { Tipo = TipoEvento.Efecto, Txt = AvisosParada.Racha + "|" + nivelRacha, A = sellos.Count, Para = -1 }); S.Aviso(dos ? "noche_historica" : "en_racha", null);
+                S.Emitir(new Evento { Tipo = TipoEvento.Efecto, Txt = AvisosParada.Racha + "|" + nivelRacha, A = sellos.Count, Para = -1 }); if (!dos) S.Aviso("en_racha", null);
             }
             if (nivelRacha == 0 || S.Tick % 10 != 0) return;
             for (int i = 0; i < S.Monitos.Count; i++)
             {
-                Monito m = S.Monitos[i]; if (!m.EnPie) continue; if (nivelRacha >= 2 && !m.Tiene("noche_historica")) m.Poner("noche_historica", TodaLaNoche);
+                Monito m = S.Monitos[i]; if (m.Fantasma) continue; if (nivelRacha >= 2 && !m.Tiene("noche_historica")) { m.Poner("noche_historica", TodaLaNoche); S.Aviso("noche_historica", m); }      // uno por uno, también a los que ya se durmieron: Finales le suma el punto a cada quien
+                if (!m.EnPie) continue;
                 if (!m.Tiene("rapido_racha")) { float antes = S.Param(m).Velocidad; m.Poner("rapido_racha", TodaLaNoche, 1.05f); if (sinSufijo < 0) sinSufijo = S.Param(m).Velocidad > antes * 1.01f ? 0 : 1; }
                 // si la sala todavía no multiplica los efectos "rapido_algo" (Cuerpo.Rapidez), va por la clave de siempre, sin pisar la de nadie
                 if (sinSufijo == 1 && (!m.Tiene("rapido") || m.Fuerza("rapido", 1f) == 1.05f)) m.Poner("rapido", 0.6f, 1.05f);
