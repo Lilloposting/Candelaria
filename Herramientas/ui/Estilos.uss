@@ -328,8 +328,10 @@
 .cel-tab { width: 66px; background-color: rgba(0, 0, 0, 0); align-items: center; justify-content: center; border-radius: 16px; }
 .cel-tab:hover { background-color: rgba(253, 243, 214, 0.1); }
 .cel-tab-si { background-color: rgba(253, 180, 58, 0.17); }
+.cel-hartas .cel-tab { width: 48px; }
 .cel-tab-t { font-size: 14px; margin-top: 1px; color: #e9dcc0; display: none; }
 .cel-ancho .cel-tab { width: 104px; }
+.mapa-lp { position: absolute; left: 0; right: 0; top: 10px; -unity-text-align: upper-center; margin: 0; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); }
 .cel-ancho .cel-tab-t { display: flex; }
 .cel-g { position: absolute; right: 8px; top: 1px; min-width: 22px; height: 22px; border-radius: 11px; background-color: #f2614c; font-size: 14px; -unity-text-align: middle-center; padding: 0 5px; color: #ffffff; }
 .cel-sin { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: #0c0b0f; align-items: center; justify-content: center; }

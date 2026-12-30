@@ -107,7 +107,7 @@ namespace UnityEngine.UIElements
         readonly Dictionary<Type, List<Delegate>> oyen = new Dictionary<Type, List<Delegate>>(); public void RegisterCallback<T>(Action<T> a) { List<Delegate> l; if (!oyen.TryGetValue(typeof(T), out l)) oyen[typeof(T)] = l = new List<Delegate>(); l.Add(a); }
         public void Sonar<T>(T e) { VisualElement v = this as VisualElement; while (v != null) { List<Delegate> l; if (((EventoBase)v).oyen.TryGetValue(typeof(T), out l)) foreach (Delegate d in l.ToArray()) ((Action<T>)d)(e); v = v.parent; } }
     }
-    public class Evento1 { public int pointerId; public Vector3 localPosition, delta; public void StopPropagation() { } }
+    public class Evento1 { public int pointerId, button; public Vector3 localPosition, delta; public void StopPropagation() { } }
     public class ClickEvent : Evento1 { } public class PointerEnterEvent : Evento1 { } public class PointerLeaveEvent : Evento1 { } public class PointerDownEvent : Evento1 { } public class PointerMoveEvent : Evento1 { } public class PointerUpEvent : Evento1 { } public class PointerCaptureOutEvent : Evento1 { } public class WheelEvent : Evento1 { } public class FocusInEvent : Evento1 { } public class FocusOutEvent : Evento1 { }
     public class NavigationMoveEvent : Evento1 { public enum Direction { None, Left, Up, Right, Down } public Direction direction; }
     public class ChangeEvent<T> : Evento1 { public T newValue, previousValue; }

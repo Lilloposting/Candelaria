@@ -14,6 +14,10 @@ namespace Cande.Vista
         public float TotalCaido { get { return Pose == Estado.Durmiendo ? Reglas.TiempoDespertar : Reglas.TiempoCaido; } }
     }
 
+    /// <summary>Una marca que se ve en la brújula y en el mapa del celular.</summary>
+    public sealed class Punto { public string Clave = "", Nombre = "", Icono = "pin"; public V3 Pos; public Tinta C = new Tinta(253, 180, 58); /// <summary>Segundos que le quedan; negativo = no se borra sola.</summary>
+        public float Queda = -1f; }
+
     /// <summary>Una capa de la interfaz. SistemaUI las crea una vez y las llama en orden.</summary>
     public abstract class Pantalla
     {
@@ -55,6 +59,10 @@ namespace Cande.Vista
         public Func<string, bool> MiniAjeno;
         /// <summary>Se llama al cambiar cualquier opción. Sin esto solo se aplica pantalla completa y volumen general.</summary>
         public Action<Opciones> AplicarOpciones;
+        /// <summary>Otro sistema (SistemaSalida) hace la salida: no se muestra la intro de la interfaz.</summary>
+        public bool IntroAjena;
+        /// <summary>Marcas de la brújula y del mapa. Las de los jugadores (evento Punto) entran solas; cualquiera puede agregar las suyas con PonerPunto.</summary>
+        public readonly List<Punto> Puntos = new List<Punto>();
         /// <summary>Hay algo en 3D detrás del menú: no se dibuja el paisaje.</summary>
         public bool MenuTransparente;
         /// <summary>Otro sistema tiene una pantalla abierta: no se leen atajos.</summary>
@@ -105,7 +113,7 @@ namespace Cande.Vista
         void CambiarA(Fase f)
         {
             if (f == fase || raiz == null) return; fase = f; SoltarFoco(); Tienda.Cerrar(); Rueda.Cerrar(); Celular.Cerrar(); Mini.Olvidar(); Caido.Cerrar(); if (f != Fase.Run) Pausa.Cerrar();
-            bool hub = f == Fase.Lobby && HubJugable; Lobby.Compacto = hub; if (f == Fase.Lobby) Lobby.Abrir(); else Lobby.Cerrar(); if (f == Fase.Intro) { Gente.Clear(); Orden.Clear(); Celular.NocheNueva(); Final.Vaciar(); Intro.Abrir(); } else Intro.Cerrar(); if (f == Fase.Run || hub) { Hud.Cerrar(); Hud.Previa = hub; Hud.Abrir(); Etiquetas.Abrir(); Caido.Vaciar(); if (!hub) Caido.Abrir(); } else { Hud.Cerrar(); Etiquetas.Cerrar(); } if (f == Fase.Final) Final.Abrir(); else Final.Cerrar();
+            bool hub = f == Fase.Lobby && HubJugable; Lobby.Compacto = hub; if (f == Fase.Lobby) Lobby.Abrir(); else Lobby.Cerrar(); if (f == Fase.Intro) { Puntos.Clear(); Gente.Clear(); Orden.Clear(); Celular.NocheNueva(); Final.Vaciar(); if (!IntroAjena) Intro.Abrir(); } else Intro.Cerrar(); if (f == Fase.Run || hub) { Hud.Cerrar(); Hud.Previa = hub; Hud.Abrir(); Etiquetas.Abrir(); Caido.Vaciar(); if (!hub) Caido.Abrir(); } else { Hud.Cerrar(); Etiquetas.Cerrar(); } if (f == Fase.Final) Final.Abrir(); else Final.Cerrar();
             if (f == Fase.Run || hub) Chat.Abrir(); else Chat.Cerrar();
         }
         public override void AlEvento(in Evento e)
@@ -118,13 +126,14 @@ namespace Cande.Vista
                 case TipoEvento.Muerto: if (Gente.TryGetValue(e.A, out r)) { r.Pose = Estado.Muerto; r.Causa = e.Txt ?? ""; } break;
                 case TipoEvento.Dormido: if (Gente.TryGetValue(e.A, out r)) { if (e.N < 1.5f) { r.Pose = Estado.Durmiendo; r.TCaido = Reglas.TiempoDespertar; r.Pos = e.Pos; } else { r.Llego = true; r.Donde = e.Txt ?? ""; r.TCaido = 0f; } } break;
             }
-            for (int i = 0; i < pantallas.Count; i++) pantallas[i].AlEvento(e);
+            if (e.Tipo == TipoEvento.Punto) AlPunto(e); for (int i = 0; i < pantallas.Count; i++) pantallas[i].AlEvento(e);
         }
 
         public override void Cuadro(float dt)
         {
             if (raiz == null) return; Tiempo += dt; Medir(); Recordar(dt);
             if (focoEn > 0 && --focoEn == 0 && focoA != null) { focoA.Focus(); focoA = null; }
+            for (int i = Puntos.Count - 1; i >= 0; i--) if (Puntos[i].Queda >= 0f) { Puntos[i].Queda -= dt; if (Puntos[i].Queda < 0f) Puntos.RemoveAt(i); }
             Atajos(); for (int i = 0; i < pantallas.Count; i++) if (pantallas[i].Abierta) pantallas[i].Cuadro(dt);
             bool o = P == null || fase == Fase.Lobby && !HubJugable || fase == Fase.Final || Campo.Escribiendo || OtroOcupa != null && OtroOcupa(); for (int i = 0; i < pantallas.Count && !o; i++) o = pantallas[i].Abierta && pantallas[i].Ocupa;
             if (!o && Mio != null && Mio.Mini != "") o = true;
@@ -188,8 +197,16 @@ namespace Cande.Vista
         /// <summary>Abre la grilla de amigos encima del hub.</summary>
         public void AbrirGuardarropia() { if (P != null && fase == Fase.Lobby) Lobby.VerGrilla(true); }
         public void CerrarGuardarropia() { Lobby.VerGrilla(false); }
-        /// <summary>Marca un punto en el mapa y la brújula (por ejemplo, la casa de una mina que invitó). Texto vacío la quita.</summary>
-        public void MarcarInvitacion(string nombre, V3 pos) { Celular.Invita = nombre ?? ""; Celular.InvitaPos = pos; }
+        /// <summary>Pone o mueve una marca. La clave la identifica; segundos negativo = hasta que se quite.</summary>
+        public Punto PonerPunto(string clave, string nombre, V3 pos, string icono, Tinta color, float segundos = -1f)
+        { Punto p = Puntos.Find(x => x.Clave == clave); if (p == null) { p = new Punto { Clave = clave }; Puntos.Add(p); } p.Nombre = nombre ?? ""; p.Pos = pos; p.Icono = icono; p.C = color; p.Queda = segundos; return p; }
+        public void QuitarPunto(string clave) { Puntos.RemoveAll(x => x.Clave == clave); }
+        /// <summary>Evento Punto: A = slot o -1 (el plan), B = 1 puesta, 0 borrada, 2 voy, 3 paso, Txt = texto, N = segundos.</summary>
+        void AlPunto(in Evento e)
+        {
+            string k = e.A < 0 ? "plan" : "slot" + e.A; if (e.B == 0) { QuitarPunto(k); return; } if (e.B != 1) return; JugadorRun j = Jugador(e.A); FichaJugable f = j != null && J.Fichas != null ? J.Fichas.Jugable(j.Ficha) : null; Lugar l = null; float md = 30f; if (P != null && P.Mundo != null) foreach (Lugar x in P.Mundo.Lugares) { float d = V2.Dist(x.Entrada, e.Pos.XZ); if (d < md) { md = d; l = x; } }
+            string ic = l != null ? Iconos.DeLugar(l) : "pin"; PonerPunto(k, e.Txt, e.Pos, ic, f != null ? Chat.Legible(Tinta.Hex(f.ColorPelaje)) : new Tinta(126, 230, 140), e.N > 0f ? e.N : -1f); if (e.A >= 0) Ui.Sonar("mensaje");
+        }
 
         // ---------- ayudas ----------
         internal void Mandar(string tipo, int a = 0, float n = 0f, string txt = "") { if (P != null) P.Mensaje(tipo, a, n, txt); }
