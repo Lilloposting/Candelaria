@@ -49,6 +49,8 @@ namespace Cande
         /// <summary>Antes de salir. False si se queda adentro (o si ya no hay a quién sacar).</summary>
         public virtual bool AlSalir(Monito m) { return true; }
         public virtual void AlCaerse(Monito m, string item, Objeto o) { }
+        /// <summary>Alguien terminó ese minijuego en un encuentro de la calle: si calza con esta parada, vale aquí también.</summary>
+        internal virtual void DeEncuentro(Monito m, string tipo, bool gano) { }
 
         // ---------- quién está ----------
         public bool Aqui(Monito m) { return L != null ? P.LocalDe(m) == L : P.LocalDe(m) == null && V3.Dist(m.Mov.Pos, Centro) < Radio; }

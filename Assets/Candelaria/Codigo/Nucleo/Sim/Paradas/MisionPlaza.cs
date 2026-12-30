@@ -26,7 +26,7 @@ namespace Cande
         protected override void Preparar()
         {
             macetero = Cerca(2.1f, 7f); pasto = Cerca(4.4f, 6f);
-            Interactuable i = EnPunto(Centro, 2.4f, 0f, m => Disponible(m) ? "Hacer mano" : null, m => Empezar(m, Segundos, "junten la plata, pásenla en el saludo y que no los cache el segurito")); i.LugarId = "plaza"; i.Tipo = "pega";      // "pega": los amigos de la máquina la cuentan entre sus paradas
+            Interactuable i = EnPunto(Centro, 2.4f, 0f, m => Disponible(m) ? vendeAjeno != null ? "Hacer mano entre todos" : "Hacer mano" : null, m => Empezar(m, Segundos, "junten la plata, pásenla en el saludo y que no los cache el segurito")); i.LugarId = "plaza"; i.Tipo = "pega";      // "pega": los amigos de la máquina la cuentan entre sus paradas
             aVende = EnPunto(Centro, 2.4f, 0f, m => Jugando && paso == Paso.Plata && m.Plata > 0 ? "Poner una luca (faltan " + (costo - puesto) + ")" : null, m => { if (S.Pagar(m, 1)) { puesto++; Pagado(); } }, varios: true, prioridad: 2);
             EnPunto(pasto, 1.8f, 3f, m => Jugando && paso == Paso.Plata && enPasto > 0 && m.Plata == 0 ? "Buscar lucas en el pasto" : null, m => { int n = Math.Min(enPasto, S.Azar.Entre(1, 3)); enPasto -= n; P.Plata(m, n); }, varios: true);
             EnPunto(Centro, 2.4f, 0f, m => Jugando && paso == Paso.Saludo && !enMano ? "Estirar la mano" + (Mirando ? " (está mirando)" : "") : null, Saludar, prioridad: 2, cede: 14f);
@@ -100,11 +100,17 @@ namespace Cande
             if (Vende != null) S.DecirUna(Vende, Vende.Ficha.FrasesAtaque); intentos++;
             enMano = P.Minis.Abrir(m, new PedidoMini { Tipo = "mano", Titulo = "Hacer mano", Instruccion = "Mantén Espacio cuando no mire. Después copia el saludo", Dato = "segurito;3", Base = 0.35f, Extra = extra }, (q, p) =>
             {
-                enMano = false; if (!Jugando) return; float r = MinisParadas.Resultado("mano", p); if (r < 0f) return; S.Aviso(r >= 1f ? "gano_mini" : "perdio_mini", q, "mano");
+                enMano = false; if (!Jugando) return; float r = MinisParadas.Resultado("mano", p); if (r < 0f) return; P.AvisarMini(q, r >= 1f, "mano");
                 if (r < 1f) Limpia = false; if (r <= 0f) { Sospechar(1, "La mano, wn, la MANO. No así"); if (Jugando && intentos >= 3) Esperar(); return; }
                 if (r < 1f && intentos < 2) { if (Vende != null) S.Decir(Vende, "Era con giro. Siempre es con giro. De nuevo"); return; }
                 Esperar();
             });
+        }
+        /// <summary>Le salió la mano con el vendedor de encuentros: si estaban en esto, avanza; si andaba solo, el premio es suyo igual.</summary>
+        internal override void DeEncuentro(Monito m, string tipo, bool gano)
+        {
+            if (!gano || tipo != "mano" || V3.Dist(m.Mov.Pos, Centro) > 45f) return; if (Jugando) { Participa(m); if (paso == Paso.Plata || paso == Paso.Saludo) Esperar(); return; }
+            if (P.LeFalta(m, Id)) { S.Parada(m, LugarId); P.PremiarSolo(this, m); Soltar(true); }
         }
         void Recoger(Monito m)
         {

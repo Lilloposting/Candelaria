@@ -25,7 +25,7 @@ namespace Cande
         V3 En(string punto) { PuntoInterior p; if (!L.Plano.Punto(punto, out p)) L.Plano.Sitio(punto, out p); return L.AMundo(p.Pos); }
         protected override void Preparar()
         {
-            for (int k = 0; k < 4; k++) { int i = k; Punto(Piezas[i], 0.7f, m => Jugando && enCaja[i] + Llevan(i) < promos && !(i == 2 && hieloTomado) ? Ofrecen[i] : null, m => Sacar(m, i)); }
+            for (int k = 0; k < 4; k++) { int i = k; Punto(Piezas[i], 0.7f, m => Jugando && enCaja[i] + Llevan(i) < promos && !(i == 2 && hieloTomado) ? Ofrecen[i] : null, m => Sacar(m, i), cede: 6f); }
             Punto("hielo", 2f, m => Suceso == "ultimo_hielo" && hieloTomado ? "Negociar la última bolsa" : null, Negociar, prioridad: 2);
             dejar = Punto("caja", 0f, m => Jugando && Lleva(m) ? "Dejar en la caja" : null, Dejar, tarea: false, prioridad: 4);
             Punto("caja", 1.5f, m => Jugando && Suceso == "carnet" && !carnet && m.TieneBilletera ? "Mostrar el carnet" : null, m => { carnet = Resuelto = true; if (dependiente != null) S.Decir(dependiente.N, "Sale igualito. Más peinado"); }, prioridad: 3);
@@ -41,12 +41,13 @@ namespace Cande
             if (total <= 0f && !Cerrada)
             {
                 tEntrada += dt; if (tEntrada < 2.2f) return; Monito m = null; foreach (Monito o in S.Monitos) if (Aqui(o) && o.EnPie && (m == null || P.EsMaquina(m) && !P.EsMaquina(o))) m = o; if (m == null || !Disponible(m)) return;
-                int n = Presentes; total = cortina = n <= 1 ? 80f : n <= 3 ? 68f : 60f; costo = n <= 1 ? 2 : n <= 3 ? 3 : 4; Empezar(m, total, "la promo completa a la caja antes de que baje la cortina");
+                int n = Presentes; foreach (Monito o in S.Monitos) if (o.EnPie && P.LocalDe(o) == null && V2.Dist(o.Mov.Pos.XZ, L.Afuera) < 14f) n++;      // los que vienen entrando
+                total = cortina = n <= 1 ? 80f : n <= 3 ? 68f : 60f; costo = n <= 1 ? 2 : n <= 3 ? 3 : 4; promos = n >= 4 ? 2 : 1; Empezar(m, total, "la promo completa a la caja antes de que baje la cortina");
             }
         }
         protected override void AlEmpezar(Monito m)
         {
-            promos = Presentes >= 4 ? 2 : 1; for (int i = 0; i < 4; i++) enCaja[i] = 0; puesto = quebradas = descuentos = 0; torre = true; carnet = monjePago = hieloTomado = false; foreach (Monito o in S.Monitos) if (Aqui(o)) Participa(o); if (dependiente != null) S.Decir(dependiente.N, "Estoy cerrando. Un minuto. Y lo que se quiebra se paga"); if (promos > 1) ATodos("Son hartos: hacen falta DOS promos", 0); Toca("Pisco, bebida, hielo y vasos a la caja", 0, Piden);
+            for (int i = 0; i < 4; i++) enCaja[i] = 0; puesto = quebradas = descuentos = 0; torre = true; carnet = monjePago = hieloTomado = false; foreach (Monito o in S.Monitos) if (Aqui(o)) Participa(o); if (dependiente != null) S.Decir(dependiente.N, "Estoy cerrando. Un minuto. Y lo que se quiebra se paga"); if (promos > 1) ATodos("Son hartos: hacen falta DOS promos", 0); Toca("Pisco, bebida, hielo y vasos a la caja", 0, Piden);
         }
         /// <summary>La cortina sigue bajando aunque ya hayan ganado o se hayan ido todos.</summary>
         public override void Fondo(float dt)
@@ -71,8 +72,7 @@ namespace Cande
         bool Lleva(Monito m) { for (int i = 0; i < 4; i++) if (enCaja[i] < promos && m.TieneItem(Piezas[i])) return true; return false; }
         void Sacar(Monito m, int i)
         {
-            if (!S.Dar(m, Piezas[i])) { if (P.EsMaquina(m) && !Lleva(m)) { S.AlSuelo(m, Reglas.ManoDer); if (!S.Dar(m, Piezas[i])) return; } else { S.Toast(m, "Tienes las manos llenas: lleva eso a la caja", 2); return; } }
-            S.Sonido("compra", m.Pos, 0.4f, 12f);
+            if (Lleva(m) ? !S.Dar(m, Piezas[i]) : !P.ALaMano(m, Piezas[i])) { if (Lleva(m)) S.Toast(m, "Tienes las manos llenas: lleva eso a la caja", 2); return; } S.Sonido("compra", m.Pos, 0.4f, 12f);
         }
         void Dejar(Monito m) { for (int i = 0; i < 4; i++) if (enCaja[i] < promos && S.Quitar(m, Piezas[i])) { enCaja[i]++; S.Sonido("compra", m.Pos, 0.7f, 20f); } if (Completa) ATodos((promos > 1 ? "¡Están las dos promos! " : "¡Está la promo completa! ") + (Falta > 0 ? "Faltan " + Lucas(Falta) : ""), 1); Revisar(m); }
         void Revisar(Monito m) { if (Jugando && Completa && Falta <= 0) { if (cortina < 10f) Limpia = false; Ganar(Limpia ? "¡Promo entera, ni una botella quebrada y con tiempo de sobra!" : "¡Promo pagada! Salgan antes de que baje"); } }

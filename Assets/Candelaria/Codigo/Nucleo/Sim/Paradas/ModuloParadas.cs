@@ -78,21 +78,21 @@ namespace Cande
             if (l.Count > 0) PonerAfter(l[S.Azar.Peso(peso)]);
         }
         bool Viene(string ficha) { foreach (Monito m in S.Monitos) if (!m.Fantasma && string.Equals(m.Ficha.Id, ficha, StringComparison.OrdinalIgnoreCase)) return true; return false; }
-        /// <summary>El after es donde ese amigo. Lo elige el módulo; encuentros lo puede cambiar con el aviso "after_en" (txt = índice de la casa).</summary>
-        public void PonerAfter(int casa)
+        /// <summary>El after es donde ese amigo. Lo elige el módulo, con la puerta en la vereda. Si encuentros ya armó su after en un patio, se le dice cuál casa es (esto mismo con porElPatio, o el aviso "after_en" con el índice): entonces se entra por la puerta de la casa y las dos partes son la misma fiesta.</summary>
+        public void PonerAfter(int casa, bool porElPatio = false)
         {
-            if (mundo == null) return; LocalInterior l = null; foreach (LocalInterior x in mundo.Locales) if (x.Casa != null && x.Casa.Indice == casa) l = x; if (l == null || l == LocalAfter) return;
+            if (mundo == null) return; LocalInterior l = null; foreach (LocalInterior x in mundo.Locales) if (x.Casa != null && x.Casa.Indice == casa) l = x; if (l == null || l == LocalAfter && !porElPatio) return;
             MisionParada viejo = Mision("after"); if (viejo != null) { if (viejo.Jugando || Adentro(LocalAfter) > 0) return; misiones.Remove(viejo); foreach (Interactuable i in S.Interactuables) if (i.LugarId == LocalAfter.Id) i.Borrar = true; }
-            LocalAfter = l; Agregar(MisionCorta.After(l), l, "after"); PonerPuertas(l);
+            LocalAfter = l; Agregar(MisionCorta.After(l), l, "after"); PonerPuertas(l, porElPatio);
         }
         int Adentro(LocalInterior l) { int n = 0; if (l != null) foreach (Monito m in S.Monitos) if (LocalDe(m) == l && !m.Llego) n++; return n; }
 
         // ---------- puertas ----------
         static string Al(LocalInterior l) { string n = l.Plano.Nombre; return l.Casa != null ? "al after donde " + l.Casa.Apodo.Substring(0, 1).ToUpperInvariant() + l.Casa.Apodo.Substring(1) : n.StartsWith("el ", StringComparison.Ordinal) ? "al " + n.Substring(3) : n == "McDo" ? "al McDo" : "a " + n; }
         public MisionParada MisionDe(LocalInterior l) { if (l == null) return null; foreach (MisionParada m in misiones) if (m.L == l) return m; return null; }
-        void PonerPuertas(LocalInterior l)
+        void PonerPuertas(LocalInterior l, bool porElPatio = false)
         {
-            string al = Al(l); MisionParada mi = MisionDe(l); V2 a = l.Lugar != null ? l.Lugar.Entrada : l.Afuera; a = S.Mundo.Caminable(a);
+            string al = Al(l); MisionParada mi = MisionDe(l); V2 a = l.Lugar != null ? l.Lugar.Entrada : l.Afuera; a = porElPatio ? l.Casa.Entrada + Mate.Dir(l.RumboAfuera) * 0.8f : S.Mundo.Caminable(a);
             // "tienda" para que los amigos de la máquina la cuenten entre sus paradas; la caja de verdad se muda adentro
             Interactuable e = S.Interactua("tienda", a.Con(S.Mundo.Suelo(a.X, a.Z, 2f)), 2.3f, 0f, m => m.Mov.Estado != Estado.DePie ? null : mi != null && mi.Cerrada ? "Ya cerró" : "Entrar " + al, m => Entrar(m, l)); e.LugarId = l.Id; e.Prioridad = 1;
             Interactuable s = S.Interactua("salida", l.AMundo(l.Plano.Puerta), 1.8f, 0f, m => (mi != null ? mi.TextoSalir(m) : null) ?? "Salir a la calle", m => Salir(m)); s.LugarId = l.Id;
@@ -174,6 +174,9 @@ namespace Cande
             if (mundo != null && S.Tick % 15 == 0) for (int i = 0; i < S.Npcs.Count; i++) { Npc n = S.Npcs[i]; if (n.Mente != this && n.Dueno == 0 && mundo.En(n.Mov.Pos) != null) S.Mandar(n, mundo.En(n.Mov.Pos).Afuera); }
         }
 
+        bool avisando;
+        /// <summary>Cuenta afuera cómo salió un minijuego de una parada, sin tomarlo de vuelta como si fuera de un encuentro.</summary>
+        internal void AvisarMini(Monito m, bool gano, string tipo) { avisando = true; S.Aviso(gano ? "gano_mini" : "perdio_mini", m, tipo); avisando = false; }
         void AlAviso(string clave, Entidad quien, string txt)
         {
             if (S.Fase != Fase.Run) return; Monito m = quien as Monito;
@@ -181,8 +184,8 @@ namespace Cande
             {
                 case "parada": if (m != null) De(m).SinParar = 0f; break;
                 case "tomo": if (m != null && De(m).Maletin && m.Tiene("copete")) m.Poner("copete", Reglas.CopeteDura * 1.5f, m.Fuerza("copete", 1f)); break;
-                case "after_en": { int c; if (int.TryParse(txt, out c)) PonerAfter(c); break; }
-                case "gano_mini": case "perdio_mini": if (m != null) foreach (MisionParada x in misiones) { MisionCorta c = x as MisionCorta; if (c != null) c.DeEncuentro(m, txt); MisionCopec k = x as MisionCopec; if (k != null && clave == "gano_mini") k.DeEncuentro(m, txt); } break;
+                case "after_en": { int c; if (int.TryParse(txt, out c)) PonerAfter(c, true); break; }
+                case "gano_mini": case "perdio_mini": if (m != null && !avisando) for (int i = 0; i < misiones.Count; i++) misiones[i].DeEncuentro(m, txt, clave == "gano_mini"); break;
                 case "se_cayo":
                     {
                         if (m == null) break; Persona p = De(m); Objeto o = S.Objetos.Count > 0 ? S.Objetos[S.Objetos.Count - 1] : null; if (o == null || o.Item != txt || o.Dueno != m.Id || o.Borrar) break;

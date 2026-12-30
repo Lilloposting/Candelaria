@@ -9,7 +9,13 @@ namespace Cande
     {
         /// <summary>No tiene a una persona manejándolo.</summary>
         public bool EsMaquina(Monito m) { if (m.Jugador < 0) return true; Asiento a = m.Jugador < S.Asientos.Length ? S.Asientos[m.Jugador] : null; return a == null || a.EsBot || !a.Conectado; }
-        bool Manejado(Monito m) { return EsMaquina(m) || Autopiloto != null && Autopiloto(m); }
+        internal bool Manejado(Monito m) { return EsMaquina(m) || Autopiloto != null && Autopiloto(m); }
+        /// <summary>Le pone algo de la misión en la mano. Si no le cabe, guarda lo que lleva; la máquina además bota lo que sobre. False si sigue sin caberle.</summary>
+        internal bool ALaMano(Monito m, string item)
+        {
+            if (S.Dar(m, item)) return true; for (int i = Reglas.Bolsillos; i < m.Items.Length; i++) if (S.Guardar(m, i)) return S.Dar(m, item);
+            if (Manejado(m)) { S.AlSuelo(m, Cosas.Personal(m.Items[Reglas.ManoDer]) ? Reglas.ManoIzq : Reglas.ManoDer); return S.Dar(m, item); } S.Toast(m, "Necesitas una mano libre (G suelta lo que llevas)", 2); return false;
+        }
         internal bool TomadaPorOtro(Monito m, Interactuable i) { foreach (KeyValuePair<int, Persona> k in personas) { Persona o = k.Value; if (o.M != m && o.Tarea == i.Id && S.Tick - o.TickTarea < 20 && o.M.EnPie) return true; } return false; }
         bool HayGente(LocalInterior l, out bool enPie) { bool r = false; enPie = false; foreach (Monito m in S.Monitos) if (m.EnPie && !EsMaquina(m)) { enPie = true; if (l != null && LocalDe(m) == l) r = true; } return r; }
 

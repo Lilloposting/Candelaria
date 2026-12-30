@@ -108,8 +108,7 @@ namespace Cande
         public Monito Quien() { Monito m = lleva != 0 ? S.Buscar(lleva) as Monito : null; return m != null && m.TieneItem("bandeja") ? m : null; }
         void Tomar(Monito m)
         {
-            if (!S.Dar(m, "bandeja")) { if (!P.EsMaquina(m)) { S.Toast(m, "Necesitas una mano libre", 2); return; } S.AlSuelo(m, Reglas.ManoDer); if (!S.Dar(m, "bandeja")) return; }
-            lleva = m.Id; vuelco = 0f; rumboAntes = m.Mov.Rumbo; Interactuable i = null; i = S.Interactua("parada", m.Pos, 1.5f, 0.6f, o => { if (!Jugando || Quien() != m) { i.Borrar = true; return null; } return o != m && o.Mini == "" && !P.EsMaquina(o) ? "Tomar la bandeja" : null; }, o => { if (!S.Quitar(m, "bandeja")) return; Participa(o); i.Borrar = true; Tomar(o); if (Quien() == null) Tomar(m); }); i.Sigue = m.Id; i.Prioridad = 1;
+            if (!P.ALaMano(m, "bandeja")) return; lleva = m.Id; vuelco = 0f; rumboAntes = m.Mov.Rumbo; Interactuable i = null; i = S.Interactua("parada", m.Pos, 1.5f, 0.6f, o => { if (!Jugando || Quien() != m) { i.Borrar = true; return null; } return o != m && o.Mini == "" && !P.EsMaquina(o) ? "Tomar la bandeja" : null; }, o => { if (!S.Quitar(m, "bandeja")) return; Participa(o); i.Borrar = true; Tomar(o); if (Quien() == null) Tomar(m); }); i.Sigue = m.Id; i.Prioridad = 1;
         }
         void Bandeja(float dt)
         {

@@ -37,8 +37,8 @@ namespace Cande
             }
             S.Sonido("victoria", x.Centro, 0.8f, 40f); Rachas();
         }
-        /// <summary>El sello de una parada corta que se jugó en un encuentro.</summary>
-        internal void PremiarCorta(MisionCorta c, Monito m, bool perfecta) { Persona p = De(m); p.SinParar = 0f; if (!p.Premios.Add(c.Id)) return; sellos.Add(c.Id); c.Dar(m, perfecta); Rachas(); }
+        /// <summary>El premio de una parada que se jugó en un encuentro de la calle.</summary>
+        internal void PremiarSolo(MisionParada x, Monito m) { Persona p = De(m); p.SinParar = 0f; if (!p.Premios.Add(x.Id)) return; sellos.Add(x.Id); MisionCorta c = x as MisionCorta; if (c != null) c.Dar(m, false); else Dar(m, p, x.Id, false); Rachas(); }
 
         void Dar(Monito m, Persona p, string id, bool perfecta)
         {

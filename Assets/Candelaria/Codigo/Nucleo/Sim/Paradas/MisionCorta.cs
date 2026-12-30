@@ -86,15 +86,15 @@ namespace Cande
             }
             if (!P.Minis.Abrir(m, p, (q, puntaje) =>
             {
-                float r = MinisParadas.Resultado(t, puntaje); if (r < 0f || !Jugando) return; hechas.Add(Clave(q.Id, 0)); S.Aviso(r >= 1f ? "gano_mini" : "perdio_mini", q, t); if (r < 1f) Limpia = false;
+                float r = MinisParadas.Resultado(t, puntaje); if (r < 0f || !Jugando) return; hechas.Add(Clave(q.Id, 0)); P.AvisarMini(q, r >= 1f, t); if (r < 1f) Limpia = false;
                 if (!Jugando) return; bool otroJugando = false; foreach (Monito o in S.Monitos) otroJugando |= Aqui(o) && P.Minis.Abierto(o); if (!otroJugando) { if (r > 0f || Limpia) Ganar(gana); else { Limpia = false; Ganar("Perdieron, pero lo pasaron bien"); } }
             })) return;
             Toca("¡Ahora! " + (Barra(m, m.Mov.Pos, 8f) > 0 ? "Los demás, a la suya o a hacer barra" : ""), 0, 0);
         }
         /// <summary>Lo jugaron en el encuentro de siempre: el sello vale igual.</summary>
-        internal void DeEncuentro(Monito m, string tipo)
+        internal override void DeEncuentro(Monito m, string tipo, bool gano)
         {
-            if (Jugando || encuentro == "" || !P.LeFalta(m, Id) || ("," + encuentro + ",").IndexOf("," + tipo + ",", StringComparison.Ordinal) < 0) return; V2 c = L != null ? L.Afuera : Centro.XZ; if (V2.Dist(c, m.Mov.Pos.XZ) > radioEncuentro) return; S.Parada(m, LugarId); P.PremiarCorta(this, m, false);
+            if (Jugando || encuentro == "" || !P.LeFalta(m, Id) || ("," + encuentro + ",").IndexOf("," + tipo + ",", StringComparison.Ordinal) < 0) return; V2 c = L != null ? L.Afuera : Centro.XZ; if (V2.Dist(c, m.Mov.Pos.XZ) > radioEncuentro) return; S.Parada(m, LugarId); P.PremiarSolo(this, m);
         }
         internal void Dar(Monito m, bool perfecta)
         {

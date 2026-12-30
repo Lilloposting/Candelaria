@@ -39,7 +39,7 @@ namespace Cande
             choro = P.PonerEn(this, "", "choro", "choro_copec"); Formar(3);
         }
         /// <summary>El choro ya peleó (en un encuentro de la vereda) y te conoce: la próxima misión parte con respeto.</summary>
-        internal void DeEncuentro(Monito m, string tipo) { if (tipo != "cornetes" || V2.Dist(m.Mov.Pos.XZ, L.Afuera) > 35f) return; respetoDe = m.Id; respetoDesde = S.Tiempo; if (Jugando) { Participa(m); Respetar("Lo que pasó afuera se supo adentro"); } }
+        internal override void DeEncuentro(Monito m, string tipo, bool gano) { if (!gano || tipo != "cornetes" || V2.Dist(m.Mov.Pos.XZ, L.Afuera) > 35f) return; respetoDe = m.Id; respetoDesde = S.Tiempo; if (Jugando) { Participa(m); Respetar("Lo que pasó afuera se supo adentro"); } }
 
         protected override void AlEmpezar(Monito m)
         {
@@ -74,7 +74,7 @@ namespace Cande
         {
             int barra = Math.Min(4, Barra(m, m.Mov.Pos, 6f)); peleando = P.Minis.Abrir(m, new PedidoMini { Tipo = "cornetes", Titulo = "¡CORNETES!", Instruccion = "A y D esquivan, S se agacha, Espacio pega", Dato = "choro_copec;6;" + (m.Curadera >= 60f || m.Ficha.Id == "pablo" ? 2 : 1), Base = 0.30f, Extra = -0.04f * barra }, (q, p) =>
             {
-                peleando = false; if (!Jugando) return; float r = MinisParadas.Resultado("cornetes", p); if (r < 0f) { Devolver(); return; } yaPeleo.Add(q.Id); S.Aviso(r >= 1f ? "gano_mini" : "perdio_mini", q, "cornetes");
+                peleando = false; if (!Jugando) return; float r = MinisParadas.Resultado("cornetes", p); if (r < 0f) { Devolver(); return; } yaPeleo.Add(q.Id); P.AvisarMini(q, r >= 1f, "cornetes");
                 if (r >= 1f) { int n = Apostado(); foreach (KeyValuePair<Monito, int> k in apuestas) P.Plata(k.Key, k.Value * 2); apuestas.Clear(); S.Visual("estrellas", En("choro"), 1.5f); Respetar(q.Ficha.Nombre + " se hizo respetar" + (n > 0 ? " y la barra cobró doble" : "")); return; }
                 Limpia = false; if (r > 0f) { Devolver(); distraido = 12f; S.Flop(q, new V3(0f, 2f, -2f), 1.2f); ATodos("Doble KO. El choro queda viendo estrellas un rato", 0); return; }
                 apuestas.Clear(); P.Pegarle(q, choro != null ? choro.N : null, 15f, "el choro de la Copec"); S.Flop(q, new V3(0f, 3f, -4f), 2.5f); S.Sonido("golpe", q.Pos); S.Visual("estrellas", q.Pos, 1.5f, q.Id); ATodos("Le dieron a " + q.Ficha.Nombre + ". Que pruebe otro, o por las buenas", 2);
