@@ -32,7 +32,9 @@ namespace Cande
     /// <summary>Entidad ya interpolada, lista para dibujar.</summary>
     public sealed class EntidadVista
     {
-        public int Id, Modelo; public Clase Clase; public V3 Pos, Vel; public float Rumbo, Vida01; public Estado Pose; public float TPose; public Marca Marcas; public byte Extra; public int Slot = -1; public bool EsMia, Nueva;
+        public int Id, Modelo; public Clase Clase; public V3 Pos, Vel; public float Rumbo, Vida01; public Estado Pose; public float TPose; public Marca Marcas; public byte Extra; public int Slot = -1; public bool EsMia;
+        /// <summary>Solo en este cuadro: apareció recién o se teletransportó. No hay que suavizar desde donde estaba.</summary>
+        public bool Nueva;
         public bool Es(Marca m) { return (Marcas & m) != 0; }
     }
 

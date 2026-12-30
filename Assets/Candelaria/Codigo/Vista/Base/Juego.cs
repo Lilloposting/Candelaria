@@ -11,8 +11,11 @@ namespace Cande.Vista
         /// <summary>"" si está listo; si no, qué falta (por ejemplo, enlazar el proyecto a Unity Cloud).</summary>
         string Problema { get; }
         Task<ITransporteServidor> CrearSala(int cupos);
-        /// <summary>Código para compartir, después de CrearSala.</summary>
+        /// <summary>Sala en la misma red, sin internet ni Unity Cloud: sirve aunque haya Problema. Codigo queda con la IP.</summary>
+        Task<ITransporteServidor> CrearLan();
+        /// <summary>Código para compartir, después de CrearSala o CrearLan.</summary>
         string Codigo { get; }
+        /// <summary>Con el código o, en la misma red, con la IP del anfitrión.</summary>
         Task<ITransporteCliente> Entrar(string codigo);
         void Salir();
     }
@@ -53,18 +56,19 @@ namespace Cande.Vista
 
         // ---------- lo que piden los menús ----------
         public void JugarSolo() { Abrir(Arranque.Solo(Fichas, Opciones)); }
-        public async void CrearSala()
+        /// <summary>lan = en la misma red, por IP. No necesita internet.</summary>
+        public async void CrearSala(bool lan = false)
         {
-            if (Conectando) return; if (Online == null || Online.Problema != "") { Aviso = Online == null ? "El online no está instalado todavía" : Online.Problema; return; }
-            Conectando = true; Aviso = "Creando sala…";
-            try { ITransporteServidor t = await Online.CrearSala(Reglas.MaxJugadores); Aviso = ""; Abrir(Arranque.Anfitrion(Fichas, Opciones, t, Online.Codigo)); }
+            if (Conectando) return; if (Online == null || !lan && Online.Problema != "") { Aviso = Online == null ? "El online no está instalado todavía" : Online.Problema; return; }
+            Conectando = true; CerrarPartida(); Aviso = "Creando sala…";
+            try { ITransporteServidor t = lan ? await Online.CrearLan() : await Online.CrearSala(Reglas.MaxJugadores); Aviso = ""; Abrir(Arranque.Anfitrion(Fichas, Opciones, t, Online.Codigo)); }
             catch (Exception e) { Debug.LogException(e); Aviso = "No se pudo crear la sala: " + e.Message; }
             Conectando = false;
         }
         public async void EntrarSala(string codigo)
         {
-            if (Conectando) return; if (Online == null || Online.Problema != "") { Aviso = Online == null ? "El online no está instalado todavía" : Online.Problema; return; }
-            Conectando = true; Aviso = "Entrando…";
+            if (Conectando) return; bool lan = codigo.IndexOf('.') > 0; if (Online == null || !lan && Online.Problema != "") { Aviso = Online == null ? "El online no está instalado todavía" : Online.Problema; return; }
+            Conectando = true; CerrarPartida(); Aviso = "Entrando…";
             try { ITransporteCliente t = await Online.Entrar(codigo.Trim().ToUpperInvariant()); Aviso = ""; Opciones.UltimoCodigo = codigo; Opciones.Guardar(); Abrir(Arranque.Invitado(Fichas, Opciones, t)); }
             catch (Exception e) { Debug.LogException(e); Aviso = "No se pudo entrar: " + e.Message; }
             Conectando = false;
