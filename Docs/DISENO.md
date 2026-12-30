@@ -30,6 +30,7 @@ Corte de luz (sin focos ni semáforos) · Lluvia (resbala; Lillo "no lo dejan sa
 
 ## Uber
 Se pide con el celular si hay batería y **plata en la vaca**: 2 lucas más 1 por cada 250 m (con *Uber caro*, el doble). Sin plata no viene. 4 cupos. Llega en 15–40 s y toca bocina; hay que alcanzar a subirse, si no, se va (y cobra igual). A veces pide cinco estrellas para abrir la puerta.
+**Caben 4, ni uno más.** Si llega un quinto, el chofer no lo deja subir ("caben cuatro nomás, jefe"), pone seguro y parte: el que queda abajo sigue a pata o pide otro. Los asientos son por orden de llegada, así que se puede empujar a un amigo para ganarle el cupo; un amigo cargado en brazos también ocupa asiento. Los amigos de la máquina le ceden el cupo a los jugadores. Al que se quedó abajo le aparece para dónde partió el auto.
 Qué pasa en el viaje, se decide al subirse y nadie lo sabe:
 - **50%** te deja en la Copec más cercana del camino.
 - **18%** llega cerca de donde pediste.
