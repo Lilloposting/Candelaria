@@ -29,6 +29,10 @@ namespace Cande.Vista
         public Material Material { get { return mat != null ? mat.Pueblo : null; } }
         public const int Zonas = Pz.Constructor.Zonas;
 
+        /// <summary>El mapa de choques con los mismos autos y muebles de vereda que se dibujan. Arranque.CargarMundo debería devolver esto (o envolverlo): con MapaPueblo.Leer a secas los autos de las avenidas se ven pero se atraviesan.</summary>
+        public static MapaPueblo CargarMundo() { TextAsset t = Resources.Load<TextAsset>(Archivo); if (t == null) { Debug.LogError("Falta Resources/" + Archivo + ".json"); return null; } MapaDatos d = MapaDatos.Leer(t.text); Pz.Relleno.Completar(d); return new MapaPueblo(d); }
+        const string Archivo = "Datos/mapa";
+
         // ---------- luz ----------
         /// <summary>Corta o devuelve la luz de una zona (0..15, el pueblo partido en 4x4 desde el suroeste).</summary>
         public void CortarLuz(int zona, bool cortada) { if (zona < 0 || zona >= Zonas || cortadas[zona] == cortada) return; cortadas[zona] = cortada; tZona[zona] = 0f; repintar = true; }
@@ -38,7 +42,7 @@ namespace Cande.Vista
         public int Zona(Vector3 p) { return obra != null ? obra.ZonaLuz(new V2(p.x, p.z)) : 0; }
         public bool HayLuz(Vector3 p) { return general && !cortadas[Zona(p)]; }
         /// <summary>Luz de calle (lineal) que llega a un punto del suelo, para materiales que no leen CandeLuz.hlsl.</summary>
-        public static Color LuzEn(Vector3 p) { SistemaCiudad s = Yo; if (s == null || s.fase == 0 || s.obra.Luz == null) return Color.black; float r, g, b; s.obra.Luz.En(new V2(p.x, p.z), out r, out g, out b); float k = s.fuerzaCalle * Mathf.Clamp01((9f - p.y) / 6.5f); return new Color(r * k, g * k, b * k, 1f); }
+        public static Color LuzEn(Vector3 p) { SistemaCiudad s = Yo; if (s == null || s.fase == 0 || s.obra.Luz == null) return Color.black; float r, g, b; s.obra.Luz.En(new V2(p.x, p.z), out r, out g, out b); float k = p.y < -10f ? 0f : s.fuerzaCalle * Mathf.Clamp01((9f - p.y) / 6.5f); return new Color(r * k, g * k, b * k, 1f); }
 
         static readonly int GMapa = Shader.PropertyToID("_CandeLuzMapa"), GRect = Shader.PropertyToID("_CandeLuzRect"), GCiudad = Shader.PropertyToID("_CandeCiudad"), GZona = Shader.PropertyToID("_CandeZona"), GNoche = Shader.PropertyToID("_CandeNoche");
         float noche = 1f, fuerzaCalle, tiempo, tGeneral = 9f; bool manual, atmosfera, general = true, repintar; readonly bool[] cortadas = new bool[Zonas]; readonly float[] tZona = new float[Zonas], potencia = new float[32]; readonly Vector4[] paquete = new Vector4[8]; Texture2D texLuz; Task pintando; int zonaNeon, zonaCruz;
@@ -47,7 +51,7 @@ namespace Cande.Vista
         sealed class CeldaV { public V2 Centro; public readonly MeshRenderer[] R = new MeshRenderer[Pz.CeldaC.Niveles]; }
         struct Pendiente { public Pz.Malla M; public int Celda, Nivel; public float D; }
         sealed class RejaV { public Transform Raiz, Izq, Der; public float Giro, Vel, Meta, Sacude; }
-        sealed class PuenteV { public Pz.PuenteP P; public GameObject Vallas; }
+        sealed class PuenteV { public int Indice; public GameObject Vallas; }
         MaterialCiudad mat; Transform raiz; Pz.Constructor obra; Task armando; byte[][] capas; volatile string falla; int fase, subidas, total, ronda; Stopwatch reloj = new Stopwatch();
         readonly List<Pendiente> cola = new List<Pendiente>(); CeldaV[] celdas = new CeldaV[0]; RejaV[] rejas = new RejaV[0]; readonly List<PuenteV> puentes = new List<PuenteV>(); float tPuentes; bool conRampas; IMundo mundoRampas;
         // metros a los que se ve cada nivel según Opciones.Calidad
@@ -56,7 +60,7 @@ namespace Cande.Vista
         protected override void Crear()
         {
             Yo = this; raiz = new GameObject("Ciudad").transform; raiz.SetParent(J.transform, false); mat = new MaterialCiudad(); for (int i = 0; i < potencia.Length; i++) potencia[i] = 1f; for (int i = 0; i < Zonas; i++) tZona[i] = 9f; Globales(0f);
-            TextAsset t = Resources.Load<TextAsset>("Datos/mapa"); string json = t != null ? t.text : null; if (json == null) Debug.LogWarning("Falta Resources/Datos/mapa.json: se arma un pueblo mínimo");
+            TextAsset t = Resources.Load<TextAsset>(Archivo); string json = t != null ? t.text : null; if (json == null) Debug.LogWarning("Falta Resources/" + Archivo + ".json: se arma un pueblo mínimo");
             Armar(() => json != null ? Pz.Plano.Leer(json) : Pz.Plano.DeMundo(new MundoPlano())); if (J.Camara != null && J.Camara.farClipPlane < 2400f) J.Camara.farClipPlane = 2400f;
         }
         void Armar(Func<Pz.Plano> leer)
@@ -81,7 +85,7 @@ namespace Cande.Vista
         public override void Cuadro(float dt)
         {
             tiempo += dt; Hora(); Globales(dt); if (fase < 2) { Subir(); return; }
-            Distancias(); if (J.Partida == null) return; EstadoRun run = J.Partida.Run; if (run != null) { bool corte = (run.Mods & Modificador.CorteDeLuz) != 0 && run.Fase != Fase.Lobby; if (corte != corteRun) { corteRun = corte; CortarTodo(corte); } byte[] b = run.Rejas; for (int i = 0; b != null && i < b.Length && i < rejas.Length; i++) if (rejas[i] != null) { rejas[i].Meta = b[i] == 2 ? 104f : 0f; if (b[i] == 1) rejas[i].Sacude = Mathf.Max(rejas[i].Sacude, 0.12f); } Cortes(run, dt); }
+            Distancias(); if (J.Partida == null) return; EstadoRun run = J.Partida.Run; if (run != null) { bool corte = (run.Mods & Modificador.CorteDeLuz) != 0 && run.Fase != Fase.Lobby; if (corte != corteRun) { corteRun = corte; CortarTodo(corte); } byte[] b = run.Rejas; for (int i = 0; b != null && i < b.Length && i < rejas.Length; i++) if (rejas[i] != null) { rejas[i].Meta = b[i] == 2 ? 104f : 0f; if (b[i] == 1) rejas[i].Sacude = Mathf.Max(rejas[i].Sacude, 0.12f); } Cortes(dt); }
             for (int i = 0; i < rejas.Length; i++) Animar(rejas[i], dt);
         }
 
@@ -105,7 +109,13 @@ namespace Cande.Vista
         }
         bool conPlano, corteRun;
         V2 Camara() { if (J.Camara == null) return new V2(0, 0); Vector3 p = J.Camara.transform.position; return new V2(p.x, p.z); }
-        void Distancias() { V2 c = Camara(); int n = celdas.Length, paso = Mathf.Max(1, n / 12); for (int k = 0; k < paso; k++) { ronda = (ronda + 1) % Mathf.Max(1, n); if (n > 0) Prender(celdas[ronda], c); } }
+        bool sotano;
+        /// <summary>La disco por dentro y los interiores están a 50 m o más bajo la calle: desde ahí no se ve el pueblo, así que se apaga entero.</summary>
+        void Distancias()
+        {
+            bool abajo = J.Camara != null && J.Camara.transform.position.y < -20f; if (abajo != sotano) { sotano = abajo; raiz.gameObject.SetActive(!abajo); if (!abajo) { V2 o = Camara(); foreach (CeldaV k in celdas) Prender(k, o); } }
+            if (abajo) return; V2 c = Camara(); int n = celdas.Length, paso = Mathf.Max(1, n / 12); for (int k = 0; k < paso; k++) { ronda = (ronda + 1) % Mathf.Max(1, n); if (n > 0) Prender(celdas[ronda], c); }
+        }
         void Prender(CeldaV c, V2 ojo)
         {
             int q = Mathf.Clamp(J.Opciones.Calidad, 0, 3); const float m = Pz.Constructor.LadoCelda * 0.5f; float dx = Mathf.Max(0f, Mathf.Abs(c.Centro.X - ojo.X) - m), dz = Mathf.Max(0f, Mathf.Abs(c.Centro.Z - ojo.Z) - m), d = Mathf.Sqrt(dx * dx + dz * dz);
@@ -128,21 +138,18 @@ namespace Cande.Vista
         static void Girar(RejaV r) { float s = r.Sacude > 0f ? Mathf.Sin(r.Sacude * 70f) * 2.2f * Mathf.Min(1f, r.Sacude * 4f) : 0f; if (r.Izq != null) r.Izq.localRotation = Quaternion.Euler(0f, r.Giro + s, 0f); if (r.Der != null) r.Der.localRotation = Quaternion.Euler(0f, -r.Giro + s, 0f); }
         void PonerPuentes()
         {
-            Pz.Malla m = null; foreach (Pz.PuenteP p in obra.Pl.Puentes)
+            for (int i = 0; i < obra.Pl.Puentes.Count; i++)
             {
-                if (!p.SeCorta) continue; m = new Pz.Taller(obra).Vallas(p); Mesh k = mat.Subir(m, "Vallas"); if (k == null) continue; MeshRenderer r = mat.Poner(k, "Vallas " + p.Id, raiz, mat.Pueblo, ShadowCastingMode.On); r.transform.SetPositionAndRotation(p.Pos.U(), Ejes.Giro(p.Rot)); r.gameObject.SetActive(false); puentes.Add(new PuenteV { P = p, Vallas = r.gameObject });
+                Pz.PuenteP p = obra.Pl.Puentes[i]; if (!p.SeCorta) continue; Pz.Malla m = new Pz.Taller(obra).Vallas(p); Mesh k = mat.Subir(m, "Vallas"); if (k == null) continue; MeshRenderer r = mat.Poner(k, "Vallas " + p.Id, raiz, mat.Pueblo, ShadowCastingMode.On); r.transform.SetPositionAndRotation(p.Pos.U(), Ejes.Giro(p.Rot)); r.gameObject.SetActive(false); puentes.Add(new PuenteV { Indice = i, Vallas = r.gameObject });
             }
         }
-        /// <summary>El índice del puente cortado no viaja: se pregunta al mundo si la punta está tapada.</summary>
-        void Cortes(EstadoRun run, float dt)
-        {
-            tPuentes -= dt; if (tPuentes > 0f) return; tPuentes = 1.5f; bool mod = (run.Mods & Modificador.PuenteCortado) != 0; IMundo m = J.Partida.Mundo;
-            for (int i = 0; i < puentes.Count; i++) { PuenteV u = puentes[i]; bool si = false; if (mod && m != null) { V2 e = u.P.Pos + Mate.Dir(u.P.Rot) * (u.P.Largo * 0.5f - 0.7f); si = !m.Libre(e.Con(m.Suelo(e.X, e.Z, 0.5f)), 0.2f, 1.2f); } if (u.Vallas.activeSelf != si) u.Vallas.SetActive(si); }
-        }
+        /// <summary>Los puentes vienen en el orden de MapaDatos: el mismo índice de IMundo.PuenteCortado.</summary>
+        void Cortes(float dt) { tPuentes -= dt; if (tPuentes > 0f) return; tPuentes = 1.5f; IMundo m = J.Partida.Mundo; for (int i = 0; i < puentes.Count; i++) { bool si = m != null && m.PuenteCortado(puentes[i].Indice); if (puentes[i].Vallas.activeSelf != si) puentes[i].Vallas.SetActive(si); } }
         /// <summary>Las rampas para salir del canal las pone el cargador del mapa: se encuentran midiendo el suelo del mundo.</summary>
         void Rampas()
         {
-            if (conRampas || mundoRampas == null || obra == null) return; conRampas = true; Pz.Malla m = new Pz.Taller(obra).RampasCanal(mundoRampas); Mesh k = mat.Subir(m, "Rampas"); if (k != null) mat.Poner(k, "Rampas", raiz, mat.Pueblo, ShadowCastingMode.Off);
+            if (conRampas || mundoRampas == null || obra == null) return; conRampas = true; int na = obra.Pl.Autos.Count; if (na > 0 && !(mundoRampas is MundoPlano) && mundoRampas.Libre(obra.Pl.Autos[na - 1].Pos.Con(0f), 0.3f, 1f)) Debug.LogWarning("Los autos de las avenidas no chocan: Arranque.CargarMundo tiene que usar SistemaCiudad.CargarMundo()");
+            Pz.Malla m = new Pz.Taller(obra).RampasCanal(mundoRampas); Mesh k = mat.Subir(m, "Rampas"); if (k != null) mat.Poner(k, "Rampas", raiz, mat.Pueblo, ShadowCastingMode.Off);
         }
 
         // ---------- noche ----------

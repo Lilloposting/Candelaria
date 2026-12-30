@@ -15,8 +15,8 @@ half3 CandeLuzCalle(float3 posicion, float3 normal)
     // corrido hacia donde mira la cara: un muro recibe la luz que tiene al frente
     float2 uv = (posicion.xz + normal.xz * 0.9 - _CandeLuzRect.xy) * _CandeLuzRect.zw;
     half3 l = SAMPLE_TEXTURE2D_LOD(_CandeLuzMapa, sampler_CandeLuzMapa, uv, 0).rgb;
-    // los faroles cuelgan a unos seis metros: mas arriba se acaba la luz
-    half alto = 1.0 - smoothstep(2.5, 9.0, posicion.y);
+    // los faroles cuelgan a unos seis metros: mas arriba se acaba la luz. Bajo tierra (la disco y los interiores van en -50 y -60) no llega nada
+    half alto = (1.0 - smoothstep(2.5, 9.0, posicion.y)) * smoothstep(-12.0, -8.0, posicion.y);
     half cara = 0.30 + 0.70 * max(normal.y, 0.25);
     return l * l * (6.0 * _CandeCiudad.y * alto * cara);
 }

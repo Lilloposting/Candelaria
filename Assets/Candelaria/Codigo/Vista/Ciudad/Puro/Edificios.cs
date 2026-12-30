@@ -15,6 +15,7 @@ namespace Cande.Ciudad
         public void Relleno(ObraP o)
         {
             En(o.Pos, o.Rot);
+            if (o.EnObra) { CasaEnObra(o); Fin(); return; }
             switch (o.Tipo) { case "local": Local(o); break; case "casa_continua": Continua(o); break; case "departamentos": Deptos(o); break; case "galpon": Galpon(o); break; default: Casa(o); break; }
             Fin();
         }

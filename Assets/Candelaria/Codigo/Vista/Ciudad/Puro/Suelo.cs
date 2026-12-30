@@ -3,13 +3,8 @@ using System.Collections.Generic;
 
 namespace Cande.Ciudad
 {
-    /// <summary>Alturas del suelo. Son las mismas fórmulas de Terreno y MapaDatos (módulo mapa): si cambian allá, cambiar acá.</summary>
-    public static class Cotas
-    {
-        public const float Calzada = 0f, Vereda = 0.12f, Isla = 0.22f, Tierra = 0f, Solera = 0.24f, Tablero = 0.5f;
-        public const float TaludCanal = 1.5f, TaludRio = 4f, AguaCanal = 0.18f, AguaRio = -1.8f, AguaLaguna = -0.25f, PendienteCerro = 0.6f;
-        public static float Cerro(float d, float alto) { return d <= 0f ? 0f : Math.Min(alto, d < 3f ? d * d * PendienteCerro / 6f : PendienteCerro * (d - 1.5f)); }
-    }
+    /// <summary>Alturas del suelo que Terreno (módulo mapa) tiene guardadas para sí. Las de cerros y agua se le preguntan a CerroMapa y AguaMapa.</summary>
+    public static class Cotas { public const float Calzada = 0f, Vereda = 0.12f, Isla = 0.22f, Tierra = 0f, Solera = 0.24f, Tablero = 0.5f; }
 
     /// <summary>Distancias con signo a calles, veredas y agua. Con esto se arma todo el suelo: cruces, curvas y puentes salen solos.</summary>
     public sealed class Campo
@@ -67,10 +62,10 @@ namespace Cande.Ciudad
         /// <summary>Altura del terreno por cerros, 0 fuera de ellos.</summary>
         public float Cerro(V2 p)
         {
-            if (pl.Altura != null) return pl.Altura(p.X, p.Z); float h = 0f;
+            float h = 0f;
             for (int i = 0; i < pl.Cerros.Count; i++)
             {
-                CerroP c = pl.Cerros[i]; if (c.Caja == null) c.Caja = new Caja2(c.Contorno); if (c.Caja.Dentro(p, 1f)) h = Math.Max(h, Cotas.Cerro(-Geo.DistPoligono(c.Contorno, p), c.Alto));
+                CerroP c = pl.Cerros[i]; if (c.Caja == null) c.Caja = new Caja2(c.Contorno); if (c.Caja.Dentro(p, 1f)) h = Math.Max(h, c.Mapa.Altura(-Geo.DistPoligono(c.Contorno, p)));
             }
             return h;
         }
@@ -166,11 +161,11 @@ namespace Cande.Ciudad
         void Agua(Pol p)
         {
             Pol den, fue; V2 a, b; if (cualAgua < 0) return; AguaP w = pl.Aguas[cualAgua]; bool canal = w.Tipo == "canal", lag = w.Contorno != null; Cortar(p, W, 0f, out den, out fue, out a, out b); if (den == null) return; float hondo = -w.Hondo;
-            float talud = canal ? Cotas.TaludCanal : Cotas.TaludRio, yAgua = canal ? hondo + 0.05f : lag ? Cotas.AguaLaguna : Cotas.AguaRio, yPie = canal ? hondo : hondo; Pol centro, orilla; bool hay = Cortar(den, W, -talud, out centro, out orilla, out a, out b);
+            float talud = w.Mapa.Talud, yAgua = canal ? hondo + 0.05f : w.Mapa.Nivel, yPie = canal ? hondo : hondo; Pol centro, orilla; bool hay = Cortar(den, W, -talud, out centro, out orilla, out a, out b);
             if (orilla != null) // talud: la altura baja derecho desde el borde
             {
                 Pinta q = canal ? pCanal : lag ? pTierra : pRoca; for (int i = 0; i < orilla.N; i++) { V2 r = orilla.P[i]; float y = Mate.Mezcla(Cotas.Tierra, yPie, Mate.Uno(-orilla.F[i][W] / talud)); vp[i] = r.Con(y); float e = Capas.PorMetro(q.Capa); vu[i] = (r.X + r.Z * 0.4f) * e; vv[i] = (r.Z - r.X * 0.4f + y) * e; }
-                V3 n = Malla.Cruz(vp[1] - vp[0], vp[2] - vp[0]); for (int i = 3; i < orilla.N; i++) { V3 n2 = Malla.Cruz(vp[i - 1] - vp[0], vp[i] - vp[0]); if (n2.Largo > n.Largo) n = n2; } n = n.Normal; if (n.Y < 0) n = n * -1f; Envolver(orilla.N); m.Abanico(vp, orilla.N, n, q, vu, vv);
+                V3 n = Malla.Cruz(vp[1] - vp[0], vp[2] - vp[0]); for (int i = 3; i < orilla.N; i++) { V3 n2 = Malla.Cruz(vp[i - 1] - vp[0], vp[i] - vp[0]); if (n2.Largo > n.Largo) n = n2; } if (n.Largo > 1e-5f) { n = n.Normal; if (n.Y < 0) n = n * -1f; Envolver(orilla.N); m.Abanico(vp, orilla.N, n, q, vu, vv); }
             }
             if (canal) { Pol nada, hilo; Poner(centro, pCanal.Por(0.8f), hondo, false, false); Cortar(den, W, 1.7f - w.Ancho * 0.5f, out hilo, out nada, out a, out b); Poner(hilo, pAguaC, yAgua, false, false); }
             else { Pol nada, esp; Cortar(den, W, lag ? -0.7f : -talud * 0.40f, out esp, out nada, out a, out b); Poner(esp, lag ? pRio.Por(0.8f) : pRio, yAgua, false, false); }

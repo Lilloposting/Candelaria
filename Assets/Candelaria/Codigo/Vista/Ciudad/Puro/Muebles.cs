@@ -20,6 +20,13 @@ namespace Cande.Ciudad
                 case "banca": Banca(); break;
                 case "afiche": Afiche(o); break;
                 case "salida": Salida(o); break;
+                case "quiosco": Quiosco(); break;
+                case "letrero": LetreroCalle(o.Texto); break;
+                case "grifo": Grifo(); break;
+                case "macetero": Macetero(); break;
+                case "caja_luz": CajaLuz(); break;
+                case "bolsas": Bolsas(); break;
+                case "letrero_pie": LetreroPie(); break;
                 default: if (o.Tipo.StartsWith("evento_")) Evento(o); break;
             }
             Fin();
@@ -29,8 +36,8 @@ namespace Cande.Ciudad
         {
             bool madera = ((int)Math.Abs(o.Pos.X * 7f + o.Pos.Z * 3f) & 1) == 0; float h = madera ? 8.4f : 6.6f; Pinta q = madera ? Pinta.De(Tinta.H(0x7a4f33), Capas.Madera) : Pinta.De(Tinta.H(0x3a414a)); if (madera) { C.Cilindro(0, 0, 0, 0.17f, 0.12f, h, 7, q); C.Caja(0, h - 0.75f, 0, 1.9f, 0.12f, 0.12f, q, Lados.Todos); D.Caja(0, h - 1.35f, 0, 1.3f, 0.10f, 0.10f, q, Lados.Todos); for (int i = -1; i <= 1; i += 2) { D.Cilindro(i * 0.85f, h - 0.63f, 0, 0.05f, 0.06f, 0.16f, 5, Pinta.De(Tinta.H(0xd8dcd6))); D.Cilindro(i * 0.35f, h - 0.63f, 0, 0.05f, 0.06f, 0.16f, 5, Pinta.De(Tinta.H(0xd8dcd6))); } if (Az.Prob(0.25f)) C.Cilindro(0.34f, h - 2.2f, 0, 0.24f, 0.24f, 0.75f, 8, Pinta.De(Tinta.H(0x8d949a))); if (Az.Prob(0.3f)) D.Caja(0, 1.5f, 0.17f, 0.32f, 0.44f, 0.05f, Pinta.De(Tinta.H(0xe9e2cf)), Lados.Todos); }
             else { C.Cilindro(0, 0, 0, 0.20f, 0.17f, 0.5f, 7, q); C.Cilindro(0, 0.5f, 0, 0.085f, 0.07f, h - 0.5f, 6, q); }
-            if (!o.Luz) return; float yl = 6.25f, br = madera ? 2.1f : 2.3f; Pinta b = Pinta.De(Tinta.H(0x3a414a)); C.Viga(new V3(0, yl - 0.55f, 0), new V3(0, yl + 0.05f, br * 0.6f), 0.07f, 0.07f, b); C.Viga(new V3(0, yl + 0.05f, br * 0.6f), new V3(0, yl + 0.08f, br), 0.07f, 0.07f, b);
-            C.Caja(0, yl, br + 0.18f, 0.30f, 0.15f, 0.72f, b, Lados.SinPiso); C.Caja(0, yl - 0.05f, br + 0.18f, 0.24f, 0.05f, 0.60f, Pinta.De(Tinta.H(0xffd48a)).Emite(1f, Zona, 0.06f), Lados.Todos); K.Focos.Add(new FocoC { Pos = Base.P(new V3(0, yl - 0.1f, br + 0.15f)), Color = Tinta.H(0xffc67c), Radio = 17f, Fuerza = 2.0f, Zona = Zona });
+            if (!o.Luz) return; V2 ca, cd; int cc; K.Piso.Campos.Cerca(o.Pos, out ca, out cd, out cc); float yl = 6.25f, br = 2.2f + (cc >= 0 ? Mate.Limitar((K.Pl.Calles[cc].Ancho - 12f) * 0.35f, 0f, 1.7f) : 0f); /* en avenidas anchas el brazo llega más adentro */ Pinta b = Pinta.De(Tinta.H(0x3a414a)); C.Viga(new V3(0, yl - 0.55f, 0), new V3(0, yl + 0.05f, br * 0.6f), 0.07f, 0.07f, b); C.Viga(new V3(0, yl + 0.05f, br * 0.6f), new V3(0, yl + 0.08f, br), 0.07f, 0.07f, b);
+            C.Caja(0, yl, br + 0.18f, 0.30f, 0.15f, 0.72f, b, Lados.SinPiso); C.Caja(0, yl - 0.05f, br + 0.18f, 0.24f, 0.05f, 0.60f, Pinta.De(Tinta.H(0xffc46a)).Emite(1f, Zona, 0.06f), Lados.Todos); K.Focos.Add(new FocoC { Pos = Base.P(new V3(0, yl - 0.1f, br + 0.15f)), Color = Tinta.H(0xffb050), Radio = 14.5f, Fuerza = 1.25f, Zona = Zona });
         }
         public void Cables(V3 a, V3 b, V2 dir) { V2 s = dir.Derecha; En((a.XZ + b.XZ) * 0.5f, 0f); D.M = Marco.Mundo; for (int i = -1; i <= 1; i++) { V3 d = new V3(s.X, 0, s.Z) * (i * 0.8f); D.Cable(a + d, b + d, 0.55f + (i + 1) * 0.10f, 0.022f, 5, Cable); } Fin(); }
         /// <summary>El frente del semáforo mira al tránsito que llega.</summary>
@@ -152,7 +159,7 @@ namespace Cande.Ciudad
             foreach (float z in filas) for (int i = 0; i <= n; i++) { float x = -w * 0.5f + 0.55f + i * 2.7f; m.Cara(new V3(x - 0.06f, 0.02f, z - 2.4f), new V3(x - 0.06f, 0.02f, z + 2.4f), new V3(x + 0.06f, 0.02f, z + 2.4f), new V3(x + 0.06f, 0.02f, z - 2.4f), bl); if (i < n) { float zt = z + (Math.Abs(z) > 5f || filas.Count < 3 ? Math.Sign(z) * 2.45f : -Math.Sign(z) * 2.45f); C.Caja(x + 1.35f, 0, zt, 1.75f, 0.14f, 0.20f, tope); } }
             m.M = g; for (int s = -1; s <= 1; s += 2) if (w > 24f || s > 0) { FocoAlto(s * w * 0.27f, 0f); } Fin();
         }
-        void FocoAlto(float x, float z) { Pinta q = Pinta.De(Tinta.H(0x3a414a)); C.Caja(x, 0, z, 0.6f, 0.5f, 0.6f, Pinta.De(Tinta.H(0xb0aea8), Capas.Hormigon)); C.Cilindro(x, 0.5f, z, 0.11f, 0.08f, 6.6f, 6, q); for (int s = -1; s <= 1; s += 2) { C.Viga(new V3(x, 7f, z), new V3(x, 7.1f, z + s * 0.9f), 0.07f, 0.07f, q); C.Caja(x, 7.0f, z + s * 1.1f, 0.34f, 0.12f, 0.7f, q, Lados.SinPiso); C.Caja(x, 6.96f, z + s * 1.1f, 0.28f, 0.04f, 0.6f, Pinta.De(Tinta.H(0xfff0cf)).Emite(1f, Zona, 0.06f), Lados.Todos); } K.Focos.Add(new FocoC { Pos = Base.P(new V3(x, 6.9f, z)), Color = Tinta.H(0xffe0a8), Radio = 18f, Fuerza = 1.6f, Zona = Zona }); }
+        void FocoAlto(float x, float z) { Pinta q = Pinta.De(Tinta.H(0x3a414a)); C.Caja(x, 0, z, 0.6f, 0.5f, 0.6f, Pinta.De(Tinta.H(0xb0aea8), Capas.Hormigon)); C.Cilindro(x, 0.5f, z, 0.11f, 0.08f, 6.6f, 6, q); for (int s = -1; s <= 1; s += 2) { C.Viga(new V3(x, 7f, z), new V3(x, 7.1f, z + s * 0.9f), 0.07f, 0.07f, q); C.Caja(x, 7.0f, z + s * 1.1f, 0.34f, 0.12f, 0.7f, q, Lados.SinPiso); C.Caja(x, 6.96f, z + s * 1.1f, 0.28f, 0.04f, 0.6f, Pinta.De(Tinta.H(0xfff0cf)).Emite(1f, Zona, 0.06f), Lados.Todos); } K.Focos.Add(new FocoC { Pos = Base.P(new V3(x, 6.9f, z)), Color = Tinta.H(0xffc880), Radio = 16f, Fuerza = 1.0f, Zona = Zona }); }
         public void Grifo() { Pinta r = Pinta.De(Tinta.H(0xc2352f)); D.Cilindro(0, 0, 0, 0.17f, 0.17f, 0.10f, 8, r); D.Cilindro(0, 0.10f, 0, 0.12f, 0.12f, 0.50f, 8, r); D.Cilindro(0, 0.60f, 0, 0.15f, 0.05f, 0.18f, 8, r); D.Barra(new V3(-0.22f, 0.42f, 0), new V3(0.22f, 0.42f, 0), 0.065f, 6, r.Por(0.85f), true); D.Barra(new V3(0, 0.42f, 0), new V3(0, 0.42f, 0.2f), 0.08f, 6, r.Por(0.85f), true); }
         public void Macetero() { Pinta m = Pinta.De(Tinta.H(0xc58a4c), Capas.Madera); C.Caja(0, 0, 0, 1.7f, 0.62f, 0.75f, m); D.Caja(0, 0.56f, 0.38f, 1.82f, 0.08f, 0.08f, m.Por(0.8f), Lados.Todos); D.Caja(0, 0.56f, -0.38f, 1.82f, 0.08f, 0.08f, m.Por(0.8f), Lados.Todos); for (int i = 0; i < 4; i++) D.Bola(new V3(-0.6f + i * 0.4f, 0.68f, Az.Entre(-0.1f, 0.1f)), 0.30f, 0.24f, 0.30f, 6, 3, Pinta.De(Tinta.Vario(Tinta.H(0x558a45), Az, 0.12f), Capas.Hoja), -0.4f, Az, 0.15f); }
         public void Alcantarilla(V2 p, float y) { Malla m = K.En(p)[Nivel.Suelo]; m.M = new Marco(p.Con(y), 0f); m.Disco(0, 0, 0, 0.42f, 10, Pinta.De(Tinta.H(0x6b7075), Capas.Baldosa, 1.6f)); m.M = Marco.Mundo; }
