@@ -22,13 +22,13 @@ namespace Cande.Vista
 
         sealed class Rastro { public Marca Marcas; public Estado Pose; public float Vy, Z, Camino, Alerta; public int Visto; }
         MotorParticulas motor; MallaViva malla; readonly Dictionary<int, Rastro> rastros = new Dictionary<int, Rastro>(); readonly List<int> viejos = new List<int>(); float reloj, tick, tLuz; int cuadro;
-        static readonly Tinte PolvoCalle = Tinte.Hex(0xa8a6a4), PolvoTierra = Tinte.Hex(0xb39670), PolvoPasto = Tinte.Hex(0x97a07a), Rojo = Tinte.Hex(0xff5a4a), Ambar = Tinte.Hex(0xffe27a), Verde = Tinte.Hex(0x86ec74);
+        static readonly TinteAire PolvoCalle = TinteAire.Hex(0xa8a6a4), PolvoTierra = TinteAire.Hex(0xb39670), PolvoPasto = TinteAire.Hex(0x97a07a), Rojo = TinteAire.Hex(0xff5a4a), Ambar = TinteAire.Hex(0xffe27a), Verde = TinteAire.Hex(0x86ec74);
 
         protected override void Crear() { yo = this; Temblor = 0f; motor = new MotorParticulas(1400) { Donde = DondeEsta }; malla = new MallaViva("Efectos", J.transform, motor.Malla, 2); }
         V3 DondeEsta(int id) { EntidadVista v = J.Partida != null ? J.Partida.Buscar(id) : null; return v != null ? v.Pos : new V3(0f, -500f, 0f); }
         Vector3 Centro() { return J.Partida != null && J.Partida.Mia != null ? J.Partida.Mia.Pos.U() : J.Camara.transform.position; }
         void Hacer(string clave, Vector3 pos, float n, int entidad) { if (string.IsNullOrEmpty(clave) || J.Camara == null || (pos - J.Camara.transform.position).sqrMagnitude > 90f * 90f) return; RecetasEfectos.Emitir(motor, clave, pos.C(), n, entidad); float r = RecetasEfectos.Remezon(clave, n); if (r > 0f) Sacudir(pos, r); }
-        Tinte Suelo(IMundo m, V3 p, out TipoSuelo t) { t = m != null ? m.Tipo(p.X, p.Z) : TipoSuelo.Asfalto; return t == TipoSuelo.Pasto ? PolvoPasto : t == TipoSuelo.Tierra ? PolvoTierra : PolvoCalle; }
+        TinteAire Suelo(IMundo m, V3 p, out TipoSuelo t) { t = m != null ? m.Tipo(p.X, p.Z) : TipoSuelo.Asfalto; return t == TipoSuelo.Pasto ? PolvoPasto : t == TipoSuelo.Tierra ? PolvoTierra : PolvoCalle; }
 
         public override void PartidaNueva(IPartida p) { motor.Limpiar(); rastros.Clear(); }
         public override void PartidaCerrada() { motor.Limpiar(); rastros.Clear(); Temblor = 0f; }
@@ -46,7 +46,7 @@ namespace Cande.Vista
                     if (e.N >= 4f) Hacer("golpe", pos, 0f, 0); if (yoFui) Sacudir(pos, Mathf.Clamp(0.12f + e.N / 45f, 0f, 0.75f)); break;
                 case TipoEvento.Curar: if (e.N >= 2f) { Hacer("curar", pos, 0f, 0); RecetasEfectos.Numero(motor, (pos + Vector3.up * 1.8f).C(), Mathf.RoundToInt(e.N), Verde, 0.14f, true); } break;
                 case TipoEvento.Golpe: { EntidadVista q = e.B != 0 ? p.Buscar(e.B) : null; if (q != null) { Hacer("golpe", (pos + q.Pos.U()) * 0.5f + Vector3.up * 0.1f, 0f, 0); if (yoFui) Sacudir(pos, 0.2f); } break; }
-                case TipoEvento.Flop: { TipoSuelo t; Tinte c = Suelo(p.Mundo, pos.C(), out t); RecetasEfectos.Polvo(motor, pos.C(), 8, 2f, c, 0.16f, 0.55f); Hacer("pelos", pos, 0f, 0); if (yoFui) Sacudir(pos, 0.45f); break; }
+                case TipoEvento.Flop: { TipoSuelo t; TinteAire c = Suelo(p.Mundo, pos.C(), out t); RecetasEfectos.Polvo(motor, pos.C(), 8, 2f, c, 0.16f, 0.55f); Hacer("pelos", pos, 0f, 0); if (yoFui) Sacudir(pos, 0.45f); break; }
                 case TipoEvento.Caido: Hacer("estrellas", pos - Vector3.up * 0.9f, 2.4f, 0); if (yoFui) Sacudir(pos, 0.6f); break;
                 case TipoEvento.Revivido: Hacer("revivir", pos, 0f, 0); break;
                 case TipoEvento.Muerto: Hacer("humo", pos, 1.4f, 0); break;
@@ -69,8 +69,8 @@ namespace Cande.Vista
         void Ambiente()
         {
             Color a = SistemaAtmosfera.LuzAmbiente.linear; float r = a.r * 1.5f, g = a.g * 1.5f, b = a.b * 1.5f; Vector3 o = Centro() + Vector3.up; if (RenderSettings.sun != null && RenderSettings.sun.enabled) { Color s = RenderSettings.sun.color.linear * (RenderSettings.sun.intensity * 0.55f); r += s.r; g += s.g; b += s.b; }
-            PresupuestoLuces l = SistemaAtmosfera.Luces; for (int i = 0; i < l.Casillas.Length; i++) { FuenteLuz f = l.Casillas[i]; if (f == null) continue; float d2 = Mathf.Max(2f, (f.Pos.U() - o).sqrMagnitude), q = d2 / (f.Alcance * f.Alcance); if (q >= 1f) continue; float k = f.Fuerza * f.Prendida * l.Peso[i] / d2 * (1f - q) * (1f - q) * 0.5f; Tinte c = f.Color.Lineal; r += c.R * k; g += c.G * k; b += c.B * k; }
-            motor.Ambiente = new Tinte(Mathf.LinearToGammaSpace(Mathf.Clamp01(r)), Mathf.LinearToGammaSpace(Mathf.Clamp01(g)), Mathf.LinearToGammaSpace(Mathf.Clamp01(b)));
+            PresupuestoLuces l = SistemaAtmosfera.Luces; for (int i = 0; i < l.Casillas.Length; i++) { FuenteLuz f = l.Casillas[i]; if (f == null) continue; float d2 = Mathf.Max(2f, (f.Pos.U() - o).sqrMagnitude), q = d2 / (f.Alcance * f.Alcance); if (q >= 1f) continue; float k = f.Fuerza * f.Prendida * l.Peso[i] / d2 * (1f - q) * (1f - q) * 0.5f; TinteAire c = f.Color.Lineal; r += c.R * k; g += c.G * k; b += c.B * k; }
+            motor.Ambiente = new TinteAire(Mathf.LinearToGammaSpace(Mathf.Clamp01(r)), Mathf.LinearToGammaSpace(Mathf.Clamp01(g)), Mathf.LinearToGammaSpace(Mathf.Clamp01(b)));
         }
         /// <summary>Diez veces por segundo: lo que deja cada cuerpo al moverse.</summary>
         void Rastros()
@@ -78,7 +78,7 @@ namespace Cande.Vista
             IPartida p = J.Partida; IList<EntidadVista> l = p != null ? p.Entidades : null; if (l == null) return; Vector3 cam = J.Camara.transform.position; bool llueve = p.Run != null && (p.Run.Mods & Modificador.Lluvia) != 0;
             for (int i = 0; i < l.Count; i++)
             {
-                EntidadVista v = l[i]; if (v.Clase == Clase.Objeto) continue; Vector3 pos = v.Pos.U(); float d2 = (pos - cam).sqrMagnitude; if (d2 > 45f * 45f) continue; float rap = v.Vel.XZ.Largo; TipoSuelo t; Tinte c = Suelo(p.Mundo, v.Pos, out t);
+                EntidadVista v = l[i]; if (v.Clase == Clase.Objeto) continue; Vector3 pos = v.Pos.U(); float d2 = (pos - cam).sqrMagnitude; if (d2 > 45f * 45f) continue; float rap = v.Vel.XZ.Largo; TipoSuelo t; TinteAire c = Suelo(p.Mundo, v.Pos, out t);
                 Rastro s; bool nuevo = !rastros.TryGetValue(v.Id, out s); if (nuevo) rastros[v.Id] = s = new Rastro { Marcas = v.Marcas, Pose = v.Pose }; s.Visto = cuadro;
                 if (v.Clase == Clase.Auto)
                 {
@@ -90,8 +90,8 @@ namespace Cande.Vista
                 bool pisa = v.Pose == Estado.DePie; float az = motor.Az.U();
                 if (pisa && rap > 4.3f) { s.Camino += rap * 0.1f; if (s.Camino > 1.5f) { s.Camino = 0f; V3 q = v.Pos - v.Vel.XZ.Normal.Con(0f) * 0.25f; if (t == TipoSuelo.Agua || llueve && az < 0.5f) RecetasEfectos.Salpicon(motor, q, 4, 1.4f, 0.05f); else { RecetasEfectos.Polvo(motor, q, v.Es(Marca.Turbo) ? 4 : 2, 0.6f, c, 0.10f, 0.42f); if (t == TipoSuelo.Pasto && az < 0.3f) RecetasEfectos.Emitir(motor, "hojas", q, 0f); } } }
                 if (s.Pose == Estado.Aire && pisa && s.Vy < -3.5f) { if (t == TipoSuelo.Agua) RecetasEfectos.Salpicon(motor, v.Pos, 14, 2.6f, 0.08f); else RecetasEfectos.Polvo(motor, v.Pos, 6, 1.5f, c, 0.13f, 0.5f); if (v.EsMia) Sacudir(pos, Mathf.Clamp01((-s.Vy - 5f) / 14f)); }
-                if (v.Es(Marca.Turbo) && rap > 3f) { Particula r = new Particula { Pos = v.Pos + new V3(motor.Az.S() * 0.3f, 0.4f + motor.Az.U() * 1.1f, motor.Az.S() * 0.3f), Vel = v.Vel * -0.35f, Forma = AtlasEfectos.Raya, Color = Tinte.Hex(0xcfe8ff), Dura = 0.3f, Tam0 = 0.02f, Tam1 = 0.01f, Alto = 14f, Alfa = 0.7f, Brillo = 1.4f, Suma = 0.8f, Modo = ModoParticula.Estirada }; motor.Agregar(r); }
-                if (v.Es(Marca.Mojado) && az < 0.4f) { Particula g = new Particula { Pos = v.Pos + new V3(motor.Az.S() * 0.3f, 0.5f + motor.Az.U() * 0.9f, motor.Az.S() * 0.3f), Vel = new V3(0f, -0.4f, 0f), Forma = AtlasEfectos.Gota, Color = Tinte.Hex(0xa9d8f0), Dura = 0.45f, Tam0 = 0.035f, Tam1 = 0.03f, Alfa = 0.85f, Brillo = 1f, Peso = 8f, Opaca = true }; motor.Agregar(g); }
+                if (v.Es(Marca.Turbo) && rap > 3f) { Particula r = new Particula { Pos = v.Pos + new V3(motor.Az.S() * 0.3f, 0.4f + motor.Az.U() * 1.1f, motor.Az.S() * 0.3f), Vel = v.Vel * -0.35f, Forma = AtlasEfectos.Raya, Color = TinteAire.Hex(0xcfe8ff), Dura = 0.3f, Tam0 = 0.02f, Tam1 = 0.01f, Alto = 14f, Alfa = 0.7f, Brillo = 1.4f, Suma = 0.8f, Modo = ModoParticula.Estirada }; motor.Agregar(r); }
+                if (v.Es(Marca.Mojado) && az < 0.4f) { Particula g = new Particula { Pos = v.Pos + new V3(motor.Az.S() * 0.3f, 0.5f + motor.Az.U() * 0.9f, motor.Az.S() * 0.3f), Vel = new V3(0f, -0.4f, 0f), Forma = AtlasEfectos.Gota, Color = TinteAire.Hex(0xa9d8f0), Dura = 0.45f, Tam0 = 0.035f, Tam1 = 0.03f, Alfa = 0.85f, Brillo = 1f, Peso = 8f, Opaca = true }; motor.Agregar(g); }
                 if (v.Es(Marca.Encantada) && az < 0.18f) Uno("corazones", v.Pos, 1); if (v.Es(Marca.Peste) && az > 0.88f) RecetasEfectos.Emitir(motor, "burbujas", v.Pos, 0f); if (v.Es(Marca.Furiosa) && az > 0.94f) RecetasEfectos.Emitir(motor, "enojo", v.Pos, 0f, v.Id);
                 s.Z -= 0.1f; if (s.Z <= 0f) { if (v.Pose == Estado.Durmiendo) { s.Z = 1.5f; RecetasEfectos.Emitir(motor, "zzz", v.Pos, 0f); } else if (v.Pose == Estado.Bailando) { s.Z = 0.9f; Uno("notas", v.Pos, 1); } else if (v.Pose == Estado.Aturdido) { s.Z = 1f; RecetasEfectos.Emitir(motor, "estrellas", v.Pos, 1f); } else if (v.EsMia && p.Yo != null && p.Yo.Curadera > Reglas.CuraderaTropieza) { s.Z = 1.3f; RecetasEfectos.Emitir(motor, "mareo", v.Pos, 0f); } }
                 // te vieron: signo de exclamación y aviso

@@ -8,22 +8,22 @@ namespace Cande.Vista
         /// <summary>Claves que entiende Emitir.</summary>
         public static readonly string[] Claves = { "polvo", "estrellas", "corazones", "onda", "aceite", "humo", "chispas", "teleport", "pelos", "notas", "billetes", "vapor", "salpicon", "confeti", "grito", "enojo", "zzz", "luz", "explosion",
             "golpe", "revivir", "curar", "susto", "duda", "petardo", "vidrio", "magia", "mareo", "hojas", "burbujas" };
-        static Tinte H(int h) { return Tinte.Hex(h); }
-        static readonly Tinte Blanco = new Tinte(1f, 1f, 1f), Tierra = Tinte.Hex(0xb8a48c), Amarillo = Tinte.Hex(0xffd23e), Rosa = Tinte.Hex(0xff6f9c), Rojo = Tinte.Hex(0xff4b3e), Celeste = Tinte.Hex(0x7fd4ff), Agua = Tinte.Hex(0xa9d8f0), Fuego = Tinte.Hex(0xffa040), Verde = Tinte.Hex(0x7be36b), Morado = Tinte.Hex(0xb48cff);
-        static readonly Tinte[] Fiesta = { Tinte.Hex(0xff5a5f), Tinte.Hex(0xffd23e), Tinte.Hex(0x4ad6a0), Tinte.Hex(0x4aa8ff), Tinte.Hex(0xc77dff), Tinte.Hex(0xff9f45) };
+        static TinteAire H(int h) { return TinteAire.Hex(h); }
+        static readonly TinteAire Blanco = new TinteAire(1f, 1f, 1f), Tierra = TinteAire.Hex(0xb8a48c), Amarillo = TinteAire.Hex(0xffd23e), Rosa = TinteAire.Hex(0xff6f9c), Rojo = TinteAire.Hex(0xff4b3e), Celeste = TinteAire.Hex(0x7fd4ff), Agua = TinteAire.Hex(0xa9d8f0), Fuego = TinteAire.Hex(0xffa040), Verde = TinteAire.Hex(0x7be36b), Morado = TinteAire.Hex(0xb48cff);
+        static readonly TinteAire[] Fiesta = { TinteAire.Hex(0xff5a5f), TinteAire.Hex(0xffd23e), TinteAire.Hex(0x4ad6a0), TinteAire.Hex(0x4aa8ff), TinteAire.Hex(0xc77dff), TinteAire.Hex(0xff9f45) };
 
-        static Particula Base(V3 p, int forma, Tinte c, float dura, float tam) { return new Particula { Pos = p, Forma = forma, Color = c, Dura = dura, Tam0 = tam, Tam1 = tam, Alfa = 1f, Brillo = 1f }; }
-        static V3 Bola(ref Ruido r, float f) { V3 v = new V3(r.S(), r.S(), r.S()); float l = v.Largo; return l < 0.01f ? new V3(0, f, 0) : v * (f / l); }
-        static V3 Anillo(ref Ruido r, float a, float f, float arriba) { return new V3(Mate.Sen(a) * f, arriba, Mate.Cos(a) * f); }
+        static Particula Base(V3 p, int forma, TinteAire c, float dura, float tam) { return new Particula { Pos = p, Forma = forma, Color = c, Dura = dura, Tam0 = tam, Tam1 = tam, Alfa = 1f, Brillo = 1f }; }
+        static V3 Bola(ref RuidoSinte r, float f) { V3 v = new V3(r.S(), r.S(), r.S()); float l = v.Largo; return l < 0.01f ? new V3(0, f, 0) : v * (f / l); }
+        static V3 Anillo(ref RuidoSinte r, float a, float f, float arriba) { return new V3(Mate.Sen(a) * f, arriba, Mate.Cos(a) * f); }
 
         /// <summary>Nubecita baja: pasos corriendo, frenadas, porrazos.</summary>
-        public static void Polvo(MotorParticulas m, V3 p, int n, float fuerza, Tinte color, float tam, float alfa) { for (int i = 0; i < n; i++) { float a = m.Az.U() * Mate.DosPI; Particula q = Base(p + new V3(Mate.Sen(a) * 0.12f, 0.08f, Mate.Cos(a) * 0.12f), i % 2 == 0 ? AtlasEfectos.Humo : AtlasEfectos.Humo2, color, m.Az.Entre(0.45f, 0.85f), tam * m.Az.Entre(0.7f, 1.1f)); q.Tam1 = q.Tam0 * 2.3f; q.Vel = Anillo(ref m.Az, a, fuerza * m.Az.Entre(0.5f, 1.1f), m.Az.Entre(0.2f, 0.7f) * (0.5f + fuerza * 0.3f)); q.Roce = 3.2f; q.Alfa = alfa; q.Opaca = true; q.Giro = m.Az.U() * 6f; q.VelGiro = m.Az.S() * 0.8f; m.Agregar(q); } }
+        public static void Polvo(MotorParticulas m, V3 p, int n, float fuerza, TinteAire color, float tam, float alfa) { for (int i = 0; i < n; i++) { float a = m.Az.U() * Mate.DosPI; Particula q = Base(p + new V3(Mate.Sen(a) * 0.12f, 0.08f, Mate.Cos(a) * 0.12f), i % 2 == 0 ? AtlasEfectos.Humo : AtlasEfectos.Humo2, color, m.Az.Entre(0.45f, 0.85f), tam * m.Az.Entre(0.7f, 1.1f)); q.Tam1 = q.Tam0 * 2.3f; q.Vel = Anillo(ref m.Az, a, fuerza * m.Az.Entre(0.5f, 1.1f), m.Az.Entre(0.2f, 0.7f) * (0.5f + fuerza * 0.3f)); q.Roce = 3.2f; q.Alfa = alfa; q.Opaca = true; q.Giro = m.Az.U() * 6f; q.VelGiro = m.Az.S() * 0.8f; m.Agregar(q); } }
         /// <summary>Gotas que saltan y un anillo en el agua.</summary>
         public static void Salpicon(MotorParticulas m, V3 p, int n, float fuerza, float tam) { for (int i = 0; i < n; i++) { float a = m.Az.U() * Mate.DosPI; Particula q = Base(p + new V3(0, 0.05f, 0), AtlasEfectos.Gota, Agua, m.Az.Entre(0.35f, 0.7f), tam * m.Az.Entre(0.5f, 1.1f)); q.Tam1 = q.Tam0 * 0.6f; q.Vel = Anillo(ref m.Az, a, fuerza * m.Az.Entre(0.3f, 0.8f), fuerza * m.Az.Entre(0.8f, 1.5f)); q.Peso = 11f; q.Modo = ModoParticula.Estirada; q.Alto = 1.2f; q.Alfa = 0.85f; q.Opaca = true; m.Agregar(q); } Particula o = Base(p + new V3(0, 0.05f, 0), AtlasEfectos.Anillo, Agua, 0.55f, tam * 2f); o.Tam1 = tam * 12f; o.Modo = ModoParticula.Piso; o.Alfa = 0.6f; o.Opaca = true; m.Agregar(o); }
         /// <summary>Una gota de lluvia que revienta en el suelo.</summary>
         public static void GotaPiso(MotorParticulas m, V3 p) { Particula q = Base(p + new V3(0, 0.05f, 0), AtlasEfectos.Corona, Agua, 0.16f, 0.035f); q.Tam1 = 0.075f; q.Alfa = 0.35f; q.Opaca = true; m.Agregar(q); q = Base(p + new V3(0, 0.03f, 0), AtlasEfectos.Anillo, Agua, 0.35f, 0.02f); q.Tam1 = 0.14f; q.Modo = ModoParticula.Piso; q.Alfa = 0.28f; q.Opaca = true; m.Agregar(q); }
         /// <summary>Número que salta y cae: daño o vida.</summary>
-        public static void Numero(MotorParticulas m, V3 p, int valor, Tinte color, float tam, bool mas)
+        public static void Numero(MotorParticulas m, V3 p, int valor, TinteAire color, float tam, bool mas)
         {
             valor = Math.Min(999, Math.Max(0, valor)); int n = valor >= 100 ? 3 : valor >= 10 ? 2 : 1, resto = valor; float paso = tam * 1.18f, x0 = (n - 1 + (mas ? 1 : 0)) * paso * 0.5f; V3 der = m.Malla.Der.Largo > 0.5f ? m.Malla.Der : new V3(1, 0, 0), vel = new V3(m.Az.S() * 0.5f, 2.3f, m.Az.S() * 0.5f);
             for (int i = 0; i < n + (mas ? 1 : 0); i++) { int f = i < n ? AtlasEfectos.Digito + resto % 10 : AtlasEfectos.Mas; resto /= 10; Particula q = Base(p + der * (x0 - i * paso), f, color, 0.95f, i < n ? tam : tam * 0.72f); q.Tam0 *= 0.55f; q.Tam1 = i < n ? tam : tam * 0.72f; q.Vel = vel; q.Peso = 3.2f; q.Brillo = 1.15f; m.Agregar(q); }

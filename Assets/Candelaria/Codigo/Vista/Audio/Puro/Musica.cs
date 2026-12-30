@@ -34,7 +34,7 @@ namespace Cande.Vista
             {
                 // sala: cuatro peines por lado sobre el envío, dos vueltas para que la cola cierre el bucle
                 int[] dl = { 947, 1103, 1277, 1429 }, dr = { 997, 1153, 1327, 1489 }; Sala(E, L, dl); Sala(E, R, dr);
-                Filtro hl = Filtro.PasaAltos(34f, 0.7f), hr = hl, bl = Filtro.Campana(85f, 0.8f, graves), br = bl, al = Filtro.Campana(3200f, 0.7f, 1.5f), ar = al; float[] o = new float[N * 2];
+                FiltroSinte hl = FiltroSinte.PasaAltos(34f, 0.7f), hr = hl, bl = FiltroSinte.Campana(85f, 0.8f, graves), br = bl, al = FiltroSinte.Campana(3200f, 0.7f, 1.5f), ar = al; float[] o = new float[N * 2];
                 for (int v = 0; v < 2; v++) for (int i = 0; i < N; i++) { float a = al.Paso(bl.Paso(hl.Paso(L[i]))), b = ar.Paso(br.Paso(hr.Paso(R[i]))); if (v == 1) { o[i * 2] = a; o[i * 2 + 1] = b; } }
                 // compresión de bus: baja los golpes y sube el cuerpo
                 float env = 0f, nivel = Sinte.Rms(o); if (nivel < 1e-6f) return o; float k = 1f / nivel * 0.16f * empuje;
@@ -61,12 +61,12 @@ namespace Cande.Vista
                 b = Sinte.Nuevo(0.22f); Sinte.Modal(b, 0f, 0.8f, new[] { 335f, 512f, 790f }, new[] { 1f, 0.6f, 0.3f }, new[] { 0.045f, 0.03f, 0.02f }); Sinte.Soplo(b, 0f, 0.0005f, 0.006f, 0.032f, 2, 2100f, 1500f, 0.7f, 1f, 4); dembow = Sinte.Terminar(b, 0.9f, 0.0005f);
                 b = Sinte.Nuevo(0.2f); Sinte.Soplo(b, 0f, 0.05f, 0.03f, 0.022f, 1, 4200f, 6500f, 0.9f, 1f, 5); for (int i = 0; i < b.Length; i++) b[i] *= 0.65f + 0.35f * Sinte.Sen(i * 95f / Sinte.Hz); guiraL = Sinte.Terminar(b, 0.9f);
                 b = Sinte.Nuevo(0.08f); Sinte.Soplo(b, 0f, 0.004f, 0.012f, 0.010f, 1, 5200f, 6000f, 0.9f, 1f, 6); guiraC = Sinte.Terminar(b, 0.9f);
-                b = Sinte.Nuevo(0.4f); Sinte.Pum(b, 0f, 268f, 246f, 0.02f, 0.10f, 1f); Sinte.Soplo(b, 0f, 0.0005f, 0.001f, 0.006f, 0, 2600f, 1500f, 0.8f, 0.5f, 7); congaA = Sinte.Terminar(b, 0.9f, 0.0005f);
-                b = Sinte.Nuevo(0.45f); Sinte.Pum(b, 0f, 190f, 172f, 0.02f, 0.13f, 1f); Sinte.Soplo(b, 0f, 0.0005f, 0.001f, 0.006f, 0, 2200f, 1300f, 0.8f, 0.45f, 8); congaG = Sinte.Terminar(b, 0.9f, 0.0005f);
+                b = Sinte.Nuevo(0.4f); Sinte.Pum(b, 0f, 240f, 220f, 0.02f, 0.10f, 1f); Sinte.Soplo(b, 0f, 0.0005f, 0.001f, 0.006f, 0, 2600f, 1500f, 0.8f, 0.5f, 7); congaA = Sinte.Terminar(b, 0.9f, 0.0005f);
+                b = Sinte.Nuevo(0.45f); Sinte.Pum(b, 0f, 182f, 165f, 0.02f, 0.13f, 1f); Sinte.Soplo(b, 0f, 0.0005f, 0.001f, 0.006f, 0, 2200f, 1300f, 0.8f, 0.45f, 8); congaG = Sinte.Terminar(b, 0.9f, 0.0005f);
                 b = Sinte.Nuevo(0.14f); Sinte.Pum(b, 0f, 330f, 290f, 0.01f, 0.018f, 0.7f); Sinte.Soplo(b, 0f, 0.0005f, 0.004f, 0.014f, 2, 1900f, 1400f, 0.8f, 1.4f, 9); congaS = Sinte.Terminar(b, 0.9f, 0.0005f);
                 b = Sinte.Nuevo(0.35f); Sinte.Modal(b, 0f, 0.9f, new[] { 520f, 838f, 1245f, 1790f }, new[] { 1f, 0.55f, 0.35f, 0.2f }, new[] { 0.07f, 0.05f, 0.03f, 0.02f }); Sinte.Soplo(b, 0f, 0.0005f, 0.002f, 0.01f, 1, 3000f, 3000f, 0.7f, 0.4f, 10); timbalA = Sinte.Terminar(b, 0.9f, 0.0005f);
                 b = Sinte.Nuevo(0.4f); Sinte.Modal(b, 0f, 0.9f, new[] { 365f, 590f, 880f, 1270f }, new[] { 1f, 0.55f, 0.35f, 0.2f }, new[] { 0.09f, 0.06f, 0.035f, 0.02f }); Sinte.Soplo(b, 0f, 0.0005f, 0.002f, 0.01f, 1, 2500f, 2500f, 0.7f, 0.4f, 11); timbalG = Sinte.Terminar(b, 0.9f, 0.0005f);
-                b = Sinte.Nuevo(0.26f); Sinte.Tono(b, 0f, 0.004f, 587f, 587f, 2, 0.0005f, 0.2f, 0.5f); Sinte.Tono(b, 0f, 0.004f, 872f, 872f, 2, 0.0005f, 0.2f, 0.5f); { Filtro f = Filtro.PasaBanda(1500f, 0.9f); for (int i = 0; i < b.Length; i++) b[i] = f.Paso(b[i]) * Sinte.Exp(-i / (0.05f * Sinte.Hz)); } campana = Sinte.Terminar(b, 0.9f, 0.0005f);
+                b = Sinte.Nuevo(0.26f); Sinte.Tono(b, 0f, 0.004f, 587f, 587f, 2, 0.0005f, 0.2f, 0.5f); Sinte.Tono(b, 0f, 0.004f, 872f, 872f, 2, 0.0005f, 0.2f, 0.5f); { FiltroSinte f = FiltroSinte.PasaBanda(1500f, 0.9f); for (int i = 0; i < b.Length; i++) b[i] = f.Paso(b[i]) * Sinte.Exp(-i / (0.05f * Sinte.Hz)); } campana = Sinte.Terminar(b, 0.9f, 0.0005f);
                 b = Sinte.Nuevo(1.6f); Sinte.Soplo(b, 0f, 0.001f, 0.02f, 0.38f, 1, 5200f, 4200f, 0.7f, 1f, 12); Sinte.Modal(b, 0f, 0.08f, new[] { 3170f, 4310f, 5230f, 6790f }, new[] { 1f, 1f, 0.8f, 0.6f }, new[] { 0.4f, 0.35f, 0.3f, 0.2f }); plato = Sinte.Terminar(b, 0.9f, 0.0005f, 0.2f);
                 b = Sinte.Nuevo(0.07f); Sinte.Soplo(b, 0f, 0.0005f, 0.003f, 0.010f, 1, 7000f, 7500f, 0.9f, 1f, 13); hihat = Sinte.Terminar(b, 0.9f, 0.0005f);
                 b = Sinte.Nuevo(0.3f); for (int i = 0; i < 4; i++) Sinte.Soplo(b, i * 0.011f, 0.0005f, 0.003f, i == 3 ? 0.05f : 0.005f, 2, 1500f, 1250f, 1f, 1f, 14 + i); palmas = Sinte.Terminar(b, 0.9f, 0.0005f);
@@ -87,7 +87,7 @@ namespace Cande.Vista
         /// <summary>Acordeón: dos lengüetas apenas desafinadas más una octava, con fuelle.</summary>
         static float[] Acordeon(float nota, float dura, float brillo, float vib)
         {
-            float[] b = Sinte.Nuevo(dura + 0.08f); float f = Sinte.Nota(nota), a = 0f, c = 0.3f, o = 0.6f; Filtro p1 = Filtro.Campana(1100f, 1.2f, 6f), p2 = Filtro.Campana(2700f, 1.4f, 5f), lp = Filtro.PasaBajos(brillo, 0.7f);
+            float[] b = Sinte.Nuevo(dura + 0.08f); float f = Sinte.Nota(nota), a = 0f, c = 0.3f, o = 0.6f; FiltroSinte p1 = FiltroSinte.Campana(1100f, 1.2f, 6f), p2 = FiltroSinte.Campana(2700f, 1.4f, 5f), lp = FiltroSinte.PasaBajos(brillo, 0.7f);
             for (int i = 0; i < b.Length; i++) { float t = i / (float)Sinte.Hz, v = 1f + vib * Sinte.Sen(t * 5.6f) * Math.Min(1f, Math.Max(0f, t - 0.12f) * 5f), d1 = f * 0.9965f * v / Sinte.Hz, d2 = f * 1.0038f * v / Sinte.Hz, d3 = f * 2.001f * v / Sinte.Hz; a += d1; c += d2; o += d3; a -= (int)a; c -= (int)c; o -= (int)o; float x = Sinte.Cuadrada(a, d1, 0.32f) * 0.4f + Sinte.Sierra(c, d2) * 0.45f + Sinte.Sierra(o, d3) * 0.18f; float e = Math.Min(1f, t / 0.018f) * (0.82f + 0.18f * Sinte.Exp(-t * 7f)); if (t > dura) e *= Math.Max(0f, 1f - (t - dura) / 0.08f); b[i] = lp.Paso(p2.Paso(p1.Paso(x))) * e * 0.42f; }
             return b;
         }
@@ -105,8 +105,8 @@ namespace Cande.Vista
             return b;
         }
         /// <summary>Tropa gritando corto: varias voces a la vez.</summary>
-        static float[] Grito(int vocal, float nota, float dura, int voces, int semilla) { float[] b = Sinte.Nuevo(dura + 0.25f); Ruido r = new Ruido(semilla); for (int i = 0; i < voces; i++) { float f = Sinte.Nota(nota) * r.Entre(0.94f, 1.07f) * (i % 3 == 2 ? 2f : 1f); Boca.Cantar(b, r.U() * 0.025f, dura, f * 1.04f, f * 0.9f, vocal, vocal, 0.012f, 0.14f, 0.5f, 0.35f, 0.15f, r.Entre(1f, 1.2f), semilla * 7 + i); } return b; }
-        static float[] Coro(float nota, float dura, int semilla) { float[] b = Sinte.Nuevo(dura + 0.3f); Ruido r = new Ruido(semilla); for (int i = 0; i < 4; i++) { float f = Sinte.Nota(nota + (i == 3 ? 12 : 0)) * (1f + (i - 1.5f) * 0.004f); Boca.Cantar(b, 0f, dura, f, f, 3, 0, 0.12f, 0.28f, 0.4f, 0f, 0.12f, 1f, semilla * 5 + i); } return b; }
+        static float[] Grito(int vocal, float nota, float dura, int voces, int semilla) { float[] b = Sinte.Nuevo(dura + 0.25f); RuidoSinte r = new RuidoSinte(semilla); for (int i = 0; i < voces; i++) { float f = Sinte.Nota(nota) * r.Entre(0.94f, 1.07f) * (i % 3 == 2 ? 2f : 1f); BocaSinte.Cantar(b, r.U() * 0.025f, dura, f * 1.04f, f * 0.9f, vocal, vocal, 0.012f, 0.14f, 0.5f, 0.35f, 0.15f, r.Entre(1f, 1.2f), semilla * 7 + i); } return b; }
+        static float[] Coro(float nota, float dura, int semilla) { float[] b = Sinte.Nuevo(dura + 0.3f); RuidoSinte r = new RuidoSinte(semilla); for (int i = 0; i < 4; i++) { float f = Sinte.Nota(nota + (i == 3 ? 12 : 0)) * (1f + (i - 1.5f) * 0.004f); BocaSinte.Cantar(b, 0f, dura, f, f, 3, 0, 0.12f, 0.28f, 0.4f, 0f, 0.12f, 1f, semilla * 5 + i); } return b; }
 
         // ---------- acordes ----------
         static int[] Ac(int raiz, bool menor, bool septima = false) { return septima ? new[] { raiz, raiz + (menor ? 3 : 4), raiz + 7, raiz + 10 } : new[] { raiz, raiz + (menor ? 3 : 4), raiz + 7 }; }
@@ -152,7 +152,7 @@ namespace Cande.Vista
         {
             Kit(); Mesa m = new Mesa(98f, 4, 0.10f); string[] mel = { "0:3:84 3:3:81 6:2:77 8:3:81 11:3:79 14:2:77", "0:3:83 3:3:79 6:2:74 8:3:79 11:3:77 14:2:74", "0:3:84 3:3:83 6:2:81 8:7:76", "2:2:76 4:2:81 6:1:81 7:1:79 8:6:81" }; int[] raices = { 29, 31, 33, 33 };
             for (int c = 0; c < 4; c++) { Patron(m, c, "x.......x.......", bombo, 0.6f, 0f, 0f); Patron(m, c, "x...x...x...x...", guiraL, 0.30f, 0f, 0f); Patron(m, c, "..xo..xo..xo..xo", guiraC, 0.24f, 0f, 0f); Patron(m, c, "..o...xx..o...xx", congaA, 0.26f, 0f, 0f); Patron(m, c, "x...x...x...x...", campana, 0.18f, 0f, 0f); m.Poner(Bajo(raices[c], m.Paso * 6f, 900f), m.En(c, 0), 0.5f, 0f, 0f); m.Poner(Bajo(raices[c] + 7, m.Paso * 3.4f, 900f), m.En(c, 8), 0.45f, 0f, 0f); m.Poner(Bajo(raices[c] + 12, m.Paso * 3.4f, 900f), m.En(c, 12), 0.45f, 0f, 0f); Melodia(m, c, mel[c], (n, d) => Acordeon(n, d, 5200f, 0.006f), 0.36f, 0f, 0.1f); }
-            float[] o = m.Mezclar(0.16f, 1.2f), b = new float[m.N]; Filtro h = Filtro.PasaAltos(190f, 0.8f), l = Filtro.PasaBajos(5200f, 0.8f); for (int i = 0; i < b.Length; i++) b[i] = Sinte.Satura(l.Paso(h.Paso((o[i * 2] + o[i * 2 + 1]) * 0.5f)) * 2.2f);
+            float[] o = m.Mezclar(0.16f, 1.2f), b = new float[m.N]; FiltroSinte h = FiltroSinte.PasaAltos(190f, 0.8f), l = FiltroSinte.PasaBajos(5200f, 0.8f); for (int i = 0; i < b.Length; i++) b[i] = Sinte.Satura(l.Paso(h.Paso((o[i * 2] + o[i * 2 + 1]) * 0.5f)) * 2.2f);
             return Sinte.Terminar(b, 0.85f, 0.004f, 0.35f);
         }
 
@@ -231,7 +231,7 @@ namespace Cande.Vista
         {
             Kit(); Mesa m = new Mesa(104f, 4, 0.05f); int[] raiz = { 33, 33, 29, 31 };
             for (int c = 0; c < 4; c++) { int r = raiz[c]; Patron(m, c, "x...x...x...x...", bomboDuro, 0.8f, 0f, 0f); Patron(m, c, "...x..x....x..x.", dembow, 0.35f, 0f, 0f); foreach (int k in new[] { 0, 3, 6, 10, 12, 14 }) m.Poner(Bajo(r + (k == 14 ? 12 : k == 10 ? 7 : 0), m.Paso * 2f, 900f), m.En(c, k), 0.55f, 0f, 0f); foreach (int n in Ac(r + 24, c < 2)) for (int k = 2; k < 16; k += 4) m.Poner(Sinteti(n, 0.1f, 0.004f, 900f, 2000f, 15f, 1f, 0.006f, 0.6f), m.En(c, k), 0.2f, 0f, 0.3f); }
-            float[] o = m.Mezclar(0.15f, 1f, 2f), b = new float[m.N]; Filtro l1 = Filtro.PasaBajos(185f, 0.8f), l2 = Filtro.PasaBajos(330f, 0.6f), h = Filtro.PasaBanda(700f, 0.8f); for (int v = 0; v < 2; v++) for (int i = 0; i < b.Length; i++) { float x = (o[i * 2] + o[i * 2 + 1]) * 0.5f, y = l2.Paso(l1.Paso(x)) + h.Paso(x) * 0.035f; if (v == 1) b[i] = y; }
+            float[] o = m.Mezclar(0.15f, 1f, 2f), b = new float[m.N]; FiltroSinte l1 = FiltroSinte.PasaBajos(185f, 0.8f), l2 = FiltroSinte.PasaBajos(330f, 0.6f), h = FiltroSinte.PasaBanda(700f, 0.8f); for (int v = 0; v < 2; v++) for (int i = 0; i < b.Length; i++) { float x = (o[i * 2] + o[i * 2 + 1]) * 0.5f, y = l2.Paso(l1.Paso(x)) + h.Paso(x) * 0.035f; if (v == 1) b[i] = y; }
             return BancoSonidos.Nivelar(b, 0.17f);
         }
     }
@@ -248,12 +248,12 @@ namespace Cande.Vista
         }
         public static float[] Crear(int cual)
         {
-            int v = cual % Vocales, e = cual / Vocales, s = 900 + cual * 13; float[] b = Sinte.Nuevo(0.2f); const float cab = 1.22f, f = TonoBase; Ruido r = new Ruido(s); float t0 = 0f, slide = r.Entre(0.92f, 1.10f);
-            if (e == 1) { Boca.Cantar(b, 0f, 0.035f, f, f, 4, 4, 0.008f, 0.02f, 0.45f, 0f, 0.02f, 0.75f, s); t0 = 0.03f; }
+            int v = cual % Vocales, e = cual / Vocales, s = 900 + cual * 13; float[] b = Sinte.Nuevo(0.2f); const float cab = 1.22f, f = TonoBase; RuidoSinte r = new RuidoSinte(s); float t0 = 0f, slide = r.Entre(0.92f, 1.10f);
+            if (e == 1) { BocaSinte.Cantar(b, 0f, 0.035f, f, f, 4, 4, 0.008f, 0.02f, 0.45f, 0f, 0.02f, 0.75f, s); t0 = 0.03f; }
             else if (e == 2) { Sinte.Soplo(b, 0f, 0.0006f, 0.003f, 0.007f, 2, 1500f + 300f * v, 900f, 1f, 0.55f, s); Sinte.Pum(b, 0f, 260f, 150f, 0.01f, 0.012f, 0.4f); t0 = 0.012f; }
             else if (e == 3) { Sinte.Soplo(b, 0f, 0.012f, 0.018f, 0.012f, 2, 3600f, 2800f, 1.1f, 0.4f, s); t0 = 0.03f; }
-            else if (e == 4) { Boca.Cantar(b, 0f, 0.03f, f * 0.95f, f, 2, v, 0.008f, 0.02f, 0.5f, 0f, 0.02f, 1f, s); t0 = 0.022f; }
-            Boca.Cantar(b, t0, 0.078f, f * slide, f * (2f - slide), v, v, 0.008f, 0.055f, 0.95f, 0.12f, 0.06f, cab, s + 1);
+            else if (e == 4) { BocaSinte.Cantar(b, 0f, 0.03f, f * 0.95f, f, 2, v, 0.008f, 0.02f, 0.5f, 0f, 0.02f, 1f, s); t0 = 0.022f; }
+            BocaSinte.Cantar(b, t0, 0.078f, f * slide, f * (2f - slide), v, v, 0.008f, 0.055f, 0.95f, 0.12f, 0.06f, cab, s + 1);
             float[] o = Sinte.Terminar(b, 1f, 0.001f, 0.02f); float rms = Sinte.Rms(o); Sinte.Escalar(o, Math.Min(0.17f / rms, 0.9f)); return o;
         }
     }

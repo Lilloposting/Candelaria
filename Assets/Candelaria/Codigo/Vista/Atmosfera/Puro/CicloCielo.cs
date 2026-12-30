@@ -3,26 +3,26 @@ using System;
 namespace Cande.Vista
 {
     /// <summary>Color en sRGB (como se escribe en un hexadecimal), sin depender de Unity.</summary>
-    public struct Tinte
+    public struct TinteAire
     {
-        public float R, G, B; public Tinte(float r, float g, float b) { R = r; G = g; B = b; }
-        public static Tinte Hex(int h) { return new Tinte(((h >> 16) & 255) / 255f, ((h >> 8) & 255) / 255f, (h & 255) / 255f); }
-        public static Tinte Mezcla(Tinte a, Tinte b, float t) { return new Tinte(a.R + (b.R - a.R) * t, a.G + (b.G - a.G) * t, a.B + (b.B - a.B) * t); }
-        public static Tinte operator *(Tinte a, float k) { return new Tinte(a.R * k, a.G * k, a.B * k); }
+        public float R, G, B; public TinteAire(float r, float g, float b) { R = r; G = g; B = b; }
+        public static TinteAire Hex(int h) { return new TinteAire(((h >> 16) & 255) / 255f, ((h >> 8) & 255) / 255f, (h & 255) / 255f); }
+        public static TinteAire Mezcla(TinteAire a, TinteAire b, float t) { return new TinteAire(a.R + (b.R - a.R) * t, a.G + (b.G - a.G) * t, a.B + (b.B - a.B) * t); }
+        public static TinteAire operator *(TinteAire a, float k) { return new TinteAire(a.R * k, a.G * k, a.B * k); }
         static float L(float c) { return c <= 0.04045f ? c / 12.92f : (float)Math.Pow((c + 0.055f) / 1.055f, 2.4f); }
-        public Tinte Lineal { get { return new Tinte(L(R), L(G), L(B)); } }
+        public TinteAire Lineal { get { return new TinteAire(L(R), L(G), L(B)); } }
     }
 
     /// <summary>Todo lo que define cómo se ve una hora del día. Colores en sRGB.</summary>
     public struct Luminosidad
     {
-        public Tinte Cenit, Medio, Horizonte, LadoSol, Neblina, Luz, AmbArriba, AmbMedio, AmbAbajo, NubeLuz, NubeSombra, CerroLejos, CerroCerca;
+        public TinteAire Cenit, Medio, Horizonte, LadoSol, Neblina, Luz, AmbArriba, AmbMedio, AmbAbajo, NubeLuz, NubeSombra, CerroLejos, CerroCerca;
         public float Densidad, FuerzaLuz, Estrellas, Resplandor, FuerzaSol, FuerzaLuna, Nubes, Nieve, Exposicion, Contraste, Saturacion, Resplandece, Vineta, Noche, Focos;
         static float M(float a, float b, float t) { return a + (b - a) * t; }
         public static Luminosidad Mezcla(in Luminosidad a, in Luminosidad b, float t)
         {
-            Luminosidad r = new Luminosidad(); r.Cenit = Tinte.Mezcla(a.Cenit, b.Cenit, t); r.Medio = Tinte.Mezcla(a.Medio, b.Medio, t); r.Horizonte = Tinte.Mezcla(a.Horizonte, b.Horizonte, t); r.LadoSol = Tinte.Mezcla(a.LadoSol, b.LadoSol, t); r.Neblina = Tinte.Mezcla(a.Neblina, b.Neblina, t); r.Luz = Tinte.Mezcla(a.Luz, b.Luz, t);
-            r.AmbArriba = Tinte.Mezcla(a.AmbArriba, b.AmbArriba, t); r.AmbMedio = Tinte.Mezcla(a.AmbMedio, b.AmbMedio, t); r.AmbAbajo = Tinte.Mezcla(a.AmbAbajo, b.AmbAbajo, t); r.NubeLuz = Tinte.Mezcla(a.NubeLuz, b.NubeLuz, t); r.NubeSombra = Tinte.Mezcla(a.NubeSombra, b.NubeSombra, t); r.CerroLejos = Tinte.Mezcla(a.CerroLejos, b.CerroLejos, t); r.CerroCerca = Tinte.Mezcla(a.CerroCerca, b.CerroCerca, t);
+            Luminosidad r = new Luminosidad(); r.Cenit = TinteAire.Mezcla(a.Cenit, b.Cenit, t); r.Medio = TinteAire.Mezcla(a.Medio, b.Medio, t); r.Horizonte = TinteAire.Mezcla(a.Horizonte, b.Horizonte, t); r.LadoSol = TinteAire.Mezcla(a.LadoSol, b.LadoSol, t); r.Neblina = TinteAire.Mezcla(a.Neblina, b.Neblina, t); r.Luz = TinteAire.Mezcla(a.Luz, b.Luz, t);
+            r.AmbArriba = TinteAire.Mezcla(a.AmbArriba, b.AmbArriba, t); r.AmbMedio = TinteAire.Mezcla(a.AmbMedio, b.AmbMedio, t); r.AmbAbajo = TinteAire.Mezcla(a.AmbAbajo, b.AmbAbajo, t); r.NubeLuz = TinteAire.Mezcla(a.NubeLuz, b.NubeLuz, t); r.NubeSombra = TinteAire.Mezcla(a.NubeSombra, b.NubeSombra, t); r.CerroLejos = TinteAire.Mezcla(a.CerroLejos, b.CerroLejos, t); r.CerroCerca = TinteAire.Mezcla(a.CerroCerca, b.CerroCerca, t);
             r.Densidad = M(a.Densidad, b.Densidad, t); r.FuerzaLuz = M(a.FuerzaLuz, b.FuerzaLuz, t); r.Estrellas = M(a.Estrellas, b.Estrellas, t); r.Resplandor = M(a.Resplandor, b.Resplandor, t); r.FuerzaSol = M(a.FuerzaSol, b.FuerzaSol, t); r.FuerzaLuna = M(a.FuerzaLuna, b.FuerzaLuna, t); r.Nubes = M(a.Nubes, b.Nubes, t); r.Nieve = M(a.Nieve, b.Nieve, t);
             r.Exposicion = M(a.Exposicion, b.Exposicion, t); r.Contraste = M(a.Contraste, b.Contraste, t); r.Saturacion = M(a.Saturacion, b.Saturacion, t); r.Resplandece = M(a.Resplandece, b.Resplandece, t); r.Vineta = M(a.Vineta, b.Vineta, t); r.Noche = M(a.Noche, b.Noche, t); r.Focos = M(a.Focos, b.Focos, t); return r;
         }
@@ -35,7 +35,7 @@ namespace Cande.Vista
     public static class CicloCielo
     {
         static readonly float[] horas; static readonly Luminosidad[] claves;
-        static Tinte H(int h) { return Tinte.Hex(h); }
+        static TinteAire H(int h) { return TinteAire.Hex(h); }
         static CicloCielo()
         {
             Luminosidad noche = new Luminosidad
@@ -68,16 +68,16 @@ namespace Cande.Vista
     /// <summary>La hora más el clima, ya resuelto en los números finales que se le pasan a la escena. Colores en sRGB.</summary>
     public struct Clima
     {
-        public Luminosidad L; public Tinte Bruma, Arriba, Medio, Abajo, ColorLuz; public V3 DeDonde, Sol, Luna; public float Densidad, FuerzaLuz, Sombra, Tapado, LuzPueblo, Reflejo, FuerzaLuna, FuerzaSol, Estrellas, Resplandor, Nubes, Relampago;
+        public Luminosidad L; public TinteAire Bruma, Arriba, Medio, Abajo, ColorLuz; public V3 DeDonde, Sol, Luna; public float Densidad, FuerzaLuz, Sombra, Tapado, LuzPueblo, Reflejo, FuerzaLuna, FuerzaSol, Estrellas, Resplandor, Nubes, Relampago;
         static float M(float a, float b, float t) { return a + (b - a) * t; }
-        static Tinte Mas(Tinte a, Tinte b, float k) { return new Tinte(a.R + b.R * k, a.G + b.G * k, a.B + b.B * k); }
+        static TinteAire Mas(TinteAire a, TinteAire b, float k) { return new TinteAire(a.R + b.R * k, a.G + b.G * k, a.B + b.B * k); }
         /// <summary>llueve, niebla, corte y relampago van de 0 a 1.</summary>
         public static Clima En(float hora, float llueve, float niebla, float corte, float relampago)
         {
-            Clima c = new Clima(); Luminosidad l = c.L = CicloCielo.En(hora); float sinSol = 1f - 0.72f * llueve - 0.35f * niebla * (1f - llueve); Tinte rayo = new Tinte(0.35f, 0.40f, 0.60f); c.Relampago = relampago; c.Tapado = Mate.Uno(niebla * 0.72f + llueve * 0.30f); c.LuzPueblo = l.Focos * (1f - corte);
-            c.Bruma = Mas(Tinte.Mezcla(l.Neblina, Tinte.Mezcla(l.Horizonte, l.AmbArriba, 0.45f + 0.4f * niebla), Mate.Uno(niebla * 0.9f + llueve * 0.2f)), rayo, relampago * 0.35f);
+            Clima c = new Clima(); Luminosidad l = c.L = CicloCielo.En(hora); float sinSol = 1f - 0.72f * llueve - 0.35f * niebla * (1f - llueve); TinteAire rayo = new TinteAire(0.35f, 0.40f, 0.60f); c.Relampago = relampago; c.Tapado = Mate.Uno(niebla * 0.72f + llueve * 0.30f); c.LuzPueblo = l.Focos * (1f - corte);
+            c.Bruma = Mas(TinteAire.Mezcla(l.Neblina, TinteAire.Mezcla(l.Horizonte, l.AmbArriba, 0.45f + 0.4f * niebla), Mate.Uno(niebla * 0.9f + llueve * 0.2f)), rayo, relampago * 0.35f);
             float amb = 1f - 0.14f * llueve + 0.10f * corte * l.Noche; c.Arriba = Mas(l.AmbArriba * amb, rayo, relampago); c.Medio = Mas(l.AmbMedio * amb, rayo, relampago * 0.7f); c.Abajo = Mas(l.AmbAbajo * amb, rayo, relampago * 0.3f); c.Reflejo = M(0.55f, 0.06f, l.Noche);
-            c.Densidad = l.Densidad * (1f + llueve * 1.1f) + niebla * M(0.017f, 0.034f, l.Noche); float quien; c.DeDonde = CicloCielo.DeDonde(hora, out quien); c.ColorLuz = Tinte.Mezcla(l.Luz, new Tinte(0.75f, 0.82f, 1f), relampago); c.FuerzaLuz = l.FuerzaLuz * quien * Math.Max(0.12f, sinSol) + relampago * 1.1f; c.Sombra = M(0.95f, 0.8f, l.Noche) * (1f - 0.4f * niebla);
+            c.Densidad = l.Densidad * (1f + llueve * 1.1f) + niebla * M(0.017f, 0.034f, l.Noche); float quien; c.DeDonde = CicloCielo.DeDonde(hora, out quien); c.ColorLuz = TinteAire.Mezcla(l.Luz, new TinteAire(0.75f, 0.82f, 1f), relampago); c.FuerzaLuz = l.FuerzaLuz * quien * Math.Max(0.12f, sinSol) + relampago * 1.1f; c.Sombra = M(0.95f, 0.8f, l.Noche) * (1f - 0.4f * niebla);
             c.Sol = CicloCielo.Sol(hora); c.Luna = CicloCielo.Luna(hora); c.FuerzaLuna = l.FuerzaLuna * (1f - 0.75f * llueve); c.FuerzaSol = l.FuerzaSol * Math.Max(0.05f, sinSol); c.Estrellas = l.Estrellas * (1f - 0.92f * llueve) * (1f + 0.5f * corte); c.Resplandor = l.Resplandor * (1f - 0.6f * corte); c.Nubes = M(l.Nubes, 0.95f, llueve); return c;
         }
     }
@@ -87,7 +87,7 @@ namespace Cande.Vista
     {
         static float Azar(int x, int y, int s) { uint h = (uint)(x * 374761393 + y * 668265263 + s * 1274126177); h = (h ^ (h >> 13)) * 1274126177u; h ^= h >> 16; return (h & 0xFFFFFF) / 16777215f; }
         /// <summary>Ruido suave que se repite cada px por py celdas.</summary>
-        static float Ruido(float x, float y, int per, int s, int py = 0)
+        static float RuidoSinte(float x, float y, int per, int s, int py = 0)
         {
             if (py == 0) py = per; int ix = (int)Math.Floor(x), iy = (int)Math.Floor(y); float fx = x - ix, fy = y - iy; fx = fx * fx * (3f - 2f * fx); fy = fy * fy * (3f - 2f * fy); int x0 = ((ix % per) + per) % per, y0 = ((iy % py) + py) % py, x1 = (x0 + 1) % per, y1 = (y0 + 1) % py;
             float a = Azar(x0, y0, s), b = Azar(x1, y0, s), c = Azar(x0, y1, s), d = Azar(x1, y1, s); return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
@@ -98,8 +98,8 @@ namespace Cande.Vista
             byte[] o = new byte[lado * lado * 4];
             for (int y = 0; y < lado; y++) for (int x = 0; x < lado; x++)
                 {
-                    float u = x / (float)lado, v = y / (float)lado, a = 0f, b = 0f, am = 0.55f; int p = 4; for (int k = 0; k < 4; k++) { a += Ruido(u * p, v * p, p, k) * am; am *= 0.5f; p *= 2; } am = 0.55f; p = 16; for (int k = 0; k < 3; k++) { b += Ruido(u * p, v * p, p, 20 + k) * am; am *= 0.5f; p *= 2; }
-                    float c = Ruido(u * 4f + b * 0.6f, v * 24f, 4, 40, 24) * 0.6f + Ruido(u * 8f, v * 48f, 8, 41, 48) * 0.4f; int i = (y * lado + x) * 4; o[i] = B(a / 1.03f); o[i + 1] = B(b / 0.96f); o[i + 2] = B(c); o[i + 3] = 255;
+                    float u = x / (float)lado, v = y / (float)lado, a = 0f, b = 0f, am = 0.55f; int p = 4; for (int k = 0; k < 4; k++) { a += RuidoSinte(u * p, v * p, p, k) * am; am *= 0.5f; p *= 2; } am = 0.55f; p = 16; for (int k = 0; k < 3; k++) { b += RuidoSinte(u * p, v * p, p, 20 + k) * am; am *= 0.5f; p *= 2; }
+                    float c = RuidoSinte(u * 4f + b * 0.6f, v * 24f, 4, 40, 24) * 0.6f + RuidoSinte(u * 8f, v * 48f, 8, 41, 48) * 0.4f; int i = (y * lado + x) * 4; o[i] = B(a / 1.03f); o[i + 1] = B(b / 0.96f); o[i + 2] = B(c); o[i + 3] = 255;
                 }
             return o;
         }
@@ -116,9 +116,9 @@ namespace Cande.Vista
             for (int j = 0; j <= G; j++) for (int i = 0; i <= G; i++)
                 {
                     float x = -caja + (i + 0.42f * (Azar(i, j, 31) - 0.5f)) * celda, z = -caja + (j + 0.42f * (Azar(i, j, 32) - 0.5f)) * celda, r = (float)Math.Sqrt(x * x + z * z), este = 0.5f + 0.5f * (x * 0.985f + z * 0.17f) / Math.Max(0.01f, r), n = 0f, am = 0.55f, f = 0.42f;
-                    for (int k = 0; k < 4; k++) { float q = 1f - Math.Abs(Ruido(x * f + 50f, z * f + 50f, 4096, 60 + k) * 2f - 1f); n += q * q * am; am *= 0.48f; f *= 2.05f; }
+                    for (int k = 0; k < 4; k++) { float q = 1f - Math.Abs(RuidoSinte(x * f + 50f, z * f + 50f, 4096, 60 + k) * 2f - 1f); n += q * q * am; am *= 0.48f; f *= 2.05f; }
                     float lejos = Mate.Suave((r - 3.0f) / 2.2f) * Mate.Suave((9.6f - r) / 2.2f), poder = 0.10f + 0.90f * (float)Math.Pow(este, 1.35), cerca = Mate.Suave((r - 1.25f) / 0.5f) * Mate.Suave((3.0f - r) / 0.8f);
-                    float cima = Math.Max(0f, (n - 0.16f) * 2.3f * lejos * poder), tope = 0.158f * Math.Max(1f, r); h[j * (G + 1) + i] = tope * (float)Math.Tanh(cima / tope) + cerca * (1f - 0.62f * este) * (0.02f + 0.20f * Ruido(x * 0.9f + 20f, z * 0.9f + 20f, 4096, 90) * (0.65f + 0.35f * Ruido(x * 2.6f + 20f, z * 2.6f + 20f, 4096, 91)));
+                    float cima = Math.Max(0f, (n - 0.16f) * 2.3f * lejos * poder), tope = 0.158f * Math.Max(1f, r); h[j * (G + 1) + i] = tope * (float)Math.Tanh(cima / tope) + cerca * (1f - 0.62f * este) * (0.02f + 0.20f * RuidoSinte(x * 0.9f + 20f, z * 0.9f + 20f, 4096, 90) * (0.65f + 0.35f * RuidoSinte(x * 2.6f + 20f, z * 2.6f + 20f, 4096, 91)));
                 }
             byte[] o = new byte[ancho * alto * 4]; float[] rl = new float[alto], rn = new float[alto], rd = new float[alto]; V3 luz = new V3(-0.15f, 0.62f, 0.77f).Normal;
             for (int c = 0; c < ancho; c++)

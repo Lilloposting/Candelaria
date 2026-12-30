@@ -37,7 +37,7 @@ namespace Cande.Vista
         /// <summary>Ruido filtrado con barrido de f0 a f1. modo: 0 graves, 1 agudos, 2 banda.</summary>
         public static void Soplo(float[] b, float t, float ataque, float dura, float caida, int modo, float f0, float f1, float q, float vol, int semilla)
         {
-            int i0 = (int)(t * Hz), na = Math.Max(1, (int)(ataque * Hz)), nd = (int)(dura * Hz), n = na + nd + (int)(caida * 6f * Hz); Ruido r = new Ruido(semilla); FiltroSV f = new FiltroSV(); float k = Exp(-1f / (Math.Max(0.001f, caida) * Hz)), a = 1f;
+            int i0 = (int)(t * Hz), na = Math.Max(1, (int)(ataque * Hz)), nd = (int)(dura * Hz), n = na + nd + (int)(caida * 6f * Hz); RuidoSinte r = new RuidoSinte(semilla); FiltroSV f = new FiltroSV(); float k = Exp(-1f / (Math.Max(0.001f, caida) * Hz)), a = 1f;
             for (int i = 0; i < n && i0 + i < b.Length; i++)
             {
                 if ((i & 15) == 0) f.Fijar(f0 * (float)Math.Pow(f1 / f0, i / (float)Math.Max(1, na + nd + caida * 2.5f * Hz)), q);
@@ -73,7 +73,7 @@ namespace Cande.Vista
         /// <summary>Saca la componente continua, redondea las puntas y deja el pico en el nivel pedido.</summary>
         public static float[] Terminar(float[] b, float pico, float entrada = 0.0015f, float salida = 0.012f)
         {
-            Filtro hp = Filtro.PasaAltos(28f, 0.7f); for (int i = 0; i < b.Length; i++) b[i] = hp.Paso(b[i]);
+            FiltroSinte hp = FiltroSinte.PasaAltos(28f, 0.7f); for (int i = 0; i < b.Length; i++) b[i] = hp.Paso(b[i]);
             int ne = Math.Min(b.Length / 2, (int)(entrada * Hz)), ns = Math.Min(b.Length / 2, (int)(salida * Hz));
             for (int i = 0; i < ne; i++) b[i] *= i / (float)ne; for (int i = 0; i < ns; i++) b[b.Length - 1 - i] *= i / (float)ns;
             float p = Pico(b); if (p > 1e-6f) Escalar(b, pico / p); return b;
@@ -95,24 +95,24 @@ namespace Cande.Vista
     }
 
     /// <summary>Ruido blanco rápido y repetible.</summary>
-    public struct Ruido
+    public struct RuidoSinte
     {
-        uint s; public Ruido(int semilla) { s = (uint)semilla * 2654435761u + 0x9E3779B9u; if (s == 0) s = 1; }
+        uint s; public RuidoSinte(int semilla) { s = (uint)semilla * 2654435761u + 0x9E3779B9u; if (s == 0) s = 1; }
         public float S() { s ^= s << 13; s ^= s >> 17; s ^= s << 5; return (int)s * (1f / 2147483648f); }
         public float U() { return S() * 0.5f + 0.5f; }
         public float Entre(float a, float b) { return a + (b - a) * U(); }
     }
 
     /// <summary>Filtro de segundo orden con coeficientes fijos.</summary>
-    public struct Filtro
+    public struct FiltroSinte
     {
         float b0, b1, b2, a1, a2, z1, z2;
-        static Filtro Armar(double b0, double b1, double b2, double a0, double a1, double a2) { Filtro f = new Filtro(); f.b0 = (float)(b0 / a0); f.b1 = (float)(b1 / a0); f.b2 = (float)(b2 / a0); f.a1 = (float)(a1 / a0); f.a2 = (float)(a2 / a0); return f; }
+        static FiltroSinte Armar(double b0, double b1, double b2, double a0, double a1, double a2) { FiltroSinte f = new FiltroSinte(); f.b0 = (float)(b0 / a0); f.b1 = (float)(b1 / a0); f.b2 = (float)(b2 / a0); f.a1 = (float)(a1 / a0); f.a2 = (float)(a2 / a0); return f; }
         static double W(float f) { return 2.0 * Math.PI * Math.Min(f, Sinte.Hz * 0.47f) / Sinte.Hz; }
-        public static Filtro PasaBajos(float f, float q) { double w = W(f), c = Math.Cos(w), a = Math.Sin(w) / (2.0 * q); return Armar((1 - c) / 2, 1 - c, (1 - c) / 2, 1 + a, -2 * c, 1 - a); }
-        public static Filtro PasaAltos(float f, float q) { double w = W(f), c = Math.Cos(w), a = Math.Sin(w) / (2.0 * q); return Armar((1 + c) / 2, -(1 + c), (1 + c) / 2, 1 + a, -2 * c, 1 - a); }
-        public static Filtro PasaBanda(float f, float q) { double w = W(f), c = Math.Cos(w), a = Math.Sin(w) / (2.0 * q); return Armar(a, 0, -a, 1 + a, -2 * c, 1 - a); }
-        public static Filtro Campana(float f, float q, float db) { double w = W(f), c = Math.Cos(w), a = Math.Sin(w) / (2.0 * q), g = Math.Pow(10, db / 40.0); return Armar(1 + a * g, -2 * c, 1 - a * g, 1 + a / g, -2 * c, 1 - a / g); }
+        public static FiltroSinte PasaBajos(float f, float q) { double w = W(f), c = Math.Cos(w), a = Math.Sin(w) / (2.0 * q); return Armar((1 - c) / 2, 1 - c, (1 - c) / 2, 1 + a, -2 * c, 1 - a); }
+        public static FiltroSinte PasaAltos(float f, float q) { double w = W(f), c = Math.Cos(w), a = Math.Sin(w) / (2.0 * q); return Armar((1 + c) / 2, -(1 + c), (1 + c) / 2, 1 + a, -2 * c, 1 - a); }
+        public static FiltroSinte PasaBanda(float f, float q) { double w = W(f), c = Math.Cos(w), a = Math.Sin(w) / (2.0 * q); return Armar(a, 0, -a, 1 + a, -2 * c, 1 - a); }
+        public static FiltroSinte Campana(float f, float q, float db) { double w = W(f), c = Math.Cos(w), a = Math.Sin(w) / (2.0 * q), g = Math.Pow(10, db / 40.0); return Armar(1 + a * g, -2 * c, 1 - a * g, 1 + a / g, -2 * c, 1 - a / g); }
         public float Paso(float x) { float y = b0 * x + z1; z1 = b1 * x - a1 * y + z2; z2 = b2 * x - a2 * y; return y; }
     }
 
@@ -125,7 +125,7 @@ namespace Cande.Vista
     }
 
     /// <summary>Voz de monito: una cuerda vocal de sierra y tres resonancias de boca. No dice palabras, balbucea.</summary>
-    public static class Boca
+    public static class BocaSinte
     {
         // resonancias de A E I O U
         static readonly float[] F1 = { 820f, 500f, 320f, 500f, 350f }, F2 = { 1250f, 1950f, 2400f, 900f, 760f }, F3 = { 2700f, 2700f, 3100f, 2600f, 2500f };
@@ -136,7 +136,7 @@ namespace Cande.Vista
         /// <summary>Una vocal que se desliza de va a vb y de tono fa a fb. ronca 0..1 agrega gravilla; aire 0..1 agrega soplido.</summary>
         public static void Cantar(float[] b, float t, float dura, float fa, float fb, int va, int vb, float ataque, float suelta, float vol, float ronca, float aire, float cabeza, int semilla)
         {
-            int i0 = (int)(t * Sinte.Hz), n = (int)((dura + suelta) * Sinte.Hz); float fase = 0f, jit = 0f; Ruido r = new Ruido(semilla); FiltroSV f1 = new FiltroSV(), f2 = new FiltroSV(), f3 = new FiltroSV(); float lp = 0f;
+            int i0 = (int)(t * Sinte.Hz), n = (int)((dura + suelta) * Sinte.Hz); float fase = 0f, jit = 0f; RuidoSinte r = new RuidoSinte(semilla); FiltroSV f1 = new FiltroSV(), f2 = new FiltroSV(), f3 = new FiltroSV(); float lp = 0f;
             for (int i = 0; i < n && i0 + i < b.Length; i++)
             {
                 float s = i / (float)Sinte.Hz, u = Math.Min(1f, s / dura);

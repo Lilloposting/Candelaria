@@ -8,7 +8,7 @@ namespace Cande.Vista
 
     public sealed class FuenteLuz
     {
-        public int Id; public TipoLuz Tipo; public V3 Pos, Dir = new V3(0f, -1f, 0f); public Tinte Color; public float Alcance = 12f, Fuerza = 8f, Suelo; public bool Viva = true;
+        public int Id; public TipoLuz Tipo; public V3 Pos, Dir = new V3(0f, -1f, 0f); public TinteAire Color; public float Alcance = 12f, Fuerza = 8f, Suelo; public bool Viva = true;
         /// <summary>Qué tan prendida está ahora (0..1): la hora, el corte y el parpadeo.</summary>
         public float Prendida = 1f;
         /// <summary>Cuánta luz real tiene en este momento (0..1). Lo que falta se dibuja como poza de mentira.</summary>
@@ -43,10 +43,15 @@ namespace Cande.Vista
                 {
                     FuenteLuz f = Fuentes[i]; if (f.Prendida < 0.02f || f.Tipo == TipoLuz.Semaforo) continue; V3 d = f.Pos - centro; float l = d.Largo, l2 = (f.Pos - cam).Largo; if (Math.Min(l, l2) > Lejos + f.Alcance) continue;
                     // lo que queda detrás de la cámara y no alcanza a alumbrar nada a la vista vale menos
-                    float frente = Quads.Punto(f.Pos - cam, mira); float nota = Math.Min(l, l2) * Urgencia(f.Tipo); if (frente < -f.Alcance) nota = nota * 2f + 10f; else if (frente < 0f) nota *= 1.2f; if (f.Casilla >= 0) nota = nota * 0.82f - 2f; f.Nota = nota; elegidas.Add(f);
+                    float frente = LoteQuads.Punto(f.Pos - cam, mira); float nota = Math.Min(l, l2) * Urgencia(f.Tipo); if (frente < -f.Alcance) nota = nota * 2f + 10f; else if (frente < 0f) nota *= 1.2f; if (f.Casilla >= 0) nota = nota * 0.82f - 2f; f.Nota = nota; elegidas.Add(f);
                 }
-                elegidas.Sort(Orden); if (elegidas.Count > cupo) elegidas.RemoveRange(cupo, elegidas.Count - cupo);
-                for (int i = 0; i < elegidas.Count; i++) if (elegidas[i].Casilla < 0) for (int k = 0; k < cupo; k++) if (Casillas[k] == null) { Casillas[k] = elegidas[i]; elegidas[i].Casilla = k; Peso[k] = 0f; break; }
+                // las dos últimas casillas quedan para fogonazos, que no pueden esperar a que otra se apague
+                elegidas.Sort(Orden); int fijas = cupo > 4 ? cupo - 2 : cupo, van = 0, rapidas = 0; for (int i = 0; i < elegidas.Count; i++) { bool rapida = elegidas[i].Tipo == TipoLuz.Destello; if (rapida ? rapidas++ < 2 : van++ < fijas) continue; elegidas.RemoveAt(i--); }
+                for (int i = 0; i < elegidas.Count; i++)
+                {
+                    FuenteLuz f = elegidas[i]; if (f.Casilla >= 0) continue; bool rapida = f.Tipo == TipoLuz.Destello;
+                    for (int j = 0; j < (rapida ? cupo : fijas); j++) { int k = rapida ? cupo - 1 - j : j; if (Casillas[k] != null) continue; Casillas[k] = f; f.Casilla = k; Peso[k] = 0f; break; }
+                }
             }
             for (int k = 0; k < Casillas.Length; k++)
             {

@@ -30,7 +30,7 @@ namespace Cande.Vista
         public static float NivelMareo { get; private set; }
         public static readonly PresupuestoLuces Luces = new PresupuestoLuces(24);
 
-        /// <summary>Registra una luz del pueblo y devuelve su número. Con alcance o fuerza en 0 usa lo normal de su tipo. En los focos, pos es la ampolleta.</summary>
+        /// <summary>Registra una luz del pueblo y devuelve su número. Con alcance o fuerza en 0 usa lo normal de su tipo. En los focos, pos es la ampolleta. La altura del suelo se busca sola al partir la partida.</summary>
         public static int AgregarLuz(TipoLuz tipo, Vector3 pos, Color color, float alcance = 0f, float fuerza = 0f, Vector3 dir = default(Vector3))
         {
             FuenteLuz f = new FuenteLuz { Tipo = tipo, Pos = pos.C(), Color = RecursosAmbiente.T(color), Alcance = alcance, Fuerza = fuerza, Suelo = pos.y - (tipo == TipoLuz.Foco ? 6f : 1f) }; if (dir.sqrMagnitude > 0.01f) f.Dir = dir.normalized.C();
@@ -55,7 +55,7 @@ namespace Cande.Vista
         static readonly int GNeblina = Shader.PropertyToID("_CandeNeblina"), GNoche = Shader.PropertyToID("_CandeNoche"), GPueblo = Shader.PropertyToID("_CandeLuzPueblo"), GMojado = Shader.PropertyToID("_CandeMojado"), GAmbiente = Shader.PropertyToID("_CandeAmbiente"), GCorre = Shader.PropertyToID("_Corre"), GSuave = Shader.PropertyToID("_CandeSuave"),
             SCenit = Shader.PropertyToID("_Cenit"), SMedio = Shader.PropertyToID("_Medio"), SHor = Shader.PropertyToID("_Horizonte"), SLado = Shader.PropertyToID("_LadoSol"), SBruma = Shader.PropertyToID("_Bruma"), SNubeL = Shader.PropertyToID("_NubeLuz"), SNubeS = Shader.PropertyToID("_NubeSombra"), SLejos = Shader.PropertyToID("_CerroLejos"), SCerca = Shader.PropertyToID("_CerroCerca"), SSol = Shader.PropertyToID("_SolDir"), SLuna = Shader.PropertyToID("_LunaDir"), SSolC = Shader.PropertyToID("_SolColor"), SAjuste = Shader.PropertyToID("_Ajuste"), SExtra = Shader.PropertyToID("_Extra");
         Transform raiz; Light astro; Material cielo; Light[] luces; readonly Dictionary<int, Movil> moviles = new Dictionary<int, Movil>(); readonly List<int> fuera = new List<int>(), propias = new List<int>();
-        CapaHalos halos; MallaViva mallaHalos, mallaLluvia; Lluvia lluvia; Material doble; GameObject lamina; Volume volumen; UniversalAdditionalCameraData datosCam; Ruido az = new Ruido(91);
+        CapaHalos halos; MallaViva mallaHalos, mallaLluvia; Lluvia lluvia; Material doble; GameObject lamina; Volume volumen; UniversalAdditionalCameraData datosCam; RuidoSinte az = new RuidoSinte(91);
         Bloom bloom; ColorAdjustments ajuste; Vignette vineta; LensDistortion lente; ChromaticAberration croma; Tonemapping tono;
         float hora = 4.12f, tiempo, tCielo, corte, llueve, niebla, mojado, relampago, tRelampago = 14f, tPulso, curado, golpe, caido, dormido, poder, tFuentes; int pulsos, cuadro, calidad = -1; bool alguna; Luminosidad lum; Clima clima;
 
@@ -130,7 +130,7 @@ namespace Cande.Vista
             RenderSettings.fogColor = RecursosAmbiente.C(clima.Bruma); RenderSettings.fogDensity = clima.Densidad; if (!RenderSettings.fog) RenderSettings.fog = true;
             astro.transform.rotation = Quaternion.LookRotation(-clima.DeDonde.U(), Vector3.up); astro.color = RecursosAmbiente.C(clima.ColorLuz); astro.intensity = clima.FuerzaLuz; astro.shadowStrength = clima.Sombra;
             Shader.SetGlobalVector(GNeblina, RecursosAmbiente.Lin(clima.Bruma, clima.Densidad)); Shader.SetGlobalFloat(GNoche, lum.Noche); Shader.SetGlobalFloat(GPueblo, LuzPueblo); Shader.SetGlobalFloat(GMojado, mojado); Shader.SetGlobalVector(GAmbiente, RecursosAmbiente.Lin(RecursosAmbiente.T(LuzAmbiente)));
-            if (cielo == null) { if (J.Camara != null) J.Camara.backgroundColor = RecursosAmbiente.C(Tinte.Mezcla(lum.Medio, clima.Bruma, clima.Tapado)); return; }
+            if (cielo == null) { if (J.Camara != null) J.Camara.backgroundColor = RecursosAmbiente.C(TinteAire.Mezcla(lum.Medio, clima.Bruma, clima.Tapado)); return; }
             cielo.SetVector(SCenit, RecursosAmbiente.Lin(lum.Cenit)); cielo.SetVector(SMedio, RecursosAmbiente.Lin(lum.Medio)); cielo.SetVector(SHor, RecursosAmbiente.Lin(lum.Horizonte)); cielo.SetVector(SLado, RecursosAmbiente.Lin(lum.LadoSol)); cielo.SetVector(SBruma, RecursosAmbiente.Lin(clima.Bruma)); cielo.SetVector(SNubeL, RecursosAmbiente.Lin(lum.NubeLuz)); cielo.SetVector(SNubeS, RecursosAmbiente.Lin(lum.NubeSombra)); cielo.SetVector(SLejos, RecursosAmbiente.Lin(lum.CerroLejos)); cielo.SetVector(SCerca, RecursosAmbiente.Lin(lum.CerroCerca));
             V3 s = clima.Sol, l = clima.Luna; cielo.SetVector(SSol, new Vector4(s.X, s.Y, s.Z, 0f)); cielo.SetVector(SLuna, new Vector4(l.X, l.Y, l.Z, clima.FuerzaLuna)); cielo.SetVector(SSolC, RecursosAmbiente.Lin(lum.Luz, clima.FuerzaSol)); cielo.SetVector(SAjuste, new Vector4(clima.Estrellas, clima.Resplandor, clima.Nubes, lum.Nieve)); Extra();
         }
@@ -139,17 +139,19 @@ namespace Cande.Vista
         public override void CuadroTarde(float dt)
         {
             if (J.Camara == null) return; Transform c = J.Camara.transform; V3 cam = c.position.C(), der = c.right.C(), arr = c.up.C(), fre = c.forward.C(); V3 centro = J.Partida != null && J.Partida.Mia != null ? J.Partida.Mia.Pos : cam;
-            SiNadiePusoLuces(dt); Moviles(); Encender(); Luces.Actualizar(dt, cam, fre, centro); Aplicar(cam); halos.Tiempo = tiempo; halos.Niebla = niebla; halos.Llueve = llueve; halos.Calidad = calidad; halos.Bruma = Tinte.Mezcla(lum.Neblina, lum.AmbArriba, 0.55f); halos.Armar(Luces, cam, der, arr, fre); mallaHalos.Subir();
-            if (llueve > 0.02f && !BajoTecho(centro)) { float n = calidad <= 0 ? 0.22f : calidad == 1 ? 0.45f : calidad == 2 ? 0.75f : 1f; Color k = LuzAmbiente * 2.4f; lluvia.Armar(dt, llueve * n, new V2(1.6f + 0.8f * Mathf.Sin(tiempo * 0.3f), -0.9f), new Tinte(0.35f + k.r, 0.40f + k.g, 0.50f + k.b), 0.34f, cam, der, arr, fre); mallaLluvia.Subir(); } else mallaLluvia.Apagar();
+            RevisarLuces(dt); Moviles(); Encender(); Luces.Actualizar(dt, cam, fre, centro); Aplicar(cam); halos.Tiempo = tiempo; halos.Niebla = niebla; halos.Llueve = llueve; halos.Calidad = calidad; halos.Bruma = TinteAire.Mezcla(lum.Neblina, lum.AmbArriba, 0.55f); halos.Armar(Luces, cam, der, arr, fre); mallaHalos.Subir();
+            if (llueve > 0.02f && !BajoTecho(centro)) { float n = calidad <= 0 ? 0.22f : calidad == 1 ? 0.45f : calidad == 2 ? 0.75f : 1f; Color k = LuzAmbiente * 2.4f; lluvia.Armar(dt, llueve * n, new V2(1.6f + 0.8f * Mathf.Sin(tiempo * 0.3f), -0.9f), new TinteAire(0.35f + k.r, 0.40f + k.g, 0.50f + k.b), 0.34f, cam, der, arr, fre); mallaLluvia.Subir(); } else mallaLluvia.Apagar();
             Marear(dt);
         }
         bool BajoTecho(V3 p) { if (J.Partida == null) return false; EntidadVista m = J.Partida.Mia; if (m != null && m.Pose == Estado.Adentro) return true; return J.Partida.Mundo != null && J.Partida.Mundo.Tipo(p.X, p.Z) == TipoSuelo.Adentro; }
 
         // ---------- luces ----------
-        /// <summary>Si la ciudad no registró ninguna luz, al menos cada local y cada casa tiene la suya.</summary>
-        void SiNadiePusoLuces(float dt)
+        /// <summary>Recién cargado el mundo: apoya las pozas de luz en el suelo de verdad y, si la ciudad no registró ninguna luz, le pone una a cada local y a cada casa.</summary>
+        void RevisarLuces(float dt)
         {
-            if (alguna || J.Partida == null || J.Partida.Mundo == null) return; tFuentes -= dt; if (tFuentes > 0f) return; alguna = true; foreach (FuenteLuz f in Luces.Fuentes) if (f.Electrica) return;
+            if (alguna || J.Partida == null || J.Partida.Mundo == null) return; tFuentes -= dt; if (tFuentes > 0f) return; alguna = true; bool hay = false; IMundo w = J.Partida.Mundo;
+            foreach (FuenteLuz f in Luces.Fuentes) if (f.Electrica) { hay = true; if (f.Tipo == TipoLuz.Semaforo) continue; float s = w.Suelo(f.Pos.X, f.Pos.Z, f.Pos.Y - 1.2f), alto = f.Pos.Y - s; if (alto > 0.5f && alto < 14f) f.Suelo = s; }
+            if (hay) return;
             foreach (Lugar l in J.Partida.Mundo.Lugares) { V3 e = l.Entrada.Con(J.Partida.Mundo.Suelo(l.Entrada.X, l.Entrada.Z, 3f) + 3.1f); Color c; if (!ColorUtility.TryParseHtmlString(l.Color, out c)) c = FocoCalido; int id = AgregarLuz(TipoLuz.Letrero, e.U(), Color.Lerp(c, FocoCalido, 0.5f)); Luces.Buscar(id).Suelo = e.Y - 3.1f; propias.Add(id); }
             foreach (CasaAmigo h in J.Partida.Mundo.Casas) { V3 e = h.Reja.Con(J.Partida.Mundo.Suelo(h.Reja.X, h.Reja.Z, 3f) + 2.6f); int id = AgregarLuz(TipoLuz.Letrero, e.U(), FocoCalido, 9f, 5f); Luces.Buscar(id).Suelo = e.Y - 2.6f; propias.Add(id); }
         }
@@ -201,7 +203,7 @@ namespace Cande.Vista
         {
             IPartida p = J.Partida; EstadoPropio y = p != null ? p.Yo : null; EntidadVista mia = p != null ? p.Mia : null; bool enRun = p != null && p.Run != null && p.Run.Fase == Fase.Run && y != null && !y.Muerto && !y.Llego;
             curado = Mathf.Lerp(curado, enRun ? y.Curadera : 0f, 1f - Mathf.Exp(-1.6f * dt)); golpe = Mathf.MoveTowards(golpe, 0f, dt * 2.6f); poder = Mathf.MoveTowards(poder, 0f, dt * 2f); caido = Mathf.MoveTowards(caido, enRun && mia != null && mia.Pose == Estado.Caido ? 1f : 0f, dt * 1.5f); dormido = Mathf.MoveTowards(dormido, enRun && mia != null && mia.Pose == Estado.Durmiendo ? 1f : 0f, dt * 0.8f);
-            float op = Mathf.Clamp(J.Opciones.Curadera, 0f, 1.5f); Mareo m = Mareo.En(curado, op, tiempo); NivelMareo = m.Nivel; Vaiven = new Vector3(m.Cabeceo, m.Guinada, m.Alabeo); CampoExtra = m.Campo; float pulso = golpe * Mathf.Clamp01(0.35f + op);
+            float op = Mathf.Clamp(J.Opciones.Curadera, 0f, 1.5f); Mareo m = Mareo.En(curado, op, tiempo); NivelMareo = m.Nivel; Vaiven = new Vector3(m.Cabeceo, m.Guinada, m.Alabeo); CampoExtra = m.Campo; float pulso = golpe * Mathf.Clamp01(op * 1.2f);
             lente.intensity.value = m.Lente - 0.10f * pulso; lente.center.value = new Vector2(m.Nivel > 0f ? m.CentroX : 0.5f, m.Nivel > 0f ? m.CentroY : 0.5f); lente.scale.value = m.Escala + 0.02f * pulso; bool conLente = Mathf.Abs(lente.intensity.value) > 0.004f; if (lente.active != conLente) lente.active = conLente;
             croma.intensity.value = Mathf.Clamp01(m.Croma + 0.5f * pulso + 0.3f * poder * op); bool conCroma = croma.intensity.value > 0.01f; if (croma.active != conCroma) croma.active = conCroma;
             float vida = enRun && y.VidaMax > 0f ? y.Vida / y.VidaMax : 1f, peligro = Mathf.Clamp01((0.35f - vida) / 0.35f) * (0.75f + 0.25f * Mathf.Sin(tiempo * 5.5f)); if (!enRun) peligro = 0f; float rojo = Mathf.Clamp01(golpe * 0.9f + peligro * 0.7f);
