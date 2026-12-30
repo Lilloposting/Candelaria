@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Pruebas de la cámara y los controles sin Unity: dotnet run con este proyecto y un filtro opcional. Con el módulo mapa en el mismo árbol, además pasea la cámara por el pueblo de verdad. No va al juego. -->
+  <PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><AssemblyName>Cande.Control</AssemblyName><RootNamespace>Cande.Pruebas</RootNamespace></PropertyGroup>
+  <ItemGroup><Compile Include="Control/**/*.cs" /><Compile Include="$(Codigo)Vista/Base/Puro/**/*.cs" /><ProjectReference Include="Nucleo.csproj" /></ItemGroup>
+  <PropertyGroup Condition="Exists('$(Codigo)Nucleo/Mapa/MapaPueblo.cs')"><DefineConstants>$(DefineConstants);CON_MAPA</DefineConstants></PropertyGroup>
+  <PropertyGroup Condition="Exists('$(Codigo)Nucleo/Sim/Hub/MundoConHub.cs')"><DefineConstants>$(DefineConstants);CON_HUB</DefineConstants></PropertyGroup>
+  <PropertyGroup Condition="Exists('$(Codigo)Nucleo/Sim/Paradas/MundoConInteriores.cs')"><DefineConstants>$(DefineConstants);CON_INTERIORES</DefineConstants></PropertyGroup>
+</Project>
