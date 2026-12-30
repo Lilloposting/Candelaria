@@ -34,6 +34,8 @@ float3 CandeIluminar(float3 albedo, float3 n, float3 posWS, float4 positionCS, f
     float3 v = inputData.viewDirectionWS;
 
     float3 ambiente = max(0.0, SampleSH(half3(n))) * ao.indirectAmbientOcclusion;
+    // de noche en la calle los monitos se recortan un poco mas claros que el pueblo: si no, lejos de un farol quedan negros. Bajo tierra (disco, interiores, estudio de fotos) no
+    ambiente *= 1.0 + 0.75 * _CandeCiudad.x * smoothstep(-12.0, -8.0, posWS.y);
     // el farol cuelga arriba: la guata, el menton y las suelas quedan un poco en sombra
     float3 calle = CandeLuzCalle(posWS, n) * (ao.indirectAmbientOcclusion * lerp(0.55, 1.0, saturate(n.y * 0.7 + 0.75)));
     float3 suma = albedo * (ambiente + calle);
