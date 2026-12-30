@@ -34,6 +34,10 @@ namespace Cande
             return false;
         }
 
+        // ---------- pablo: Musculoso ----------
+        /// <summary>El efecto "cargador" de la sala quita el freno de llevar a alguien. Si lo llevan entre dos, al otro también, o Pablo lo dejaría atrás.</summary>
+        void Llevar(Monito m) { for (int i = 0; i < S.Monitos.Count; i++) if (S.Monitos[i].Cargando == m.Cargando) S.Monitos[i].Poner("cargador", 0.2f, 1f); }
+
         // ---------- valde: Rueda ----------
         /// <summary>La máquina no se agacha: rueda sola si va derecho y hay bajada, o una enemiga cerca. Va = rodando sola, T = cuánto le queda.</summary>
         void RodarSolo(Est e, float dt)
@@ -54,7 +58,7 @@ namespace Cande
         {
             Monito m = e.M; V2 v = m.Mov.Vel.XZ; float r = v.Largo; bool rueda = Movimiento.Rueda(m.Mov, m.Ent, S.Param(m)) && r > Reglas.Agachado * 1.6f;
             if (e.Rodaba && e.RapidezAntes > MiniPoderes.ChoqueRapidez && r < e.RapidezAntes * 0.45f && m.Mov.Estado == Estado.DePie)
-            { S.Sonido("caida", m.Pos); S.Visual("estrellas", m.Pos, 1.5f, m.Id); e.Rodaba = false; S.Flop(m, (Mate.Dir(m.Mov.Rumbo) * -2f).Con(2.5f), 1.1f, "caida"); rueda = false; }
+            { S.Sonido("caida", m.Pos); S.Visual("estrellas", m.Pos, 1.5f, m.Id); e.Rodaba = false; S.Flop(m, (Mate.Dir(m.Mov.Rumbo) * -2f).Con(2.5f), 1.1f, Reglas.SueltaTropiezo, "caida"); rueda = false; }
             if (rueda)
             {
                 if (!e.Rodaba) { e.N = 0; e.Rodo = 0f; e.Eco = 0f; } int seg = (int)e.Rodo; e.Rodo += dt; m.Marcar(Marca.Agachado, true); Repite(e, "mini_bola"); if ((int)e.Rodo != seg) S.Aviso("ruido", m, "18");
@@ -69,7 +73,7 @@ namespace Cande
             for (int i = 0; i < S.Npcs.Count; i++)
             {
                 Npc n = S.Npcs[i]; if (!Mala(n) || n.Tiene("mini_bolo") || !Delante(m, n, d, m.Radio + n.Radio + 0.35f + r * Reglas.Dt)) continue; n.Poner("mini_bolo", MiniPoderes.BoloEspera); Palo(e);
-                Botar(n, (d * 1.5f + Hacia(m, n)).Normal, 3.5f + r * 0.5f, 1.5f, m, MiniPoderes.BoloDano, "la bota Valde rodando"); if (EsJefa(n)) { S.Flop(m, (d * -4f).Con(2.5f), 1f, "caida"); return; }
+                Botar(n, (d * 1.5f + Hacia(m, n)).Normal, 3.5f + r * 0.5f, 1.5f, m, MiniPoderes.BoloDano, "la bota Valde rodando"); if (EsJefa(n)) { S.Flop(m, (d * -4f).Con(2.5f), 1f, Reglas.SueltaTropiezo, "caida"); return; }
             }
             for (int i = 0; i < S.Monitos.Count; i++)
             {
@@ -121,7 +125,12 @@ namespace Cande
         }
 
         // ---------- ilabaca: la batería del A50 ----------
-        /// <summary>Le devuelve la mitad de lo que gastó en el tick. Un cobro grande (pedir Uber) no cuenta. Cuenta = batería anterior.</summary>
-        void Bateria(Est e) { float g = e.Cuenta - e.M.Bateria; if (g > 0f && g < 0.05f) e.M.Bateria += g * MiniPoderes.A50Bateria; e.Cuenta = e.M.Bateria; }
+        /// <summary>Le devuelve la mitad de lo que gastó en el tick. Un cobro grande (pedir Uber) no cuenta. Cuenta = batería anterior, T = lo que tarda en volver el celular que se le cayó.</summary>
+        void Bateria(Est e, float dt)
+        {
+            Monito m = e.M; float g = e.Cuenta - m.Bateria; if (g > 0f && g < 0.05f) m.Bateria += g * MiniPoderes.A50Bateria; e.Cuenta = m.Bateria;
+            if (e.T <= 0f) return; e.T -= dt; if (e.T > 0f) return; string mio = Cosas.Celular + ":" + m.Ficha.Id;
+            for (int i = 0; i < S.Objetos.Count; i++) { Objeto o = S.Objetos[i]; if (!o.Borrar && o.Item == mio && o.Dueno == m.Id) { if (S.Recoger(m, o)) S.Visual("mini_a50", o.Pos, 0f, m.Id); return; } }
+        }
     }
 }

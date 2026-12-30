@@ -1,41 +1,87 @@
 # Candelaria — cómo se juega
 
-Friendslop online de 1 a 8 jugadores, en tercera persona. Son las 4:07 AM, cierra la disco Candelaria y hay que volver a la casa. Algunos amigos murieron en el proceso (se quedaron pegados en la disco). Cada run toca un grupo distinto, otro clima, otra casa y otras minas en el camino. Dura 8 a 12 minutos.
+Friendslop online de 1 a 8 jugadores, en tercera persona. Son las 4:07 AM, cierra la disco Candelaria y cada uno quiere volver a su casa. Algunos amigos murieron en el proceso (se quedaron pegados en la disco). Cada run toca un grupo distinto, otro clima y otras paradas en el camino. Dura 8 a 12 minutos.
 
-## El hilo de una run
-1. **Lobby.** Cada uno elige a su amigo (24, no se repiten). El anfitrión aprieta empezar.
-2. **Intro (9 s).** Afuera de Candelaria. Se muestra quién murió en el proceso y de qué. Aparece el destino: "Hoy se duerme donde <amigo>", su calle, y los modificadores de la noche.
-3. **La vuelta.** A pata, en Uber o como se pueda, cruzando el pueblo. En el camino hay comida, bencineras, farmacia, bancas, gente rara y minas que te persiguen. Unas dan poderes, otras los roban.
-4. **Las llaves.** En 60% de las runs nadie las tiene: quedaron en un lugar de los que visitaron (pista por WhatsApp). Si no aparecen, se puede trepar el muro o forzar la reja con el minijuego más difícil.
-5. **La reja.** Al llegar aparece la jefa: la Hartmann o la Rena. Uno abre la reja (minijuego) mientras el resto la aguanta. Se entra, se cierra y listo.
-6. **Final.** Quién llegó, quién no y de qué murió, premios tontos (el más curado, el que más se cayó, el que gastó la vaca, el sapo…) y el titular del día.
+## El hilo de una noche (versión 2, manda sobre todo lo anterior)
+1. **La previa.** El lobby es la disco por dentro. Se espera a que se conecten todos, cada uno elige a su amigo, se conversa, se baila y se toman chelas y piscolas. Cuando están todos, deciden salir por la puerta.
+2. **La salida.** Se ve quién murió en el proceso y los modificadores. Desde aquí corre el juego de verdad.
+3. **El camino.** Cada uno quiere llegar a **su** casa, pero nadie está obligado a ir directo ni junto. La gracia es pasar por varias **paradas** antes de dormir: McDo, Copec, el after, el cerro, la farmacia, donde un amigo. Hay encuentros, eventos, items y minas.
+4. **Dormir.** La noche de cada uno termina donde se queda dormido. Ese es su final: bueno, malo o ni fu ni fa.
+5. **Al otro día.** Pantalla con dónde amaneció cada uno, sus paradas, los premios y el recuerdo que se llevó.
 
-También cuenta como llegar entrar a **tu propia casa** (la de tu amigo elegido), aunque el destino sea otro: vale premio "Me fui a mi casa".
+La run termina cuando ya nadie sigue en pie. Los finales están en `FINALES.md`.
+
+## Copete en la previa
+Lo que tomas en la disco lo llevas puesto al salir. Ayuda y molesta a la vez:
+| Curadera | Nombre | A favor | En contra |
+|---|---|---|---|
+| 14–30 | Piola | caminas casi derecho | nada especial |
+| 30–55 | Entonado | 5% más rápido, 15% de descuento por simpático | te vas un poco de lado |
+| 55–75 | Prendido | empujas 25% más fuerte, te duele 20% menos | te tambaleas harto |
+| 75–86 | Raja | empujas 45% más fuerte, te duele 30% menos, el poder carga 25% más rápido | te tropiezas, te da sueño 40% más rápido, la reja se mueve |
+| 86–100 | Al borde | lo mismo | se llena la waja |
+
+## Sueño
+Barra 0–100. Sube sola (llena en unos 9 minutos), más rápido sentado, curado o volado. Baja con café, monster, bajón, un cornete, caerse al agua o que te griten. En 100 **te quedas dormido donde estés**, y ese es tu final. Sobre 80 se te cierran los ojos.
+Para dormir a propósito hay que tener sueño sobre 35 o haber hecho 2 paradas; si no, "todavía no tienes sueño".
+
+## Bolsillos y manos
+Todos salen de la disco con **celular, billetera y las llaves de su casa**. Hay **2 bolsillos y 2 manos**: dos cosas van guardadas y la tercera va sí o sí en una mano. La otra mano queda libre para la chela, el completo o lo que sea. Nada más: no hay mochila.
+- Lo que va en las manos se cae cuando te botan (55%), cuando te vas de waja (35%) o si te tropiezas (25%). Lo de los bolsillos solo lo pierdes si te roban.
+- Lo que se cae queda botado en el suelo y brilla. Lo puedes recoger tú, un amigo o cualquiera que pase: a los 60 s puede llevárselo alguien.
+- Las cosas tienen dueño: con las llaves de Pepo cualquiera abre la casa de Pepo; con la billetera de otro pagas con su plata.
+- **Sin celular**: no hay Uber, mapa, linterna, WhatsApp ni minas. **Sin billetera**: no puedes pagar. **Sin llaves**: no entras a tu casa, salvo que alguien te abra, trepes el muro o fuerces la reja (difícil y ruidoso).
+- Teclas 1–4 eligen: bolsillo, bolsillo, mano, mano. Usar algo del bolsillo primero lo saca a la mano.
+
+## Plata
+**Nadie sale con plata**: la billetera de todos parte vacía (se fue todo en la disco). Las lucas se encuentran o se consiguen:
+- botadas en la calle, entre los asientos, en la fuente, en cabinas (1 a 3 cada una, siempre hay algunas cerca de la ruta);
+- **pegándole a un monje**: suelta las **5 lucas del Uber** y se queda llamando a su viejo. Si hay seguritos mirando, corre;
+- apuestas de cornetes, encuentros, pegas cortas, empujarle el auto al curado del bandejón, billeteras perdidas.
+Cada uno guarda la suya en su billetera; se le puede pasar plata a un amigo o pagar por él.
+**Robar**: en cualquier tienda se puede echar algo a la mano sin pagar. Si te pillan, **te llevan preso al tiro** y ahí terminó tu noche. Riesgo base 35%: baja si un amigo distrae al de la caja o si nadie mira; sube si ya robaste ahí, si estás muy curado o si hay pacos cerca.
+
+## Celular
+Gasta batería. Apps: **Uber**, **mapa**, **WhatsApp**, **linterna**, **Instagram** (dar likes) y **Tinder** (pasar para el lado). Con likes y matches, de vez en cuando una mina (ficticia) te contesta; según tu labia, tu batería y si le respondes bien, puede que te **invite a su casa**: aparece marcada en el mapa y dormir ahí es un final bueno.
+
+## Noqueado y fantasma
+En cero de vida quedas *caído* 35 s y un amigo te puede parar. Si nadie llega, te dormiste ahí mismo: noqueado, final malo. Los demás siguen e intentan llegar.
+Quien ya terminó su noche (dormido, noqueado, preso o en su casa) queda de **fantasma dando vueltas por el mapa**: vuela donde quiera, conversa, asusta a la gente y molesta a sus amigos. No vuelve a jugar esa noche, salvo que Lillo grite ¡Falta 1!
 
 ## Reglas
-- **Vida** 100. En cero quedas *caído* 35 s arrastrándote; un amigo te revive manteniendo E 4 s. Si nadie llega, mueres y pasas a manejar a un amigo de la IA. Si no queda ninguno, quedas de fantasma: puedes volar cerca, tirar frases y asustar quiltros.
-- **Curadera** 0–100. Todos se tambalean siempre, más mientras más copeteados; sobre 78 te tropiezas corriendo. Baja sola (nunca de 14) y con comida o agua; sube con chela y piscola, que además dan un empujón de velocidad. Un poco de copete te hace más rápido; pasado de copete, más lento. Muy curado (más de 70) aguantas 25% más los golpes. Sobre 86 **te vas de waja**: vomitas, te caes y queda el charco.
-- **Pila** (aguante) para correr, saltar, trepar y empujar.
-- **Batería** del celular: linterna, Uber, mapa y WhatsApp.
-- **La vaca**: plata común en lucas. Parte con 4 a 9 lucas por persona. Se encuentra más en el suelo, haciendo pegas o ganando apuestas.
-- **3 casillas** de items. Se botan, se pasan y se tiran.
+- **Vida** 100. **Pila** para correr, saltar, trepar y empujar. **Batería** del celular.
+- **Curadera** 0–100. Todos se tambalean siempre, más mientras más copeteados. Baja sola (nunca de 14) y con comida o agua; sube con chela y piscola, que además dan un empujón de velocidad. Sobre 86 **te vas de waja**: vomitas, te caes y queda el charco.
 - **Empujón** (clic). A una enemiga la frena; a un amigo lo bota al suelo. Sirve para salvar y para webear.
-- **Cargar** a un amigo caído o curado (E sobre él si está caído y ya no se puede revivir ahí, o agachado): vas 38% más lento.
-- **Muros y rejas** se trepan (hasta 2.6 m). **Canal**: se puede bajar y esconderse; de noche hay sorpresas. **Río**: te lleva, −22 de vida, y sales empapado.
+- **A caballito.** A un amigo dormido o noqueado lo pueden llevar **entre dos** hasta una casa y salvarle la noche: amanece donde lo dejen. Cada uno usa **las dos manos**, así que lo que llevaba en ellas va al bolsillo si cabe y si no queda en el suelo (el celular, la billetera, las llaves o el completo). Mientras cargan no pueden pelear ni usar nada, van a 80% de velocidad y no se pueden separar más de 2,6 m. Uno solo apenas lo arrastra (38%). E un segundo para tomarlo, G para soltarlo. Esos son los tradeoffs.
+- **Muros y rejas** se trepan (hasta 2.6 m). **Canal**: se puede bajar y esconderse. **Río**: te lleva, −22 de vida, y despiertas al tiro.
 - **Ruido**: correr, gritar y pelear atrae. Agachado haces poco ruido.
-- **Reloj**: 7:00 sale el sol. Desde ahí la *caña mortal* quita 3 de vida por segundo a quien siga en la calle.
+- **Reloj**: parte a las 4:07. A las 7:00 sale el sol: el sueño sube cuatro veces más rápido.
+- **La jefa** (la Hartmann o la Rena) aparece cuando alguien abre la reja de una casa por primera vez, o cuando un grupo lleva mucho rato fuera sin apuros.
 
 ## Modificadores (0 a 3 por run)
 Corte de luz (sin focos ni semáforos) · Lluvia (resbala; Lillo "no lo dejan salir": −20%) · Niebla · Partido en el CDA (hinchas y tercer tiempo) · Control de pacos en Alcalde Délano · Puente cortado · Noche de minas (el doble) · Uber caro · Quiltros · Velatón en la Rotonda Los Trapenses.
 
-## Uber
-Se pide con el celular (batería + lucas, 4 cupos). Llega en 15–40 s y toca bocina. El chofer decide: 60% te bota en la Copec más cercana del camino, 25% te deja cerca de donde pediste, 10% se pasa y te deja lejos, 5% te deja en otro barrio "por la aplicación". A veces pide cinco estrellas para abrir la puerta. Hay que alcanzar a subirse: si no, se va.
+## Uber: el final difícil
+Cuesta **5 lucas** (con *Uber caro*, 8) y necesita celular con batería y billetera. Como nadie parte con plata, hay que juntarlas en el camino. Entre varios se puede pagar a medias.
+**Casas lejos**: hay sectores donde a pata no se llega, con caseta y barrera que solo deja pasar autos. Ahí solo se entra en Uber: **Lillo (Playa de Aro)**, Maluk, **Tala (Quebrada Honda)**, Oriol, Vicho (Chicureo) y Tfer (Escuela Militar). Dormir ahí vale más y deja mejor recuerdo.
+Llega en 15–40 s y toca bocina; hay que alcanzar a subirse, si no, se va y cobra igual.
+**Caben 4, ni uno más.** Si llega un quinto, el chofer no lo deja subir ("caben cuatro nomás, jefe"), pone seguro y parte: el que queda abajo sigue a pata o pide otro. Los asientos son por orden de llegada, así que se puede empujar a un amigo para ganarle el cupo; un amigo cargado en brazos también ocupa asiento. Los amigos de la máquina le ceden el cupo a los jugadores.
+Qué pasa en el viaje, se decide al subirse y nadie lo sabe:
+- **45%** llega donde pediste. Sube hasta 65% si le aguantas la conversación (contestarle por chat o frase) y baja a 35% si lo tratas mal.
+- **25%** te deja en la Copec más cercana del camino.
+- **15% choca**: frenazo, volantín y todos salen volando del auto a medio camino (flop, −12 de vida, vidrio y humo). El auto queda botado echando humo y sirve de escondite; el chofer se baja a seguir conversando.
+- **10%** te deja en cualquier otro barrio "porque la aplicación decía".
+- **5%** se pasa de largo dos cuadras contando algo y no hay caso de que pare.
+Los porcentajes que faltan o sobran se reparten entre los demás.
+**El chofer no para de hablar puras weas** desde que te subes hasta que te bajas: un globo cada 2 a 3 s, historias sin final, preguntas que contesta él mismo, teorías y consejos de vida. Es un personaje inventado: el chiste es lo pesado que es, no de dónde viene.
 
 ## Bancas y skip cutscene
 Sentarse en una banca recupera pila rápido, algo de vida y baja la curadera. Más de 12 s sentado: te quedas dormido. 70% despiertas mejor; 30% *skip cutscene*: despiertas en cualquier parte del pueblo sin acordarte (la banca de Camino del Yunque con Huinganal es la de Abdo).
 
-## La noche donde una mina
-La del After te invita a pasar. Fundido a negro, avanza el reloj 35 a 60 minutos, despiertas con vida llena, sin curadera… y 65% con una peste: *ladillas* (te rascas: se te cae el item cada tanto), *gonorrea* (−pila), *sífilis* (el poder a veces sale al revés). Se cura en la farmacia por lucas. Nunca explícito.
+## Dormir donde una mina o donde la vieja en bata
+La del After o un match te invitan. Fundido a negro y ese es tu final: bueno. 35% amaneces además con una peste.
+**La vieja en bata** (inventada, no es mamá ni familiar de nadie) te ofrece su sofá si llegas con mucho sueño o sin llaves a la esquina de la casa del Pepo. Amaneces abrigado, con desayuno y con *sífilis*: ese es el recuerdo que te da, y te sigue a la noche siguiente. Nunca explícito.
+Pestes: *ladillas* (te rascas: se te cae lo que llevas en la mano), *gonorrea* (−pila), *sífilis* (el poder a veces sale al revés). Se curan en la farmacia por lucas.
 
 ## Lugares
 Cada lugar del mapa tiene funciones: compra (McDo, Streat, Copec, Pronto, KFC…), farmacia, banca, refugio, uber, apuesta, llaves, peligro. La Copec es punto de encuentro: luz, completos, café, cargador (batería) y siempre pasa algo.
@@ -49,7 +95,7 @@ completo (+30 vida, −12 curadera) · hamburguesa (+40) · papas (+18, se compa
 Los números de cada una están en su ficha.
 
 ## Reja (minijuego)
-Un cerrojo por ronda, tres rondas: aguja que gira y zona verde. Mientras más curado, más chica la zona y más se mueve. Con llaves: zona grande y tres aciertos. Sin llaves: zona chica y cinco. Fallar hace ruido y le da un impulso a la jefa. Otro amigo puede sostener la reja para agrandar la zona.
+Para entrar a dormir a una casa hay que abrir su reja. Con las llaves de esa casa: tres aciertos y zona grande. Forzada: cinco aciertos y zona chica. Aguja que gira y zona verde; mientras más curado, más chica la zona y más se mueve. Fallar hace ruido y le da un impulso a la jefa. Otro amigo puede sostener la reja para agrandar la zona. Una vez abierta queda así 25 s: entran todos los que quieran y pueden dormir ahí.
 
 ## Tono
 Todo se ve suave, redondo y tonto; los monitos son esponjosos, con ojos curados a medio cerrar. Cuando te botan, te desparramas. Nadie sangra. La gracia sale de que el cuerpo no obedece y de que los amigos estorban.

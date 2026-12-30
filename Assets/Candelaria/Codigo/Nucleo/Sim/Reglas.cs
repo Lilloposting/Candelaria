@@ -6,7 +6,9 @@ namespace Cande
         public const int Hz = 30;                 // ticks por segundo de la sala
         public const float Dt = 1f / Hz;
         public const int TicksPorFoto = 2;        // fotos a 15 Hz
-        public const int MaxJugadores = 8, MaxGrupo = 8, Casillas = 3;
+        public const int MaxJugadores = 8, MaxGrupo = 8;
+        /// <summary>0 y 1 = bolsillos, 2 = mano izquierda, 3 = mano derecha.</summary>
+        public const int Casillas = 4, Bolsillos = 2, ManoIzq = 2, ManoDer = 3;
 
         // cuerpo
         public const float Radio = 0.38f, Alto = 1.75f, Escalon = 0.55f, Gravedad = 18f, Salto = 6.6f;
@@ -23,11 +25,19 @@ namespace Cande
         public const float WajaAguante = 9f, WajaBaja = 38f;           // segundos sobre CuraderaWaja antes de irse de waja; cuánto se le pasa
         public const float BateriaLinterna = 0.30f, BateriaBase = 0.03f;
 
+        // sueño: donde se duerme cada uno es su final
+        public const float SuenoPorSeg = 100f / (9f * 60f), SuenoAviso = 80f, SuenoMinimo = 35f, TiempoDespertar = 14f, SegundosDespertar = 2.5f, SuenoAlDespertar = 68f;
+        public const int ParadasMinimas = 2;
+        // cosas en la mano que se caen
+        public const float SueltaFlop = 0.55f, SueltaWaja = 0.35f, SueltaTropiezo = 0.25f;
+        public const int UberLucas = 5;
+        // a caballito: entre dos se lleva bien; uno solo apenas lo arrastra
+        public const float CargarDos = 0.8f, CargarSolo = 0.38f, CargarDistancia = 2.6f, CargarSegundos = 1f;
+
         // golpe (empujón)
         public const float EmpujonAlcance = 1.7f, EmpujonFuerza = 6.5f, EmpujonRecarga = 0.9f, EmpujonPila = 9f;
 
         // gracias de movimiento de los mini poderes (ModoMov). El resto de sus números está en MiniPoderes
-        public const float CargarLento = 0.62f;                       // llevar a un amigo en brazos
         public const float RodarLlano = 7f, RodarMax = 13f, RodarAcel = 5f, RodarRoce = 0.35f, RodarGiro = 11f, RodarFreno = 9f;   // bolita: m/s en llano y a tope, m/s2; el giro es rad*m/s2 (a 8 m/s dobla 1,4 rad/s)
         public const float SubidaMin = 0.2f, CerroVel = 1.25f;        // pendiente desde la que cuenta como subida (las soleras no) y cuánto más rápido
         public const float TrepadorVel = 1.6f, TrepadorPila = 0.5f, CaminanteVel = 1.3f, PesadoAcel = 0.4f, FirmeTambaleo = 0.3f, CaminanteTambaleo = 0.5f;

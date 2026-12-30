@@ -62,11 +62,11 @@ namespace Cande
         // facuse
         public const float NelFrente = 1.3f, NelRebote = 5f;
         // ilabaca
-        public const float A50Radio = 9f, A50Dano = 8f, A50Aturde = 1.1f, A50Bateria = 0.5f;
+        public const float A50Radio = 9f, A50Dano = 8f, A50Aturde = 1.1f, A50Bateria = 0.5f, A50Vuelve = 1.2f;
         // vicho
         public const float TrenRadio = 2.8f, TrenVel = 1.12f, TrenPila = 0.5f, TrenRapidez = 3.5f;
         // pascal
-        public const float PiscolaSuelo = 0.6f, PiscolaPila = 12f, PiscolaDura = 1.5f;
+        public const float PiscolaSuelo = 0.6f, PiscolaDura = 1.5f;
         // oriol
         public const float NoticiaRadio = 80f, NoticiaDura = 15f, NoticiaVel = 1.2f, NoticiaRevive = 0.5f;
         // pepo
@@ -83,7 +83,7 @@ namespace Cande
         {
             // los que pidió el dueño
             new MiniPoder { Id = "prato", Cual = Mini.Enorme, Nombre = "Enorme", Descripcion = "Nadie lo bota a empujones y corriendo pasa por encima. Tapa a los que van detrás, pero se ve de lejos.", EscalaAlto = 1.25f, EscalaAncho = 1.28f, Radio = 0.5f, Visible = 1.35f },
-            new MiniPoder { Id = "pablo", Cual = Mini.Musculoso, Nombre = "Musculoso", Descripcion = "Empuja 60% más fuerte y las bota, carga amigos sin ponerse lento y trepa como si nada.", EscalaAlto = 1.08f, EscalaAncho = 1.12f, Radio = 0.4f },
+            new MiniPoder { Id = "pablo", Cual = Mini.Musculoso, Nombre = "Musculoso", Descripcion = "Empuja 60% más fuerte y las bota, lleva a un amigo solo y sin ponerse lento, y trepa como si nada.", EscalaAlto = 1.08f, EscalaAncho = 1.12f, Radio = 0.4f },
             new MiniPoder { Id = "tala", Cual = Mini.Obeso, Nombre = "Obeso y no para de hablar", Descripcion = "30% más de vida y los empujones le rebotan. Si se queda conversando, a las enemigas les da lata y se ponen lentas.", EscalaAlto = 0.98f, EscalaAncho = 1.36f, Radio = 0.5f, Vida = 1.3f },
             new MiniPoder { Id = "ian", Cual = Mini.SinAmigos, Nombre = "No tiene amigos", Descripcion = "Solo, corre 12% más y las enemigas lo olvidan. Al rato lo adopta un cono, que aguanta un golpe por él.", EscalaAlto = 0.96f, EscalaAncho = 1.06f, Visible = 1f, Espera = ConoEspera, NoLoSiguen = true },
             new MiniPoder { Id = "abdo", Cual = Mini.Lloroso, Nombre = "Lloroso", Descripcion = "Si le pegan o cae un amigo, llora: charcos que resbalan y a la enemiga más cercana le da pena. Un abrazo lo calma.", Espera = 14f },
@@ -99,9 +99,9 @@ namespace Cande
             new MiniPoder { Id = "kevin", Cual = Mini.Mullet, Nombre = "Mullet con atraso", Descripcion = "El pelo llega después que la cabeza: latigazo a la que se le pegue por la espalda. Womp womp.", Espera = 9f },
             new MiniPoder { Id = "tuto", Cual = Mini.Compas, Nombre = "Marca el paso", Descripcion = "Camina a bombo y caja: los que van a 6 m se enderezan y avanzan 8% más rápido. Si él se cae, se desarma la banda.", EscalaAlto = 1.05f, EscalaAncho = 1.14f, Radio = 0.42f },
             new MiniPoder { Id = "facuse", Cual = Mini.Nel, Nombre = "Nel", Descripcion = "El primer golpe de frente lo para con la palma. No le duele, no se mueve y la que pegó rebota.", EscalaAlto = 0.9f, EscalaAncho = 1.08f, Espera = 20f },
-            new MiniPoder { Id = "ilabaca", Cual = Mini.A50, Nombre = "El A50 no se muere", Descripcion = "Cuando lo botan, el celular sale volando, le pega a la más cercana y vuelve solo. Y la batería le dura el doble.", EscalaAlto = 1.05f, EscalaAncho = 0.95f, Espera = 10f },
+            new MiniPoder { Id = "ilabaca", Cual = Mini.A50, Nombre = "El A50 no se muere", Descripcion = "Cuando lo botan, el celular sale volando, le pega a la más cercana y vuelve solo a su mano. La batería le dura el doble.", EscalaAlto = 1.05f, EscalaAncho = 0.95f, Espera = 10f },
             new MiniPoder { Id = "vicho", Cual = Mini.Tren, Nombre = "Yo te llevo", Descripcion = "Los que corren detrás de él van 12% más rápido y gastan la mitad de pila. Si se cae, se cae el trencito.", EscalaAncho = 0.94f },
-            new MiniPoder { Id = "pascal", Cual = Mini.Piscola, Nombre = "La piscola no se bota", Descripcion = "El vaso queda siempre derecho: se para 40% antes, con más pila, y cada trago le dura la mitad más.", EscalaAlto = 1.07f, EscalaAncho = 1.14f, Radio = 0.42f },
+            new MiniPoder { Id = "pascal", Cual = Mini.Piscola, Nombre = "La piscola no se bota", Descripcion = "El vaso queda siempre derecho: nunca suelta lo que lleva en las manos, se para 40% antes y cada trago le dura más.", EscalaAlto = 1.07f, EscalaAncho = 1.14f, Radio = 0.42f },
             new MiniPoder { Id = "oriol", Cual = Mini.UltimaHora, Nombre = "¡ÚLTIMA HORA!", Descripcion = "Cae un amigo y corre a cubrir la noticia: 20% más rápido hacia él, todos ven dónde está y lo levanta antes.", EscalaAlto = 1.09f, EscalaAncho = 0.98f },
             new MiniPoder { Id = "pepo", Cual = Mini.LlegoEn5, Nombre = "Llego en 5", Descripcion = "Si se queda atrás se borra, y a los 5 s sale de un arbusto al lado del grupo. A veces sale en otra cuadra.", EscalaAlto = 0.97f, EscalaAncho = 1.08f, Espera = 60f },
             new MiniPoder { Id = "pedro", Cual = Mini.Pez, Nombre = "El pez avisa", Descripcion = "Su pez nada hacia la enemiga más cercana. Si una se acerca da vueltas: queda marcada y Pedro aprieta el paso.", EscalaAlto = 0.93f, Espera = 10f },

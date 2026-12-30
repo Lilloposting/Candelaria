@@ -33,7 +33,7 @@ namespace Cande
         }
         /// <summary>Se cae Vicho y arrastra al primero de la fila; el resto alcanza a frenar.</summary>
         void Descarrilar(Est e)
-        { e.Va = false; for (int i = 0; i < todos.Count; i++) { Est o = todos[i]; if (o == e || o.Tren <= 0f) continue; o.Tren = 0f; if (o.Vagon == 0) S.Flop(o.M, (o.M.Mov.Vel.XZ * 0.4f).Con(2f), Reglas.FlopMin, "tropiezo"); } }
+        { e.Va = false; for (int i = 0; i < todos.Count; i++) { Est o = todos[i]; if (o == e || o.Tren <= 0f) continue; o.Tren = 0f; if (o.Vagon == 0) S.Flop(o.M, (o.M.Mov.Vel.XZ * 0.4f).Con(2f), Reglas.FlopMin, Reglas.SueltaTropiezo, "tropiezo"); } }
 
         // ---------- cleme: Línea de 8 ----------
         void Linea(Est e)

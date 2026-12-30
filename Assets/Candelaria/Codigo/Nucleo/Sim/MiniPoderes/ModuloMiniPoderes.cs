@@ -22,11 +22,15 @@ namespace Cande
 
         readonly Dictionary<int, Est> porId = new Dictionary<int, Est>(); readonly List<Est> todos = new List<Est>(); bool rebota; float lineaJefa;
 
-        protected override void AlConectar() { S.AlHerir += AlHerir; S.AlCaer += AlCaer; S.AlRevivir += AlRevivir; S.AlBotar += AlBotar; S.AlAviso += AlAviso; }
-        public override void IniciarRun() { Limpiar(); for (int i = 0; i < S.Monitos.Count; i++) De(S.Monitos[i]); }
+        protected override void AlConectar() { S.AlHerir += AlHerir; S.AlCaer += AlCaer; S.AlRevivir += AlRevivir; S.AlBotar += AlBotar; S.AlAviso += AlAviso; S.AlTerminar += m => { if (!m.Fantasma) Apagar(De(m)); }; }
+        public override void IniciarRun() { Limpiar(); Conocer(); }
         public override void TerminarRun() { Limpiar(); }
         void Limpiar() { porId.Clear(); todos.Clear(); rebota = false; lineaJefa = 0f; }
 
+        /// <summary>Los fantasmas no tienen mini poder: el suyo sigue en el cuerpo que quedó durmiendo.</summary>
+        void Conocer() { for (int i = 0; i < S.Monitos.Count; i++) if (!S.Monitos[i].Fantasma) De(S.Monitos[i]); }
+        /// <summary>Se cayó o se durmió: lo que estaba haciendo se corta.</summary>
+        static void Apagar(Est e) { e.T = e.Giro = e.Cuenta = e.Seg = 0f; e.Rodaba = e.Va = false; }
         /// <summary>El estado de ese amigo. La primera vez le pone el porte y la vida que le tocan.</summary>
         Est De(Monito m)
         {
@@ -38,7 +42,7 @@ namespace Cande
         public override void Tick(float dt)
         {
             if (lineaJefa > 0f) lineaJefa -= dt;
-            for (int i = 0; i < S.Monitos.Count; i++) De(S.Monitos[i]);
+            Conocer();
             for (int i = 0; i < todos.Count; i++)
             {
                 Est e = todos[i]; Monito m = e.M; if (e.Espera > 0f) e.Espera -= dt; if (e.Eco > 0f) e.Eco -= dt;
@@ -46,6 +50,7 @@ namespace Cande
                 m.Visible *= e.P.Visible; if (!m.Vivo || m.Llego) continue;
                 switch (e.P.Cual)
                 {
+                    case Mini.Musculoso: if (m.Cargando != 0) Llevar(m); break;
                     case Mini.Obeso: Lata(e, dt); break;
                     case Mini.SinAmigos: Solo(e, dt); break;
                     case Mini.Lloroso: Llanto(e, dt); break;
@@ -56,7 +61,7 @@ namespace Cande
                     case Mini.Empanizado: if (e.T > 0f) { e.T -= dt; if (e.T <= 0f) Muestra("mini_costra", m, 0f); } break;
                     case Mini.Mullet: Mullet(e); break;
                     case Mini.Compas: if (Toca(e, 3)) Compas(e); break;
-                    case Mini.A50: Bateria(e); break;
+                    case Mini.A50: Bateria(e, dt); break;
                     case Mini.Tren: if (Toca(e, 3)) Tren(e); break;
                     case Mini.UltimaHora: Noticia(e, dt); break;
                     case Mini.LlegoEn5: LlegoEn5(e, dt); break;
@@ -74,11 +79,7 @@ namespace Cande
             {
                 Est e = todos[i]; Monito m = e.M; if (!m.Vivo || m.Llego) continue;
                 if (e.P.Cual == Mini.Enorme) Arrollar(e); else if (e.P.Cual == Mini.Rueda) Rodar(e, dt);
-                if (e.Antes == Estado.Flop && m.Mov.Estado == Estado.DePie)
-                {
-                    if (e.P.Cual == Mini.Empanizado) { e.T = MiniPoderes.CostraDura; Muestra("mini_costra", m, e.T); }
-                    else if (e.P.Cual == Mini.Piscola) { m.Mov.Pila = Math.Min(Reglas.PilaMax, m.Mov.Pila + MiniPoderes.PiscolaPila); Muestra("mini_vaso", m, 1f); }
-                }
+                if (e.Antes == Estado.Flop && m.Mov.Estado == Estado.DePie && e.P.Cual == Mini.Empanizado) { e.T = MiniPoderes.CostraDura; Muestra("mini_costra", m, e.T); }
                 e.Antes = m.Mov.Estado;
             }
         }
@@ -91,7 +92,7 @@ namespace Cande
             Est e; if (!porId.TryGetValue(m.Id, out e)) return; float k = 1f;
             switch (e.P.Cual)
             {
-                case Mini.Musculoso: p.Modo |= ModoMov.Trepador; if (m.Cargando != 0) p.Velocidad /= Reglas.CargarLento; break;
+                case Mini.Musculoso: p.Modo |= ModoMov.Trepador; break;
                 case Mini.Obeso: p.Modo |= ModoMov.Pesado; break;
                 case Mini.SinAmigos: if (e.Va) k *= MiniPoderes.SoloVel; break;
                 case Mini.Imparable: if (e.T > 0f) { k *= MiniPoderes.RabiaVel; p.PilaInfinita = true; } if (e.Giro > 0f) p.Quieto = true; break;
@@ -120,7 +121,7 @@ namespace Cande
             return dano;
         }
 
-        public override bool AlFlop(Cuerpo c, string causa, ref V3 impulso, ref float segundos)
+        public override bool AlFlop(Cuerpo c, string causa, ref V3 impulso, ref float segundos, ref float suelta)
         {
             Monito m = c as Monito; if (m == null) return true; Est e = De(m); Mini mini = e.P.Cual;
             if (causa == "tropiezo" || causa == "waja" || causa == "caida")                      // se cayó solo: el piso les gana a casi todos
@@ -147,7 +148,7 @@ namespace Cande
                     case Mini.Touch: if (Atrasar(e, impulso, segundos)) return false; break;
                 }
             }
-            if (mini == Mini.Piscola) segundos = Math.Max(0.5f, segundos * MiniPoderes.PiscolaSuelo);
+            if (mini == Mini.Piscola) { segundos = Math.Max(0.5f, segundos * MiniPoderes.PiscolaSuelo); suelta = 0f; Muestra("mini_vaso", m, segundos); }
             return true;
         }
 
@@ -206,7 +207,7 @@ namespace Cande
             for (int i = 0; i < todos.Count; i++)
             {
                 Est e = todos[i];
-                if (e.M == m) { e.T = 0f; e.Giro = 0f; e.Cuenta = 0f; e.Rodaba = false; e.Seg = 0f; if (e.P.Cual == Mini.A50) A50(e); continue; }
+                if (e.M == m) { Apagar(e); if (e.P.Cual == Mini.A50) A50(e); continue; }
                 if (!e.M.EnPie) continue; float d = V3.Dist(e.M.Pos, m.Pos);
                 if (e.P.Cual == Mini.Foto) Foto(e, m); else if (e.P.Cual == Mini.Lloroso) { if (d < MiniPoderes.LlantoAmigo) Llorar(e); }
                 else if (e.P.Cual == Mini.Imparable) { if (d < MiniPoderes.LlantoAmigo) Rabia(e, MiniPoderes.RabiaAmigo); } else if (e.P.Cual == Mini.UltimaHora && d < MiniPoderes.NoticiaRadio) DarNoticia(e, m);
@@ -216,8 +217,9 @@ namespace Cande
         { if (quien == null) return; Est e = De(quien); if (e.P.Cual != Mini.UltimaHora || e.N != m.Id || e.T <= 0f) return; e.T = 0f; S.Decir(quien, "Exclusiva, chavales: " + m.Ficha.Nombre + " está de pie"); }
         void AlAviso(string clave, Entidad quien, string txt)
         {
-            Monito m = quien as Monito; if (m == null || clave != "tomo" && clave != "waja") return; Est e = De(m);
-            if (clave == "waja") { if (e.P.Cual == Mini.Imparable) Regar(e); }
+            Monito m = quien as Monito; if (m == null || m.Fantasma || clave != "tomo" && clave != "waja" && clave != "se_cayo") return; Est e = De(m);
+            if (clave == "se_cayo") { if (e.P.Cual == Mini.A50 && txt == Cosas.Celular + ":" + m.Ficha.Id) e.T = MiniPoderes.A50Vuelve; }
+            else if (clave == "waja") { if (e.P.Cual == Mini.Imparable) Regar(e); }
             else if (e.P.Cual == Mini.Piscola && m.Tiene("copete")) { m.Poner("copete", Reglas.CopeteDura * MiniPoderes.PiscolaDura, m.Fuerza("copete", 1f)); Muestra("mini_vaso", m, 1f); }
         }
 
@@ -272,7 +274,7 @@ namespace Cande
                 for (int j = 0; j < S.Monitos.Count; j++)
                 {
                     Monito m = S.Monitos[j]; if (m.Mov.Estado != Estado.DePie || !m.Mov.EnSuelo || o.Dueno == m.Id && (llanto || o.T < 5f) || V3.Dist(o.Pos, m.Mov.Pos) > o.Radio) continue;
-                    m.Poner("resbala", 0.2f); V2 v = m.Mov.Vel.XZ; if (v.Largo > 4f && S.Azar.Prob(1.5f * dt) && S.Flop(m, (v * 0.5f).Con(2f), 1.1f, "tropiezo")) S.Sonido("tropiezo", m.Pos);
+                    m.Poner("resbala", 0.2f); V2 v = m.Mov.Vel.XZ; if (v.Largo > 4f && S.Azar.Prob(1.5f * dt) && S.Flop(m, (v * 0.5f).Con(2f), 1.1f, Reglas.SueltaTropiezo, "tropiezo")) S.Sonido("tropiezo", m.Pos);
                 }
                 for (int j = 0; j < S.Npcs.Count; j++) { Npc n = S.Npcs[j]; if (Mala(n) && V3.Dist(o.Pos, n.Mov.Pos) < o.Radio) n.Poner("resbala", 0.2f); }
             }

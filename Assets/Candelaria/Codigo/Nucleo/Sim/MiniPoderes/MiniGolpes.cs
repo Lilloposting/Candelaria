@@ -36,7 +36,7 @@ namespace Cande
             if (e.T <= 0f) return; Monito m = e.M; Estado s = m.Mov.Estado;
             if (s == Estado.Sentado || s == Estado.EnAuto || s == Estado.Adentro || s == Estado.Trepando || s == Estado.Cargado || s == Estado.Durmiendo)
             { e.T = 0f; Muestra("mini_touch", m, 0f); S.Toast(m, "Llegaste tarde a tu propia caída. Te salvaste", 1); return; }
-            e.T -= dt; if (e.T > 0f) return; e.T = 0f; S.Sonido("golpe", m.Pos); S.Visual("estrellas", m.Pos, 1f, m.Id); if (S.Flop(m, e.Impulso, e.Seg, "touch")) S.Decir(m, "Me atrasé un touch");
+            e.T -= dt; if (e.T > 0f) return; e.T = 0f; S.Sonido("golpe", m.Pos); S.Visual("estrellas", m.Pos, 1f, m.Id); if (S.Flop(m, e.Impulso, e.Seg, causa: "touch")) S.Decir(m, "Me atrasé un touch");
         }
 
         // ---------- palacios: Sesenta stickers ----------
@@ -82,7 +82,7 @@ namespace Cande
             // solo el piso le gana: se va de hocico y barre a la que quede adelante
             e.T = 0f; e.Espera = 6f; Muestra("mini_rabia", m, 0f); if (!Suelto(m)) return; V2 d = Mate.Dir(m.Mov.Rumbo);
             for (int i = 0; i < S.Npcs.Count; i++) if (Mala(S.Npcs[i]) && Delante(m, S.Npcs[i], d, 3f)) { Botar(S.Npcs[i], d, 4f, 1.1f, m, 6f, "la barrió Lillo de guata"); break; }
-            if (S.Flop(m, (d * 6f).Con(1.8f), S.Mundo.Tipo(m.Pos.X, m.Pos.Z) == TipoSuelo.Pasto ? Reglas.FlopMin : 1.3f, "caida")) S.Decir(m, "Perdí contra el piso");
+            if (S.Flop(m, (d * 6f).Con(1.8f), S.Mundo.Tipo(m.Pos.X, m.Pos.Z) == TipoSuelo.Pasto ? Reglas.FlopMin : 1.3f, Reglas.SueltaTropiezo, "caida")) S.Decir(m, "Perdí contra el piso");
         }
         /// <summary>En vez de caerse, abre los brazos y riega en redondo.</summary>
         void Regar(Est e)
@@ -108,7 +108,7 @@ namespace Cande
             for (int i = 0; i < S.Npcs.Count; i++)
             { Npc n = S.Npcs[i]; if (!Mala(n) || !Alcanza(m, n, d)) continue; if (primero == 0) primero = n.Id; bool mojada = n.Tiene("mini_mojada"); if (!mojada) n.Poner("mini_mojada", 3f); n.Poner("lento_waja", 3f, 0.75f);      // a la misma la bota una vez cada 3 s; entremedio solo la corre
               if (mojada) { S.Danar(n, m, MiniPoderes.ChorroDano * k * 0.5f, "un chorro de waja"); S.Empujar(n, (d * 4f).Con(0.5f)); } else Botar(n, d, 5f, 1f, m, MiniPoderes.ChorroDano * k, "un chorro de waja"); }
-            for (int i = 0; i < S.Monitos.Count; i++) { Monito o = S.Monitos[i]; if (o == m || !Suelto(o) || !Alcanza(m, o, d)) continue; if (primero == 0) primero = o.Id; S.Flop(o, (d * 4f).Con(2f), Reglas.FlopMin, "empujon"); }
+            for (int i = 0; i < S.Monitos.Count; i++) { Monito o = S.Monitos[i]; if (o == m || !Suelto(o) || !Alcanza(m, o, d)) continue; if (primero == 0) primero = o.Id; S.Flop(o, (d * 4f).Con(2f), Reglas.FlopMin, causa: "empujon"); }
             V2 f = m.Pos.XZ + d * (MiniPoderes.ChorroAlcance * 0.6f); Objeto c = S.CrearObjeto(TipoObjeto.Vomito, f.Con(S.Mundo.Suelo(f.X, f.Z, m.Pos.Y) + 0.03f), 12f, m.Id, "chorro"); c.Radio = 0.8f;
             if (primero != 0) m.Golpes++; S.Emitir(new Evento { Tipo = TipoEvento.Golpe, A = m.Id, B = primero, Pos = m.Pos, Para = -1, Radio = Reglas.RangoRelevante });
             S.Sonido("vomito", m.Pos); Muestra("mini_chorro", m, MiniPoderes.ChorroAlcance); S.Visual("salpicon", c.Pos, 1f, m.Id); S.Aviso("ruido", m, "12"); return true;
@@ -140,7 +140,7 @@ namespace Cande
         // ---------- ilabaca: El A50 no se muere ----------
         void A50(Est e)
         {
-            Monito m = e.M; if (e.Espera > 0f) return; Npc n = S.NpcCerca(m.Pos, MiniPoderes.A50Radio, esMalaDePie); if (n == null) return; e.Espera = e.P.Espera;
+            Monito m = e.M; if (e.Espera > 0f || !m.TieneCelular && e.T <= 0f) return; Npc n = S.NpcCerca(m.Pos, MiniPoderes.A50Radio, esMalaDePie); if (n == null) return; e.Espera = e.P.Espera;
             S.Visual("mini_a50", m.Pos, n.Id, m.Id); S.Sonido("golpe", n.Pos); S.Visual("estrellas", n.Pos, 1f, n.Id); S.Danar(n, m, MiniPoderes.A50Dano, "un A50 en la cabeza"); if (n.Borrar) return;
             if (EsJefa(n)) n.Poner("lento_mini", 1.5f, 0.7f); else S.Aturdir(n, MiniPoderes.A50Aturde);
         }
