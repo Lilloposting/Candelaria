@@ -188,7 +188,9 @@ namespace Cande
         }
 
         // ---------- bajar ----------
-        Monito Vaciar(Viaje v, int i) { int id = v.A.Asientos[i]; v.A.Asientos[i] = 0; Monito m = id != 0 ? S.Buscar(id) as Monito : null; if (m == null || m.Mov.Estado != Estado.EnAuto) return null; if (m.Llego) m.Mov.Estado = v.Antes[i]; return m; }
+        Monito Vaciar(Viaje v, int i) { int id = v.A.Asientos[i]; v.A.Asientos[i] = 0; Monito m = id != 0 ? S.Buscar(id) as Monito : null; if (!SigueArriba(m)) return null; if (!m.Llego) { if (m.Mov.Estado == Estado.Durmiendo) S.Despertar(m, null); } else if (m.Mov.Estado == Estado.EnAuto) m.Mov.Estado = v.Antes[i]; return m; }
+        /// <summary>En el auto también da sueño: el que se duerme sigue en su asiento, los demás lo pueden despertar y si no, el chofer al llegar.</summary>
+        static bool SigueArriba(Monito m) { return m != null && (m.Mov.Estado == Estado.EnAuto || m.Mov.Estado == Estado.Durmiendo) && m.CargadoPor == 0; }
         void Sacar(Viaje v, int i, Monito m) { V2 d = Mate.Dir(v.A.Rumbo); S.Dejar(m, v.A.Pos.XZ + d.Derecha * ((i & 1) == 0 ? 2.4f : -2.4f) + d * (i < 2 ? 0.8f : -0.8f), v.A.Pos.Y); }
         /// <summary>Deja a todos parados en suelo caminable al lado del auto (o en la puerta de la Copec si la calle quedó lejos). Si la casa queda fuera del mapa, ahí mismo termina su noche.</summary>
         void Bajar(Viaje v, bool llego)
@@ -218,8 +220,9 @@ namespace Cande
                 Viaje v = viajes[k]; if (v.A == null) continue; V2 d = Mate.Dir(v.A.Rumbo); bool roto = v.En == Etapa.Chocado;
                 for (int i = 0; i < Cupos; i++)
                 {
-                    if (v.A.Asientos[i] == 0) continue; Monito m = S.Buscar(v.A.Asientos[i]) as Monito; if (m == null || m.Mov.Estado != Estado.EnAuto) { v.A.Asientos[i] = 0; continue; }
-                    m.Mov.Pos = v.A.Pos + (d.Derecha * ((i & 1) == 0 ? 0.45f : -0.45f) + d * (i < 2 ? 0.4f : -0.6f)).Con(0.35f); m.Mov.Vel = v.A.Vel; m.Mov.Rumbo = v.A.Rumbo; if (m.Llego) { m.Pos = m.Mov.Pos; continue; } m.SinDano = Math.Max(m.SinDano, 0.3f); m.DarPila(10f * dt);
+                    if (v.A.Asientos[i] == 0) continue; Monito m = S.Buscar(v.A.Asientos[i]) as Monito; if (m != null && m.Mov.Estado == Estado.DePie && !m.Llego) { m.Mov.Estado = Estado.EnAuto; m.Mov.T = 0f; }      // lo despertaron en el viaje
+                    if (!SigueArriba(m)) { v.A.Asientos[i] = 0; continue; } if (m.Cargando != 0) S.Soltar(m);
+                    m.Mov.Pos = v.A.Pos + (d.Derecha * ((i & 1) == 0 ? 0.45f : -0.45f) + d * (i < 2 ? 0.4f : -0.6f)).Con(0.35f); m.Mov.Vel = v.A.Vel; m.Mov.Rumbo = v.A.Rumbo; if (m.Llego || m.Mov.Estado == Estado.Durmiendo) { m.Pos = m.Mov.Pos; continue; } m.SinDano = Math.Max(m.SinDano, 0.3f); m.DarPila(10f * dt);
                     if (v.En == Etapa.Viaja) { m.Aviso = "Saltar para tirarse"; m.AvisoId = 0; }
                     if (m.Mov.T > 0.5f && (m.Apreto(Boton.Saltar) || roto && (m.Ent.Mover.Largo2 > 0.2f || m.Mov.T > MaxEscondido))) Tirarse(v, i, m);
                 }

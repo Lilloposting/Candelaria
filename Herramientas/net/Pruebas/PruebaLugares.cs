@@ -21,9 +21,11 @@ namespace Cande.Pruebas
             Catalogo c = new Catalogo(); foreach (string i in Ids) c.Agregar(new FichaJugable { Id = i, Nombre = i, PoderId = i });
             c.Agregar(new FichaNpc { Id = "vieja_en_bata", Nombre = "Vieja en bata", Clase = "enemiga" }); c.Agregar(new FichaNpc { Id = "hartmann", Nombre = "Hartmann", Clase = "jefa", Vida = 400f }); c.Agregar(new FichaNpc { Id = "pacos", Nombre = "Pacos", Clase = "autoridad" }); c.Agregar(new FichaNpc { Id = "heladero", Nombre = "Heladero", Clase = "tienda" }); return c;
         }
+        /// <summary>En las pruebas esperar parado no da sueño extra (eso lo prueba la base).</summary>
+        sealed class SinQuieto : Modulo { public override void Tick(float dt) { foreach (Monito m in S.Monitos) m.Quieto = 0f; } }
         static Sala Armada(int jugadores = 1, int semilla = 7, IMundo mundo = null, params string[] fichas)
         {
-            Sala s = new Sala(mundo ?? Pueblo(), Fichas(), semilla); s.Con(new ModuloLugares()).Con(new ModuloItems()).Con(new ModuloPestes()).Con(new ModuloUber());
+            Sala s = new Sala(mundo ?? Pueblo(), Fichas(), semilla); s.Con(new ModuloLugares()).Con(new ModuloItems()).Con(new ModuloPestes()).Con(new ModuloUber()).Con(new SinQuieto());
             for (int i = 0; i < jugadores; i++) { s.Entrar("J" + i); if (i < fichas.Length) s.Mensaje(i, new MensajeCliente { Tipo = "elegir", Txt = fichas[i] }); }
             s.Empezar(semilla); while (s.Fase == Fase.Intro) s.Avanzar(); s.Termino = () => false; foreach (Monito m in s.Monitos) { m.Curadera = 20f; m.Sueno = 0f; s.RepartirCosas(m); } return s;
         }
@@ -226,6 +228,11 @@ namespace Cande.Pruebas
                 Ver.Si(V3.Dist(d.Pos, m.Pos) < 8f && d.Mov.Estado == Estado.Muerto && d.Donde == "noqueado", "lo dejan al lado, tal como iba: " + d.Mov.Estado + V3.Dist(d.Pos, m.Pos)); return;
             }
             Ver.Si(false, "ningún viaje llegó");
+        }
+        [Prueba] static void DormirseEnElUber()
+        {
+            Sala s = ConUber(2, 3); Monito m = s.MonitoDe(0), a = s.MonitoDe(1); Ir(s, m, -180, -180); s.Mod<ModuloUber>().Pedir(m, "portal"); EsperarUber(s, m); Auto u = s.Autos[0]; s.Mandar(a, u.Pos.XZ + new V2(-2, 0)); Subirse(s, m); for (int i = 0; i < 3 && a.Mov.Estado != Estado.EnAuto; i++) Mantener(s, 1, 1.4f); Ver.Si(a.Mov.Estado == Estado.EnAuto, "suben los dos"); for (int i = 0; i < 600 && u.Extra != 2; i++) s.Avanzar(); s.Entrada(0, new Entrada()); s.Entrada(1, new Entrada()); s.Avanzar();
+            m.Sueno = 100f; s.Avanzar(); s.Avanzar(); Ver.Si(m.Mov.Estado == Estado.Durmiendo && Array.IndexOf(u.Asientos, m.Id) >= 0, "se durmió y sigue arriba"); a.Sueno = 0f; Mantener(s, 1, 2.8f); Ver.Si(m.Mov.Estado == Estado.EnAuto && !m.Llego, "el amigo lo despierta y sigue sentado: " + m.Mov.Estado); m.Sueno = 100f; for (int i = 0; i < 30 * 13 && Array.IndexOf(u.Asientos, m.Id) >= 0; i++) { a.Sueno = 0f; s.Avanzar(); } Ver.Si(Array.IndexOf(u.Asientos, m.Id) < 0 || m.Mov.Estado == Estado.Durmiendo, "o duerme hasta llegar"); Armar.Correr(s, 100f, () => { a.Sueno = 0f; if (!m.Llego && m.EnPie) m.Sueno = 0f; }); Ver.Si(s.Autos.Count == 0 && Suelto(a) && (Suelto(m) || m.Llego), "nadie queda pegado en el auto: " + m.Mov.Estado);
         }
         [Prueba] static void CasaFueraDelMapa()
         {
