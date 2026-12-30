@@ -57,3 +57,12 @@ Convención de `Extra`: Monito = curadera; Npc = fase visual de su ataque (0 nad
 
 ## Minijuegos de encuentros
 La sala abre uno con el evento `Mini` para un jugador: `Txt = "tipo|título|instrucción|dato extra"`, `A` = id del encuentro, `N` = dificultad 0..1, `B` = semilla. El cliente juega con esa semilla y contesta con el mensaje `mini`: `Txt = tipo`, `A` = puntaje 0..100, `N` = 1 ganó, 0.5 a medias, 0 perdió. La sala valida que haya un minijuego abierto, el tiempo mínimo y máximo, y cierra con `MiniFin`. Mientras tanto `Monito.Mini` = tipo. `reja` es del módulo reja y de la interfaz; todos los demás son de `SistemaMinis`.
+
+## Reja
+- `Interactuable.Tipo`: `reja` (abrir, forzar o cerrar), `sostener` (apretado mientras otro abre), `puerta` (entrar), `llaves` (sigue al objeto `Llaves`). `LugarId` = id de la casa o del lugar.
+- Evento `Mini` con `Txt = "reja"`: `A` = casa, `N` = dificultad 0..1, `B` = semilla. Todo lo que se dibuja sale de `MiniReja` (`Faltan(B)` rondas que quedan, `Aguja`, `Centro`, `Zona`, `Acierta`). Si llega otro `Mini` con el juego abierto, solo se pone al día la dificultad y las rondas que faltan. Cierra con `MiniFin`.
+- Respuesta `mini("reja", A = aciertos, N)`: 0.5 acierto, 1 acierto final, 0 fallo, -1 soltarla sin castigo. La sala lleva su propia cuenta.
+- Avisos: `llamar_jefa` sale una vez por casa (alguien a menos de 50 m del destino, o al tocar la reja o trepar en cualquier casa) · `cerro_reja` (txt = casa) · `susto` (un fantasma, txt = radio) · escucha `jefa_cierra` (quien = la jefa, txt = cuánto baja el avance, 0..100).
+- Mensaje `fantasma`: `frase`, `asustar`, `siguiente`. El fantasma es su mismo monito con `Marca.Fantasma`; vuela con Mover, Saltar sube y Agachar baja.
+- `Run.Premios` y evento `Premio`: slot -1 = un amigo de la IA; el detalle siempre trae el nombre.
+- Sonidos nuevos: `trepar`, `reja_cierra`.
