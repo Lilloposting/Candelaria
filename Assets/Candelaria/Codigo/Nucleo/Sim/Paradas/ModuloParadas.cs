@@ -20,6 +20,8 @@ namespace Cande
         public IMinijuegos Minis;
         /// <summary>Dónde se hace mano esta noche. Para calzar con el mapa y con encuentros: el evento vende_mota de mapa.json. Si es null, la plaza o el parque más cercano, o un punto a mano de la disco.</summary>
         public Func<Sala, V2?> Plaza;
+        /// <summary>En qué casa (índice en Mundo.Casas) armó su after encuentros esta noche, o −1. Se pregunta al partir la noche; con eso las dos partes son la misma fiesta y se entra por la puerta de la casa.</summary>
+        public Func<Sala, int> AfterDe;
         /// <summary>Para pruebas: maneja también a este monito aunque lo tenga una persona (los minijuegos se le abren igual en la pantalla).</summary>
         public Func<Monito, bool> Autopiloto;
 
@@ -65,7 +67,7 @@ namespace Cande
                 }
             V2? p = Plaza != null ? Plaza(S) : null; V2 c = p.HasValue ? p.Value : BuscarPlaza(); c = S.Mundo.Caminable(c); MisionPlaza z = new MisionPlaza { Centro = c.Con(S.Mundo.Suelo(c.X, c.Z, 2f)) }; Agregar(z, null, "plaza");
             foreach (MisionParada m in MisionCorta.AlAireLibre(S.Mundo)) Agregar(m, null, m.LugarId);
-            ElegirAfter();
+            int casa = AfterDe != null ? AfterDe(S) : -1; if (casa >= 0) PonerAfter(casa, true); if (LocalAfter == null) ElegirAfter();
         }
         void Agregar(MisionParada m, LocalInterior l, string lugar) { m.L = l; m.LugarId = lugar; if (l != null) m.Centro = l.AMundo(new V3(0, 0, 0)); misiones.Add(m); m.Conectar(this, S); }
         V2 BuscarPlaza()
@@ -143,7 +145,7 @@ namespace Cande
         void Pasar(Monito m, V3 a, float rumbo, LocalInterior l)
         {
             Persona p = De(m); LocalInterior de = p.En; p.En = l; p.TEn = 0f; p.Ultima = a; p.TPuerta = 0f; p.Ruta.Clear(); p.Tarea = 0; m.Poner(a); m.Mov.Rumbo = m.Rumbo = rumbo; m.Mov.EnSuelo = true; if (m.Mov.Estado == Estado.Aire) m.Mov.Estado = Estado.DePie; m.Usando = 0; m.TUsando = 0f;
-            S.Sonido("puerta", a, 0.7f, 18f); if (m.Jugador >= 0) S.Emitir(new Evento { Tipo = TipoEvento.Cine, Txt = AvisosParada.Puerta, A = l != null ? l.Indice : -1, B = de != null ? de.Indice : -1, N = AvisosParada.Fundido, Pos = a, Para = m.Jugador }); S.Aviso(l != null ? "entro" : "salio", m, l != null ? l.Id : de != null ? de.Id : "");
+            S.Sonido("puerta", a, 0.7f, 18f); if (m.Jugador >= 0 && l != de) S.Emitir(new Evento { Tipo = TipoEvento.Efecto, Txt = AvisosParada.Puerta + "|" + (l ?? de).Id, A = l != null ? l.Indice : -1, B = de != null ? de.Indice : -1, N = AvisosParada.Fundido, Pos = a, Para = m.Jugador }); S.Aviso(l != null ? "entro" : "salio", m, l != null ? l.Id : de != null ? de.Id : "");
         }
 
         // ---------- cada tick ----------

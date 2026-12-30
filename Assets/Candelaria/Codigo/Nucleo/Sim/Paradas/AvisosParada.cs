@@ -10,10 +10,9 @@ namespace Cande
     /// </summary>
     public static class AvisosParada
     {
-        /// <summary>TipoEvento.Cine, solo a quien cruza: Txt = "puerta", A = índice del LocalInterior al entrar o −1 al salir, N = segundos del fundido.</summary>
+        // todos son TipoEvento.Efecto
+        /// <summary>"puerta|id del local", solo a quien cruza: A = índice del LocalInterior al entrar o −1 al salir, B = de cuál viene (−1 = de la calle), N = segundos del fundido.</summary>
         public const string Puerta = "puerta"; public const float Fundido = 0.45f;
-
-        // de aquí en adelante, TipoEvento.Efecto
         /// <summary>
         /// "mision|parada|qué hacer|hecho|total|marca": A = EstadoMision, B = índice del local o −1, Para = cada uno de los que están ahí (hayan apretado algo o no). Se repite cada 5 s y en cada cambio.
         /// Marca "1" = Pos es el punto adonde le toca ir a esa persona (el más cercano que puede usar); "0" = no hay uno, y Pos es el centro del lugar.

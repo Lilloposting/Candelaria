@@ -64,7 +64,7 @@ namespace Cande.Vista
         public void AlEvento(in Evento e, MundoConInteriores m)
         {
             int slot = J.Partida != null ? J.Partida.MiSlot : -1; if (e.Para >= 0 && e.Para != slot) return;
-            if (e.Tipo == TipoEvento.Cine && e.Txt == AvisosParada.Puerta) { Puerta(m != null && e.A >= 0 && e.A < m.Locales.Count ? m.Locales[e.A] : null, e.N); return; }
+            if (AvisosParada.Es(e, AvisosParada.Puerta)) { Puerta(m != null && e.A >= 0 && e.A < m.Locales.Count ? m.Locales[e.A] : null, e.N); return; }
             if (e.Tipo != TipoEvento.Efecto) return;
             if (AvisosParada.Es(e, AvisosParada.Mision)) Mision(e);
             else if (AvisosParada.Es(e, AvisosParada.Sello)) Sello(AvisosParada.Parte(e.Txt, 1), AvisosParada.Parte(e.Txt, 2), AvisosParada.Parte(e.Txt, 3), e.N);

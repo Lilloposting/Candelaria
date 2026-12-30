@@ -157,6 +157,13 @@ namespace Cande.Pruebas
             z.S.Aviso("plan", null, "casa:" + c.Apodo); Ver.Si(z.P.LocalAfter.Casa != c && z.P.Mision("after").L == z.P.LocalAfter, "se cambió: " + z.P.LocalAfter.Casa.Apodo); int puertas = 0; z.Paso(); foreach (Interactuable i in z.S.Interactuables) if (!i.Borrar && i.Tipo == "tienda" && i.LugarId.StartsWith("casa_")) puertas++; Ver.Si(puertas == 1, "una sola puerta: " + puertas);
             int suya = z.P.LocalAfter.Casa.Indice; z.S.Aviso("after_en", null, suya.ToString()); Ver.Si(z.P.LocalAfter.Casa.Indice == suya, "la de encuentros manda"); z.S.Aviso("plan", null, "casa:" + z.P.LocalAfter.Casa.Apodo); Ver.Si(z.P.LocalAfter.Casa.Indice == suya, "y no se mueve"); Mesa y = new Mesa(1, 6); string supo = ""; y.S.AlAviso += (k, q, t) => { if (k == "after_en") supo += t; }; y.S.Empezar(6); while (y.S.Fase == Fase.Intro) y.S.Avanzar(); y.S.Avanzar(); Ver.Si(supo == y.P.LocalAfter.Casa.Indice.ToString(), "avisa una vez dónde es, para votarlo: " + supo);
         }
+        [Prueba] static void ElAfterDeEncuentrosMandaDesdeElPrincipio()
+        {
+            MundoConInteriores w = new MundoConInteriores(new MundoAvenida()); Sala s = new Sala(w, Fichas(), 3); int casa = 2; ModuloParadas p = new ModuloParadas { AfterDe = x => casa }; s.Con(p); s.Entrar("a"); for (int v = 0; v < 2; v++)
+            {
+                casa = 2 - v; s.Empezar(3 + v); while (s.Fase == Fase.Intro) s.Avanzar(); s.Avanzar(); Ver.Si(p.LocalAfter != null && p.LocalAfter.Casa.Indice == casa, "la casa que dijo encuentros"); CasaAmigo c = p.LocalAfter.Casa; Interactuable i = s.Interactuables.Find(x => x.Tipo == "tienda" && x.LugarId == c.Id); Ver.Si(V2.Dist(i.Pos.XZ, c.Entrada) < 2f, "se entra por la puerta de la casa, desde el patio"); Ver.Si(s.Interactuables.FindAll(x => x.Tipo == "tienda" && x.LugarId.StartsWith("casa_")).Count == 1, "y por ninguna otra");
+            }
+        }
         /// <summary>Hace lo mismo que los poderes que ponen algo en el suelo: usa Caminable y Suelo sin saber que hay locales abajo.</summary>
         sealed class PoderDeMentira : Modulo
         {

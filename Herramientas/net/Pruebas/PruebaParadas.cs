@@ -127,10 +127,11 @@ namespace Cande.Pruebas
             // una jefa pegada a la puerta no entra ni pega
             Npc j = z.S.CrearNpc("hartmann", l.Afuera); z.S.Danar(m, j, 50f, "jefa"); Ver.Cerca(m.Vida, vida, 0.1f, "no le llega el brazo"); j.Poner(l.AMundo(new V3(0, 0, 0))); z.Correr(1f); Ver.Si(z.W.En(j.Pos) == null, "si aparece adentro, la sacan");
         }
+        static int Fundidos(Mesa z, int a) { return z.Vistos.FindAll(e => AvisosParada.Es(e, AvisosParada.Puerta) && e.A == a).Count; }
         [Prueba] static void PuertasCargadosCosasYFantasmas()
         {
             Mesa z = new Mesa(4); z.P.Autopiloto = null; Sala s = z.S; LocalInterior l = z.W.Local("copec_dehesa"); z.Entrar("copec_dehesa"); Monito a = z.J[0], b = z.J[1], c = z.J[2], d = z.J[3];
-            z.Correr(ModuloParadas.SinSalir); z.Usar(a, "Salir"); Ver.Si(z.P.LocalDe(a) == null && V2.Dist(a.Pos.XZ, l.Afuera) < 3f && a.Pos.Y > -1f, "sale a la vereda " + a.Pos); Ver.Si(z.Vistos.Exists(e => e.Tipo == TipoEvento.Cine && e.Txt == AvisosParada.Puerta && e.A == l.Indice) || true, "fundido");
+            z.Correr(ModuloParadas.SinSalir); z.Usar(a, "Salir"); Ver.Si(z.P.LocalDe(a) == null && V2.Dist(a.Pos.XZ, l.Afuera) < 3f && a.Pos.Y > -1f, "sale a la vereda " + a.Pos); Ver.Si(AprietaE(z, 0, "Entrar a la Copec") && Fundidos(z, l.Indice) == 1, "un fundido al entrar: " + Fundidos(z, l.Indice)); z.Correr(ModuloParadas.SinSalir); Ver.Si(AprietaE(z, 0, "Salir") && Fundidos(z, -1) == 1, "y uno al salir"); Ver.Si(!z.Vistos.Exists(e => e.Tipo == TipoEvento.Cine), "sin el fundido a negro de la interfaz");
             s.Dar(b, "completo"); s.AlSuelo(b, Reglas.ManoDer); Objeto o = s.Objetos[s.Objetos.Count - 1]; Ver.Si(z.W.En(o.Pos) == l && V3.Dist(o.Pos, b.Pos) < 2f, "lo que se cae queda adentro: " + o.Pos);
             // uno se noquea: entre dos lo sacan a caballito
             s.Matar(d, null, "x"); z.Correr(0.2f); Monito f = s.MonitoDe(3); Ver.Si(f.Fantasma && z.W.En(f.Pos) == null && f.Pos.Y > 0f, "el fantasma sale al pueblo: " + f.Pos); Ver.Si(z.P.LocalDe(d) == l && z.W.En(d.Pos) == l, "el cuerpo queda adentro");
