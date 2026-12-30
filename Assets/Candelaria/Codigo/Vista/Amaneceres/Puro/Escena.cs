@@ -42,7 +42,7 @@ namespace Cande.Amanecer
             {
                 string l = cruda.Trim(); if (l.Length == 0 || l[0] == '#') continue;
                 if (l[0] == '[') { string id = l.Trim('[', ']'); amigos = id == "amigos"; if (!amigos) { m = new Maqueta { Id = id }; r[id] = m; } continue; }
-                if (amigos) { Arg a = Arg.Leer(l); if (rasgos != null) rasgos.Add(new Rasgos { Id = a.Que, Peinado = a.T("pelo", "corto"), Pelo = a.C("c", 0x3A2A20).C, Cosa = a.T("cosa"), CosaC = a.C("cc", 0x2B2B33).C, Ancho = a.N("ancho", 1f) }); continue; }
+                if (amigos) { Arg a = Arg.Leer(l); if (rasgos != null) rasgos.Add(new Rasgos { Id = a.Que, Peinado = a.T("pelo", "corto"), Pelo = a.C("c", 0x3A2A20).C, Cosa = a.T("cosa"), CosaC = a.C("cc", 0x2B2B33).C, Ancho = a.N("ancho", 1f), Oreja = a.N("orejas", 1f) }); continue; }
                 if (m == null) continue; int e = l.IndexOf(':'); string c = e > 0 ? l.Substring(0, e) : ""; string v = e > 0 ? l.Substring(e + 1).Trim() : "";
                 if (c == "titulo") m.Titulo = v; else if (c == "bajada") m.Bajada = v; else if (c == "placa") m.Placa = v; else if (c == "sitio") m.Sitios.Add(v); else if (c != "" && Array.IndexOf(Claves, c) >= 0) m.k[c] = v; else m.Lineas.Add(l);
             }
@@ -56,8 +56,8 @@ namespace Cande.Amanecer
     /// <summary>Una maqueta ya construida: mallas, piezas que se mueven, luces y cámara. Sin Unity y apta para otro hilo.</summary>
     public sealed class Escena
     {
-        public Maqueta De; public readonly Barro Fijo = new Barro(), Fondo = new Barro(), Haz = new Barro(); public LuzEscena Luz; public V3 Centro; public float A = 4.4f, F = 4.4f, H = 2.5f; public readonly List<string> Faltan = new List<string>();
-        float giro = 42f, picado = 25f, dist = 11.6f, fov = 26f, mira = 0.72f; V3 haciaSol; bool aire;
+        public Maqueta De; public readonly Barro Fijo = new Barro(), Fondo = new Barro(), Haz = new Barro(); public LuzEscena Luz; public V3 Centro, Heroe; public float A = 4.4f, F = 4.4f, H = 2.5f; public readonly List<string> Faltan = new List<string>();
+        float giro = 42f, picado = 25f, dist = 11.9f, fov = 26f, mira = 0.60f; V3 haciaSol; bool aire;
 
         const int Laminas = 24; const float AnchoLamina = 0.18f;      // el mismo ancho está en AmaHaz
 
@@ -71,15 +71,16 @@ namespace Cande.Amanecer
         void Armar(IList<Rasgos> quienes, IList<Rasgos> relleno)
         {
             Barro b = Fijo; Maqueta m = De; Arg t = m.Clave("tamano", ""); A = t.N("x", 4.4f); F = t.N("z", 4.4f); H = t.N("alto", 2.5f); Arg ca = m.Clave("camara", ""); giro = ca.N("giro", giro); picado = ca.N("picado", picado); dist = ca.N("dist", dist); mira = ca.N("mira", mira);
-            aire = m.Tiene("aire"); Centro = new V3(A / 2f, mira, F / 2f); Arg ve = m.Clave("ventana", "izq a=2.3 y=1.45 w=1.5 h=1.35 panos=2 filas=2"), so = m.Clave("sol", ""); bool fondo = ve.Si("fondo");
+            aire = m.Tiene("aire"); Centro = new V3(A / 2f, mira, F / 2f); Arg ve = m.Clave("ventana", "izq a=2.65 y=1.45 w=1.5 h=1.35 panos=2 filas=2"), so = m.Clave("sol", ""); bool fondo = ve.Si("fondo");
             float el = so.N("alto", aire ? 17f : 29f) * Mate.PI / 180f, az = so.N("giro", aire ? 128f : fondo ? 158f : 114f) * Mate.PI / 180f; V2 dz = Mate.Dir(az - Mate.PI / 2f); // giro 90 = de frente al muro izquierdo, 180 = desde el fondo
             haciaSol = new V3(-Mate.Sen(az) * Mate.Cos(el), Mate.Sen(el), -Mate.Cos(az) * Mate.Cos(el)).Normal;
-            float pal = ve.N("palo", 0.028f), va = ve.N("a", 2.3f), vy = ve.N("y", 1.45f), vw = ve.N("w", 1.5f), vh = ve.N("h", 1.35f); int pn = ve.E("panos", 2), pf = ve.E("filas", 2); Pinta sc = so.C("c", aire ? 0xFFC98C : 0xFFCE96);
+            float pal = ve.N("palo", 0.028f), va = ve.N("a", 2.65f), vy = ve.N("y", 1.45f), vw = ve.N("w", 1.5f), vh = ve.N("h", 1.35f); int pn = ve.E("panos", 2), pf = ve.E("filas", 2); Pinta sc = so.C("c", aire ? 0xFFC98C : 0xFFCE96);
             Luz.SolDir = new[] { haciaSol.X, haciaSol.Y, haciaSol.Z, so.N("fuerza", aire ? 2.5f : 4.2f) }; Luz.SolCol = Lin(sc, 1f); Luz.SolCol[3] = so.N("polvo", 1f);
             Luz.Ven = new[] { va - vw / 2f, vy - vh / 2f, va + vw / 2f, vy + vh / 2f }; Luz.VenB = new[] { aire ? 0f : fondo ? 2f : 1f, pn, pf, pal }; Luz.VenC = new[] { fondo ? F : 0f, 0f, ve.N("cielo", 1.15f), 0f };
-            Arg lu = m.Clave("luz", ""); float am = lu.N("k", aire ? 0.62f : 0.50f); Luz.Cielo = Lin(lu.C("cielo", 0x9DB8E4), am); Luz.Piso = Lin(lu.C("rebote", aire ? 0x8F7A78 : 0xB08A70), am * 0.72f);
+            Arg lu = m.Clave("luz", ""); float am = lu.N("k", aire ? 0.66f : 0.60f); Luz.Cielo = Lin(lu.C("cielo", 0xB4C2E4), am); Luz.Piso = Lin(lu.C("rebote", aire ? 0x9A847C : 0xC29A7A), am * 0.72f);
             Escenario(m, fondo, va, vy, vw, vh, pn, pf, pal, ve.C("marco", 0xF4EEE0), ve.Si("reja"));
             foreach (string l in m.Lineas) { Arg a = Arg.Leer(l); Action<Barro, Arg> f; if (!Objetos.Tabla.TryGetValue(a.Que, out f)) { Faltan.Add(a.Que); continue; } b.Entra(a.X, a.Y, a.Z, -a.Giro, a.N("cab"), a.N("lad"), a.N("esc", 1f)); f(b, a); b.Sale(); }
+            Heroe = Centro; if (m.Sitios.Count > 0) { Arg h0 = Arg.Leer(m.Sitios[0]); Heroe = new V3(h0.X, Math.Max(mira, h0.Y + 0.35f), h0.Z); }
             Acostar(quienes, relleno);
             // el parche de sol en el piso rebota luz tibia
             Luz.Luz = new float[3][]; Luz.LuzC = new float[3][]; int n = 0; if (!aire) { V3 c = fondo ? new V3(va, vy, F) : new V3(0f, vy, va); float k = vy / Math.Max(0.05f, haciaSol.Y); V3 q = c - haciaSol * k; q.X = Mate.Limitar(q.X, 0.5f, A - 0.4f); q.Z = Mate.Limitar(q.Z, 0.4f, F - 0.4f); Luz.Luz[0] = new[] { q.X, 0.35f, q.Z, 3.6f }; Luz.LuzC[0] = Lin(sc, 0.75f * Luz.SolDir[3] / 4.2f); n = 1; }
@@ -138,7 +139,7 @@ namespace Cande.Amanecer
         }
         void Sitio(string l, Rasgos r, int i)
         {
-            Arg a = Arg.Leer(l); Fijo.Entra(a.X, a.Y, a.Z, -a.Giro, a.N("cab"), a.N("lad"), a.N("esc", 1f)); bool m = a.Si("manta") || a.Que == "saco"; Dormilon.Poner(Fijo, r, a.Que, i * 0.31f + 0.07f, m ? (Pinta?)a.C("manta", 0x4E7FA8, a.Si("cuadros") ? Mat.Cuadros : a.Si("puntos") ? Mat.Puntos : Mat.Tela) : null, a.N("cama", 1f), i == 0); Fijo.Sale();
+            Arg a = Arg.Leer(l); Fijo.Entra(a.X, a.Y, a.Z, -a.Giro, a.N("cab"), a.N("lad"), a.N("esc", 1f)); bool m = a.Si("manta") || a.Que == "saco"; Dormilon.Poner(Fijo, r, a.Que, i * 0.31f + 0.07f, m ? (Pinta?)a.C("manta", 0x4E7FA8, a.Si("cuadros") ? Mat.Cuadros : a.Si("puntos") ? Mat.Puntos : Mat.Tela) : null, a.N("cama", 1f), i == 0, a.T("zzz", "Z"), a.Si("ko")); Fijo.Sale();
         }
 
         void Fondo_(Maqueta m)
@@ -151,14 +152,14 @@ namespace Cande.Amanecer
         /// <summary>Hornea las sombras. Es lo que demora: conviene otro hilo.</summary>
         public void Cocer()
         {
-            Horno h = new Horno(); h.Sumar(Fijo, Marco.Suelto); foreach (Pieza p in Fijo.Piezas) if (p.Anim != "zzz" && p.Desde <= 0f) h.Sumar(p.Malla, p.Base); h.Armar(); h.Hornear(Fijo, Marco.Suelto, haciaSol); foreach (Pieza p in Fijo.Piezas) if (p.Anim != "zzz") h.Hornear(p.Malla, p.Base, haciaSol);
+            Horno h = new Horno(); h.Sumar(Fijo, Marco.Suelto); foreach (Pieza p in Fijo.Piezas) if (!p.Aire && p.Desde <= 0f) h.Sumar(p.Malla, p.Base); h.Armar(); h.Hornear(Fijo, Marco.Suelto, haciaSol); foreach (Pieza p in Fijo.Piezas) if (!p.Aire) h.Hornear(p.Malla, p.Base, haciaSol);
         }
 
         /// <summary>Cámara a k = 0..1 de la escena: se acerca y gira muy lento. corre: cuánto se corre la maqueta hacia la derecha de la pantalla, en metros.</summary>
         public void Camara(float k, float corre, out V3 ojo, out V3 meta, out float campo)
         {
-            float s = Mate.Suave(k) * 0.5f + k * 0.5f, g = (giro + Mate.Mezcla(-6f, 6f, s)) * Mate.PI / 180f, p = (picado + Mate.Mezcla(3.0f, -1.5f, s)) * Mate.PI / 180f, d = dist * Mate.Mezcla(1.10f, 0.94f, s); V2 h = new V2(Mate.Sen(g), -Mate.Cos(g)); V2 der = new V2(Mate.Cos(g), Mate.Sen(g)); V3 lado = new V3(-der.X * corre, 0f, -der.Z * corre);
-            meta = Centro + lado; ojo = meta + new V3(h.X * Mate.Cos(p) * d, Mate.Sen(p) * d, h.Z * Mate.Cos(p) * d); campo = fov;
+            float s = Mate.Suave(k) * 0.5f + k * 0.5f, g = (giro + Mate.Mezcla(-6f, 6f, s)) * Mate.PI / 180f, p = (picado + Mate.Mezcla(3.0f, -1.5f, s)) * Mate.PI / 180f, d = dist * Mate.Mezcla(1.07f, 0.80f, s); V2 h = new V2(Mate.Sen(g), -Mate.Cos(g)); V2 der = new V2(Mate.Cos(g), Mate.Sen(g)); V3 lado = new V3(-der.X * corre, 0f, -der.Z * corre);
+            meta = Centro + (Heroe - Centro) * (0.42f * s) + lado; ojo = meta + new V3(h.X * Mate.Cos(p) * d, Mate.Sen(p) * d, h.Z * Mate.Cos(p) * d); campo = fov;
         }
         public float Giro(float k) { float s = Mate.Suave(k) * 0.5f + k * 0.5f; return giro + Mate.Mezcla(-6f, 6f, s); }
     }
