@@ -9,6 +9,8 @@ namespace Cande.Puro
         public V3 Vel; public float Rumbo; public Estado Pose; public float TPose; public Marca Marcas; public float Curadera; public byte Extra; public int Baile;
         /// <summary>Hacia donde mira, en radianes respecto al cuerpo (derecha y arriba positivos).</summary>
         public float MiraX, MiraY; public bool Mirando, ConItemD, ConItemI, Chofer, EnBanca;
+        /// <summary>Se quedo dormido sentado en un auto.</summary>
+        public bool Dormido;
         /// <summary>El que carga: 0 en brazos por delante, -1 o 1 el cuerpo va a ese lado, 2 lo arrastra atras. Solo cuenta con Marca.Cargando.</summary>
         public int LadoCarga;
         /// <summary>El cargado: 0 no, 1 arrastrado por uno, 2 entre dos.</summary>
@@ -55,7 +57,7 @@ namespace Cande.Puro
             float se = Mate.Sen(e.Rumbo), co = Mate.Cos(e.Rumbo), ie = 1f / Math.Max(0.3f, R.Escala); V3 a = (e.Vel - velAntes) * (1f / dt); velAntes = e.Vel; float dg = Mate.DifAngulo(rumboAntes, e.Rumbo) / dt; rumboAntes = e.Rumbo; giro = Mate.Amort(giro, Mate.Limitar(dg, -9f, 9f), 10f, dt);
             velLocal = new V3((e.Vel.X * co - e.Vel.Z * se) * ie, e.Vel.Y * ie, (e.Vel.X * se + e.Vel.Z * co) * ie); float ax = Mate.Limitar((a.X * co - a.Z * se) * ie, -40f, 40f), az = Mate.Limitar((a.X * se + a.Z * co) * ie, -40f, 40f), ay = Mate.Limitar(a.Y * ie, -40f, 40f);
             if (e.Pose != antes) { Cambio(antes, e.Pose); antes = e.Pose; tEstado = 0f; } tEstado += dt;
-            for (int i = 0; i < H.Total; i++) meta[i] = new V3(0f, 0f, 0f); mx = my = mz = 0f; rapido = 14f;
+            for (int i = 0; i < H.Total; i++) meta[i] = new V3(0f, 0f, 0f); mx = my = mz = 0f; rapido = 14f; vuelo = 0f;
 
             if (R.Molde == Molde.Lomo) { Lomo(e); }
             else if (R.Molde == Molde.Perro) AnimarPerro(e, dt);
@@ -76,7 +78,7 @@ namespace Cande.Puro
 
             Aplicar(e, dt); Cara(e, dt); primera = false;
         }
-        float velY, piernaAuto = 1f; static readonly V3 Uno3 = new V3(1f, 1f, 1f), Nada3 = new V3(0.001f, 0.001f, 0.001f);
+        float velY, piernaAuto = 1f, vuelo; static readonly V3 Uno3 = new V3(1f, 1f, 1f), Nada3 = new V3(0.001f, 0.001f, 0.001f);
 
         void Cambio(Estado de, Estado a)
         {
@@ -126,7 +128,7 @@ namespace Cande.Puro
                 Pierna(s, x, abre, rod, -(x + rod) * 0.75f + (f > 0.6f ? -0.25f * w : 0f));
             }
             // cadera: sube y baja, se menea
-            float baja = pierna * (1f - Mate.Cos(A * s1)) * 0.85f; my = -baja + corre * 0.055f * G.Abs(c1) - agacha * pierna * 0.62f - 0.012f; mx = s1 * (0.014f + 0.018f * w + 0.020f * ebrio) * w; float quieto = 1f - w;
+            float baja = pierna * (1f - Mate.Cos(A * s1)) * 0.85f; vuelo = corre * 0.055f * G.Abs(c1); my = -baja + vuelo - agacha * pierna * 0.62f - 0.012f; mx = s1 * (0.014f + 0.018f * w + 0.020f * ebrio) * w; float quieto = 1f - w;
             float vaiven = ebrio * (0.13f * Onda(1.15f) + 0.10f * N(0.6f, 1)), punta = ebrio * (0.10f * Onda(0.83f, 1f) + 0.08f * N(0.5f, 2)); my += quieto * 0.004f * Onda(1.9f); mx += quieto * vaiven * -0.25f;
             float inc = r.Inclina * (r.Inclina > 0f ? 1f + 0.4f * corre : 1f - 0.8f * corre) + corre * 0.24f + w * 0.05f * adelante + agacha * 0.95f; Pon(H.Cadera, inc * 0.45f + punta * 0.6f, s1 * 0.16f * w + lado * 0.35f, s1 * (0.06f + 0.05f * ebrio) * w + vaiven - giro * 0.022f * w);
             Pon(H.Pecho, inc * 0.55f + punta + 0.018f * Onda(1.9f), -s1 * 0.30f * w - lado * 0.15f, -s1 * 0.07f * w + vaiven * 0.7f); Pon(H.Cabeza, -inc * 0.80f - punta * 0.4f + 0.05f * G.Abs(s1) * w, s1 * 0.10f * w, vaiven * -0.9f + 0.10f * ebrio * N(0.9f, 4));
@@ -140,7 +142,7 @@ namespace Cande.Puro
             }
             switch (r.Andar)
             {
-                case Andar.Trote: if (v < 4.5f) { my += 0.026f * G.Abs(Mate.Sen(w > 0.4f ? fase : t * 7.5f)); if (w < 0.4f) { float q = Mate.Sen(t * 7.5f); Mas(H.MusloI, -0.22f * Math.Max(0f, q)); Mas(H.RodillaI, 0.5f * Math.Max(0f, q)); Mas(H.MusloD, -0.22f * Math.Max(0f, -q)); Mas(H.RodillaD, 0.5f * Math.Max(0f, -q)); Brazo(-1, -0.2f - 0.35f * q, 0.25f, -1.5f); Brazo(1, -0.2f + 0.35f * q, 0.25f, -1.5f); } } break;
+                case Andar.Trote: if (v < 4.5f) { float bota = 0.026f * G.Abs(Mate.Sen(w > 0.4f ? fase : t * 7.5f)); my += bota; vuelo += bota; if (w < 0.4f) { float q = Mate.Sen(t * 7.5f); Mas(H.MusloI, -0.22f * Math.Max(0f, q)); Mas(H.RodillaI, 0.5f * Math.Max(0f, q)); Mas(H.MusloD, -0.22f * Math.Max(0f, -q)); Mas(H.RodillaD, 0.5f * Math.Max(0f, -q)); Brazo(-1, -0.2f - 0.35f * q, 0.25f, -1.5f); Brazo(1, -0.2f + 0.35f * q, 0.25f, -1.5f); } } break;
                 case Andar.Nervioso: { float q = 0.03f + 0.05f * (e.Extra == 1 ? 1f : 0f); mx += q * 0.35f * Onda(61f); mz += q * 0.35f * Onda(53f, 1f); Mas(H.Cabeza, 0.03f * Onda(47f), 0.10f * N(6f, 21), 0.04f * Onda(39f)); if (v > 2f) { Brazo(-1, -1.45f + 0.35f * s1, 0.35f, -0.35f, 0f, 0.4f); Brazo(1, -1.55f - 0.35f * s1, 0.35f, -0.30f, 0f, 0.4f); } break; }
                 case Andar.Pesado: Mas(H.Cadera, 0f, s1 * 0.10f * w, s1 * 0.10f * w); Mas(H.Cabeza, 0.05f, 0f, -s1 * 0.10f * w); for (int s = -1; s <= 1; s += 2) Mas(s < 0 ? H.HombroI : H.HombroD, 0f, 0f, 0.20f * s); break;
                 case Andar.Culebra: Mas(H.Cadera, 0f, 0.25f * Onda(3.2f), 0.13f * Onda(3.2f)); Mas(H.Pecho, 0f, 0.25f * Onda(3.2f, -1f), -0.20f * Onda(3.2f, -0.9f)); Mas(H.Cabeza, 0f, 0.15f * Onda(3.2f, -2f), 0.20f * Onda(3.2f, -1.9f)); break;
@@ -240,7 +242,8 @@ namespace Cande.Puro
         }
         void EnAuto(in EntradaAnim e)
         {   // la altura la pone el asiento: aqui la cadera queda en el origen
-            my = -R.YCadera; Pon(H.Cadera, -0.16f); Pon(H.Pecho, 0.06f + 0.02f * Onda(1.9f), 0f, 0.05f * N(0.9f, 90)); Pon(H.Cabeza, 0.06f, 0.35f * N(0.35f, 91), 0.10f * N(0.8f, 92)); for (int s = -1; s <= 1; s += 2) { Pierna(s, -G90 * 0.98f, 0.10f, 0.75f, 0.1f); if (e.Chofer) Brazo(s, -1.12f + 0.12f * s * N(0.8f, 93), 0.02f, -0.42f, 0.12f); else Brazo(s, -0.62f, 0.10f, -0.85f, 0.25f); }
+            my = -R.YCadera; Pon(H.Cadera, -0.16f); Pon(H.Pecho, 0.06f + 0.02f * Onda(1.9f), 0f, 0.05f * N(0.9f, 90)); Pon(H.Cabeza, 0.06f, 0.35f * N(0.35f, 91), 0.10f * N(0.8f, 92)); for (int s = -1; s <= 1; s += 2) { Pierna(s, -G90 * 0.98f, 0.10f, 0.55f, 0.1f); if (e.Chofer) Brazo(s, -1.12f + 0.12f * s * N(0.8f, 93), 0.02f, -0.42f, 0.12f); else Brazo(s, -0.62f, 0.10f, -0.85f, 0.25f); }
+            if (e.Dormido) { float r = Onda(1.3f); Pon(H.Pecho, 0.24f + 0.03f * r, 0f, 0.10f); Pon(H.Cabeza, 0.52f + 0.05f * r, 0f, 0.46f); Brazo(-1, -0.25f, 0.06f, -0.55f, 0.15f); Brazo(1, -0.30f, 0.06f, -0.50f, 0.15f); }
         }
         void EnBrazos() { float q = Onda(5.5f); Pon(H.Pecho, 0.28f); Pon(H.Cabeza, -0.25f + 0.06f * q, 0f, 0.25f); Brazo(-1, 0.45f + 0.12f * q, 0.6f, -0.2f); Brazo(1, -0.55f, 0.15f, -0.9f, 0.3f); Pierna(-1, -0.75f, 0.06f, 1.05f + 0.15f * q, 0.6f); Pierna(1, -0.62f, 0.06f, 1.20f - 0.15f * q, 0.6f); rapido = 9f; }
 
@@ -305,6 +308,7 @@ namespace Cande.Puro
         }
 
         // ---------- del plan a los huesos ----------
+        float Tobillo(int muslo) { V3 p = Rot[muslo + 1].Rotar(C.Local[muslo + 2]) + C.Local[muslo + 1]; p = Rot[muslo].Rotar(new V3(p.X, p.Y * piernaAuto, p.Z)) + C.Local[muslo]; return (Pos[H.Cadera] + Rot[H.Cadera].Rotar(p)).Y; }
         void Aplicar(in EntradaAnim e, float dt)
         {
             for (int i = 1; i < H.OrejaI; i++) { V3 g = ang[i]; if (i == H.Cabeza) { g.X += cabX.X; g.Z += cabZ.X; } Rot[i] = Q4.Euler(g.X, g.Y, g.Z); }
@@ -315,13 +319,16 @@ namespace Cande.Puro
             {
                 float a = Mate.Uno(altura.X), bajo = R.Fondo + 0.045f + (cuerpoX.X > 0f ? R.Guata * 0.6f : 0f); float yb = altura.X > 1f ? Mate.Mezcla(bajo, 0f, Mate.Uno(altura.X - 1f)) : bajo; yc = Mate.Mezcla(cad.Y, yb, a) + ly; if (G.Abs(cuerpoX.X) > 0.001f || G.Abs(cuerpoY.X) > 0.001f) rc = Q4.Euler(cuerpoX.X, cuerpoY.X, 0f) * rc;
             }
-            Pos[H.Cadera] = new V3(cad.X + lx, yc, cad.Z + lz); Rot[H.Cadera] = rc; float resp = 1f + 0.012f * Onda(1.9f); Esc[H.Pecho] = new V3(resp, 1f, resp);
+            Pos[H.Cadera] = new V3(cad.X + lx, yc, cad.Z + lz); Rot[H.Cadera] = rc;
+            // de pie, el pie mas bajo toca el suelo siempre, sea cual sea el largo de las piernas y lo que hagan las rodillas
+            if ((e.Pose == Estado.DePie || e.Pose == Estado.Aturdido) && R.Molde != Molde.Perro && R.Molde != Molde.Lomo && !e.Es(Marca.Fantasma) && altura.X < 0.98f) { float falta = 0.07f + vuelo - Math.Min(Tobillo(H.MusloI), Tobillo(H.MusloD)), k2 = Mate.Uno(1f - altura.X) * Mate.Uno(1f - G.Abs(cuerpoX.X) * 1.5f); Pos[H.Cadera] = Pos[H.Cadera] + new V3(0f, falta * k2, 0f); }
+            float resp = 1f + 0.012f * Onda(1.9f); Esc[H.Pecho] = new V3(resp, 1f, resp);
             Pos[H.Guata] = C.Local[H.Guata] + new V3(guaX.X, guaY.X, 0f); float gs = 1f + guaY.X * -2.5f; Esc[H.Guata] = new V3(1f / G.Raiz(gs), gs, 1f);
             Rot[H.OrejaI] = Q4.Euler(oreX.X, 0f, -oreZ.X + 0.05f * Onda(2.3f)); Rot[H.OrejaD] = Q4.Euler(oreX.X, 0f, oreZ.X * 1f - 0.05f * Onda(2.1f)); if (R.Molde == Molde.Perro && e.Extra != 0) { Rot[H.OrejaD] = Q4.Euler(0.35f, 0f, 0f) * Rot[H.OrejaD]; }
             Rot[H.Pelo] = aroIa ? Q4.RY(t * 1.6f) : baliza ? Q4.Euler(pelX.X, t * 7f, pelZ.X) : Q4.Euler(pelX.X, 0f, pelZ.X);
             if (R.Molde == Molde.Perro) { float feliz = e.Extra == 1 ? 0f : e.Extra == 2 ? 0.25f : 1f; Rot[H.Cuelga] = Q4.Euler(e.Extra == 1 ? 0.25f : -0.05f, 0.75f * feliz * Onda(15f), 0f); Rot[H.Cuelga2] = Q4.Euler(0f, 0.65f * feliz * Onda(15f, -0.9f), 0f); }
             else { float fl = tela ? Mate.Uno(velLocal.Z / 5f) : 0f; Rot[H.Cuelga] = Q4.Euler(colX.X + 0.05f * fl * Onda(17f), 0f, colZ.X); Rot[H.Cuelga2] = tela ? Q4.Euler(colX.X * 0.35f + (0.05f + 0.20f * fl) * Onda(13f, -0.8f), 0f, colZ.X * 0.8f + 0.10f * fl * Onda(9f)) : Q4.Euler(colX.X * 0.8f, 0f, colZ.X + (R.Molde == Molde.Celular ? 0.25f * Onda(6f) : 0f)); }
-            piernaAuto = Mate.Amort(piernaAuto, e.Pose == Estado.EnAuto ? Mate.Uno(0.34f / R.Pierna) : 1f, 16f, dt); Esc[H.MusloI] = Esc[H.MusloD] = new V3(1f, piernaAuto, 1f);   // en el auto se encogen para no salir por el piso
+            piernaAuto = Mate.Amort(piernaAuto, e.Pose == Estado.EnAuto ? Mate.Uno(0.30f / (R.Pierna * Math.Max(1f, R.Escala))) : 1f, 16f, dt); Esc[H.MusloI] = Esc[H.MusloD] = new V3(1f, piernaAuto, 1f);   // en el auto se encogen para no salir por el piso
             Pos[H.Aparte] = new V3(0f, e.Pose == Estado.Aire ? 0f : 0.004f * G.Abs(Onda(9f)) * Mate.Uno(G.Abs(velLocal.Z)), 0f); bool parado = e.Pose == Estado.DePie || e.Pose == Estado.Aire || e.Pose == Estado.Bailando || e.Pose == Estado.Aturdido || e.Pose == Estado.Trepando; Esc[H.CosaD] = e.ConItemD || e.Es(Marca.Cargando) ? Nada3 : Uno3; Esc[H.CosaI] = e.ConItemI || e.Es(Marca.Cargando) ? Nada3 : Uno3; Pos[H.CosaD] = Pos[H.CosaI] = new V3(0f, 0f, 0f); if (e.Llevado != 0 || e.Pose == Estado.Durmiendo) Esc[H.Cuelga] = C.R.Lleva("reposera") ? Nada3 : Uno3; else Esc[H.Cuelga] = Uno3; Esc[H.Aparte] = parado ? Uno3 : Nada3;
         }
     }

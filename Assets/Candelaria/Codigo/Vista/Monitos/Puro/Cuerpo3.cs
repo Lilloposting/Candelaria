@@ -193,7 +193,7 @@ namespace Cande.Puro
                 float ojo = Math.Min(V3.Dist(p, oi), V3.Dist(p, od)) / r.OjoR; float bx = (p.X - bo.X) / (BocaAncho * 1.35f), by = (p.Y - bo.Y + 0.012f) / 0.036f, boca = p.Z > centro.Z ? G.Raiz(bx * bx + by * by) : 9f;
                 Tinte c = Tinte.Mezcla(r.Pelaje, r.Cara, k); if (k > 0f) { float ch = G.Campana(G.Abs(p.X) - r.CabezaX * 0.62f, 0.045f) * G.Campana(p.Y - bo.Y - 0.035f, 0.038f); c = Tinte.Mezcla(c, new Tinte(0.93f, 0.45f, 0.42f), ch * 0.38f); }
                 float a = l * Mate.Mezcla(1f, 0.30f, k); a *= G.Paso(1.05f, 1.75f, ojo) * G.Paso(0.75f, 1.6f, boca); if (r.Mandibula > 0.06f) a *= 0.8f;
-                if (capucha && (k < 0.5f || p.Y > oi.Y + 0.06f)) a *= 0f; if (casco && BajoPelo(p, 0.02f)) a = 0f; float ceja = G.Raiz(G.Punto(new V3((G.Abs(p.X) - r.OjoSep) / 0.075f, (p.Y - Abs[H.CejaI].Y - 0.004f) / 0.024f, 0f), new V3((G.Abs(p.X) - r.OjoSep) / 0.075f, (p.Y - Abs[H.CejaI].Y - 0.004f) / 0.024f, 0f))); if (p.Z > centro.Z) a *= G.Paso(0.7f, 1.4f, ceja); c = Tinte.Mezcla(c, r.Cara.Por(0.72f), G.Paso(1.55f, 1.05f, ojo) * 0.55f); c.A = Mate.Uno(a); return c;
+                if (capucha && (k < 0.5f || p.Y > oi.Y + 0.06f)) a *= 0f; if (casco && BajoPelo(p, 0.10f)) a = 0f; float ceja = G.Raiz(G.Punto(new V3((G.Abs(p.X) - r.OjoSep) / 0.075f, (p.Y - Abs[H.CejaI].Y - 0.004f) / 0.024f, 0f), new V3((G.Abs(p.X) - r.OjoSep) / 0.075f, (p.Y - Abs[H.CejaI].Y - 0.004f) / 0.024f, 0f))); if (p.Z > centro.Z) a *= G.Paso(0.7f, 1.4f, ceja); c = Tinte.Mezcla(c, r.Cara.Por(0.72f), G.Paso(1.55f, 1.05f, ojo) * 0.55f); c.A = Mate.Uno(a); return c;
             };
             M.Superficie(12, EnCabeza, 0.36f);
         }
@@ -206,7 +206,7 @@ namespace Cande.Puro
             for (int d = 0; d < 2; d++)
             {
                 int s = d == 0 ? -1 : 1; V3 o = Abs[H.OjoI + d];
-                M.Liza(r.OjosDorados ? Tinte.De(0xFFD45A) : new Tinte(1f, 1f, 1f), H.Cabeza, r.SinPupila ? 0.75f : r.OjosDorados ? 0.35f : 0.05f, 0.55f).En(o); M.Celda = r.SinPupila ? Atlas.Blanco : Atlas.Ojo; M.Casquete(6, 16, R0 * bl, 0f, 2.0f, true);
+                M.Liza(r.OjosDorados ? Tinte.De(0xFFD45A) : new Tinte(1f, 1f, 1f), H.Cabeza, r.SinPupila ? 0.75f : r.OjosDorados ? 0.35f : 0.05f, 0.55f).En(o); M.Celda = r.SinPupila ? Atlas.Blanco : r.Sobrio ? Atlas.OjoSobrio : Atlas.Ojo; M.Casquete(6, 16, R0 * bl, 0f, 2.0f, true);
                 if (!r.SinPupila)
                 {
                     M.Liza(new Tinte(0.055f, 0.04f, 0.05f), H.OjoI + d, 0f, 0.6f).En(o); M.Casquete(2, 12, R0 * 1.035f * bl, 0f, 0.36f);

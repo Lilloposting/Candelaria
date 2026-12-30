@@ -11,8 +11,7 @@ namespace Cande.Vista
     internal sealed class TallerMonitos
     {
         public enum Aspecto { Normal = 0, Invisible = 1, Fantasma = 2, Mojado = 3 }
-        const int NAspectos = 4; public const int MaxCapas = 14;
-
+        
         /// <summary>false si los shaders propios no corren en esta maquina: se usa URP/Lit con una paleta de los mismos colores.</summary>
         public bool Propio { get; private set; }
         public Material Haz, Burbuja, Cono;
@@ -56,8 +55,9 @@ namespace Cande.Vista
         static readonly List<Vector3> v3 = new List<Vector3>(16384), n3 = new List<Vector3>(16384); static readonly List<Vector4> t4 = new List<Vector4>(16384), u4 = new List<Vector4>(16384); static readonly List<Color32> c4 = new List<Color32>(16384);
         static byte B(float v) { return (byte)Mathf.Clamp((int)(v * 255f + 0.5f), 0, 255); }
 
-        /// <summary>Sube la malla. Con huesos queda lista para SkinnedMeshRenderer; copias = submallas extra que repiten el pelo para dibujar las capas.</summary>
-        public Mesh Subir(Malla m, string nombre, V3[] huesos, int copias)
+        /// <summary>Sube la malla. Con huesos queda lista para SkinnedMeshRenderer y siempre con dos submallas, [liso, pelo].
+        /// Las capas no necesitan submallas propias: a los materiales que sobran Unity les dibuja otra vez la ultima, o sea el pelo. (Con indices compartidos entre submallas 6000.7 avisa que lo va a prohibir.)</summary>
+        public Mesh Subir(Malla m, string nombre, V3[] huesos)
         {
             Mesh me = new Mesh { name = nombre }; int n = m.Vertices; v3.Clear(); n3.Clear(); t4.Clear(); u4.Clear(); c4.Clear(); bool pal = paleta != null;
             for (int i = 0; i < n; i++)
@@ -73,7 +73,7 @@ namespace Cande.Vista
             }
             int nl = m.Liso.Count, np = m.Pelo.Count; int[] idx = new int[nl + np]; m.Liso.CopyTo(idx, 0); m.Pelo.CopyTo(idx, nl); bool chico = n < 65000; me.SetIndexBufferParams(idx.Length, chico ? IndexFormat.UInt16 : IndexFormat.UInt32);
             if (chico) { ushort[] s = new ushort[idx.Length]; for (int i = 0; i < s.Length; i++) s[i] = (ushort)idx[i]; me.SetIndexBufferData(s, 0, 0, s.Length); } else me.SetIndexBufferData(idx, 0, 0, idx.Length);
-            int subs = np > 0 ? 2 + copias : 1; me.subMeshCount = subs; me.SetSubMesh(0, new SubMeshDescriptor(0, nl)); for (int i = 1; i < subs; i++) me.SetSubMesh(i, new SubMeshDescriptor(nl, np)); me.RecalculateBounds(); return me;
+            bool dos = np > 0 || huesos != null; me.subMeshCount = dos ? 2 : 1; me.SetSubMesh(0, new SubMeshDescriptor(0, nl)); if (dos) me.SetSubMesh(1, new SubMeshDescriptor(nl, np)); me.RecalculateBounds(); return me;
         }
         /// <summary>Unity espera los pesos de mayor a menor.</summary>
         static void Ordenar(int a, float wa, int b, float wb, int c, float wc, ref BoneWeight w)
@@ -86,16 +86,18 @@ namespace Cande.Vista
         public Mesh MallaItem(string clave) { return Suelta(1000 + (long)(uint)G.Semilla(clave) * 100000L, clave, () => { Malla m = new Malla(); Utiles.Dibujar(m, clave); return m; }); }
         public Mesh MallaObjeto(int tipo, int variante)
         {   // solo algunos cambian de forma con la variante; los demas comparten malla
-            TipoObjeto o = (TipoObjeto)tipo; bool cosa = o == TipoObjeto.Item || o == TipoObjeto.Proyectil && variante > 1; if (!cosa) variante = o == TipoObjeto.Torta ? Mathf.Clamp(variante, 0, 3) : o == TipoObjeto.Vela ? Mathf.Min(variante, 1) : 0; string id = cosa && SistemaMonitos.ItemDeVariante != null ? SistemaMonitos.ItemDeVariante(variante) : null; return Suelta(tipo * 256 + variante, "objeto" + tipo, () => Utiles.Objeto(tipo, variante, string.IsNullOrEmpty(id) ? null : id));
+            TipoObjeto o = (TipoObjeto)tipo; bool cosa = o == TipoObjeto.Item || o == TipoObjeto.Proyectil && variante > 1; if (!cosa) variante = o == TipoObjeto.Torta ? Mathf.Clamp(variante, 0, 3) : o == TipoObjeto.Vela ? Mathf.Min(variante, 1) : tipo == Utiles.OMesa ? variante % 4 : tipo == Utiles.OUtileria ? Mathf.Min(variante, Utiles.Utilerias) : 0; string id = cosa && SistemaMonitos.ItemDeVariante != null ? SistemaMonitos.ItemDeVariante(variante) : null; return Suelta(tipo * 256 + variante, "objeto" + tipo, () => Utiles.Objeto(tipo, variante, string.IsNullOrEmpty(id) ? null : id));
         }
         public Mesh MallaAuto(int tipo, int v) { return Suelta(50000 + tipo * 64 + (v & 63), "auto" + tipo, () => { Malla m = new Malla(); Coches.Carroceria(m, tipo, v & 63); return m; }); }
         public Mesh MallaRueda(int tipo) { return Suelta(60000 + tipo, "rueda" + tipo, () => { Malla m = new Malla(); Coches.Rueda(m, tipo, new V3(0f, 0f, 0f)); return m; }); }
         public Mesh MallaVidrio(int tipo) { return Suelta(61000 + tipo, "vidrio" + tipo, () => { Malla m = new Malla(); Coches.Vidrios(m, tipo); return m; }); }
+        /// <summary>Mancha redonda y suave que va en el suelo debajo de cuerpos y autos. Los faroles del pueblo no son luces de verdad y no botan sombra: sin esto parece que flotan.</summary>
+        public Mesh MallaSombra() { return Forma("sombra", m => { m.Liza(new Tinte(0f, 0f, 0f), 0); m.Pintar = (p, n) => { float q = Mate.Uno(1f - (p.X * p.X + p.Z * p.Z)); return new Tinte(0f, 0f, 0f, 0.62f * q * q); }; m.Torno(20, 0.001f, 0f, 0.25f, 0f, 0.45f, 0f, 0.65f, 0f, 0.85f, 0f, 1f, 0f); }); }
         public Mesh Forma(string nombre, Action<Malla> dibujar) { return Suelta(70000 + (long)(uint)G.Semilla(nombre) * 100000L, nombre, () => { Malla m = new Malla(); dibujar(m); return m; }); }
         Mesh Suelta(long k, string nombre, Func<Malla> f)
         {
             Mesh me; if (sueltas.TryGetValue(k, out me)) return me; Malla m; try { m = f(); if (m.Vertices == 0) { m = new Malla(); Utiles.Paquete(m, 0.3f, 0.3f, 0.3f); } } catch (Exception e) { Debug.LogException(e); m = new Malla(); Utiles.Paquete(m, 0.3f, 0.3f, 0.3f); }
-            me = Subir(m, nombre, null, 0); sueltas[k] = me; return me;
+            me = Subir(m, nombre, null); sueltas[k] = me; return me;
         }
 
         // ---------- moldes de cuerpos ----------
@@ -137,7 +139,7 @@ namespace Cande.Vista
         {
             Task<Cuerpo3> x = tarea[i]; if (x == null || !x.IsCompleted || malla[i] != null) return; Cuerpo3 c;
             if (x.IsFaulted || x.IsCanceled) { Debug.LogException(x.Exception != null ? (Exception)x.Exception : new Exception("se corto " + R.Id)); c = Cuerpo3.Armar(Rasgos.Cualquiera(i + 7), Detalles[i]); } else c = x.Result;
-            malla[i] = t.Subir(c.M, R.Id + i, c.Abs, i == 2 || !t.Propio ? 0 : TallerMonitos.MaxCapas); c.Soltar(); if (Cuerpo == null) Cuerpo = c; tarea[i] = null;
+            malla[i] = t.Subir(c.M, R.Id + i, c.Abs); c.Soltar(); if (Cuerpo == null) Cuerpo = c; tarea[i] = null;
         }
         public bool Listo { get { if (Cuerpo == null) Malla(2); return Cuerpo != null; } }
     }

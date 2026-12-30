@@ -27,7 +27,8 @@ namespace Cande.Puro
         void Casco(Tinte c, float grosor, float largo, V3 peina, float peine = 0.6f, float irregular = 0f)
         {
             Rasgos r = R; M.Peluda(c, H.Cabeza, Mate.Uno(largo * r.LargoPelo), peine); M.HaciaPeine = peina; M.Pesar = PesoPelo;
-            M.Superficie(11, d => { V3 p = EnCabeza(d); return p + new V3(d.X, d.Y, d.Z) * (grosor * (1f + irregular * Mate.Sen(d.X * 9f) * Mate.Cos(d.Z * 7f))); }, 0.38f,
+            // en el borde la lamina se mete bajo la piel: si queda levantada se ve el cielo por la rendija
+            M.Superficie(11, d => { V3 p = EnCabeza(d); float borde = Mate.Uno(((p.Y - YCab) / r.CabezaY - LimitePelo(p.Z / r.CabezaZ)) / 0.16f); return p + new V3(d.X, d.Y, d.Z) * Mate.Mezcla(-0.004f, grosor * (1f + irregular * Mate.Sen(d.X * 9f) * Mate.Cos(d.Z * 7f)), borde); }, 0.38f,
                 p => BajoPelo(p, 0f));
         }
         void Mechon(Tinte c, V3 de, V3 dir, float largo, float r0, float cae = 0f, float punta = 0.25f, int hueso = H.Pelo, float pelo = 0.55f)

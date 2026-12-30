@@ -105,7 +105,7 @@ namespace Cande.Vista
             bool monito = e.Clase == Clase.Monito; EntradaAnim x = new EntradaAnim { Vel = e.Vel, Rumbo = e.Rumbo, Pose = e.Pose, TPose = e.TPose, Marcas = e.Marcas, Extra = monito ? (byte)0 : e.Extra, Baile = c.Baile, ConItemD = c.ManoOcupada(0), ConItemI = c.ManoOcupada(1) }; if (e.Es(Marca.Fantasma)) x.Pose = Estado.DePie;
             // en Monito, Extra trae la curadera si la sala la manda (0 = no se sabe)
             if (e.EsMia && p.Yo != null) c.Curadera = p.Yo.Curadera; else if (monito && e.Extra > 0) c.Curadera = Mathf.Min(100f, e.Extra); x.Curadera = c.Curadera; c.Pos = e.Pos.U(); c.Rumbo = e.Rumbo;
-            if (x.Pose == Estado.EnAuto) Sentar(c, ref x); else if (monito && !e.Es(Marca.Fantasma) && (x.Pose == Estado.Cargado || x.Pose == Estado.Durmiendo || x.Pose == Estado.Caido || x.Pose == Estado.Muerto)) Cargar(c, e, ref x); if (x.Pose == Estado.Durmiendo && x.Llevado == 0) x.EnBanca = HayBanca(p, c.Pos); if (e.Es(Marca.Cargando)) x.LadoCarga = c.LadoCarga; Mirar(p, c, e, ref x, dt, cam); c.Ent = x;
+            if (monito && x.Pose == Estado.Durmiendo && SuAuto(c.Pos) != null) { x.Pose = Estado.EnAuto; x.Dormido = true; } if (x.Pose == Estado.EnAuto) Sentar(c, ref x); else if (monito && !e.Es(Marca.Fantasma) && (x.Pose == Estado.Cargado || x.Pose == Estado.Durmiendo || x.Pose == Estado.Caido || x.Pose == Estado.Muerto)) Cargar(c, e, ref x); if (x.Pose == Estado.Durmiendo && x.Llevado == 0) x.EnBanca = HayBanca(p, c.Pos); if (e.Es(Marca.Cargando)) x.LadoCarga = c.LadoCarga; Mirar(p, c, e, ref x, dt, cam); c.Ent = x;
 
             // detalle segun cercania, puesto en la fila y calidad
             float d = c.Dist; int antes = c.Nivel; float h = 1.12f; int nivel = d < 13f * (antes == 0 ? h : 1f) ? 0 : d < 34f * (antes >= 0 && antes <= 1 ? h : 1f) ? 1 : 2; if (calidad <= 0 && nivel == 0 && d > 7f) nivel = 1; int capas = 0; bool propio = false;
@@ -116,7 +116,7 @@ namespace Cande.Vista
 
             // lo que lleva en las manos: lo propio sale de EstadoPropio; lo de los demas, de los eventos Item
             if (c.TItem > 0f) { c.TItem -= dt; if (c.TItem <= 0f) c.ItemMano = ""; } string der = c.ItemMano, izq = c.ItemManoI; if (e.EsMia && p.Yo != null) { string[] it = p.Yo.Items; izq = it.Length > Reglas.ManoIzq ? it[Reglas.ManoIzq] ?? "" : ""; if (c.TItem <= 0f) der = it.Length > Reglas.ManoDer ? it[Reglas.ManoDer] ?? "" : ""; }
-            if (e.Es(Marca.Linterna) && der != "linterna_buena") der = "celular"; if (!monito || e.Es(Marca.Cargando) || e.Es(Marca.Fantasma) || x.Pose == Estado.Flop || x.Pose == Estado.Trepando || x.Pose == Estado.Durmiendo || x.Pose == Estado.Muerto || x.Pose == Estado.Caido || x.Pose == Estado.Cargado) { der = ""; izq = ""; } c.EnMano(0, der, d < 28f); c.EnMano(1, izq, d < 28f); c.Marcas(x, dt, e.Vida01, d < 48f, e.EsMia);
+            if (e.Es(Marca.Linterna) && der != "linterna_buena") der = "celular"; if (!monito || e.Es(Marca.Cargando) || e.Es(Marca.Fantasma) || x.Pose == Estado.Flop || x.Pose == Estado.Trepando || x.Pose == Estado.Durmiendo || x.Pose == Estado.Muerto || x.Pose == Estado.Caido || x.Pose == Estado.Cargado) { der = ""; izq = ""; } c.EnMano(0, der, d < 28f); c.EnMano(1, izq, d < 28f); c.Marcas(x, dt, e.Vida01, d < 48f, e.EsMia); c.Pisar(d < (calidad <= 0 ? 16f : 34f));
 
             // luces de cuerpo
             if (d < 55f && c.Anim != null)
@@ -129,12 +129,20 @@ namespace Cande.Vista
             }
         }
 
-        /// <summary>Va en el auto mas cercano, en el primer asiento libre. Si hay personaje de chofer, el volante es de el.</summary>
+        /// <summary>La sala lleva a cada pasajero pegado a su puesto: 0,45 m a un lado del auto, 0,4 adelante o 0,6 atras (ModuloUber). -1 si esa posicion no es la de un puesto.</summary>
+        static int Puesto(AutoVista a, Vector3 pos, bool conChofer)
+        {
+            Vector3 l = a.Raiz.InverseTransformPoint(pos); float x = Mathf.Abs(l.x); if (x < 0.25f || x > 0.75f || l.z < -1f || l.z > 0.8f || l.y < -0.2f || l.y > 0.9f) return -1;
+            return l.z < -0.1f ? l.x > 0f ? 2 : 3 : l.x > 0f ? 1 : conChofer ? 4 : 0;   // adelante a la izquierda maneja el chofer: a ese pasajero lo corremos al medio de atras
+        }
+        /// <summary>El auto donde va sentado el que esta en esa posicion, o null.</summary>
+        AutoVista SuAuto(Vector3 pos) { foreach (KeyValuePair<int, AutoVista> k in autos) if ((k.Value.Raiz.position - pos).sqrMagnitude < 2.5f && Puesto(k.Value, pos, true) > 0) return k.Value; return null; }
+        /// <summary>Va en el auto mas cercano: en el puesto que dice la sala o, si no se sabe, en el primero libre. Si hay personaje de chofer, el volante es de el.</summary>
         void Sentar(CuerpoVista c, ref EntradaAnim x)
         {
             AutoVista m = null; float mejor = 36f; foreach (KeyValuePair<int, AutoVista> k in autos) { float q = (k.Value.Raiz.position - c.Pos).sqrMagnitude; if (q < mejor) { mejor = q; m = k.Value; } } if (m == null) { x.Pose = Estado.Sentado; return; }
-            bool npc = c.Id != 0 && c.Molde.R.Id == ModeloChofer(m.Tipo); int menores = 0; if (!npc) for (int i = 0; i < lista.Count; i++) { CuerpoVista o = lista[i]; if (o == c || o.Id > c.Id || o.Molde.R.Id == ModeloChofer(m.Tipo)) continue; EntidadVista e = J.Partida.Buscar(o.Id); if (e != null && e.Pose == Estado.EnAuto && (e.Pos.U() - m.Raiz.position).sqrMagnitude < 36f) menores++; }
-            bool sinChofer = m.Tipo == (int)TipoAuto.Impreza; int as_ = npc ? 0 : Mathf.Min(Coches.Puestos - 1, menores + (sinChofer ? 0 : 1)); if (npc) m.Ocupantes |= 1; c.Pos = m.PuntoAsiento(as_); c.Rumbo = m.Raiz.eulerAngles.y * Mathf.Deg2Rad; x.Rumbo = c.Rumbo; x.Chofer = as_ == 0; x.Vel = new V3(0f, 0f, 0f);
+            bool npc = c.Id != 0 && c.Molde.R.Id == ModeloChofer(m.Tipo), sinChofer = m.Tipo == (int)TipoAuto.Impreza; int menores = 0, as_ = npc ? 0 : Puesto(m, c.Pos, !sinChofer); if (as_ < 0) for (int i = 0; i < lista.Count; i++) { CuerpoVista o = lista[i]; if (o == c || o.Id > c.Id || o.Molde.R.Id == ModeloChofer(m.Tipo)) continue; EntidadVista e = J.Partida.Buscar(o.Id); if (e != null && e.Pose == Estado.EnAuto && (e.Pos.U() - m.Raiz.position).sqrMagnitude < 36f) menores++; }
+            if (as_ < 0) as_ = Mathf.Min(Coches.Puestos - 1, menores + (sinChofer ? 0 : 1)); if (npc) m.Ocupantes |= 1; c.Pos = m.PuntoAsiento(as_); c.Rumbo = m.Raiz.eulerAngles.y * Mathf.Deg2Rad; x.Rumbo = c.Rumbo; x.Chofer = as_ == 0; x.Vel = new V3(0f, 0f, 0f);
         }
         static string ModeloChofer(int tipo) { switch ((TipoAuto)tipo) { case TipoAuto.Uber: return "chofer_uber"; case TipoAuto.Paco: return "pacos"; case TipoAuto.RiveMods: return "rive_mods"; case TipoAuto.Transito: return "acomodador"; default: return ""; } }
         /// <summary>Un auto con ruedas andando y nadie al volante se ve raro: si la sala no manda chofer, se pone uno de adorno.</summary>
@@ -144,7 +152,7 @@ namespace Cande.Vista
             {
                 AutoVista a = k.Value; bool quiere = a.Dist < 42f && a.Tipo != (int)TipoAuto.Impreza && (a.Ocupantes & 1) == 0 && !ChoferAfuera(a); if (!quiere) { if (a.Chofer != null) { a.Chofer.Soltar(); libresC.Push(a.Chofer); a.Chofer = null; } continue; }
                 if (a.Chofer == null) { FichaNpc f = J.Partida.Fichas.Npc(ModeloChofer(a.Tipo)); MoldeCuerpo m = a.Tipo == (int)TipoAuto.Transito || f == null ? t.Molde(Rasgos.Cualquiera(a.Color + 20), 9000000L + a.Color) : t.Molde(Clase.Npc, f.Indice, J.Partida.Fichas, Tinte.De(0xE58A3C), 0); a.Chofer = NuevoCuerpo(); a.Chofer.Tomar(-a.Id, m); }
-                CuerpoVista c = a.Chofer; c.Dist = a.Dist; c.Pos = a.PuntoAsiento(0); c.Rumbo = a.Raiz.eulerAngles.y * Mathf.Deg2Rad; c.Ent = new EntradaAnim { Pose = Estado.EnAuto, Rumbo = c.Rumbo, Chofer = true, Curadera = 30f }; c.Detalle(a.Dist < 14f ? 1 : 2, a.Dist < 9f && calidad > 0 ? 5 : 0, false, TallerMonitos.Aspecto.Normal, false); c.Animar(dt, a.Dist < 20f ? 1 : 3);
+                CuerpoVista c = a.Chofer; c.Dist = a.Dist; c.Pos = a.PuntoAsiento(0); c.Rumbo = a.Raiz.eulerAngles.y * Mathf.Deg2Rad; c.Ent = new EntradaAnim { Pose = Estado.EnAuto, Rumbo = c.Rumbo, Chofer = true, Curadera = 30f }; c.Pisar(false); c.Detalle(a.Dist < 14f ? 1 : 2, a.Dist < 9f && calidad > 0 ? 5 : 0, false, TallerMonitos.Aspecto.Normal, false); c.Animar(dt, a.Dist < 20f ? 1 : 3);
             }
         }
         /// <summary>El chofer del Uber chocado, los pacos o Rive Mods parados al lado de su auto: no se repiten al volante.</summary>
@@ -240,7 +248,7 @@ namespace Cande.Vista
         public void Quitar() { if (!vivo) return; vivo = false; s.Devolver(this, c); }
         internal bool Cuadro(float dt, int calidad)
         {
-            if (c.Raiz == null) { vivo = false; return false; } c.Pos = c.Raiz.position; c.Ent = new EntradaAnim { Pose = pose, Curadera = 45f, Baile = c.Baile }; int capas = calidad <= 0 || !PeloCompleto ? 0 : calidad == 1 ? 9 : 12; c.Detalle(0, capas, false, TallerMonitos.Aspecto.Normal, true); c.Animar(dt, 1); c.Raiz.localPosition = Posicion; c.Raiz.localRotation = Quaternion.Euler(0f, Giro, 0f); return true;
+            if (c.Raiz == null) { vivo = false; return false; } c.Pos = c.Raiz.position; c.Ent = new EntradaAnim { Pose = pose, Curadera = 45f, Baile = c.Baile }; int capas = calidad <= 0 || !PeloCompleto ? 0 : calidad == 1 ? 9 : 12; c.Detalle(0, capas, false, TallerMonitos.Aspecto.Normal, true); c.Animar(dt, 1); c.Pisar(true); c.Raiz.localPosition = Posicion; c.Raiz.localRotation = Quaternion.Euler(0f, Giro, 0f); return true;
         }
     }
 }

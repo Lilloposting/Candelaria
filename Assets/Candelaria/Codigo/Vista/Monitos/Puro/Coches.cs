@@ -5,12 +5,13 @@ namespace Cande.Puro
     /// <summary>Autos cuadrados y simpaticos. Largo en Z (frente hacia +Z), ruedas aparte para que giren, vidrios aparte porque son transparentes.</summary>
     public static class Coches
     {
-        public const int Tipos = 5; public const float RadioRueda = 0.33f;
+        public const int Tipos = 6, Furgon = 5;   // Furgon: TipoAuto que agrega el modulo encuentros
+        public const float RadioRueda = 0.33f;
         static Tinte C(uint v) { return Tinte.De(v); }
         static readonly uint[] Transito = { 0xB95A65, 0xE9D8B8, 0x748CA6, 0x3B7262, 0xC0876D, 0xD9D9DE, 0x4A4F5C, 0xE3B341 };
         static bool Bajo(int t) { return t == (int)TipoAuto.RiveMods; }
         static float Baja(int t) { return Bajo(t) ? -0.09f : 0f; }
-        public static Tinte Color(int tipo, int v) { switch ((TipoAuto)tipo) { case TipoAuto.Uber: return C(0x8C929C); case TipoAuto.Impreza: return C(0x1B47A8); case TipoAuto.Paco: return C(0xF1F4F0); case TipoAuto.RiveMods: return C(0x18141F); default: return C(Transito[(v & 0x7FFFFFFF) % Transito.Length]); } }
+        public static Tinte Color(int tipo, int v) { switch ((TipoAuto)tipo) { case TipoAuto.Uber: return C(0x8C929C); case TipoAuto.Impreza: return C(0x1B47A8); case TipoAuto.Paco: return C(0xF1F4F0); case TipoAuto.RiveMods: return C(0x18141F); case (TipoAuto)Furgon: return C(0xF2EEE2); default: return C(Transito[(v & 0x7FFFFFFF) % Transito.Length]); } }
         /// <summary>0 delantera izquierda, 1 delantera derecha, 2 y 3 atras.</summary>
         public static V3 PosRueda(int tipo, int i) { return new V3((i & 1) == 0 ? -0.78f : 0.78f, RadioRueda, i < 2 ? 1.32f : -1.30f); }
         public const int Puestos = 5;
@@ -76,6 +77,7 @@ namespace Cande.Puro
                     m.Liza(c, 0, 0f, 0.15f).En(0f, 1.27f, -1.36f).Girada(-22f, 0f, 0f); m.Bloque(1.52f, 0.72f, 0.05f); m.Liza(C(0x101014), 0).En(0f, 0.62f, -1.72f); m.Bloque(1.48f, 0.05f, 0.72f); m.Base(new V3(0f, 0.65f, -1.70f), Q4.RY(Mate.PI), 1.25f); Utiles.Notebook(m); m.SinBase(); m.Liza(C(0xDDE1E6), 0).En(0.48f, 0.82f, -1.66f).Girada(90f, 0f, 0f); m.Toro(5, 16, 0.15f, 0.018f); m.Liza(C(0x00E5A8), 0, 0.5f); for (int i = 0; i < 4; i++) { m.En(0.48f, 0.82f, -1.66f).Girada(0f, 0f, i * 45f); m.Bloque(0.26f, 0.035f, 0.012f); }
                     for (int i = 0; i < 6; i++) { uint[] cc = { 0xD7263D, 0x36E0D0, 0xF2C14E }; m.Liza(C(cc[i % 3]), 0); V3 q = new V3(-0.62f + 0.05f * i, 0.67f, -1.95f); m.Tubo(5, Malla.Arco(q, q + new V3(0.18f, 0.16f + 0.03f * i, 0.18f), q + new V3(0.30f, 0.02f, 0.30f), 7), k => 0.013f); }
                     m.Base(new V3(0.36f, 0.42f, 0.14f), Q4.RY(0.2f), 1.25f); Utiles.Dibujar(m, "donuts"); m.SinBase(); m.Liza(cromo, 0, 0f, 0.9f); for (int s = -1; s <= 1; s += 2) { m.En(0.50f * s, 0.24f, -2.20f).Girada(90f, 0f, 0f); m.Torno(12, 0.080f, -0.16f, 0.086f, 0.05f, 0.066f, 0.05f, 0.066f, -0.05f); } m.Liza(C(0xFF3DF2), 0, 0.15f, 0.5f); for (int s = -1; s <= 1; s += 2) for (int i = 0; i < 3; i++) { m.En(0.886f * s, 0.52f + 0.05f * i, 0.30f - 0.18f * i).Girada(-16f, 0f, 0f); m.Bloque(0.012f, 0.024f, 0.9f - 0.2f * i); } break;
+                case (TipoAuto)Furgon: m.Liza(c, 0, 0f, 0.3f).En(0f, 1.44f, -1.23f); m.Caja(5, 1.72f, 1.30f, 1.80f, 34f); m.Liza(C(0xE8742A), 0, 0f, 0.3f); for (int s = -1; s <= 1; s += 2) { m.En(0.864f * s, 1.20f, -1.23f); m.Bloque(0.012f, 0.20f, 1.70f); m.En(0.876f * s, 0.80f, -0.10f); m.Bloque(0.012f, 0.10f, 2.0f); } m.Liza(negro, 0).En(0f, 1.36f, -2.135f); m.Bloque(0.02f, 1.30f, 0.01f); break;
                 default: if ((v & 1) == 1) { m.Liza(c.Por(1.2f), 0, 0f, lus).En(0f, 0.93f, 1.5f); m.Bloque(0.02f, 0.02f, 0.02f); } break;
             }
         }

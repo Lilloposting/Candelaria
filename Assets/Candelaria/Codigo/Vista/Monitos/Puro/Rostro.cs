@@ -20,13 +20,14 @@ namespace Cande.Puro
 
         void Cara(in EntradaAnim e, float dt)
         {
-            Rasgos r = R; float c = Movimiento.Tambaleo(e.Curadera), mA = 0.02f, mW = 1f, mS = 0.10f, mC = Mate.Limitar(0.05f + r.Curado * 0.56f + c * 0.24f, 0f, 0.72f), mB = 0.38f + 0.22f * r.Curado, mY = r.CejaAlta * 0.012f, mZ = r.CejaAlta < 0f ? -r.CejaAlta * 0.45f : -0.10f * r.Curado, mP = 1f; bool cerrado = false, loco = false;
+            Rasgos r = R; float c = Movimiento.Tambaleo(e.Curadera), mA = r.Abre, mW = r.AnchoBoca, mS = r.Sonrisa, mC = Mate.Limitar(0.05f + r.Curado * 0.56f + c * 0.24f, 0f, 0.72f), mB = 0.38f + 0.22f * r.Curado, mY = r.CejaAlta * 0.012f, mZ = r.CejaAlta < 0f ? -r.CejaAlta * 0.45f : -0.10f * r.Curado, mP = 1f; bool cerrado = false, loco = false;
             switch (e.Pose)
             {
                 case Estado.Aire: mC *= 0.35f; mB = 0.1f; mA = 0.35f; mW = 0.85f; mY = 0.02f; mP = 0.8f; break;
                 case Estado.Flop: mC *= 0.6f; mA = 0.55f; mW = 0.9f; mS = -0.4f; mY = 0.015f; mZ = -0.35f; mP = 0.6f; loco = true; break;
                 case Estado.Caido: if (e.Llevado != 0) { cerrado = true; mA = 0.2f; break; } mC = Math.Max(mC, 0.42f); mA = 0.22f + 0.12f * Onda(2.2f); mS = -0.8f; mY = 0.014f; mZ = -0.55f; break;
                 case Estado.Muerto: cerrado = true; mA = 0.30f; mS = -0.2f; mZ = -0.2f; break;
+                case Estado.EnAuto: if (e.Dormido) { cerrado = true; mA = 0.18f + 0.14f * Math.Max(0f, Onda(1.3f)); mW = 0.65f; mZ = -0.15f; } break;
                 case Estado.Durmiendo: cerrado = true; mA = 0.16f + 0.16f * Math.Max(0f, Onda(1.3f)); mW = 0.65f; mZ = -0.15f; break;
                 case Estado.Cargado: if (e.Llevado != 0) { cerrado = true; mA = 0.22f; mW = 0.7f; break; } mC = Math.Max(mC, 0.62f); mS = 0.55f; mA = 0.06f; break;
                 case Estado.Aturdido: mC *= 0.5f; mA = 0.32f; mS = -0.3f + 0.4f * Onda(5f); mW = 0.8f; mP = 0.55f; loco = true; break;
@@ -64,9 +65,9 @@ namespace Cande.Puro
                 Pos[H.CejaI + d] = C.Local[H.CejaI + d] + new V3(0f, cejY + (d == 1 && r.CejaAlta > 0.3f ? 0.016f : 0f) + 0.004f * (habla != null ? N(3f, 75 + d) : 0f), 0f); Rot[H.CejaI + d] = Q4.RZ(cejZ * s);
             }
             // ---- boca ----
-            float alto = 0.078f * abre * (r.Boca > 1.4f ? 1.35f : 1f), w0 = C.BocaAncho, an = w0 * (ancho - 1f) - w0 * 0.20f * abre, sm = sonr * 0.030f * (0.6f + 0.4f * r.Boca); V3 ab = C.BocaAbajo;
+            float alto = 0.078f * abre * (r.Boca > 2f ? 1.55f : r.Boca > 1.4f ? 1.35f : 1f), ch = r.Chueca * 0.010f * (0.7f + 0.3f * r.Boca) * Mate.Uno(1f - abre * 1.6f), w0 = C.BocaAncho, an = w0 * (ancho - 1f) - w0 * 0.20f * abre, sm = sonr * 0.030f * (0.6f + 0.4f * r.Boca); V3 ab = C.BocaAbajo;
             Pos[H.BocaSup] = C.Local[H.BocaSup] + ab * (-0.16f * alto) + new V3(0f, -sm * 0.30f, 0f); Pos[H.BocaInf] = C.Local[H.BocaInf] + ab * (alto * 0.92f + Math.Max(0f, sm) * 0.55f) + new V3(0f, Math.Max(0f, -sm) * 0.40f, 0f);
-            Pos[H.BocaDer] = C.Local[H.BocaDer] + C.BocaLado * an + ab * (alto * 0.26f) + new V3(0f, sm, 0f); V3 li = new V3(-C.BocaLado.X, C.BocaLado.Y, C.BocaLado.Z); Pos[H.BocaIzq] = C.Local[H.BocaIzq] + li * an + ab * (alto * 0.26f) + new V3(0f, sm + (r.Curado > 0.45f ? 0.004f : 0f), 0f);
+            Pos[H.BocaDer] = C.Local[H.BocaDer] + C.BocaLado * an + ab * (alto * 0.26f) + new V3(0f, sm + ch, 0f); V3 li = new V3(-C.BocaLado.X, C.BocaLado.Y, C.BocaLado.Z); Pos[H.BocaIzq] = C.Local[H.BocaIzq] + li * an + ab * (alto * 0.26f) + new V3(0f, sm - ch * 0.5f + (r.Curado > 0.45f ? 0.004f : 0f), 0f);
             float ds = Mate.Uno((alto - 0.007f) / 0.024f + (sonr > 0.6f ? 0.15f : 0f)); Esc[H.BocaSup] = new V3(Mate.Limitar(ancho, 0.55f, 1.25f), Math.Max(0.02f, ds), 1f); Esc[H.BocaInf] = new V3(Mate.Limitar(ancho, 0.55f, 1.2f), Math.Max(0.02f, Mate.Uno((alto - 0.016f) / 0.030f)), 1f);
         }
         /// <summary>Miradas que saltan de un punto a otro, no que resbalan.</summary>

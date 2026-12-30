@@ -24,7 +24,9 @@ namespace Cande.Puro
         public string Id = ""; public Molde Molde;
         public float Escala = 1f, Pierna = 0.50f, PiernaR = 0.047f, TorsoAlto = 0.31f, Hombros = 0.150f, Cintura = 0.185f, Fondo = 0.155f, Guata = 0.02f, Brazo = 0.46f, BrazoR = 0.031f, Mano = 1f, Pie = 1f;
         public float CabezaX = 0.232f, CabezaY = 0.300f, CabezaZ = 0.215f, Huevo = 0.20f, Mandibula, Cachetes = 0.02f, Hocico = 0.030f, Boca = 1f, OjoR = 0.076f, OjoSep = 0.090f, OjoY = 0.036f, OrejaTam = 1f, LargoPelo = 1f, Inclina;
-        public float Curado = 0.5f, Desvio = 0.10f, CejaAlta, Disparejo = 0.12f; public bool SinPupila, SinParpados, OjosDorados;
+        public float Curado = 0.5f, Desvio = 0.10f, CejaAlta, Disparejo = 0.12f; public bool SinPupila, SinParpados, OjosDorados, Sobrio;
+        /// <summary>Boca en reposo: sonrisa de -1 (puchero) a 1, cuanto queda abierta, que tan ancha y para que lado se va la comisura.</summary>
+        public float Sonrisa = 0.10f, Abre = 0.02f, AnchoBoca = 1f, Chueca;
         /// <summary>Color del poleron prestado de La Ex: el del amigo que la esta mirando.</summary>
         public Tinte Prenda = Tinte.De(0xE58A3C);
         public Tinte Pelaje, Segundo, Pelo, Manos, Pies, Guatita, Cara, OrejaPunta; public PeloCabeza Peinado = PeloCabeza.Corto; public Oreja Orejas = Oreja.Redonda; public Andar Andar;
@@ -47,12 +49,12 @@ namespace Cande.Puro
         public static Rasgos De(FichaJugable f)
         {
             Rasgos r = new Rasgos { Id = f.Id, Pelaje = Tinte.Hex(f.ColorPelaje), Segundo = Tinte.Hex(f.ColorSecundario, 0xE8D2B0) };
-            r.Base(); r.Leer(f.Silueta, f.Pelo, f.Accesorio); r.Amigo(f.Id); r.Azaroso(); return r;
+            r.Base(); r.Leer(f.Silueta, f.Pelo, f.Accesorio); r.Amigo(f.Id); r.CaraDeSiempre(f.Id); r.Azaroso(); return r;
         }
         public static Rasgos De(FichaNpc f)
         {
             Rasgos r = new Rasgos { Id = f.Id, Pelaje = Tinte.Hex(f.ColorPelaje, 0x8A6F5A), Segundo = Tinte.Hex(f.ColorSecundario, 0xD8C0A0) };
-            r.Base(); r.Leer(f.Titulo + " " + f.Descripcion, f.Accesorio, f.Accesorio); r.Curado = f.Clase == "autoridad" ? 0.25f : 0.38f; if (r.Segundo.Luz < 0.62f || r.Segundo.Luz < r.Pelaje.Luz) r.Guatita = Tinte.Mezcla(r.Pelaje.Por(1.30f), r.Segundo, 0.08f); r.Npc(f.Id); r.Azaroso(); return r;
+            r.Base(); r.Leer(f.Titulo + " " + f.Descripcion, f.Accesorio, f.Accesorio); r.Curado = f.Clase == "autoridad" ? 0.25f : 0.38f; if (r.Segundo.Luz < 0.62f || r.Segundo.Luz < r.Pelaje.Luz) r.Guatita = Tinte.Mezcla(r.Pelaje.Por(1.30f), r.Segundo, 0.08f); r.Npc(f.Id); r.Sobrio = r.Curado < 0.36f; r.Sonrisa += (G.Azar(G.Semilla(f.Id) + 11) - 0.5f) * 0.7f; r.Chueca += (G.Azar(G.Semilla(f.Id) + 12) - 0.5f) * 0.8f; r.Azaroso(); return r;
         }
         /// <summary>Cuando el modelo no esta en el catalogo: un monito cualquiera, pero que se vea.</summary>
         public static Rasgos Cualquiera(int n) { Rasgos r = new Rasgos { Id = "x" + n, Pelaje = Tinte.Mezcla(Tinte.De(0xC98F5A), Tinte.De(0x4F7FA8), G.Azar(n)), Segundo = Tinte.De(0xE8D2B0) }; r.Base(); r.Azaroso(); return r; }
@@ -64,7 +66,12 @@ namespace Cande.Puro
         }
         void Azaroso()
         {
-            int s = G.Semilla(Id); Desvio *= 0.7f + 0.8f * G.Azar(s); Disparejo *= G.Azar(s + 1) > 0.5f ? 1f : -1f; if (G.Azar(s + 2) > 0.5f) Desvio = -Desvio;
+            if (Molde == Molde.Monito) Estirar(); int s = G.Semilla(Id); Desvio *= 0.7f + 0.8f * G.Azar(s); Disparejo *= G.Azar(s + 1) > 0.5f ? 1f : -1f; if (G.Azar(s + 2) > 0.5f) Desvio = -Desvio;
+        }
+        /// <summary>Silueta final: cabeza de huevo mas chica sobre un cuerpo largo y piernas flacas. El alto total no cambia, asi que choques, nombres y camara siguen igual.</summary>
+        void Estirar()
+        {
+            float antes = Alto; bool largo = Pierna > 0.70f || Id == "rena"; Pierna *= largo ? 1.10f : 1.32f; PiernaR *= largo ? 0.94f : 0.88f; float k = largo ? 0.94f : 0.87f; CabezaX *= k; CabezaY *= k; CabezaZ *= k; Huevo += 0.05f; OjoSep *= k + 0.02f; OjoR *= k + 0.10f; OjoY *= 0.9f; Brazo *= largo ? 1.04f : 1.14f; BrazoR *= 0.95f; Escala *= antes / Alto;
         }
         static bool Tiene(string s, string p) { return s != null && s.IndexOf(p, StringComparison.OrdinalIgnoreCase) >= 0; }
 
@@ -116,6 +123,21 @@ namespace Cande.Puro
                 case "vicho": Cosas = "capa humita zapatillas"; Orejas = Oreja.Atras; Cintura = 0.165f; Peinado = PeloCabeza.Peinado; Pelo = Negro; Curado = 0.42f; Andar = Andar.Estirado; break;
             }
         }
+
+        /// <summary>La cara que pone cada amigo cuando no le pasa nada.</summary>
+        void CaraDeSiempre(string id)
+        {
+            switch (id)
+            {
+                case "lillo": Cara4(0.35f, 0.08f, 1.05f); break; case "abdo": Cara4(-0.45f, 0.02f, 1.10f); break; case "beals": Cara4(0.20f, 0.18f, 0.85f, 0.7f); break; case "camilo": Cara4(0.80f, 0.12f, 1.15f); break;
+                case "cleme": Cara4(0.50f, 0.03f, 1.20f, 0.5f); break; case "facuse": Cara4(-0.20f, 0.01f, 0.70f); break; case "ian": Cara4(0.75f, 0.03f, 1.05f); break; case "ilabaca": Cara4(0.35f, 0.02f, 1.10f, 1.0f); break;
+                case "jadre": Cara4(0.60f, 0.24f, 1.10f); break; case "kevin": Cara4(0.15f, 0.14f, 0.75f); break; case "maluk": Cara4(0.05f, 0.02f, 0.85f, -0.4f); break; case "oriol": Cara4(0.30f, 0.34f, 0.72f); break;
+                case "pablo": Cara4(0.65f, 0.02f, 1.25f); break; case "palacios": Cara4(0.55f, 0.26f, 1f); Boca = 2.4f; break; case "pascal": Cara4(-0.30f, 0.12f, 0.90f); break; case "pedro": Cara4(-0.40f, 0.02f, 0.75f); break;
+                case "pepo": Cara4(-0.05f, 0.16f, 0.95f, -0.9f); break; case "prato": Cara4(-0.18f, 0.03f, 1.45f); break; case "risv": Cara4(0.60f, 0.02f, 1.10f, 0.8f); break; case "tala": Cara4(0.70f, 0.02f, 0.90f); break;
+                case "tfer": Cara4(-0.15f, 0.02f, 1.0f, 0.9f); break; case "tuto": Cara4(-0.40f, 0.05f, 0.95f); break; case "valde": Cara4(0.55f, 0.06f, 1.30f); break; case "vicho": Cara4(0.40f, 0.18f, 0.95f); break;
+            }
+        }
+        void Cara4(float sonrisa, float abre, float ancho, float chueca = 0f) { Sonrisa = sonrisa; Abre = abre; AnchoBoca = ancho; Chueca = chueca; }
 
         void Npc(string id)
         {

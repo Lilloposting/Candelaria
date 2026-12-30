@@ -3,6 +3,8 @@
 
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DistanceFog.hlsl"
+// CandeLuz.hlsl es del modulo ciudad (va en esta misma carpeta): los pozos de luz de los faroles. Sin pueblo armado _CandeCiudad.y vale 0 y no suma nada.
+#include "CandeLuz.hlsl"
 
 // Luz simple y suave: difusa envolvente, un lustre barato y nada mas. envuelve: 0 = duro, 0.4 = peluche.
 float3 CandeAporte(Light luz, float3 albedo, float3 n, float3 v, float envuelve, float lustre)
@@ -32,7 +34,9 @@ float3 CandeIluminar(float3 albedo, float3 n, float3 posWS, float4 positionCS, f
     float3 v = inputData.viewDirectionWS;
 
     float3 ambiente = max(0.0, SampleSH(half3(n))) * ao.indirectAmbientOcclusion;
-    float3 suma = albedo * ambiente;
+    // el farol cuelga arriba: la guata, el menton y las suelas quedan un poco en sombra
+    float3 calle = CandeLuzCalle(posWS, n) * (ao.indirectAmbientOcclusion * lerp(0.55, 1.0, saturate(n.y * 0.7 + 0.75)));
+    float3 suma = albedo * (ambiente + calle);
     Light sol = GetMainLight(inputData, mascara, ao, true, false);
     suma += CandeAporte(sol, albedo, n, v, envuelve, lustre);
 
@@ -53,7 +57,7 @@ float3 CandeIluminar(float3 albedo, float3 n, float3 posWS, float4 positionCS, f
 
     // contraluz de peluche: solo en las puntas
     float f = 1.0 - saturate(dot(n, v)); f = f * f * f;
-    suma += albedo * f * borde * (ambiente + sol.color * (0.25 * sol.shadowAttenuation));
+    suma += albedo * f * borde * (ambiente + calle * 0.6 + sol.color * (0.25 * sol.shadowAttenuation));
     return suma;
 }
 
