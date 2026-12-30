@@ -11,7 +11,13 @@ namespace Cande
         static readonly string[] FDueno = { "Pasen, pero no se apoyen en la pared", "¿Quién trajo hielo? ¿Nadie? ¿En serio?", "El baño es la segunda. No, la otra", "Bajen la voz, que la vieja de al lado...", "Yo tampoco vivo aquí" }, FAmigos = { "¿De quién es esta casa?", "Una y nos vamos", "Con amigos como estos..." };
         int casa = -1; string dueno = "", titulo = ""; Fiesta fiesta; Npc anfitrion; Objeto parlante; V2 centro, frente, puerta; bool pagado, trajeron; float tFiesta, tPacos, tSolo, tMusica; int multas;
         readonly Junta jBeer = new Junta(), jBaile = new Junta(); readonly HashSet<int> chelas = new HashSet<int>(), sillones = new HashSet<int>(), quedan = new HashSet<int>(), afuera = new HashSet<int>(); readonly Dictionary<int, int> partidos = new Dictionary<int, int>(), bailes = new Dictionary<int, int>(); readonly Dictionary<int, float> pared = new Dictionary<int, float>();
+        readonly List<Monito> bailan = new List<Monito>(), juegan = new List<Monito>();
         struct Echado { public Monito M; public float T; public bool Closet; } readonly List<Echado> echados = new List<Echado>(); string contra = "";
+        /// <summary>Los pacos llegan a los 60 s (90 con la mesa), pero esperan a que termine lo que se está jugando. Aguante = por si algo quedara abierto.</summary>
+        float Limite { get { return trajeron ? 90f : 60f; } }
+        const float Aguante = 42f; bool ultima;
+        /// <summary>Todavía se puede partir un partido o un baile.</summary>
+        bool Alcanza { get { return fiesta == Fiesta.Sigue || tFiesta < Limite; } }
         public int Casa { get { return casa; } }
         /// <summary>Adónde hay que llevar la mesa.</summary>
         public V2 Entrada { get { return casa >= 0 ? S.Mundo.Casas[casa].Reja + Mate.Dir(Rumbo) * 1.5f : S.Mundo.Caminable(Pos + Mate.Dir(Rumbo) * 7f); } }
@@ -19,6 +25,8 @@ namespace Cande
         /// <summary>Antes, Prendida, Pacos o Sigue.</summary>
         public string Etapa { get { return fiesta.ToString(); } }
         protected override string Aviso { get { return titulo; } }
+        /// <summary>Con casa no se muda: la fiesta, la reja y el aviso son de esa casa.</summary>
+        public override bool Movil { get { return casa < 0; } }
         protected override float RadioAviso { get { return 45f; } }
         public override int Personajes { get { return 5; } }
         public override bool Ocupado { get { return fiesta == Fiesta.Pacos || Agarrados > 0 || base.Ocupado; } }
@@ -39,8 +47,8 @@ namespace Cande
             parlante = Poner(Utileria.Parlante, pista - l * 1.8f, Mate.Rumbo(l)); parlante.Marcar(Marca.Brillo, true); if (HayMesa) Poner(TipoObjeto.Mesa, mesa, 0, Rumbo); Poner(Utileria.Congelador, cooler, Rumbo); Poner(Utileria.Sillon, sillon, Rumbo); Poner(Utileria.Puerta, puerta + frente * 0.2f, Rumbo);
             Objeto v = Poner(TipoObjeto.Vela, centro, 0, 0f, Radio); v.Extra = 1;        // las comunes no entran a donde hay una vela: radio = el patio
             Tecla("after", Piso(Entrada), 2.4f, 0f, m => fiesta == Fiesta.Pacos || fiesta == Fiesta.Sigue || pagado ? null : trajeron ? "Entrar al after (gratis: trajeron la mesa)" : Regalo(m) != null ? "Entrar al after (con lo que traes)" : m.Plata >= 2 ? "Entrar al after (2 lucas)" : "Entrar al after (paga lo que tengas)", Entrar);
-            Tecla("beerpong", Piso(mesa), 2f, 0f, m => !Andando(m) || !HayMesa || Van(partidos, m) >= 2 ? null : jBeer.Abierta ? jBeer.Puede(m) ? contra : null : M.Jugandolo(this) > 0 && jugandoBeer ? null : "Jugar beerpong", m => { if (M.Perseguido(m)) return; if (jBeer.Abierta) jBeer.Sumar(m); else { jBeer.Partir(m, 4f, 2); contra = "Jugarle a " + m.Ficha.Nombre; } Participa(m); });
-            Tecla("baile", Piso(pista), 2.6f, 0f, m => !Andando(m) || bailando || Van(bailes, m) >= 2 ? null : jBaile.Abierta ? jBaile.Puede(m) ? "Sumarse al baile" : null : "Salir a la pista", m => { if (M.Perseguido(m)) return; if (jBaile.Abierta) jBaile.Sumar(m); else jBaile.Partir(m, 4f, 8); Participa(m); });
+            Tecla("beerpong", Piso(mesa), 2f, 0f, m => !Andando(m) || !HayMesa || Van(partidos, m) >= 2 ? null : jBeer.Abierta ? jBeer.Puede(m) ? contra : null : !Alcanza || M.Jugandolo(this) > 0 && jugandoBeer ? null : "Jugar beerpong", m => { if (M.Perseguido(m)) return; if (jBeer.Abierta) jBeer.Sumar(m); else { jBeer.Partir(m, 4f, 2); contra = "Jugarle a " + m.Ficha.Nombre; } Participa(m); });
+            Tecla("baile", Piso(pista), 2.6f, 0f, m => !Andando(m) || bailando || Van(bailes, m) >= 2 ? null : jBaile.Abierta ? jBaile.Puede(m) ? "Sumarse al baile" : null : Alcanza ? "Salir a la pista" : null, m => { if (M.Perseguido(m)) return; if (jBaile.Abierta) jBaile.Sumar(m); else jBaile.Partir(m, 4f, 8); Participa(m); });
             Tecla("cooler", Piso(cooler), 1.6f, 0f, m => Andando(m) && !chelas.Contains(m.Id) ? "Sacar una chela" : null, m => { chelas.Add(m.Id); Regalar(m, "chela"); Participa(m); });
             Tecla("sillon", Piso(sillon), 1.7f, 0f, m => !Andando(m) || Ocupa(sillon) ? null : fiesta == Fiesta.Sigue && S.PuedeDormir(m) ? "Quedarse a dormir en el sillón" : sillones.Contains(m.Id) ? null : "Sentarse en el sillón", m =>
             {
@@ -77,7 +85,11 @@ namespace Cande
             if (adentro > 0 && S.Run.Hora < Reglas.HoraSol) S.Run.Hora += Reglas.HorasPorSegundo * dt;          // acá adentro la hora vuela: corre al doble
             if (S.Tick % 240 == 0) Di(S.Azar.Prob(0.6f) ? anfitrion : (Entidad)M.Amigo(centro, 9f), S.Azar.Prob(0.6f) ? FDueno : FAmigos);
             if (jBeer.Abierta && jBeer.Lista(dt, m => M.Libre(m) && Dentro(m))) Beerpong(); if (jBaile.Abierta && jBaile.Lista(dt, m => M.Libre(m) && Dentro(m))) Bailar();
-            if (fiesta == Fiesta.Prendida) { tFiesta += dt; if (tFiesta > (trajeron ? 90f : 60f)) LlegaronLosPacos(); } else if (fiesta == Fiesta.Pacos) { tPacos -= dt; if (tPacos <= 0f) Redada(); }
+            if (fiesta == Fiesta.Prendida)
+            {
+                tFiesta += dt; if (tFiesta > Limite && (tFiesta > Limite + Aguante || !base.Ocupado && !jBeer.Abierta && !jBaile.Abierta)) LlegaronLosPacos();
+                else if (tFiesta > Limite && !ultima) { ultima = true; foreach (Monito m in S.Monitos) if (Dentro(m)) S.Toast(m, "Última canción: la vieja de al lado ya llamó a los pacos", 0); }
+            } else if (fiesta == Fiesta.Pacos) { tPacos -= dt; if (tPacos <= 0f) Redada(); }
             else if (fiesta == Fiesta.Sigue) { tSolo = adentro > 0 || Agarrados > 0 ? 0f : tSolo + dt; if (tSolo > 20f || S.Run.Hora >= Reglas.HoraSol) { S.Toast(-1, "Se acabó el after", 0); Cerrar(); } }
         }
         /// <summary>3 segundos apoyado en la pared de la casa: un grito y una luca.</summary>
@@ -90,11 +102,13 @@ namespace Cande
         // ---------- la mesa ----------
         void Beerpong()
         {
-            jugandoBeer = true; foreach (Monito m in jBeer.Quienes) partidos[m.Id] = Van(partidos, m) + 1;
-            if (jBeer.Quienes.Count > 1) { Partida p = new Partida { Etiqueta = 1 }; int sem = M.NuevaSemilla(); Monito a = jBeer.Quienes[0], b = jBeer.Quienes[1]; M.Abrir(this, a, Minis.Beerpong(-1, b.Ficha.Id), 0f, sem, 0, 0, p); M.Abrir(this, b, Minis.Beerpong(-1, a.Ficha.Id), 0f, sem, 0, 0, p); }
-            else { int r = 0; for (int i = 0; i < 4; i++) if (S.Azar.Prob(0.45f)) r++; if (M.Abrir(this, jBeer.Quienes[0], Minis.Beerpong(r, anfitrion != null ? anfitrion.Ficha.Id : "anfitrion_after"), 0f, 0, 0, r) == null) jugandoBeer = false; }
+            jugandoBeer = true; juegan.Clear(); foreach (Monito m in jBeer.Quienes) partidos[m.Id] = Van(partidos, m) + 1;
+            if (jBeer.Quienes.Count > 1) { Partida p = new Partida { Etiqueta = 1 }; int sem = M.NuevaSemilla(); Monito a = jBeer.Quienes[0], b = jBeer.Quienes[1]; M.Abrir(this, a, Minis.Beerpong(-1, b.Ficha.Id), 0f, sem, 0, 0, p); M.Abrir(this, b, Minis.Beerpong(-1, a.Ficha.Id), 0f, sem, 0, 0, p); juegan.Add(a); juegan.Add(b); if (p.Todas.Count == 0) { Devolver(juegan, partidos, null); jugandoBeer = false; } }
+            else { int r = 0; for (int i = 0; i < 4; i++) if (S.Azar.Prob(0.45f)) r++; if (M.Abrir(this, jBeer.Quienes[0], Minis.Beerpong(r, anfitrion != null ? anfitrion.Ficha.Id : "anfitrion_after"), 0f, 0, 0, r) == null) { jugandoBeer = false; juegan.Add(jBeer.Quienes[0]); Devolver(juegan, partidos, null); } }
             jBeer.Vaciar();
         }
+        /// <summary>El turno se devuelve al que no alcanzó a terminar (lo botaron, se cortó la fiesta).</summary>
+        static void Devolver(List<Monito> l, Dictionary<int, int> van, Partida p) { foreach (Monito m in l) { bool termino = false; if (p != null) foreach (Sesion s in p.Todas) termino |= s.M == m; if (!termino) van[m.Id] = Math.Max(0, Van(van, m) - 1); } l.Clear(); }
         static int Vasos(int puntaje) { return (int)Math.Round(puntaje * 4 / 100.0); }
         void Cerveza(Monito m, int vasos) { for (int i = 0; i < vasos; i++) S.Tomar(m, 8f, "beerpong"); }
         public override void AlTerminarMini(Sesion s)
@@ -105,17 +119,17 @@ namespace Cande
         // ---------- la pista ----------
         void Bailar()
         {
-            Partida p = new Partida { Etiqueta = 2 }; int sem = M.NuevaSemilla(); foreach (Monito m in jBaile.Quienes) if (M.Abrir(this, m, Minis.Baile(Poses[m.Ficha.Indice % 3]), 0f, sem, 0, 0, p) != null) bailes[m.Id] = Van(bailes, m) + 1; jBaile.Vaciar();
+            Partida p = new Partida { Etiqueta = 2 }; int sem = M.NuevaSemilla(); bailan.Clear(); foreach (Monito m in jBaile.Quienes) if (M.Abrir(this, m, Minis.Baile(Poses[m.Ficha.Indice % 3]), 0f, sem, 0, 0, p) != null) { bailes[m.Id] = Van(bailes, m) + 1; bailan.Add(m); } jBaile.Vaciar();
             bailando = p.Todas.Count > 0; if (!bailando) return; foreach (Monito a in S.Monitos) if (a.Jugador < 0 && a.EnPie && !a.Fantasma && p.Maquina.Count < 3 && D(a, centro) < Radio + 4f && Papeles.De(a.Ficha.Id) != Papel.Pasa) { p.Maquina.Add(a); p.Puntos.Add(M.PuntajeMaquina(a)); M.Llamar(a, 24f, 2.2f, parlante); }
         }
         public override void AlTerminarPartida(Partida p)
         {
             if (p.Etiqueta == 1)
             {
-                jugandoBeer = false; if (p.Todas.Count < 2) { foreach (Sesion s in p.Todas) s.Resultado = -1f; return; } Sesion a = p.Todas[0], b = p.Todas[1]; int va = Vasos(a.Puntaje), vb = Vasos(b.Puntaje); a.Resultado = va > vb ? 1f : va == vb ? 0.5f : 0f; b.Resultado = 1f - a.Resultado; Cerveza(a.M, vb); Cerveza(b.M, va);
+                jugandoBeer = false; if (p.Todas.Count < 2) { foreach (Sesion s in p.Todas) s.Resultado = -1f; Devolver(juegan, partidos, null); return; } juegan.Clear(); Sesion a = p.Todas[0], b = p.Todas[1]; int va = Vasos(a.Puntaje), vb = Vasos(b.Puntaje); a.Resultado = va > vb ? 1f : va == vb ? 0.5f : 0f; b.Resultado = 1f - a.Resultado; Cerveza(a.M, vb); Cerveza(b.M, va);
                 Sesion g = a.Gano ? a : b.Gano ? b : null; if (g != null) g.Lucas = Premiar(g.M, 5); S.Toast(a.M, va + " a " + vb, a.Gano ? 1 : 0); S.Toast(b.M, vb + " a " + va, b.Gano ? 1 : 0); return;
             }
-            bailando = false; if (p.Todas.Count == 0) return; foreach (Sesion s in p.Todas) if (s.Gano) { s.Lucas = Premiar(s.M, 3); CargarPoder(s.M); }
+            bailando = false; Devolver(bailan, bailes, p); if (p.Todas.Count == 0) return; foreach (Sesion s in p.Todas) if (s.Gano) { s.Lucas = Premiar(s.M, 3); CargarPoder(s.M); }
             if (p.Todas.Count + p.Maquina.Count < 3 || p.Promedio <= 70) return;
             S.Toast(-1, "¡La casa entera está bailando!", 1); S.Visual("confeti", Piso(centro), 6f); foreach (Monito m in S.Monitos) if (m.EnPie && D(m, centro) < Radio + 1f) S.Curar(m, 20f); foreach (Npc n in S.Npcs) if (n.Hostil && !(n.Mente is Encuentro) && V2.Dist(n.Pos.XZ, Pos) < 25f) { if (n.Ficha.Clase == "jefa") n.Poner("lento", 6f, 0.6f); else n.Poner("bailando", 6f); }
         }
@@ -123,9 +137,10 @@ namespace Cande
         // ---------- ¡los pacos! ----------
         void LlegaronLosPacos()
         {
-            M.CortarMinis(this); jBeer.Vaciar(); jBaile.Vaciar(); bailando = jugandoBeer = false; fiesta = Fiesta.Pacos; tPacos = 8f; parlante.Marcar(Marca.Brillo, false); S.Sonido("sirena", Pos.Con(0f), 1f, 70f);
+            M.CortarMinis(this); Vaciar(); fiesta = Fiesta.Pacos; tPacos = 8f; parlante.Marcar(Marca.Brillo, false); S.Sonido("sirena", Pos.Con(0f), 1f, 70f);
             foreach (Monito m in S.Monitos) if (Dentro(m)) { S.Toast(m, "¡LOS PACOS! Sal del patio o escóndete en el clóset: 8 segundos", 2); if (m.Jugador < 0) { m.Sacar("puesto"); M.Llamar(m, 8f, 2f, null); } }
         }
+        void Vaciar() { jBeer.Vaciar(); jBaile.Vaciar(); Devolver(bailan, bailes, null); Devolver(juegan, partidos, null); bailando = jugandoBeer = false; }
         void Redada()
         {
             int queda = 6; foreach (Monito m in S.Monitos)
@@ -135,16 +150,16 @@ namespace Cande
             }
             if (quedan.Count == 0) { Cerrar(); return; } fiesta = Fiesta.Sigue; tSolo = 0f; parlante.Marcar(Marca.Brillo, true); foreach (int id in quedan) { Monito m = S.Buscar(id) as Monito; if (m != null) S.Toast(m, "Se fueron los pacos. Para ustedes el after sigue hasta las 7", 1); }
         }
-        protected override void AlCerrar() { jBeer.Vaciar(); jBaile.Vaciar(); foreach (Echado e in echados) e.M.Sacar("regenera"); echados.Clear(); bailando = jugandoBeer = false; if (casa >= 0 && pagado) M.CerrarReja(casa); }
+        protected override void AlCerrar() { Vaciar(); foreach (Echado e in echados) e.M.Sacar("regenera"); echados.Clear(); if (casa >= 0 && pagado) M.CerrarReja(casa); }
         /// <summary>Se fueron todos: el after sigue abierto por si vuelven.</summary>
-        protected override void AlGuardar() { jBeer.Vaciar(); jBaile.Vaciar(); echados.Clear(); bailando = jugandoBeer = false; if (casa >= 0 && pagado) M.CerrarReja(casa); }
+        protected override void AlGuardar() { Vaciar(); echados.Clear(); if (casa >= 0 && pagado) M.CerrarReja(casa); }
     }
 
     /// <summary>La mesa de beerpong, botada en la calle: se lleva entre dos hasta el after. Uno solo la arrastra. Cada vez que se cae pierde una pata.</summary>
     public sealed class EncMesa : Encuentro
     {
         static readonly string[] FGrito = { "¡A la cuenta de tres! ¿A la de tres o después de tres?", "¡Pivotea! ¡PIVOTEA!", "Se me resbala", "Yo miro que no venga nadie" };
-        readonly Monito[] llevan = new Monito[2]; readonly Interactuable[] puntas = new Interactuable[2]; Objeto mesa, foco; int patas = 4; float tMal, tRuido, tSolo, tIA, tTala; bool talaYa; V2 destino; string adonde = "el after"; Interactuable suelta;
+        readonly Monito[] llevan = new Monito[2]; readonly Interactuable[] puntas = new Interactuable[2]; Objeto mesa, foco; int patas = 4; float tMal, tRuido, tSolo, tIA, tTala, tLejos; bool talaYa; V2 destino; string adonde = "el after"; Interactuable suelta;
         public int Patas { get { return patas; } }
         public V2 Destino { get { return destino; } }
         public Objeto Mesa { get { return mesa; } }
@@ -184,11 +199,21 @@ namespace Cande
             Monito a = llevan[0], b = llevan[1]; if (a == null && b == null) return; if (a == null || b == null) Ayudante(a ?? b, dt); else tSolo = 0f; a = llevan[0]; b = llevan[1]; Monito uno = a ?? b; if (uno.Jugador < 0 && (a == null || b == null || b.Jugador < 0 && a.Jugador < 0)) { Suelto(0); Suelto(1); return; }
             bool maquina = a != null && a.Jugador < 0 || b != null && b.Jugador < 0, dos = a != null && b != null; float sep = dos ? V2.Dist(a.Pos.XZ, b.Pos.XZ) : 0f; if (maquina && sep > 2.8f) dos = false;           // el ayudante todavía viene llegando
             if (dos && !maquina && (sep > 2.8f || sep < 1f)) { if ((tMal += dt) > 0.6f) { Caer(); return; } } else tMal = 0f;
-            Monito h = uno.Jugador >= 0 ? uno : b; V2 meta = dos && sep > 0.5f ? V2.Mezcla(a.Pos.XZ, b.Pos.XZ, 0.5f) : h.Pos.XZ - Mate.Dir(h.Rumbo) * 1.2f; mesa.Pos = meta.Con(h.Pos.Y + (dos ? 0.45f : 0.2f)); mesa.Rumbo = dos && sep > 0.5f ? Mate.Rumbo(a.Pos.XZ - b.Pos.XZ) : h.Rumbo + (llevan[1] == h ? Mate.PI : 0f);           // la punta libre queda siempre al otro lado
+            Monito h = uno.Jugador >= 0 ? uno : b; if (maquina && !Acompanar(h == a ? 1 : 0, h, sep, dt)) dos = false; V2 meta = dos && sep > 0.5f ? V2.Mezcla(a.Pos.XZ, b.Pos.XZ, 0.5f) : h.Pos.XZ - Mate.Dir(h.Rumbo) * 1.2f; mesa.Pos = meta.Con(h.Pos.Y + (dos ? 0.45f : 0.2f)); mesa.Rumbo = dos && sep > 0.5f ? Mate.Rumbo(a.Pos.XZ - b.Pos.XZ) : h.Rumbo + (llevan[1] == h ? Mate.PI : 0f);           // la punta libre queda siempre al otro lado
             float paso = dos ? tTala > 0f ? 0.60f : 0.75f : 0.50f; for (int k = 0; k < 2; k++) if (llevan[k] != null) { llevan[k].Poner("manos", 0.2f); llevan[k].Poner("lento", 0.2f, paso); llevan[k].EsperaGolpe = Math.Max(llevan[k].EsperaGolpe, 0.2f); if (llevan[k].Apreto(Boton.Botar)) { llevan[k].EntAntes.Botones |= Boton.Botar; Dejar(llevan[k]); return; } }
             if (!dos && (tRuido += dt) > 2f) { tRuido = 0f; Ruido(h, "12"); S.Sonido("tropiezo", mesa.Pos, 0.5f); } Puntas(); Tala(dt);
             if (S.Tick % 3 == 0) foreach (Npc n in S.Npcs) if (n.Hostil && n.Ficha.Clase != "jefa" && !(n.Mente is Encuentro) && V3.Dist(n.Pos, mesa.Pos) < 1.6f) S.Empujar(n, ((n.Pos - mesa.Pos).XZ.Normal * 6f).Con(1.5f));
             if (V2.Dist(mesa.Pos.XZ, destino) < 4f) Entregar();
+        }
+        /// <summary>
+        /// Mientras lleva la mesa, al amigo de la máquina lo mueve el encuentro y no su cabeza (el efecto "quieto" le apaga las piernas a ModuloAmigos):
+        /// se va a su punta y la sigue a 1,9 m del que manda. Si queda pegado a más de 4 m por 3 s, la suelta. False = la soltó.
+        /// </summary>
+        bool Acompanar(int k, Monito h, float sep, float dt)
+        {
+            Monito a = llevan[k]; tLejos = sep > 4f ? tLejos + dt : 0f; if (tLejos > 3f) { tLejos = 0f; tSolo = -6f; S.Decir(a, "Se me resbala"); Suelto(k); return false; }
+            V2 v = a.Pos.XZ - h.Pos.XZ, punta = h.Pos.XZ + (sep > 0.3f ? v * (1f / sep) : Mate.Dir(h.Rumbo) * -1f) * 1.9f, d = punta - a.Pos.XZ; float l = d.Largo; a.Poner("quieto", 0.2f); a.Quieto = 0f;
+            V2 anda = l > 0.05f ? d * ((Math.Min(6f, l * 10f) + Reglas.Freno * dt) / l) : new V2(0, 0); a.Mov.Vel = anda.Con(a.Mov.Vel.Y); if (sep > 0.3f) a.Mov.Rumbo = Mate.GirarHacia(a.Mov.Rumbo, Mate.Rumbo(-v), 10f * dt); return true;          // quieto frena 20 m/s²: se le suma para que quede en lo pedido
         }
         /// <summary>Un amigo de la máquina toma la otra punta al rato; a veces la suelta porque vio un completo.</summary>
         void Ayudante(Monito m, float dt)
@@ -198,7 +223,7 @@ namespace Cande
         }
         void Tala(float dt)
         {
-            for (int k = 0; k < 2; k++) if (llevan[k] != null && llevan[k].Jugador < 0) { M.Llamar(llevan[k], 0.5f, 1.6f, mesa); if ((tIA -= dt) <= 0f) { tIA = 10f; if (S.Azar.Prob(0.08f)) { S.Decir(llevan[k], "¡Un completo!"); Caer(); return; } } }
+            for (int k = 0; k < 2; k++) if (llevan[k] != null && llevan[k].Jugador < 0) { if ((tIA -= dt) <= 0f) { tIA = 10f; if (S.Azar.Prob(0.08f)) { S.Decir(llevan[k], "¡Un completo!"); Caer(); return; } } }
             if (tTala > 0f) tTala -= dt; else if (!talaYa && S.Tick % 30 == 0) { Monito t = M.AmigoLlamado("tala", mesa.Pos.XZ, 4f); if (t != null && !Lleva(t)) { talaYa = true; tTala = 8f; S.Decir(t, "Yo voy arriba"); } }
         }
         public override void AlGolpear(Monito quien, Cuerpo a) { Monito t = a as Monito; if (t != null && t.Ficha.Id == "tala") tTala = 0f; }

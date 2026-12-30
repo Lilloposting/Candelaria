@@ -17,7 +17,7 @@ namespace Cande
         public string LugarId = "";
         /// <summary>Alguien ya lo jugó (o lo está jugando).</summary>
         public bool Jugado;
-        /// <summary>Si no hay lugar cerca puede instalarse en la calle.</summary>
+        /// <summary>Si no hay lugar cerca puede instalarse en la calle, y si pasa mucho rato sin nada se les adelanta (Mudar). Los que ya son de una casa no se mueven.</summary>
         public virtual bool Movil { get { return true; } }
         /// <summary>Lugares del mapa donde puede salir, sin orden: gana el más cercano a la ruta.</summary>
         protected virtual string[] Donde { get { return Nada; } }
@@ -51,7 +51,7 @@ namespace Cande
         /// <summary>Se fueron todos sin terminarlo.</summary>
         protected virtual void AlGuardar() { }
         /// <summary>Lo cambian de sitio antes de que alguien lo vea. Todo lo demás se calcula en Armar.</summary>
-        internal void Mudar(V2 p, float rumbo) { if (Paso == Paso.Guardado) { Pos = p; Rumbo = rumbo; LugarId = ""; } }
+        internal void Mudar(V2 p, float rumbo) { if (Paso == Paso.Guardado && Movil) { Pos = p; Rumbo = rumbo; LugarId = ""; } }
         /// <summary>Hay algo a medio jugar: no se guarda aunque se alejen.</summary>
         public virtual bool Ocupado { get { return M.Jugando(this); } }
 

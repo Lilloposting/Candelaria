@@ -10,7 +10,7 @@ namespace Cande
     public sealed class EncAlcotest : Encuentro
     {
         static readonly string[] FPaco = { "¿Venía apurado?", "Una cerveza, dicen todos", "Ese no es el cono", "Sople. No, sople. No aspire", "¿Anda a pie y aun así venía rápido?" };
-        readonly Npc[] pacos = new Npc[2]; readonly List<Objeto> conos = new List<Objeto>(); readonly HashSet<int> yaFue = new HashSet<int>(); Auto furgon; int controles; bool corrida, propio, donuts; float tConfusos, tOjo; const int PorPaco = 1;
+        readonly Npc[] pacos = new Npc[2]; readonly List<Objeto> conos = new List<Objeto>(); readonly HashSet<int> yaFue = new HashSet<int>(); readonly Dictionary<int, float> espera = new Dictionary<int, float>(); Auto furgon; int controles; bool corrida, propio, donuts; float tConfusos, tOjo; const int PorPaco = 1;
         protected override string Aviso { get { return "Control más adelante. Pa que tengan ojo"; } }
         public override int Personajes { get { return 2; } }
         /// <summary>La instancia que solo contesta a los pacos del pueblo.</summary>
@@ -38,7 +38,7 @@ namespace Cande
         }
         public override void AlTerminarMini(Sesion s)
         {
-            Monito m = s.M; bool porPaco = s.Etiqueta == PorPaco; if (s.Interrumpida) { yaFue.Remove(m.Id); if (porPaco) S.Aviso("prueba_lista", m, ""); return; }
+            Monito m = s.M; bool porPaco = s.Etiqueta == PorPaco; if (s.Interrumpida) { yaFue.Remove(m.Id); espera[m.Id] = S.Tiempo + 3f; if (porPaco) S.Aviso("prueba_lista", m, ""); else controles--; return; }
             if (s.Gano) { foreach (Monito o in S.Monitos) if (o.EnPie && o != m && V3.Dist(o.Pos, m.Pos) < 15f) o.Poner("pase", 90f); Regalar(m, "agua"); }
             if (porPaco) { S.Aviso("prueba_lista", m, s.Gano ? "1" : s.Resultado > 0f ? "0.5" : "0"); return; }            // el pase o el parte los pone el paco
             bool mota = !m.Tiene("aliento") && m.TieneItem("mota"); if (mota) while (S.Quitar(m, "mota")) { }
@@ -58,7 +58,11 @@ namespace Cande
             if (S.Tick % 6 != 0) return;
             foreach (Monito m in S.Monitos) if (m.EnPie && m.Es(Marca.Agachado) && m.Mov.Vel.XZ.Largo < 2.2f && Tapado(m)) m.Poner("pase", 0.5f);        // agachado y pegado a los conos o al furgón no lo ven
             if (!propio || donuts || tConfusos > 0f || controles >= 2 || M.Jugandolo(this) > 0) return;
-            foreach (Monito m in S.Monitos) if (M.Libre(m) && !yaFue.Contains(m.Id) && !m.Tiene("pase") && (m.Curadera > 35f && D(m, Pos) < 7.5f || Huele(m) && D(m, Pos) < 10f)) { Di(pacos[1], "Camine derechito hasta acá"); Probar(m, m.Mov.Vel.XZ.Largo > 4.5f ? 0.15f : 0f); return; }
+            foreach (Monito m in S.Monitos) if (M.Libre(m) && !yaFue.Contains(m.Id) && !m.Tiene("pase") && (m.Curadera > 35f && D(m, Pos) < 7.5f || Huele(m) && D(m, Pos) < 10f))
+                {
+                    float hasta; if (espera.TryGetValue(m.Id, out hasta) && S.Tiempo < hasta) continue; if (M.Perseguido(m, true) || M.JefaEncima(m, 9f)) { espera[m.Id] = S.Tiempo + 3f; continue; }          // lo vienen siguiendo: que arranque, y se le mira de nuevo en 3 s
+                    Di(pacos[1], "Camine derechito hasta acá"); Probar(m, m.Mov.Vel.XZ.Largo > 4.5f ? 0.15f : 0f); return;
+                }
         }
         bool Tapado(Monito m) { foreach (Objeto c in conos) if (V3.Dist(c.Pos, m.Pos) < 1.5f) return true; foreach (Auto a in S.Autos) if (a.Tipo == TipoAuto.Paco && V3.Dist(a.Pos, m.Pos) < 3f) return true; return false; }
     }
@@ -69,6 +73,8 @@ namespace Cande
         static readonly string[] FCarton = { "No tocar timbre. Llamar por teléfono", "Voy a tocar el timbre", "Me abren plz", "¿Quién tocó? ¿QUIÉN TOCÓ?", "Ya bajo" };
         struct Adentro { public Monito M; public float T; } readonly List<Adentro> adentro = new List<Adentro>(); readonly Junta junta = new Junta(); int casa = -1; string apodo = "", dueno = ""; bool sujeto, tutoYa, cerrada; float tTuto = -1f; V2 salida;
         protected override string Aviso { get { return "Hay previa donde " + dueno + ". No toques el timbre"; } }
+        /// <summary>Si es la reja de una casa de verdad, no se muda.</summary>
+        public override bool Movil { get { return casa < 0; } }
         public override int Personajes { get { return 0; } }
         public override bool Ocupado { get { return junta.Abierta || adentro.Count > 0 || base.Ocupado; } }
         public int Casa { get { return casa; } }
@@ -110,9 +116,14 @@ namespace Cande
         }
         void Sono(Monito m)
         {
-            cerrada = true; S.Sonido("timbre", Piso(Pos), 1f, 60f); S.Visual("luz", Piso(Pos), 6f); Ruido(m, "40"); S.Decir(m, S.Azar.Uno(FCarton)); S.Toast(m, "SONÓ EL TIMBRE. Corran", 2); string quien = S.Azar.Prob(0.8f) ? "vieja_en_bata" : "quiltro"; if (S.Fichas.Npc(quien) == null) return;
-            Npc n = S.CrearNpc(quien, S.Mundo.Caminable(Pos + Mate.Dir(Rumbo).Derecha * 6f), Rumbo); n.Caduca = 60f; if (quien == "vieja_en_bata") S.Decir(n, "¿Quién tocó? ¿QUIÉN TOCÓ?");         // sin Mente: la maneja ModuloGente como a cualquiera
+            cerrada = true; S.Sonido("timbre", Piso(Pos), 1f, 60f); S.Visual("luz", Piso(Pos), 6f); Ruido(m, "40"); S.Decir(m, S.Azar.Uno(FCarton)); S.Toast(m, "SONÓ EL TIMBRE. Corran", 2); V2 p = S.Mundo.Caminable(Pos + Mate.Dir(Rumbo).Derecha * 6f);
+            if (apodo == "pepo" && S.Fichas.Npc(Vieja) != null && !HayVieja()) { Npc v = S.CrearNpc(Vieja, p, Rumbo); v.Caduca = 60f; S.Decir(v, "¿Quién tocó? ¿QUIÉN TOCÓ?"); return; }         // sin Mente: la maneja ModuloGente como a cualquiera
+            if (S.Azar.Prob(0.5f) && S.Fichas.Npc("quiltro") != null) { S.CrearNpc("quiltro", p, Rumbo).Caduca = 60f; return; }
+            Npc n = Crear("colado", p, Rumbo); if (n != null) S.Decir(n, "¿Quién tocó? ¿QUIÉN TOCÓ?");         // un vecino: reclama y se entra
         }
+        const string Vieja = "vieja_en_bata";
+        /// <summary>La Vieja del Pepo es una sola: si ya anda reclamando en su esquina, no sale otra.</summary>
+        bool HayVieja() { foreach (Npc n in S.Npcs) if (!n.Borrar && n.Ficha.Id == Vieja) return true; return false; }
         protected override void AlCerrar() { junta.Vaciar(); foreach (Adentro a in adentro) if (Agarrado(a.M)) Largar(a.M, salida); adentro.Clear(); }
         protected override void AlGuardar() { AlCerrar(); }
     }

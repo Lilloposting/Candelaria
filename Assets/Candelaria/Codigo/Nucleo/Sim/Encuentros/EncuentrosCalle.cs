@@ -107,11 +107,11 @@ namespace Cande
         {
             if (!partio)
             {
-                Monito c = M.JugadorCerca(Pos, 18f); if (c == null || c.Mini != "") return; partio = true; vuelta = 0; falso1 = S.Azar.Entre(1, 3); falso2 = S.Azar.Entre(3, 5); filas.Clear(); foreach (Monito m in S.Monitos) if (!m.Fantasma && m.EnPie && D(m, Pos) < 35f && m.Mini == "") { filas.Add(new Fila { M = m }); if (m.Jugador >= 0) Participa(m); S.Toast(m, "Suena el himno: quieto. Cuando se corte, camina", 0); } Sonar(); return;
+                if (M.JugadorAPie(Pos, 18f) == null) return; partio = true; M.Actividad(); vuelta = 0; falso1 = S.Azar.Entre(1, 3); falso2 = S.Azar.Entre(3, 5); filas.Clear(); foreach (Monito m in S.Monitos) if (ModuloEncuentros.APie(m) && D(m, Pos) < 35f && m.Mini == "") { filas.Add(new Fila { M = m }); S.Toast(m, "Suena el himno: quieto. Cuando se corte, camina", 0); } Sonar(); return;
             }
             t -= dt; for (int i = filas.Count - 1; i >= 0; i--) { Monito m = filas[i].M; if (!m.EnPie || m.Mini != "" || D(m, Pos) > 35f) { S.Toast(m, "Te fuiste a la mitad del himno", 0); filas.RemoveAt(i); } }
-            if (HayJugador() == false) { Cerrar(); return; }
-            if (suena) { Vigilar(dt); if (t <= 0f) { suena = false; parlante.Marcar(Marca.Brillo, false); S.Sonido("aguja", parlante.Pos, 1f, 60f); vuelta++; t = vuelta == falso1 + 1 || vuelta == falso2 + 1 ? 0.5f : S.Azar.Entre(1.6f, 2.6f); if (vuelta >= 6) Terminar(); } }
+            if (!HayJugador()) { if (vuelta > 0) { Cerrar(); return; } partio = suena = false; filas.Clear(); parlante.Marcar(Marca.Brillo, false); return; }          // nadie se quedó ni a la primera vuelta: no cuenta, parte de nuevo cuando llegue otro
+            if (suena) { Vigilar(dt); if (t <= 0f) { suena = false; parlante.Marcar(Marca.Brillo, false); S.Sonido("aguja", parlante.Pos, 1f, 60f); if (++vuelta == 1) foreach (Fila f in filas) if (f.M.Jugador >= 0) Participa(f.M); t = vuelta == falso1 + 1 || vuelta == falso2 + 1 ? 0.5f : S.Azar.Entre(1.6f, 2.6f); if (vuelta >= 6) Terminar(); } }
             else if (t <= 0f) Sonar();
         }
         bool HayJugador() { foreach (Fila f in filas) if (f.M.Jugador >= 0) return true; return false; }
@@ -178,7 +178,7 @@ namespace Cande
             for (int i = arriba.Count - 1; i >= 0; i--) { Monito m = arriba[i]; if (!Agarrado(m)) { arriba.RemoveAt(i); continue; } if (modo == Modo.Cuenta && m.Jugador >= 0 && m.Mov.T > 1f && (m.Ent.Mover.Largo2 > 0.2f || m.Apreto(Boton.Saltar))) { Largar(m, auto.Pos.XZ + Mate.Dir(auto.Rumbo).Derecha * 2.4f); arriba.RemoveAt(i); int n; if (pago.TryGetValue(m.Id, out n) && n > 0) S.DarPlata(m, n); pago.Remove(m.Id); } }
             if (falta != null && Vivo(falta)) { if (!llamado || completo) { if (falta.Mov.Estado != Estado.Durmiendo) S.MoverNpc(falta, new V2(0, 0), 0f); } else if (Ir(falta, auto.Pos.XZ, 2f, 2.4f)) { completo = true; falta.Mov.Estado = Estado.Adentro; falta.SincPos(); S.Emitir(new Evento { Tipo = TipoEvento.Toast, Txt = "Llegó el que faltaba. Están todos", N = 1, Pos = auto.Pos, Para = -1, Radio = 60f }); } }
             if (modo != Modo.Fin && (tFrase += dt) > 10f) { tFrase = 0f; S.Sonido("bocina", auto.Pos, 0.6f, 60f); S.DecirUna(auto, S.Azar.Prob(0.7f) ? FChofer : FGrupo, 30f); }
-            if (modo == Modo.Espera) { if (M.JugadorCerca(Pos, 30f) != null) { modo = Modo.Cuenta; t = 45f; } return; } t -= dt; if (modo == Modo.Cuenta && t <= 0f) Partir(); else if (modo == Modo.Viaje && t <= 0f) Llegar();
+            if (modo == Modo.Espera) { if (M.JugadorAPie(Pos, 30f) != null) { modo = Modo.Cuenta; t = 45f; } return; } t -= dt; if (modo == Modo.Cuenta && t <= 0f) Partir(); else if (modo == Modo.Viaje && t <= 0f) Llegar();
         }
         void Partir()
         {

@@ -59,7 +59,7 @@ namespace Cande
     public sealed class EncMano : Encuentro
     {
         static readonly string[] Lugares = { "callejon_candelaria", "callejon_portal", "callejon_zoco", "pasadizo_corral", "zoco" }, FVende = { "No me mirís, mira pa allá", "La mano, wn, la MANO. No así", "Era con giro. Siempre es con giro", "¿Tú soi amigo del Tuto?" }, FTuto = { "Definitivo", "Excelente mi perro, felicitaciones", "Yo solo vine a saludar" };
-        Npc vende, seguro; Monito tuto; readonly Dictionary<int, int> veces = new Dictionary<int, int>(); float tDistrae, tSigue, giro; Monito sigue; bool papelito;
+        Npc vende, seguro; Monito tuto; readonly Dictionary<int, int> veces = new Dictionary<int, int>(); float tDistrae, tSigue, tTuto, giro; Monito sigue; bool papelito; const int Corto = 1;
         protected override string[] Donde { get { return Lugares; } }
         protected override string Aviso { get { return "Ahí se hace mano"; } }
         public override int Personajes { get { return 2; } }
@@ -73,35 +73,41 @@ namespace Cande
         protected override void Armar()
         {
             vende = Crear("vende_mota", Pos, Rumbo); if (vende != null) vende.Marcar(Marca.Brillo, true); seguro = Crear("segurito", Al(6f, 3f), Rumbo); if (seguro != null) seguro.EstadoIA = Propio; TraerTuto();
-            Tecla("mano", Piso(Pos), 2f, 0f, m => M.Jugandolo(this) > 0 || Van(m) >= 2 ? null : Precio == 2 ? m.Plata >= 2 ? "Hacer mano (2 lucas)" : "Hacer mano (2 lucas, no te alcanza)" : m.Plata >= 4 ? "Hacer mano (4 lucas)" : "Hacer mano (4 lucas, no te alcanza)", Hacer, vende);
+            Tecla("mano", Piso(Pos), 2f, 0f, m => M.Jugandolo(this) > 0 || Van(m) >= 2 ? null : m.Plata < Precio ? "Hacer mano (paga lo que tengas: sale una)" : Precio == 2 ? "Hacer mano (2 lucas)" : "Hacer mano (4 lucas)", Hacer, vende);
             if (seguro != null) Tecla("segurito", seguro.Pos, 2.2f, 1f, m => tDistrae > 0f || sigue != null ? null : "Preguntarle la hora", m => { tDistrae = 20f; Participa(m); S.Decir(seguro, "Las cuatro y tanto, joven. ¿Todo bien?"); }, seguro);
         }
         int Van(Monito m) { int n; return veces.TryGetValue(m.Id, out n) ? n : 0; }
         void TraerTuto()
         {
             if (tuto != null) return; foreach (Monito m in S.Monitos) if (m.Ficha.Id == "tuto") return; int n = 0; foreach (Monito m in S.Monitos) if (!m.Fantasma) n++; FichaJugable f = S.Fichas.Jugable("tuto"); if (f == null || n >= Reglas.MaxGrupo) return;
-            tuto = S.NuevoMonito(f); S.Mandar(tuto, Al(0.5f, -2f)); S.Run.Total++; for (int i = S.Run.Caidos.Count - 1; i >= 0; i--) if (S.Run.Caidos[i].StartsWith("tuto|", StringComparison.Ordinal)) { S.Run.Caidos.RemoveAt(i); S.Toast(-1, "Tuto no murió: estaba acá", 1); }
+            tTuto = 0f; tuto = S.NuevoMonito(f); S.Mandar(tuto, Al(0.5f, -2f)); S.Run.Total++; for (int i = S.Run.Caidos.Count - 1; i >= 0; i--) if (S.Run.Caidos[i].StartsWith("tuto|", StringComparison.Ordinal)) { S.Run.Caidos.RemoveAt(i); S.Toast(-1, "Tuto no murió: estaba acá", 1); }
         }
         void Hacer(Monito m)
         {
-            int p = Precio; if (m.Plata < p) { Di(vende, "Sin lucas no hay mano"); return; } if (M.Perseguido(m) || !S.Pagar(m, p)) return; if (M.Solo && tDistrae <= 0f && M.AmigoLlamado("tuto", Pos, 12f) != null && S.Azar.Prob(0.5f)) { tDistrae = 20f; S.Decir(M.AmigoLlamado("tuto", Pos, 12f), "Tío, ¿tiene hora?"); }
-            float extra = (tDistrae > 0f ? -0.2f : 0f) + (M.AmigoLlamado("maluk", Pos, 14f) != null ? -0.05f : 0f) + (M.AmigoLlamado("pedro", Pos, 14f) != null ? -0.05f : 0f) + (M.AmigoLlamado("palacios", Pos, 14f) != null ? 0.05f : 0f);
-            if (M.Abrir(this, m, Minis.Mano(seguro != null ? seguro.Ficha.Id : "segurito"), extra, 0, p) == null) { S.DarPlata(m, p); return; } veces[m.Id] = Van(m) + 1; Participa(m); Di(vende, FVende, true);
+            int p = Precio; bool corto = m.Plata < p; if (corto) p = m.Plata; if (M.Perseguido(m) || p > 0 && !S.Pagar(m, p)) return; if (M.Solo && tDistrae <= 0f && M.AmigoLlamado("tuto", Pos, 12f) != null && S.Azar.Prob(0.5f)) { tDistrae = 20f; S.Decir(M.AmigoLlamado("tuto", Pos, 12f), "Tío, ¿tiene hora?"); }
+            float extra = (tDistrae > 0f ? -0.2f : 0f) + (M.AmigoLlamado("maluk", Pos, 14f) != null ? -0.05f : 0f) + (M.AmigoLlamado("pedro", Pos, 14f) != null ? -0.05f : 0f) + (M.AmigoLlamado("palacios", Pos, 14f) != null ? 0.05f : 0f) + (corto ? 0.1f : 0f);
+            if (M.Abrir(this, m, Minis.Mano(seguro != null ? seguro.Ficha.Id : "segurito"), extra, 0, p, corto ? Corto : 0) == null) { if (p > 0) S.DarPlata(m, p); return; } veces[m.Id] = Van(m) + 1; Participa(m); if (corto) Di(vende, p > 0 ? "Con eso te doy una no más" : "¿Nada? Ya, una. Y me debes"); else Di(vende, FVende, true);
         }
         public override void AlTerminarMini(Sesion s)
         {
             Monito m = s.M; if (s.Interrumpida) { veces[m.Id] = Van(m) - 1; return; } s.Lucas = -s.Apuesta; if (tuto != null) S.DecirUna(tuto, FTuto); tuto = null;
-            if (s.Gano) { Regalar(m, "mota", 2); S.Toast(m, "Una mano limpia. Ni el segurito cachó", 1); } else if (s.Resultado > 0f) { Regalar(m, "mota"); sigue = m; tSigue = 10f; papelito = false; S.Toast(m, "Te pasó la mitad y el segurito sospecha", 0); } else { sigue = m; tSigue = 12f; papelito = true; Ruido(m, "25"); if (seguro != null) S.Decir(seguro, "¿Todo bien por aquí, jóvenes?"); S.Toast(m, "Te pillaron. Y el de la mano se fue con la plata", 2); }
+            if (s.Gano) { Regalar(m, "mota", s.Etiqueta == Corto ? 1 : 2); S.Toast(m, "Una mano limpia. Ni el segurito cachó", 1); } else if (s.Resultado > 0f) { Regalar(m, "mota"); sigue = m; tSigue = 10f; papelito = false; S.Toast(m, "Te pasó la mitad y el segurito sospecha", 0); } else { sigue = m; tSigue = 12f; papelito = true; Ruido(m, "25"); if (seguro != null) S.Decir(seguro, "¿Todo bien por aquí, jóvenes?"); S.Toast(m, s.Apuesta > 0 ? "Te pillaron. Y el de la mano se fue con la plata" : "Te pillaron. Y sin nada en la mano", 2); }
         }
         protected override void Pasar(float dt)
         {
-            if (tDistrae > 0f) tDistrae -= dt; if (tuto != null) { if (tuto.Jugador >= 0) tuto = null; else tuto.Poner("quieto", 0.3f); } if (!Vivo(seguro)) return;
+            if (tDistrae > 0f) tDistrae -= dt; if (tuto != null) EsperaTuto(dt); if (!Vivo(seguro)) return;
             if (sigue != null)
             {
                 tSigue -= dt; if (tSigue <= 0f || !sigue.EnPie) { sigue = null; return; } if (!Ir(seguro, sigue.Pos.XZ, papelito ? 5.5f : 3f, 1.6f) || !papelito) return;
                 S.Toast(sigue, "\"Le recomendamos cerrar bien sus puertas\"", 0); if (sigue.Jugador >= 0) S.Emitir(new Evento { Tipo = TipoEvento.Efecto, Txt = "papelito", Pos = sigue.Pos, N = 8f, A = sigue.Id, Para = sigue.Jugador }); sigue = null; return;
             }
             if (tDistrae > 0f) { S.MoverNpc(seguro, new V2(0, 0), 0f); return; } giro += dt * 0.35f; Ir(seguro, Pos + Mate.Dir(giro) * 8f, 2.2f, 0.4f);
+        }
+        /// <summary>Webea parado hasta que alguien haga la mano (o 90 s sin que nadie la haga) y después sigue con el grupo. Esperar así no le da sueño.</summary>
+        void EsperaTuto(float dt)
+        {
+            if (tuto.Jugador >= 0 || !tuto.EnPie) { tuto = null; return; } if (!Ocupado && (tTuto += dt) > 90f) { S.Decir(tuto, "Yo solo vine a saludar"); tuto = null; return; }
+            tuto.Poner("quieto", 0.3f); tuto.Quieto = 0f; tuto.Sueno = Math.Min(tuto.Sueno, 30f);
         }
         protected override void AlCerrar() { tuto = null; sigue = null; }
         protected override void AlGuardar() { AlCerrar(); }

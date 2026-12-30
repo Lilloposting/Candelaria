@@ -6,13 +6,14 @@ namespace Cande
     /// <summary>Rive Mods en el McDo: tres pendrives en el capó, cada uno con un mod. Se paga, se instala (99%…) y hace algo buenísimo o sale malo. Mientras uno lo distrae, otro le puede sacar la caja de donuts.</summary>
     public sealed class EncMods : Encuentro
     {
-        struct Mod { public string Id, Nombre; public int Precio; public Mod(string i, string n, int p) { Id = i; Nombre = n; Precio = p; } }
-        static readonly Mod[] Todos = { new Mod("full_vanilla", "Full vanilla", 1), new Mod("ojitos", "Ojitos", 3), new Mod("pata_de_fibra", "Pata de fibra", 4), new Mod("cachitos", "Cachitos", 5), new Mod("ram_europea", "Ram europea", 6), new Mod("late_compa", "Late compa", 8) };
-        const int Late = 5; static readonly string[] Otros = { "portal", "copec_trapenses", "shell_trapenses" };
+        struct Mod { public string Id, Nombre, Hace; public int Precio; public Mod(string i, string n, string h, int p) { Id = i; Nombre = n; Hace = h; Precio = p; } }
+        static readonly Mod[] Todos = { new Mod("full_vanilla", "Full vanilla", "no hace nada", 0), new Mod("ojitos", "Ojitos", "ves a las enemigas", 3), new Mod("pata_de_fibra", "Pata de fibra", "corres más", 4), new Mod("cachitos", "Cachitos", "no te reconocen", 5), new Mod("ram_europea", "Ram europea", "poder listo", 6), new Mod("late_compa", "Late compa", "revive a uno", 8) };
+        /// <summary>El full vanilla está siempre, es gratis, no se acaba y le toca uno a cada uno: así juegan también los que andan sin plata.</summary>
+        const int Vanilla = 0, Late = 5; static readonly string[] Otros = { "portal", "copec_trapenses", "shell_trapenses" };
         static readonly string[] FMods = { "Noventa y nueve por ciento... ya casi...", "Es fake, pero fake del bueno", "Key europea, no necesitas VPN", "¿Reembolso? Reinicia y me cuentas" }, FAmigos = { "Sí o sí fue el mods", "¿Metiste otro mod full vanilla?", "Por favor no rive slang" };
-        readonly int[] mesa = { -1, -1, -1 }; readonly bool[] vendido = new bool[3]; readonly string[] texto = new string[3], corto = new string[3]; readonly Dictionary<int, int> compras = new Dictionary<int, int>();
+        readonly int[] mesa = { -1, -1, -1 }; readonly bool[] vendido = new bool[3]; readonly string[] texto = new string[3], corto = new string[3]; readonly Dictionary<int, int> compras = new Dictionary<int, int>(); readonly HashSet<int> probaron = new HashSet<int>(); readonly Objeto[] pen = new Objeto[3]; readonly V2[] donde = new V2[3];
         Npc riv; Auto auto; bool saluda; bool rebaja, baneado, donuts = true, lateUsado; int ganados;
-        protected override string Aviso { get { return M.DelGrupo("risv") != null ? "El Risv Mods está en el McDo" : LugarId == "mcdonalds" ? "El Mods está en el McDo" : "Anda el Mods por aquí"; } }
+        protected override string Aviso { get { bool mc = LugarId == "mcdonalds"; return M.DelGrupo("risv") != null ? mc ? "El Risv Mods está en el McDo" : "El Risv Mods anda por aquí" : mc ? "El Mods está en el McDo" : "El Mods anda por aquí"; } }
         public override int Personajes { get { return 1; } }
         public override bool ElegirLugar() { return M.Ubicar(this, McDo, 150f) || M.Ubicar(this, Otros, 150f) || M.EnLaCalle(this, true); }
         static readonly string[] McDo = { "mcdonalds" };
@@ -20,34 +21,39 @@ namespace Cande
         /// <summary>Elige qué hay en un pendrive (pruebas).</summary>
         public void PonerMod(int i, string id) { mesa[i] = Array.FindIndex(Todos, m => m.Id == id); Letreros(); }
         Monito Muerto() { foreach (Monito m in S.Monitos) if (!m.Fantasma && m.Mov.Estado == Estado.Muerto) return m; return null; }
-        int Precio(int i) { return Math.Max(1, Todos[mesa[i]].Precio - (rebaja ? 1 : 0) - (M.DelGrupo("risv") != null ? 1 : 0)); }
-        void Letreros() { for (int i = 0; i < 3; i++) { if (mesa[i] < 0) continue; int p = Precio(i); corto[i] = Todos[mesa[i]].Nombre + " (" + p + (p == 1 ? " luca" : " lucas"); texto[i] = "Instalar " + corto[i] + ")"; corto[i] += ", no te alcanza)"; } }
+        int Precio(int i) { return Todos[mesa[i]].Precio == 0 ? 0 : Math.Max(1, Todos[mesa[i]].Precio - (rebaja ? 1 : 0) - (M.DelGrupo("risv") != null ? 1 : 0)); }
+        void Letreros() { for (int i = 0; i < 3; i++) { if (mesa[i] < 0) continue; int p = Precio(i); corto[i] = Todos[mesa[i]].Nombre + ": " + Todos[mesa[i]].Hace + (p == 0 ? " (gratis" : " (" + p + (p == 1 ? " luca" : " lucas")); texto[i] = "Instalar " + corto[i] + ")"; corto[i] += ", no te alcanza)"; } }
+        bool Queda(Monito m, int i) { return mesa[i] == Vanilla ? !probaron.Contains(m.Id) : !vendido[i] && Compras(m) < 2; }
+        /// <summary>Todavía le queda el gratis: al que no le alcanza se le ofrece ese primero, pare donde pare.</summary>
+        bool HayVanilla(Monito m) { return !probaron.Contains(m.Id) && Array.IndexOf(mesa, Vanilla) >= 0; }
+        /// <summary>El pendrive está sobre el capó mientras no se venda.</summary>
+        void Mostrar(int i) { if (pen[i] != null) { pen[i].Borrar = true; cosas.Remove(pen[i]); pen[i] = null; } if (vendido[i]) return; pen[i] = Poner(Utileria.Pendrive, donde[i], auto.Rumbo, 0.2f); pen[i].Pos.Y += 0.9f; }
 
         protected override void Armar()
         {
-            if (mesa[0] < 0) { List<int> l = new List<int> { 0, 1, 2, 3, 4 }; S.Azar.Barajar(l); for (int i = 0; i < 3; i++) mesa[i] = l[i]; }
+            if (mesa[0] < 0) { List<int> l = new List<int> { 1, 2, 3, 4 }; S.Azar.Barajar(l); l[2] = Vanilla; l.RemoveAt(3); S.Azar.Barajar(l); for (int i = 0; i < 3; i++) mesa[i] = l[i]; }
             riv = Crear("rive_mods", Al(-0.6f, 0f), Rumbo); auto = PonerAuto(TipoAuto.RiveMods, Al(1.6f, 3.4f), Rumbo + 0.5f * Mate.PI); auto.Marcar(Marca.Brillo, true); auto.Extra = 1; V2 d = Mate.Dir(auto.Rumbo), capo = auto.Pos.XZ + d * 2.5f; Letreros();
             for (int k = 0; k < 3; k++)
             {
-                int i = k; V2 p = capo + d.Derecha * ((i - 1) * 0.9f); Objeto o = vendido[i] ? null : Poner(Utileria.Pendrive, p, auto.Rumbo, 0.2f); if (o != null) o.Pos.Y += 0.9f;
-                Tecla("mod", Piso(p), 1.9f, 0f, m => baneado || vendido[i] || Compras(m) >= 2 ? null : m.Plata >= Precio(i) ? texto[i] : corto[i], m => Instalar(m, i, o));
+                int i = k; donde[i] = capo + d.Derecha * ((i - 1) * 0.9f); pen[i] = null; Mostrar(i);
+                Tecla("mod", Piso(donde[i]), mesa[i] == Vanilla ? 2.8f : 1.9f, 0f, m => baneado || !Queda(m, i) ? null : m.Plata >= Precio(i) ? texto[i] : HayVanilla(m) ? null : corto[i], m => Instalar(m, i));
             }
             Tecla("rebaja", auto.Pos - (d * 1.6f).Con(0f), 1.6f, 1.5f, m => rebaja || baneado ? null : "Pedirle rebaja", m => { rebaja = true; Letreros(); Di(riv, "Ya, pero sale con ventanitas"); Participa(m); });
             Tecla("donuts", auto.Pos + (d.Derecha * 1.3f).Con(0f), 1.6f, 3f, m => donuts && !baneado ? M.Jugandolo(this) > 0 ? "Sacarle la caja de donuts (está distraído)" : "Sacarle la caja de donuts" : null, m => { Participa(m); Sacar(m, M.Jugandolo(this) > 0); });
         }
         int Compras(Monito m) { int n; return compras.TryGetValue(m.Id, out n) ? n : 0; }
-        void Instalar(Monito m, int i, Objeto o)
+        void Instalar(Monito m, int i)
         {
-            int p = Precio(i); if (m.Plata < p) { S.Toast(m, "No alcanza: vale " + p + " y tienes " + m.Plata, 2); Di(riv, "Sin plata no hay key"); return; } if (M.Perseguido(m) || vendido[i] || !S.Pagar(m, p)) return;
-            Sesion s = M.Abrir(this, m, Minis.Mods(Todos[mesa[i]].Id, Todos[mesa[i]].Nombre), rebaja ? 0.1f : 0f, 0, p, i); if (s == null) { S.DarPlata(m, p); return; }
-            vendido[i] = true; if (o != null) o.Borrar = true; compras[m.Id] = Compras(m) + 1; Participa(m); Di(riv, FMods, true);
+            int p = Precio(i); if (m.Plata < p) { S.Toast(m, "No alcanza: vale " + p + " y tienes " + m.Plata, 2); Di(riv, "Sin plata no hay key"); return; } if (M.Perseguido(m) || !Queda(m, i) || p > 0 && !S.Pagar(m, p)) return;
+            Sesion s = M.Abrir(this, m, Minis.Mods(Todos[mesa[i]].Id, Todos[mesa[i]].Nombre), rebaja ? 0.1f : 0f, 0, p, i); if (s == null) { if (p > 0) S.DarPlata(m, p); return; } Participa(m);
+            if (mesa[i] == Vanilla) { probaron.Add(m.Id); Di(riv, "Ese te lo regalo, es vanilla"); } else { vendido[i] = true; Mostrar(i); compras[m.Id] = Compras(m) + 1; Di(riv, FMods, true); }
             if (M.Solo && donuts && S.Azar.Prob(0.5f)) M.En(4f, this, () => { Monito a = M.Amigo(auto.Pos.XZ, 14f); if (a != null && donuts && !baneado) Sacar(a, true); });
         }
         public override void AlTerminarMini(Sesion s)
         {
-            int i = s.Etiqueta; Monito m = s.M; if (s.Interrumpida) { vendido[i] = false; compras[m.Id] = Compras(m) - 1; return; } s.Lucas = -s.Apuesta; int mod = mesa[i]; bool gana = s.Gano; if (gana) ganados++;
+            int i = s.Etiqueta; Monito m = s.M; if (s.Interrumpida) { if (mesa[i] == Vanilla) probaron.Remove(m.Id); else { vendido[i] = false; Mostrar(i); compras[m.Id] = Compras(m) - 1; } return; } s.Lucas = -s.Apuesta; int mod = mesa[i]; bool gana = s.Gano; if (gana) ganados++;
             Hacer(m, mod, s.Resultado); if (mod == Late) lateUsado = true; Di(riv, FMods); Monito g = M.Amigo(m.Pos.XZ, 12f); if (g != null) S.DecirUna(g, FAmigos);
-            if (gana && mod == 0 && S.Azar.Prob(0.1f)) { S.Toast(m, "No era full vanilla: venían los otros dos adentro", 1); for (int k = 0; k < 3; k++) if (k != i) Hacer(m, mesa[k], 1f); }
+            if (gana && mod == Vanilla && S.Azar.Prob(0.1f)) { S.Toast(m, "No era full vanilla: venían los otros dos adentro", 1); for (int k = 0; k < 3; k++) if (k != i) { Hacer(m, mesa[k], 1f); if (mesa[k] == Late) { lateUsado = vendido[k] = true; Mostrar(k); } } }
             if (gana && ganados == 3) { foreach (Monito a in S.Monitos) if (a.EnPie && D(a, Pos) < 40f) { a.Poner("rapido", 10f, 1.2f); S.Toast(a, "¡All the mods!", 1); } S.Visual("confeti", m.Pos); }
         }
         void Hacer(Monito m, int mod, float r)
@@ -82,8 +88,8 @@ namespace Cande
         protected override void Pasar(float dt)
         {
             if (!saluda && S.Tick % 15 == 0 && M.JugadorCerca(Pos, 25f) != null) { saluda = true; S.Visual("luz", auto.Pos + (Mate.Dir(auto.Rumbo) * 2f).Con(0.7f), 5f); M.En(0.4f, this, () => S.Visual("luz", auto.Pos + (Mate.Dir(auto.Rumbo) * 2f).Con(0.7f), 5f)); }        // dos cambios de luces
-            if (S.Tick % 60 == 0 && !lateUsado && !baneado && mesa[0] != Late && mesa[1] != Late && mesa[2] != Late && Muerto() != null) for (int i = 0; i < 3; i++) if (!vendido[i]) { mesa[i] = Late; Letreros(); break; }        // solo aparece si ya cayó alguien
-            if (!Ocupado && (baneado || vendido[0] && vendido[1] && vendido[2] && !donuts)) Cerrar();
+            if (S.Tick % 60 == 0 && !lateUsado && !baneado && mesa[0] != Late && mesa[1] != Late && mesa[2] != Late && Muerto() != null) for (int i = 0; i < 3; i++) if (!vendido[i] && mesa[i] != Vanilla) { mesa[i] = Late; Letreros(); break; }        // solo aparece si ya cayó alguien
+            if (Ocupado) return; bool nada = !donuts; for (int i = 0; i < 3; i++) nada &= vendido[i] || mesa[i] == Vanilla; if (baneado || nada && S.Tick % 30 == 0 && M.JugadorCerca(Pos, 25f) == null) Cerrar();          // el vanilla no se acaba: se va cuando se alejan
         }
     }
 }

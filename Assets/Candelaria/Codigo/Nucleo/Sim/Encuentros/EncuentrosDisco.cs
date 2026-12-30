@@ -8,6 +8,8 @@ namespace Cande
     {
         static readonly string[] Lugares = { "selvatik", "salvaje", "one", "teatro_alicia" }, FPortero = { "¿Nombre?", "¿Tú eres el 3 o el 3?", "Aquí hay nueve treses", "Ambiente seleccionado", "La vereda está llena, caballero" }, FAmigos = { "Tengo lista", "Yo vengo con él" };
         Npc portero; readonly Npc[] grupo = new Npc[3]; int intentos; float tGiro, mira, tHabla, tGrupo; V2 frente, cordon, sillon; readonly Dictionary<int, float> visto = new Dictionary<int, float>(); readonly HashSet<int> pases = new HashSet<int>(); bool beals;
+        /// <summary>Una vez por noche cada uno: el premio de entrar y el rato en el sillón.</summary>
+        readonly HashSet<int> premiados = new HashSet<int>(), sentados = new HashSet<int>();
         struct Echado { public Monito M; public float T; } readonly List<Echado> echados = new List<Echado>();
         protected override string[] Donde { get { return Lugares; } }
         protected override string Aviso { get { return "Vereda VIP. Solo con lista"; } }
@@ -21,7 +23,7 @@ namespace Cande
             for (int i = 0; i < 3; i++) { grupo[i] = Crear("colado", Al(9f, (i - 1) * 0.9f), Rumbo + Mate.PI, true); if (grupo[i] != null) grupo[i].EstadoIA = Propio; }
             V3 p = Piso(Al(1.6f, 0f)); Tecla("lista", p, 2.4f, 0f, m => Cerrada(m) ? null : "Decir que estás en la lista", m => Hablar(m, false)); Tecla("lista_mirar", p + (frente.Derecha * -1.5f).Con(0f), 2f, 0f, m => Cerrada(m) || m.Plata < 1 ? null : "Mirar bien la lista (1 luca)", m => Hablar(m, true));
             if (portero != null) Tecla("portero", portero.Pos, 2.2f, 0f, m => tHabla <= 0f && (M.Jugandolo(this) > 0 || m.Ent.Tiene(Boton.Agachar)) ? "Meterle conversa al portero" : null, m => { tHabla = 4f; mira = Mate.Rumbo(m.Pos.XZ - portero.Mov.Pos.XZ); Participa(m); S.Decir(m, "¿Y a qué hora es la cosa?"); }, portero).Prioridad = 2;
-            Tecla("sillon_vip", Piso(sillon), 1.8f, 0f, m => pases.Contains(m.Id) && !Agarrado(m) ? "Sentarse en el sillón VIP" : null, m => { pases.Remove(m.Id); Agarrar(m, Estado.Sentado, Piso(sillon) + (frente.Derecha * (echados.Count * 0.7f - 0.7f)).Con(0.1f), Rumbo); echados.Add(new Echado { M = m, T = 15f }); m.Poner("regenera", 15f, 1f); });
+            Tecla("sillon_vip", Piso(sillon), 1.8f, 0f, m => pases.Contains(m.Id) && !sentados.Contains(m.Id) && !Agarrado(m) ? "Sentarse en el sillón VIP" : null, m => { sentados.Add(m.Id); Agarrar(m, Estado.Sentado, Piso(sillon) + (frente.Derecha * (echados.Count * 0.7f - 0.7f)).Con(0.1f), Rumbo); echados.Add(new Echado { M = m, T = 15f }); m.Poner("regenera", 15f, 1f); });
         }
         bool Cerrada(Monito m) { return intentos >= 2 || M.Jugandolo(this) > 0 || pases.Contains(m.Id); }
         void Hablar(Monito m, bool paga)
@@ -35,7 +37,7 @@ namespace Cande
             if (s.Gano) { foreach (Monito o in S.Monitos) if (o.EnPie && !o.Fantasma && D(o, m.Pos.XZ) < 5f) { pases.Add(o.Id); if (o.Jugador >= 0) { Pasar(o); if (o != m) S.Decir(o, "Yo vengo con él"); } } Regalar(m, "piscola"); s.Lucas = Premiar(m, 3); S.Toast(m, "Estaban en la lista. Había 3 lucas entre los cojines", 1); }
             else if (s.Resultado > 0f) { pases.Add(m.Id); Pasar(m); S.Toast(m, "Pasa tú. Solo tú", 0); } else Afuera(m);
         }
-        void Pasar(Monito m) { S.Curar(m, 30f); CargarPoder(m); }
+        void Pasar(Monito m) { if (!premiados.Add(m.Id)) return; S.Curar(m, 30f); CargarPoder(m); }
         void Afuera(Monito m) { Di(portero, "La vereda está llena, caballero"); S.Flop(m, (frente * 8f).Con(3.5f), 1.2f); Ruido(m, "20"); S.Toast(m, "Afuera. De la vereda", 2); }
         bool Ve(Monito m) { if (portero == null) return false; V2 v = m.Pos.XZ - portero.Mov.Pos.XZ; return v.Largo < 8f && Math.Abs(Mate.DifAngulo(mira, Mate.Rumbo(v))) < 0.61f; }
         /// <summary>Detrás del cordón.</summary>
@@ -52,7 +54,7 @@ namespace Cande
                 v = Ve(m) && !mezclado ? v + dt * (m.Es(Marca.Agachado) ? 1f : 1.6f) : Math.Max(0f, v - dt); visto[m.Id] = v; if (v > 0.5f) { visto[m.Id] = 0f; Participa(m); Afuera(m); continue; }
                 if (V2.Dist(m.Pos.XZ, sillon) < 1.8f) { pases.Add(m.Id); Participa(m); Pasar(m); S.Toast(m, "Te colaste a la vereda VIP", 1); }
             }
-            if (intentos >= 2 && !Ocupado && pases.Count == 0 && M.JugadorCerca(Pos, 25f) == null) Cerrar();
+            if (intentos >= 2 && !Ocupado && sentados.Count >= pases.Count && M.JugadorCerca(Pos, 25f) == null) Cerrar();
         }
         protected override void AlCerrar() { foreach (Echado e in echados) e.M.Sacar("regenera"); echados.Clear(); }
         protected override void AlGuardar() { AlCerrar(); }

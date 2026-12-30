@@ -14,6 +14,8 @@ namespace Cande
         /// <summary>En cuántas partes viene el puntaje (tiros, preguntas, empanadas). 0 = continuo.</summary>
         public int Partes;
         public float Fuerza = 1f, Aguante = 1f;
+        /// <summary>Beerpong: vasos que metió el rival (-1 = contra un amigo, compara la sala).</summary>
+        public int Rival = -1;
         /// <summary>Evento Mini.Txt.</summary>
         public string Txt { get { return Tipo + "|" + Titulo + "|" + Instruccion + "|" + Dato; } }
     }
@@ -33,6 +35,8 @@ namespace Cande
         public static Regla Buscar(string tipo) { foreach (Regla r in Todos) if (r.Tipo == tipo) return r; return null; }
         /// <summary>1 ganó, 0.5 a medias, 0 perdió.</summary>
         public static float Resultado(string tipo, int puntaje) { Regla r = Buscar(tipo); return r == null ? 0f : puntaje >= r.Gana ? 1f : puntaje >= r.Medias ? 0.5f : 0f; }
+        /// <summary>Lo mismo, pero el beerpong contra la casa se decide por vasos y no por la tabla.</summary>
+        public static float Resultado(JuegoMini j, int puntaje) { if (j.Tipo != "beerpong" || j.Rival < 0) return Resultado(j.Tipo, puntaje); int yo = (int)Math.Round(puntaje * j.Partes / 100.0); return yo > j.Rival ? 1f : yo == j.Rival ? 0.5f : 0f; }
         /// <summary>N del evento: ya trae la curadera, la pantalla no la vuelve a sumar.</summary>
         public static float Dificultad(string tipo, float curadera, bool solo, float extra)
         { Regla r = Buscar(tipo); return Mate.Limitar((r != null ? r.Base : 0.3f) + 0.35f * Curado(curadera) + (solo ? -0.10f : 0f) + extra, 0.05f, 0.95f); }
@@ -69,7 +73,7 @@ namespace Cande
         public static JuegoMini Cornetes(string rival, int aguante, int fuerza) { return new JuegoMini { Tipo = "cornetes", Titulo = "¡CORNETES!", Instruccion = "A y D esquivan, S se agacha, Espacio pega", Dato = rival + ";" + aguante + ";" + fuerza, Aguante = aguante, Fuerza = fuerza }; }
         public static JuegoMini Mods(string mod, string nombre, int clavadas = 3, int fallos = 3) { return new JuegoMini { Tipo = "mods", Titulo = "Instalando " + nombre, Instruccion = "Espacio justo en el 100%", Dato = mod + ";" + clavadas + ";" + fallos }; }
         public static JuegoMini Banquita(bool codazos) { return new JuegoMini { Tipo = "banquita", Titulo = "La banquita de Abdo", Instruccion = "Espacio de a poquito, sin pelar el ojo", Dato = "15;" + (codazos ? "1" : "0"), Largo = 15f }; }
-        public static JuegoMini Beerpong(int aciertosRival, string rival) { return new JuegoMini { Tipo = "beerpong", Titulo = "Beerpong", Instruccion = "Apunta, mantén Espacio y suelta", Dato = "6;4;" + aciertosRival + ";" + rival, Partes = 4 }; }
+        public static JuegoMini Beerpong(int aciertosRival, string rival) { return new JuegoMini { Tipo = "beerpong", Titulo = "Beerpong", Instruccion = "Apunta, mantén Espacio y suelta", Dato = "6;4;" + aciertosRival + ";" + rival, Partes = 4, Rival = aciertosRival }; }
         public static JuegoMini Baile(string pose, string sonido = "cumbia") { return new JuegoMini { Tipo = "baile", Titulo = "La pista", Instruccion = "Flechas al ritmo", Dato = sonido + ";24;" + pose, Largo = 24f }; }
         public static JuegoMini Scrum(float fuerza, string rival) { return new JuegoMini { Tipo = "scrum", Titulo = "Scrum contra el COBS", Instruccion = "A y D alternadas, sin patinar. Espacio aguanta", Dato = N(fuerza, "0.00") + ";" + rival, Fuerza = fuerza }; }
         public static JuegoMini FondoBlanco(float dif, string rival) { return new JuegoMini { Tipo = "fondo_blanco", Titulo = "Fondo blanco", Instruccion = "Mantén Espacio para empinar, suelta para bajar", Dato = N(Mate.Mezcla(11f, 8.8f, dif)) + ";" + rival }; }
@@ -121,11 +125,11 @@ namespace Cande
             return Minis.Preguntas("¿Don Erminio?", 4f, 0f, "", new[] { Nietos, Varias[a], Varias[b], Memoria }, az);
         }
         static readonly string[] Apodos = { "Pepo 3", "Tuto 3", "Lillo 3", "Valde 3", "Cleme 3", "Risv 3", "Tala 3", "Beals 3", "Ian 3", "Maluk 3" };
-        /// <summary>La lista: cinco apodos, todos con el 3, uno tachado y un +1 de Risv.</summary>
+        /// <summary>La lista: cinco apodos, todos con el 3, uno tachado y un +1 de Risv. En el texto de memoria van separados por coma y el que parte con "-" se dibuja tachado.</summary>
         public static JuegoMini Lista(Azar az, float memoria)
         {
             List<string> l = new List<string>(Apodos); az.Barajar(l); string tachado = l[1];
-            string texto = l[0] + ", " + tachado + " (tachado), " + l[2] + ", " + l[3] + ", " + l[4] + ", +1 de Risv";
+            string texto = l[0] + ", -" + tachado + ", " + l[2] + ", " + l[3] + ", " + l[4] + ", +1 de Risv";
             return Minis.Preguntas("La lista", 5f, memoria, texto, new[] { new Minis.Pregunta("¿Nombre?", "0", l[0], tachado, l[5]), new Minis.Pregunta("¿Qué número eres?", "0,1", "El 3", "El otro 3", "El 4"), new Minis.Pregunta("¿Con quién vienes?", "0", "Con el 3", "Solo, como Ian", "¿Aquí hay cover?") }, az);
         }
     }

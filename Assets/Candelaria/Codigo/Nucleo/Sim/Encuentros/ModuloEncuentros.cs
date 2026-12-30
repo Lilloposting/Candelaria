@@ -11,7 +11,7 @@ namespace Cande
     public sealed partial class ModuloEncuentros : Modulo
     {
         public const int MaxGente = 12;
-        /// <summary>Multiplica las lucas que se ganan en los encuentros (redondea para arriba). 1 = los números de ENCUENTROS.md.</summary>
+        /// <summary>Multiplica las lucas que se ganan en los encuentros (redondea para abajo, mínimo 1). 1 = los números de ENCUENTROS.md.</summary>
         public static float FactorLucas = 1f;
 
         /// <summary>Los encuentros de esta noche, en el orden en que se eligieron.</summary>
@@ -59,13 +59,19 @@ namespace Cande
         public bool Solo { get { return unJugador; } }
         /// <summary>Anda en un interior (la disco, un local por dentro): viven bajo tierra en el mismo x/z de su lugar, así que para lo que pasa en la calle no está.</summary>
         public static bool Abajo(Monito m) { return m.Mov.Pos.Y < -30f; }
+        /// <summary>El jugador más cercano que ande a pie y sin nada abierto. Los que van pasando en auto no parten nada.</summary>
+        public Monito JugadorAPie(V2 p, float radio) { Monito r = null; float md = radio * radio; foreach (Monito m in S.Monitos) if (m.Jugador >= 0 && APie(m) && m.Mini == "") { float d = V2.Dist2(m.Mov.Pos.XZ, p); if (d < md) { md = d; r = m; } } return r; }
+        /// <summary>En la calle y parado sobre sus dos pies: ni sentado, ni en un auto, ni en el suelo.</summary>
+        public static bool APie(Monito m) { return m.EnPie && !m.Fantasma && !Abajo(m) && (m.Mov.Estado == Estado.DePie || m.Mov.Estado == Estado.Aire); }
         public Monito JugadorCerca(V2 p, float radio) { Monito r = null; float md = radio * radio; foreach (Monito m in S.Monitos) if (m.Jugador >= 0 && m.EnPie && !Abajo(m)) { float d = V2.Dist2(m.Mov.Pos.XZ, p); if (d < md) { md = d; r = m; } } return r; }
         /// <summary>De pie, con las manos libres y sin nada abierto.</summary>
-        public bool Libre(Monito m) { return m.Jugador >= 0 && m.EnPie && !Abajo(m) && m.Mini == "" && m.CargadoPor == 0 && m.Cargando == 0 && (m.Mov.Estado == Estado.DePie || m.Mov.Estado == Estado.Aire) && !m.Tiene("manos"); }
-        /// <summary>Viene una enemiga detrás de él: ahora no se puede jugar.</summary>
-        public bool Perseguido(Monito m)
+        public bool Libre(Monito m) { return m.Jugador >= 0 && Disponible(m); }
+        /// <summary>Lo mismo que Libre, pero también sirve para los de la máquina.</summary>
+        public static bool Disponible(Monito m) { return APie(m) && m.Mini == "" && m.CargadoPor == 0 && m.Cargando == 0 && !m.Tiene("manos"); }
+        /// <summary>Viene una enemiga detrás de él: ahora no se puede jugar. Le avisa, salvo que se pregunte callado (los que revisan solos, sin que nadie apriete E).</summary>
+        public bool Perseguido(Monito m, bool callado = false)
         {
-            foreach (Npc n in S.Npcs) if (n.Hostil && !n.Borrar && !(n.Mente is Encuentro) && n.Objetivo == m.Id && n.Es(Marca.Persiguiendo) && V3.Dist(n.Pos, m.Pos) < 12f) { S.Toast(m, "Ahora no, te vienen siguiendo", 2); return true; }
+            foreach (Npc n in S.Npcs) if (n.Hostil && !n.Borrar && !(n.Mente is Encuentro) && n.Objetivo == m.Id && n.Es(Marca.Persiguiendo) && V3.Dist(n.Pos, m.Pos) < 12f) { if (!callado) S.Toast(m, "Ahora no, te vienen siguiendo", 2); return true; }
             return false;
         }
         /// <summary>La ficha pedida o, si el catálogo no la trae, la que más se le parezca.</summary>
@@ -80,11 +86,12 @@ namespace Cande
         internal Monito AmigoLlamado(string ficha, V2 p, float radio) { foreach (Monito m in S.Monitos) if (m.Jugador < 0 && m.Ficha.Id == ficha && m.EnPie && !m.Fantasma && !Abajo(m) && V2.Dist(m.Mov.Pos.XZ, p) < radio) return m; return null; }
         /// <summary>Alguien del grupo (jugador o máquina) con esa ficha, en pie.</summary>
         internal Monito DelGrupo(string ficha) { foreach (Monito m in S.Monitos) if (m.Ficha.Id == ficha && !m.Fantasma && m.EnPie) return m; return null; }
+        /// <summary>Premio con la barra (10% por amigo a 5 m, hasta 30%). Redondea para abajo: con premios chicos la barra no puede regalar una luca entera.</summary>
         internal int ConBarra(Monito m, int lucas)
         {
             int n = 0; foreach (Monito a in S.Monitos) if (a != m && a.EnPie && !a.Fantasma && V3.Dist(a.Pos, m.Pos) < 5f) { if (a.Jugador >= 0 || Papeles.De(a.Ficha.Id) != Papel.Pasa && Papeles.De(a.Ficha.Id) != Papel.Estorba) n++; }
             int propina = 0; foreach (Monito a in S.Monitos) if (a.Jugador < 0 && a.EnPie && !a.Fantasma && Papeles.De(a.Ficha.Id) == Papel.Graba && V3.Dist(a.Pos, m.Pos) < 10f) propina = 1;           // el video subió al tiro
-            return (int)Math.Ceiling(lucas * FactorLucas * (1f + 0.1f * Math.Min(3, n)) - 0.001f) + propina;
+            return Math.Max(1, (int)(lucas * FactorLucas * (1f + 0.1f * Math.Min(3, n)) + 0.001f)) + propina;
         }
         internal void DarOBotar(Monito m, string item, int cuantos = 1)
         {

@@ -9,7 +9,11 @@ namespace Cande
         public static readonly string[] Copecs = { "copec_dehesa", "copec_trapenses", "copec_pronto" };
         static readonly string[] FBusca = { "¿Qué mirai? No, en serio, ¿qué mirai?", "Te vi en la fila. Te vi colarte", "Aquí los turnos los doy yo", "Sin tocar la polera, que es prestada" }, FPierde = { "Ya, si era una talla", "Mi primo es más grande" }, FAmigos = { "¡En la pera! ¡En la pera!", "¿Alguien vio mi completo?", "Falta 1 pal cornete" };
         static readonly string[,] Retos = { { "Buscarle el odio (por el honor)", "Buscarle el odio (1 luca)", "Buscarle el odio (2 lucas)" }, { "Pedir otra: viene el primo", "Pedir otra: viene el primo (1 luca)", "Pedir otra: viene el primo (2 lucas)" }, { "Pedir la última: viene el tío", "Pedir la última: viene el tío (1 luca)", "Pedir la última: viene el tío (2 lucas)" } };
-        static readonly int[] Premio = { 4, 6, 8 };
+        static readonly int[] Premio = { 2, 4, 6 };
+        /// <summary>Segundos que tienen que pasar para que la misma pareja se pueda pelear de nuevo.</summary>
+        public const float Descanso = 90f; readonly Dictionary<long, float> pelearon = new Dictionary<long, float>();
+        static long Pareja(Monito a, Monito b) { return (long)Math.Min(a.Id, b.Id) << 32 | (uint)Math.Max(a.Id, b.Id); }
+        bool Descansan(Monito a, Monito b) { float t; return pelearon.TryGetValue(Pareja(a, b), out t) && S.Tiempo < t; }
         enum Fase { Libre, Ronda, Pelea }
         Fase fase; Npc choro; int peleas, pozo; Monito peleador, retado, reta, contra; float tFase, tReto, tAcepta, tGrito, tPacos = -1f, tLlegan = -1f;
         readonly Dictionary<int, int> apuestas = new Dictionary<int, int>(); readonly HashSet<int> buscados = new HashSet<int>(); readonly Dictionary<int, string> nombres = new Dictionary<int, string>(), acepta = new Dictionary<int, string>();
@@ -100,7 +104,7 @@ namespace Cande
         void ConAmigo(Monito a)
         {
             nombres[a.Id] = "Cornetes con " + a.Ficha.Nombre; acepta[a.Id] = "Aceptar los cornetes de " + a.Ficha.Nombre;
-            Tecla("mano_a_mano", a.Pos, 1.7f, 0f, m => m == a || fase != Fase.Libre || tLlegan >= 0f || !a.EnPie || a.Mini != "" || D(a, Pos) > 12f ? null : reta == a && contra == m ? acepta[a.Id] : reta == null ? nombres[a.Id] : null, m => Desafiar(m, a), a).Prioridad = 0;
+            Tecla("mano_a_mano", a.Pos, 1.7f, 0f, m => m == a || fase != Fase.Libre || tLlegan >= 0f || !ModuloEncuentros.Disponible(a) || D(a, Pos) > 12f || Descansan(a, m) ? null : reta == a && contra == m ? acepta[a.Id] : reta == null ? nombres[a.Id] : null, m => Desafiar(m, a), a).Prioridad = 0;
         }
         void Desafiar(Monito m, Monito a)
         {
@@ -120,11 +124,11 @@ namespace Cande
             if (p.Todas.Count == 0 || p.Todas.Count + p.Maquina.Count < 2) { foreach (Sesion s in p.Todas) s.Resultado = -1f; return; }
             Sesion x = p.Todas[0]; Monito otro = p.Todas.Count > 1 ? p.Todas[1].M : p.Maquina[0]; int suyo = p.Todas.Count > 1 ? p.Todas[1].Puntaje : p.Puntos[0], dif = x.Puntaje - suyo; if (Math.Abs(dif) < 6) dif = 0;
             x.Resultado = dif > 0 ? 1f : dif == 0 ? 0.5f : 0f; if (p.Todas.Count > 1) p.Todas[1].Resultado = 1f - x.Resultado;
-            if (dif == 0) { V2 d = x.M.Pos.XZ - otro.Pos.XZ; Botar(x.M, d, 2f, 1.5f); Botar(otro, d * -1f, 2f, 1.5f); S.Toast(x.M, "Doble KO", 0); S.Toast(otro, "Doble KO", 0); } else if (dif > 0) Zanjar(x.M, otro); else Zanjar(otro, x.M);
+            if (dif == 0) { pelearon[Pareja(x.M, otro)] = S.Tiempo + Descanso; V2 d = x.M.Pos.XZ - otro.Pos.XZ; Botar(x.M, d, 2f, 1.5f); Botar(otro, d * -1f, 2f, 1.5f); S.Toast(x.M, "Doble KO", 0); S.Toast(otro, "Doble KO", 0); } else if (dif > 0) Zanjar(x.M, otro); else Zanjar(otro, x.M);
         }
         void Zanjar(Monito gana, Monito pierde)
         {
-            gana.Poner("campeon", 90f); CargarPoder(gana); S.Despabilar(pierde, 20f); Castigar(pierde, 8f, "perdió los cornetes con " + gana.Ficha.Nombre); Botar(pierde, pierde.Pos.XZ - gana.Pos.XZ, 4f, 2f); S.Sonido("golpe", pierde.Pos);
+            pelearon[Pareja(gana, pierde)] = S.Tiempo + Descanso; if (!gana.Tiene("campeon")) CargarPoder(gana); gana.Poner("campeon", 90f); S.Despabilar(pierde, 20f); Castigar(pierde, 8f, "perdió los cornetes con " + gana.Ficha.Nombre); Botar(pierde, pierde.Pos.XZ - gana.Pos.XZ, 4f, 2f); S.Sonido("golpe", pierde.Pos);
             S.Emitir(new Evento { Tipo = TipoEvento.Toast, Txt = gana.Ficha.Nombre + " es Campeón de la Copec", N = 1, Pos = gana.Pos, Para = -1, Radio = 40f });
         }
     }

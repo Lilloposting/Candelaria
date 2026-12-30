@@ -27,7 +27,7 @@ namespace Cande
         {
             if (x.Tipo != "mini") return;
             for (int i = 0; i < Sesiones.Count; i++) { Sesion s = Sesiones[i]; if (s.Slot == slot && s.J.Tipo == x.Txt && !s.Contestada) { Contestar(s, Minis.Aceptar(s.J, x.A, s.T)); return; } }
-            Practica p; if (practicas.TryGetValue(slot, out p) && p.J.Tipo == x.Txt) { practicas.Remove(slot); FinPractica(slot, p.J.Tipo, Minis.Resultado(p.J.Tipo, Minis.Aceptar(p.J, x.A, (S.Tick - p.Desde) * Reglas.Dt))); }
+            Practica p; if (practicas.TryGetValue(slot, out p) && p.J.Tipo == x.Txt) { practicas.Remove(slot); FinPractica(slot, p.J.Tipo, Minis.Resultado(p.J, Minis.Aceptar(p.J, x.A, (S.Tick - p.Desde) * Reglas.Dt))); }
         }
         void Contestar(Sesion s, int puntaje)
         {
@@ -68,7 +68,7 @@ namespace Cande
                 partidas.RemoveAt(i); foreach (Sesion s in p.Todas) { s.Resolviendo = true; s.M.Mini = ""; } if (p.E != null) p.E.AlTerminarPartida(p); for (int k = 0; k < p.Todas.Count; k++) Fin(p.Todas[k]);
             }
         }
-        bool JefaEncima(Monito m) { foreach (Npc n in S.Npcs) if (n.Ficha.Clase == "jefa" && !n.Borrar && V3.Dist(n.Pos, m.Pos) < 5f) return true; return false; }
+        internal bool JefaEncima(Monito m, float radio = 5f) { foreach (Npc n in S.Npcs) if (n.Ficha.Clase == "jefa" && !n.Borrar && V3.Dist(n.Pos, m.Pos) < radio) return true; return false; }
         /// <summary>Empujar al que está jugando no lo saca: le mueve la pantalla (el evento Golpe llega igual). Se cubre justo el tick del empujón, para que los golpes de las enemigas sí lo interrumpan.</summary>
         void AtajarEmpujones()
         {
