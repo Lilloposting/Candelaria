@@ -27,7 +27,9 @@ namespace Cande
 
         // sueño: donde se duerme cada uno es su final
         public const float SuenoPorSeg = 100f / (9f * 60f), SuenoAviso = 80f, SuenoMinimo = 35f, TiempoDespertar = 14f, SegundosDespertar = 2.5f, SuenoAlDespertar = 68f;
-        public const int ParadasMinimas = 2;
+        public const int ParadasMinimas = 2, DespertadasMax = 2;
+        public const float QuietoUno = 12f, QuietoDos = 25f;           // segundos sin moverse: el sueño sube x4 y x10
+        public const float PuntoDura = 90f, VidaConChela = 40f;
         // cosas en la mano que se caen
         public const float SueltaFlop = 0.55f, SueltaWaja = 0.35f, SueltaTropiezo = 0.25f;
         public const int UberLucas = 5;

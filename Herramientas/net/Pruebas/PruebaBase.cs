@@ -39,7 +39,7 @@ namespace Cande.Pruebas
             Armar.Correr(s, 15f); Ver.Si(s.Param(m).Velocidad < v0 * 1.1f, "se pasa el empujón"); int tragos = 0; while (m.Wajas == 0 && tragos < 12) { s.Tomar(m, 12f, "chela"); tragos++; Armar.Correr(s, 4f); }
             Ver.Si(m.Wajas == 1 && tragos >= 3 && tragos <= 9, "se va de waja a los " + tragos + " tragos"); Ver.Si(s.Objetos.Exists(o => o.Tipo == TipoObjeto.Vomito), "deja la waja en el piso"); Armar.Correr(s, 6f); Ver.Si(m.Mov.Estado == Estado.DePie && m.Curadera < 75f, "se para y sigue: " + m.Mov.Estado + " " + m.Curadera);
         }
-        [Prueba] static void NadieQuedaSobrio() { Sala s = Armar.Sala(1); Monito m = s.MonitoDe(0); m.Curadera = 20f; Armar.Correr(s, 200f); Ver.Cerca(m.Curadera, Reglas.CuraderaPiso, 0.5f, "piso de curadera"); }
+        [Prueba] static void NadieQuedaSobrio() { Sala s = Armar.Sala(1); Monito m = s.MonitoDe(0); m.Curadera = 20f; Armar.Correr(s, 200f, () => m.Quieto = 0f); Ver.Cerca(m.Curadera, Reglas.CuraderaPiso, 0.5f, "piso de curadera"); }
         [Prueba] static void EmpujaCaeReviveYMuere()
         {
             Sala s = Armar.Sala(2); Monito a = s.MonitoDe(0), b = s.MonitoDe(1); foreach (Monito o in s.Monitos) if (o != a && o != b) s.Matar(o, null, "x");
@@ -69,7 +69,13 @@ namespace Cande.Pruebas
             Sala s = Armar.Sala(2); Monito a = s.MonitoDe(0), b = s.MonitoDe(1); s.Mandar(a, new V2(0, 50)); s.Mandar(b, new V2(0, 51)); a.Sueno = 99.9f; a.Curadera = b.Curadera = 20f; b.Sueno = 0f; Armar.Correr(s, 1f); Ver.Si(a.Mov.Estado == Estado.Durmiendo && !a.Llego, "cabecea");
             Armar.Correr(s, 3f, () => s.Entrada(1, new Entrada { Botones = Boton.Usar })); Ver.Si(a.Mov.Estado == Estado.DePie && a.Sueno < 75f, "el amigo lo despierta: " + a.Mov.Estado);
             s.Entrada(1, new Entrada()); a.Sueno = 99.9f; s.Mandar(b, new V2(60, 0)); Armar.Correr(s, Reglas.TiempoDespertar + 2f, () => s.Entrada(1, new Entrada())); Ver.Si(a.Llego && a.Mov.Estado == Estado.Durmiendo && s.MonitoDe(0).Fantasma, "nadie lo despertó: ahí terminó");
-            Sala t = Armar.Sala(1); Monito m = t.MonitoDe(0); m.Curadera = 20f; m.Sueno = 0f; float seg = 0f; while (m.Mov.Estado != Estado.Durmiendo && seg < 900f) { m.Curadera = 20f; Armar.Correr(t, 1f); seg += 1f; } Ver.Cerca(seg, 540f, 15f, "sin hacer nada se duerme a los 9 minutos");
+            Sala t = Armar.Sala(1); Monito m = t.MonitoDe(0); m.Curadera = 20f; m.Sueno = 0f; float seg = 0f; while (m.Mov.Estado != Estado.Durmiendo && seg < 900f) { m.Curadera = 20f; float gira = seg; Armar.Correr(t, 1f, () => t.Entrada(0, Armar.Ent(Mate.Dir(gira)))); seg += 1f; } Ver.Cerca(seg, 540f, 25f, "caminando se duerme cerca de los 9 minutos");
+            Sala q = Armar.Sala(1); Monito n = q.MonitoDe(0); n.Curadera = 20f; n.Sueno = 0f; seg = 0f; while (n.Mov.Estado != Estado.Durmiendo && seg < 900f) { n.Curadera = 20f; Armar.Correr(q, 1f, () => q.Entrada(0, new Entrada())); seg += 1f; } Ver.Si(seg > 45f && seg < 110f, "quieto se duerme mucho antes: " + seg + " s");
+        }
+        [Prueba] static void UnaChelaLoDespierta()
+        {
+            Sala s = Armar.Sala(2); Monito a = s.MonitoDe(0), b = s.MonitoDe(1); s.Matar(a, null, "x"); Ver.Si(a.Llego && s.MonitoDe(0).Fantasma, "noqueado"); Ver.Si(s.Espabilar(a, b, "chela", Reglas.VidaConChela) && a.EnPie && s.MonitoDe(0) == a, "despierta y vuelve a manejarlo"); Ver.Cerca(a.Vida, 40f, 0.1f, "vida");
+            a.SinDano = 0f; s.Matar(a, null, "x"); Ver.Si(s.Espabilar(a, b, "beso", 100f), "segunda vez"); s.Matar(a, null, "x"); Ver.Si(!s.Espabilar(a, b, "chela", 40f) && a.Llego, "a la tercera no hay caso");
         }
         [Prueba] static void EntreDosLoLlevanACaballito()
         {
