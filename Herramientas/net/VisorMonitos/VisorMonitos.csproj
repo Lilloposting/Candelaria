@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Exporta los monitos, autos e items a JSON para mirarlos sin Unity (ver.html) y revisa que ninguna malla este rota. -->
+  <PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><AssemblyName>Cande.VisorMonitos</AssemblyName><RootNamespace>Cande.Visor</RootNamespace></PropertyGroup>
+  <ItemGroup><Compile Include="*.cs" /><Compile Include="$(Codigo)Vista/Monitos/Puro/**/*.cs" /><ProjectReference Include="../Nucleo.csproj" /></ItemGroup>
+</Project>
