@@ -5,7 +5,7 @@ namespace Cande
 {
     /// <summary>
     /// Lo que se puede hacer en cada lugar: comprar o robar, juntar lucas, trabajar un rato, apostar, cargar el celular, prender velas. La gente que vende caminando se atiende sola (módulo gente). Bancas, refugios y dormir afuera están en ModuloLugares.Descanso.cs.
-    /// Interactuable.Tipo: tienda, cajero, pega, reparto, apuesta, cargador, refugio, velaton, banca.
+    /// Interactuable.Tipo: tienda, cajero, pega, reparto, apuesta, cargador, refugio, velaton, banca, visita.
     /// </summary>
     public sealed partial class ModuloLugares : Modulo
     {
@@ -70,6 +70,17 @@ namespace Cande
             if (Tiene(l, "refugio")) PonerRefugio(l, Puesto(l, k++));
             if (Tiene(l, "pega") || vende && !farmacia) PonerPega(l, q, copec, Puesto(l, k++));
             if (Tiene(l, "banca") && !HayBanca(l.Entrada)) PonerBanca(Puesto(l, k++), false);
+            if (k == 0) PonerVisita(l, Puesto(l, 0));
+        }
+        /// <summary>Lo que no vende ni presta nada igual sirve para pasar el rato: una vez por persona. Donde es peligroso, a veces te sacan.</summary>
+        void PonerVisita(Lugar l, V3 p)
+        {
+            bool feo = Tiene(l, "peligro"); string txt = Tiene(l, "mirador") ? "Mirar el pueblo desde arriba" : Tiene(l, "inicio") ? "Tratar de entrar de nuevo" : feo ? "Colarse en " + l.Nombre : Tiene(l, "evento") ? "Ver qué pasa en " + l.Nombre : Tiene(l, "hito") ? "Sacarse una foto" : "Dar una vuelta por " + l.Nombre;
+            Interactuable i = null; i = S.Interactua("visita", p, 2.4f, 3f, m => m.Disponible() && m.Cargando == 0 && Libre(i, m) ? txt : null, m =>
+            {
+                Ocupar(i, m, 9999f); S.Parada(m, l.Id); m.DarPila(40f); if (l.Gag != "") S.Toast(m, l.Gag, 0);
+                if (feo && S.Azar.Prob(0.3f)) { S.Sonido("grito", p, 0.8f); S.Danar(m, null, 12f, "lo sacaron de " + l.Nombre); S.Flop(m, (Mate.Dir(l.RumboEntrada) * 6f).Con(3f), 1.4f); S.Toast(m, "Te sacaron volando", 2); } else if (S.Azar.Prob(0.25f)) Pagar(m, 1, "Encontraste una luca tirada");
+            }); i.LugarId = l.Id;
         }
 
         /// <summary>true si ese monito ya puede usar ese puesto otra vez.</summary>
@@ -88,16 +99,16 @@ namespace Cande
             if (m.Jugador < 0) { ComprarSolo(m, v); return; }
             S.Emitir(new Evento { Tipo = TipoEvento.Tienda, Txt = v.Id, A = v.I.Id, Pos = v.I.Pos, Para = m.Jugador });
         }
-        /// <summary>Los amigos de la IA compran lo que les hace falta. Nunca roban.</summary>
+        /// <summary>Los amigos de la IA compran lo que les hace falta. El que entra sin plata, a veces se lo echa a la mano.</summary>
         void ComprarSolo(Monito m, Venta v)
         {
             if (!Libre(v.I, m)) return; Ocupar(v.I, m, 20f); string quiere = null; int precio = 0;
-            foreach (Oferta o in CatalogoItems.Ofertas(v.Id, S.Mundo))
+            List<Oferta> l = CatalogoItems.Ofertas(v.Id, S.Mundo); foreach (Oferta o in l)
             {
                 string t = o.Item.Tipo; if (CatalogoItems.PrecioPara(o.Precio, m.Curadera) > m.Plata || quiere != null) continue;
                 if (o.Item.Id == "cura_peste" && m.Peste != "" || t == "comida" && m.Vida01 < 0.75f || t == "salud" && m.Vida01 < 0.6f && o.Item.Id == "curita" || o.Item.Id == "agua" && m.Curadera > 70f || o.Item.Id == "cafe" && m.Sueno > 60f) { quiere = o.Item.Id; precio = o.Precio; }
             }
-            if (quiere != null) Vender(m, v, quiere, precio);
+            if (quiere != null) Vender(m, v, quiere, precio); else if (m.Plata == 0 && l.Count > 0 && S.Azar.Prob(0.6f)) Robar(m, v, S.Azar.Uno(l).Item);
         }
         /// <summary>Mensaje "tienda" del cliente: compra una unidad, o se la echa a la mano si viene como "robar:item". La sala revisa que esté ahí y que se venda.</summary>
         void Comprar(Monito m, string item, int inter)

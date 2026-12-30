@@ -65,8 +65,8 @@ namespace Cande
             { Descanso d = DescansoDe(m); if (d != null) return d.I == i ? "Salir" : null; return m.Disponible() && m.Cargando == 0 && Libre(i, m) ? txt : null; }, m =>
             {
                 Descanso d = DescansoDe(m); if (d != null) { Levantar(d); return; }
-                descansos.Add(new Descanso { M = m, I = i, Modo = Estado.Adentro, Vuelve = m.Pos }); m.Mov.Vel = new V3(0, 0, 0); m.Mov.Estado = Estado.Adentro; m.Mov.T = 0f; S.Toast(m, "Muévete para salir", 0);
-            });
+                descansos.Add(new Descanso { M = m, I = i, Modo = Estado.Adentro, Vuelve = m.Pos }); m.Mov.Vel = new V3(0, 0, 0); m.Mov.Estado = Estado.Adentro; m.Mov.T = 0f; S.Parada(m, l.Id); S.Toast(m, "Muévete para salir", 0);
+            }); i.LugarId = l.Id;
         }
 
         // ---------- la noche donde una mina ----------

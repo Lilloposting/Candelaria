@@ -44,7 +44,7 @@ namespace Cande
             Mente b = m.Mente as Mente; if (b != null) return b;
             b = new Mente { C = Caracter.De(m.Ficha), Destino = m.Mov.Pos.XZ, MetaRuta = m.Mov.Pos.XZ, PosMuestra = m.Mov.Pos.XZ, RumboG = m.Mov.Rumbo, Casilla = (byte)m.Casilla, Seq = m.Ent.Seq, Ultima = m.Ent };
             int i = S.Monitos.IndexOf(m), n = Math.Max(1, S.Monitos.Count); b.Angulo = i * Mate.DosPI / n + S.Azar.Entre(-0.3f, 0.3f); b.Lado = ((i & 1) == 0 ? 1f : -1f) * S.Azar.Entre(1.4f, 3.6f);
-            CasaAmigo suya = S.Mundo.BuscarCasa(m.Ficha.Id); b.ViveLejos = suya != null && (suya.Lejos || suya.Afuera);
+            CasaAmigo suya = S.Mundo.BuscarCasa(m.Ficha.Id); b.ViveLejos = suya != null && (suya.Lejos || suya.Afuera); b.Ratero = S.Azar.Prob(0.1f); b.Tope = S.Azar.Entre(74f, 108f);      // cada noche calcula distinto cuánto aguanta: algunos se pasan
             b.TCallado = S.Azar.Entre(2f, b.C.HablaCada); b.TPajareo = S.Azar.Entre(8f, 25f); b.TArranque = S.TFase < 3f ? b.C.SaleTarde : 0f; m.Mente = b; return b;
         }
 
@@ -74,7 +74,8 @@ namespace Cande
                 {
                     case "banca": bancas.Add(x); paradas.Add(x); break;
                     case "tienda": tiendas.Add(x); paradas.Add(x); break;
-                    case "cajero": case "pega": case "velaton": case "cargador": juguetes.Add(x); paradas.Add(x); break;
+                    case "cajero": case "pega": case "velaton": case "cargador": case "visita": juguetes.Add(x); paradas.Add(x); break;
+                    case "refugio": case "apuesta": paradas.Add(x); break;
                     case "reja": case "sostener": case "puerta": rejas.Add(x); break;
                 }
             }

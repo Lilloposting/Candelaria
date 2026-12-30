@@ -13,11 +13,12 @@ namespace Cande.Pruebas
         public static void Cerca(float a, float b, float tol, string que) { if (Math.Abs(a - b) > tol) throw new Exception("FALLA: " + que + " (esperaba " + b + ", salió " + a + ")"); }
     }
 
-    /// <summary>dotnet run -- [filtro]. Corre todo método estático con [Prueba]. Código 1 si algo falla.</summary>
+    /// <summary>dotnet run -- simular [noches] [semilla] [hilos]: juega noches completas y las resume. dotnet run -- [filtro]: corre todo método estático con [Prueba]. Código 1 si algo falla.</summary>
     public static class Programa
     {
         public static int Main(string[] args)
         {
+            if (args.Length > 0 && args[0] == "simular") return Simulador.Consola(args);
             string filtro = args.Length > 0 ? args[0].ToLowerInvariant() : ""; int ok = 0, mal = 0;
             foreach (Type t in Assembly.GetExecutingAssembly().GetTypes()) foreach (MethodInfo m in t.GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic))
                 {

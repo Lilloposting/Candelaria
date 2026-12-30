@@ -43,7 +43,7 @@ namespace Cande
         {
             Limpiar(); Seguidores = 23;
             Luz = (((S.Run.Mods & Modificador.Niebla) != 0) ? 0.65f : 1f) * (((S.Run.Mods & Modificador.CorteDeLuz) != 0) ? 0.85f : 1f);
-            int j = 0; for (int i = 0; i < S.Asientos.Length; i++) if (S.Asientos[i] != null && !S.Asientos[i].EsBot) j++;
+            int j = S.Jugadores;
             Dureza = j <= 1 ? 0.75f : j == 2 ? 0.87f : j <= 4 ? 1f : 1.1f;
         }
         public override void TerminarRun() { Limpiar(); }

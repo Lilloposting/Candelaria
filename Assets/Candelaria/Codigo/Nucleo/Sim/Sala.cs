@@ -256,7 +256,7 @@ namespace Cande
             for (int i = 0; i < Reglas.Bolsillos; i++) if (string.IsNullOrEmpty(m.Items[i])) { m.Items[i] = m.Items[mano]; m.Cantidad[i] = m.Cantidad[mano]; m.Items[mano] = null; m.Cantidad[mano] = 0; return true; } return false;
         }
         /// <summary>Anota una parada (cada lugar cuenta una vez).</summary>
-        public void Parada(Monito m, string lugar) { if (!m.Paradas.Contains(lugar)) { m.Paradas.Add(lugar); Aviso("parada", m, lugar); } }
+        public void Parada(Monito m, string lugar) { if (!m.Paradas.Contains(lugar)) { m.Paradas.Add(lugar); Despabilar(m, Reglas.ParadaDespierta); Aviso("parada", m, lugar); } }
         public void Despabilar(Monito m, float cuanto) { m.Sueno = Math.Max(0f, m.Sueno - cuanto); }
         public bool PuedeDormir(Monito m) { return m.Sueno >= Reglas.SuenoMinimo || m.Paradas.Count >= Reglas.ParadasMinimas; }
 

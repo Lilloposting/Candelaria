@@ -49,7 +49,7 @@ namespace Cande
         // ---------- partir ----------
         public override void IniciarRun()
         {
-            Olvidar(); humanos = 0; for (int i = 0; i < S.Asientos.Length; i++) if (S.Asientos[i] != null && !S.Asientos[i].EsBot) humanos++;
+            Olvidar(); humanos = S.Jugadores;                      // un bot de relleno cuenta como jugador
             Lugar c = S.Mundo.BuscarLugar("candelaria"); V2 ini = c != null ? c.Entrada : new V2(0, 0); meta = Rumbo(ini);
             if (Fijos.HasValue) S.Run.Mods = Fijos.Value; else ElegirMods(); if (Mod(Modificador.PuenteCortado)) CortarUno(ini);
             if (!S.Mundo.Ruta(ini, meta, camino, ModoRuta.Calle)) { camino.Clear(); camino.Add(meta); } camino.Insert(0, ini);
@@ -58,7 +58,7 @@ namespace Cande
             {
                 if (!Mios.Contains(f.Id)) continue; if (f.Id == "rena") pr = Math.Max(0.05f, f.Probabilidad); else if (f.Id == "hartmann") ph = Math.Max(0.05f, f.Probabilidad);
                 if (f.Clase == "jefa") continue; bool suelta = Anda(f.Id);
-                if (!suelta && f.Clase == "enemiga" && f.Id != "vieja_en_bata") { Suelta(f.Id, 1.1f, 3, 20f, 20f); suelta = true; }
+                if (!suelta && f.Clase == "enemiga" && f.Id != "vieja_en_bata" && f.Id != "choro_copec") { Suelta(f.Id, 1.1f, 3, 20f, 20f); suelta = true; }
                 if (!suelta) Colocar(f);
             }
             Vecinas();

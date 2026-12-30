@@ -31,7 +31,7 @@ namespace Cande
         bool HoraDeDormir(Monito m, Mente b)
         {
             if (b.TPlan > 0f) return false; b.TPlan = 2f; float alLlegar = m.Sueno + SuenoDelViaje(m, b); if (!S.PuedeDormir(m) && alLlegar < Reglas.SuenoMinimo + 3f) return false;
-            if (alLlegar > 84f || S.Run.Hora > Reglas.HoraSol - 0.9f) return true;                        // si espera más se duerme en el camino
+            if (alLlegar > b.Tope || S.Run.Hora > Reglas.HoraSol - 0.9f) return true;                        // si espera más se duerme en el camino
             return m.Paradas.Count >= b.C.Paradas + (Ahorra(m, b) ? 2 : 0);
         }
         /// <summary>Cuánto sueño le va a dar caminar hasta la casa más cercana que le sirva (la suya, si no queda lejos).</summary>
@@ -65,11 +65,11 @@ namespace Cande
             for (int i = 0; i < paradas.Count; i++)
             {
                 Interactuable x = paradas[i]; V2 p = x.Pos.XZ; if (!SirveDeParada(m, b, x) || b.YaVio(p)) continue;
-                float c = V2.Dist(yo, p) + (mia != null && !mia.Lejos && !mia.Afuera ? V2.Dist(p, mia.Reja) * 0.5f : 0f) + S.Azar.Entre(0f, 110f); if (c < mc) { mc = c; r = x; }
+                float c = V2.Dist(yo, p) + (mia != null && !mia.Lejos && !mia.Afuera ? V2.Dist(p, mia.Reja) * 0.5f : 0f) + S.Azar.Entre(0f, 240f); if (c < mc) { mc = c; r = x; }
             }
             return r;
         }
-        bool SirveDeParada(Monito m, Mente b, Interactuable x) { return !x.Borrar && !b.Ignora(x.Id, S.Tiempo) && !(x.LugarId != "" && m.Paradas.Contains(x.LugarId)) && (x.Tipo != "tienda" || m.Plata >= (b.ViveLejos && !b.SinUber ? Reglas.UberLucas + 2 : 2)) && !S.Mundo.SoloAuto(x.Pos.X, x.Pos.Z); }
+        bool SirveDeParada(Monito m, Mente b, Interactuable x) { return !x.Borrar && !b.Ignora(x.Id, S.Tiempo) && !(x.LugarId != "" && m.Paradas.Contains(x.LugarId)) && (x.Tipo != "tienda" && x.Tipo != "apuesta" || m.Plata >= (b.ViveLejos && !b.SinUber ? Reglas.UberLucas + 2 : 2) || b.Ratero && m.Plata == 0 && x.Tipo == "tienda") && !S.Mundo.SoloAuto(x.Pos.X, x.Pos.Z); }
 
         // ---------- a dónde se va a dormir ----------
         bool PuedeUber(Monito m, Mente b) { return !b.SinUber && m.TieneCelular && m.TieneBilletera && m.Bateria > 6f && m.Plata >= ((S.Run.Mods & Modificador.UberCaro) != 0 ? 8 : Reglas.UberLucas); }
