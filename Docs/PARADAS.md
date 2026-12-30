@@ -7,7 +7,8 @@ Pedido del dueño: "que igual sea dificil caminar en linea recta y que las casas
 2. **Se entra**. Tiene un interior propio donde caminar, con gente y cosas que tocar. Adentro no entran las jefas, pero pasan otras cosas.
 3. **Tiene una misión** de 45 a 90 s, distinta en cada parada, que se hace mejor entre varios. Se explica en una frase.
 4. **Pasan cosas**: 5 o más sucesos posibles, salen 1 o 2 por visita, para que nunca sea igual.
-5. **Da un premio** que dura toda la noche o varios minutos y que se nota. Cada persona lo recibe si participó. Repetir la misma parada no da de nuevo el premio.
+5. **Da un premio** que dura toda la noche o varios minutos y que se nota. Al ganar lo reciben todos los que están ahí, hayan apretado algo o hecho barra. Repetir la misma parada no da de nuevo el premio.
+   **Se entiende al llegar**: al cruzar la puerta sale la tarjeta con una frase de qué hacer y una marca sobre el punto donde se hace. La ven todos, también el que llega tarde.
 6. **Baja el sueño** mucho (30 a 50). Es lo que permite llegar lejos.
 
 ## Las cuatro principales
@@ -20,7 +21,7 @@ Pedido del dueño: "que igual sea dificil caminar en linea recta y que las casas
 - **Pasan cosas**: Uber que espera afuera, cajero lentísimo, café gratis si limpias el vidrio de un auto, cargador para el celular en disputa, pacos que llegan a comprar, un quiltro ladrón de completos, los del COBS haciendo fila.
 - **Premio, respeto**: −40 de sueño, tus empujones pegan 25% más fuerte y las enemigas comunes dudan 1 s antes de atacarte, por 4 minutos. Celular cargado.
 ### Líquidos — "Cierra en un minuto"
-- **Misión**: la cortina metálica va bajando y hay que salir con la promo completa (pisco, bebida, hielo y vasos), que está repartida por los pasillos. Se corre entre botellas que se tambalean igual que tú: cada una que se quiebra la cobran. Hay que pagar en la caja antes de que toque el suelo o salir rodando por debajo.
+- **Misión**: apenas alguien saca la primera cosa, la cortina metálica empieza a bajar y hay que salir con la promo completa (pisco, bebida, hielo y vasos), que está repartida por los pasillos. Se corre entre botellas que se tambalean igual que tú: cada una que se quiebra la cobran. Hay que pagar en la caja antes de que toque el suelo o arriesgarse a rodar por debajo sin pagar (el juego dice cuánto riesgo hay). Entrar a mirar o a comprar no la baja. Cuando cierra, abre de nuevo a los dos minutos y medio si a alguien le falta el premio.
 - **Pasan cosas**: otro grupo que quiere la última bolsa de hielo, el dependiente que pide carnet, oferta relámpago, una torre de latas que se cae, se corta la luz, el Monje diciendo que la botillería es de su viejo.
 - **Premio, el maletín**: cada uno sale con 2 tragos que no ocupan mano (cuelgan del cuello) y el copete da su empujón de velocidad 50% más de tiempo por el resto de la noche. −30 de sueño.
 ### La plaza — "Hacer mano"
@@ -42,25 +43,40 @@ El after (beerpong y baile), el cerro (llegar al mirador: se ve todo el mapa y m
 - `SistemaInteriores : Sistema` en `Vista/Interiores`: McDo, Líquidos, tienda de la Copec, farmacia y la casa del after por dentro.
 
 ## Cómo quedó en la sala (para quien une)
-**Enchufar.** Mundo: `new MundoConInteriores(new MundoConHub(mapa))`, el mismo en la sala y en cada cliente. Módulo: `new ModuloParadas()` **después de Amigos y antes de Finales** (adentro de un local o en una misión, a los amigos de la máquina los mueve él). Si el envoltorio de más afuera es otro, `ModuloParadas.Locales = ...`.
-- `Plaza = s => punto`: el evento `vende_mota` del mapa (el mismo de `ModuloEncuentros.Puntos`). Sin eso usa la plaza o parque más cercano.
-- `Minis`: por defecto `MinisParadas`, que manda el evento `Mini` y espera el mensaje `mini` de siempre (con `A` ≥ 100). Para usar otro, implementar `IMinijuegos`.
-- `PonerAfter(casa, true)` si encuentros armó su after: se entra por la puerta de la casa, desde el patio, y es la misma fiesta. Sin eso elige una casa sola y la puerta queda en la vereda.
+**Enchufar.** Tres líneas:
+1. Mundo, igual en la sala y en cada cliente: `new MundoConInteriores(new MundoConHub(mapa))` (en `Arranque.Envolver`). Si el envoltorio de más afuera es otro, `ModuloParadas.Locales = ...`.
+2. `FabricaSala`: `foreach (string id in ModuloParadas.DeAdentro) director.Mios.Add(id);`
+3. `FabricaSala`, **después de Amigos y antes de Finales** (adentro de un local o en una misión, a los amigos de la máquina los mueve él): `.Con(new ModuloParadas())`. Con encuentros puesto:
+```csharp
+.Con(new ModuloParadas {
+    Plaza = s => { V2 p; return ModuloEncuentros.Puntos.TryGetValue("vende_mota", out p) ? p : (V2?)null; },                       // sin esto, la plaza o parque más cercano
+    AfterDe = s => { EncAfter a = s.Mod<ModuloEncuentros>().Buscar("after") as EncAfter; return a != null ? a.Casa : -1; } })      // sin esto, elige una casa sola
+```
+- `AfterDe` (o `PonerAfter(casa, true)`, o el aviso `after_en` durante la noche): la fiesta de encuentros y la de adentro son la misma, y se entra por la puerta de la casa, desde el patio. Sin eso la puerta queda en el muro, a 3,4 m de la reja, para no taparla; si el grupo vota dormir en esa casa (aviso `plan`), la fiesta se cambia. Avisa `after_en` una vez, para que se pueda votar.
+- Encuentros no debería sortear `mano`: la misión de la plaza ya la trae. Si sale igual, se usa su vendedor.
+- `Minis`: por defecto `MinisParadas`, que manda el evento `Mini` y espera el mensaje `mini` de siempre (con `A` ≥ 100). Para usar otro, implementar `IMinijuegos`. El empujón de un amigo no saca del minijuego, igual que en encuentros.
 - Las cajas y el enchufe de `ModuloLugares` se mudan solos adentro (tipos `caja` y `enchufe`); en la vereda queda la puerta con tipo `tienda`, para que los amigos de la máquina la cuenten como parada.
-- El director no pone en la vereda a los de `ModuloParadas.DeAdentro`.
+- Lo que un poder o un paquete suelte adentro cae adentro: por ese tick, `MundoConInteriores.Caminable` contesta con puntos del local (`Apurados`).
 
-**Mensaje nuevo:** `premio(Txt "maletin" | "dura" | "")`: gasta un trago del maletín o los 40 s en la dura. También sirve usar con la mano vacía.
-**Avisos internos:** `mision` / `mision_ganada` / `mision_perdida` / `mision_abandonada` (txt = parada) · `entro` / `salio` (txt = local) · `en_racha` · `noche_historica` · `propone_parada` · `se_sumo`. Escucha `gano_mini`, `after_en` (txt = índice de casa), `parada`, `se_cayo` y `tomo`.
+**La tarjeta.** El aviso `mision` va a **todos los que están en el lugar**, no solo a quien apretó: `mision|parada|qué hacer|hecho|total|marca`, `A` = `EstadoMision`. Al llegar es `PorPartir` (qué hacer y dónde); al irse, `Afuera`. Con marca "1", `Pos` es el punto adonde le toca ir **a esa persona**.
+**La plata.** Lo que aparece en el pelotero y en el pasto va derecho a la cuenta de la misión y nunca pasa de lo que falta: nadie sale con lucas de ahí. Las propinas de los sucesos salen una vez por noche. Si al grupo no le alcanza, la tarjeta dice de dónde sacarla.
+**A la mala.** La cocina del McDo y rodar en Líquidos dicen el riesgo en el botón (35% de ir preso; 15% si alguien distrae en la caja; 10 o 15 puntos más muy curado) y hay que mantenerlo. Salir siempre es gratis.
+**Avisos internos:** `mision` / `mision_ganada` / `mision_perdida` / `mision_abandonada` (txt = parada) · `entro` / `salio` (txt = local) · `en_racha` · `noche_historica` (**uno por monito**: con eso `ModuloFinales` suma el punto) · `propone_parada` · `se_sumo` · `after_en`. Escucha `gano_mini`, `after_en`, `plan`, `parada`, `se_cayo` y `tomo`.
 **Efectos en el monito:** `guata_llena`, `respeto`, `maletin`, `en_la_dura` (Fuerza = cargas), `rapido_racha` (1,05) y `noche_historica`.
-**Eventos para la vista:** en `AvisosParada` (misión, sello, premio, racha, suceso, cortina, bandeja y el fundido de la puerta). Sonido nuevo: `puerta`.
+**Eventos para la vista:** en `AvisosParada`. Todos son `Efecto`, también `puerta`. Sonido nuevo: `puerta`.
+**Mensaje nuevo:** `premio(Txt "maletin" | "dura" | "")`: gasta un trago del maletín o los 40 s en la dura. También sirve usar con la mano vacía.
 **Items que solo viven en una misión:** `bandeja`, `pisco`, `vasos` (faltan en `CatalogoItems`, solo para que tengan nombre y dibujo).
+**Perder** no sella: despierta un poco (10) y a los 25 s se puede de nuevo. En el after, el CDA y la banquita basta con que a uno del grupo le vaya bien.
 **Guata vacía:** a los 150 s sin parar en ninguna parte el sueño sube 1,5 veces más rápido y a los 240 s, 2,1. Cualquier parada lo borra. En la simulación (solo caminar, sin enemigas), 1.230 m directo no llega nadie; con una parada, cerca de 9 de 10; con dos, casi todos.
 
 ## Cómo quedó en la vista (para quien une)
-**Enchufar.** `new SistemaInteriores()` en `Arranque.Sistemas`, **después** de Atmosfera, Ciudad y Camara (adentro pisa la luz ambiente, la neblina, la luna y el largo de la cámara en `CuadroTarde`, y al salir los suelta). Si el mundo de más afuera no es `MundoConInteriores`: `SistemaInteriores.Yo.MundoDe = m => ...`.
-- `SistemaInteriores.Adentro`: que Atmosfera no dibuje lluvia, halos ni relámpagos y Audio baje la calle mientras sea true.
+**Enchufar.** `new SistemaInteriores()` en `Arranque.Sistemas`, **después** de Atmosfera, Ciudad y Camara; va bien justo después de `SistemaAudio` (adentro pisa la luz ambiente, la neblina, la luna y el largo de la cámara en `CuadroTarde`, y al salir los suelta). Si el mundo de más afuera no es `MundoConInteriores`: `SistemaInteriores.Yo.MundoDe = m => ...`.
+- Lluvia, halos, relámpagos y ruido de calle ya los apaga Atmosfera sola bajo tierra (`SistemaAtmosfera.Interior`). `SistemaInteriores.Adentro` queda para quien lo necesite.
+- La marca de adónde ir es un pin con los metros que se pega a la orilla si el punto está fuera de vista. En la calle la tarjeta "por partir" se asoma 8 s y queda solo el pin.
+- Con la cortina abajo, Líquidos cambia su letrero por CERRADO (`FachadasI.LiquidosCerrado`). El after tiene su propia puerta dibujada en el muro; si es el del patio, el letrero va sobre la puerta de la casa.
 - Luces de verdad en las fachadas (opcional): `SistemaInteriores.AgregarLuz = (p, c, alcance, fuerza) => SistemaAtmosfera.AgregarLuz(TipoLuz.Letrero, p, c, alcance, fuerza)` y `QuitarLuz`.
 - `DibujarAfuera = false` si Ciudad prefiere poner los letreros a su manera: los datos (letreros, luces, humo, gente, sonido, frase gancho) están en `Cande.Interiores.FachadasI`, en metros desde la puerta.
-**La luz viene cocinada** en `Resources/Interiores/<id>.bytes`. Si se tocan `MedidasInteriores` o los `Deco*`, hay que cocinar de nuevo: `dotnet run -c Release --project Herramientas/net/VerInteriores -- guardar Assets/Candelaria/Resources/Interiores` (un minuto por local) y `-- revisar <carpeta>` dice si calza. Si no calza, el juego la rehace solo en otro hilo, en baja calidad y con un aviso en la consola.
+**La luz viene cocinada** en `Resources/Interiores/<id>.bytes`. Si se tocan los `Muebles` de `MedidasInteriores` o los `Deco*`, hay que cocinar de nuevo: `dotnet run -c Release --project Herramientas/net/VerInteriores -- guardar Assets/Candelaria/Resources/Interiores` (un minuto por local) y `-- revisar <carpeta>` dice si calza. Si no calza, el juego la rehace solo en otro hilo, en baja calidad y con un aviso en la consola.
 **Mirarlos sin Unity:** `-- ver <carpeta>` exporta y `fotos.js` saca las capturas de `tomas.json` con three.js.
+**Cosas chicas que chocan** (plantas, el balde): en `Estorbos`, que no cambia la firma de la luz. Los choques son `Choques` = Muebles + Estorbos.
 **Un interior nuevo:** plano en `MedidasInteriores`, una clase `Deco*` que dibuja cada mueble dentro de su caja, y sumarlo a `DecoradoI.De`.
