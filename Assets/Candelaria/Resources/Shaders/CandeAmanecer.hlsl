@@ -79,7 +79,7 @@ float3 AmaColor(float3 p, float3 n, float3 v, float4 col, float ao, float sol, f
     float nl = dot(n, l); nl = lerp(saturate(nl), saturate(nl * 0.75 + 0.25), pel); float paso = AmaVentana(p) * smoothstep(0.05, 0.85, sol);
     float ao2 = ao * lerp(1.0, 0.55 + 0.45 * capa, pel);
     float3 luz = lerp(_AmaPiso.rgb, _AmaCielo.rgb, n.y * 0.5 + 0.5) * ao2;
-    luz += float3(0.46, 0.42, 0.41) * (saturate(dot(n, normalize(float3(0.55, 0.45, -0.70)))) * ao2);                       // relleno desde la camara
+    luz += float3(0.46, 0.42, 0.41) * (saturate(dot(n, normalize(float3(0.55, 0.45, -0.70)))) * ao2 * (1.0 + 0.55 * pel));                       // relleno desde la camara; los monitos un poco mas, para que se les vea la cara
     if (_AmaVenB.x > 0.5)
     {
         float3 cen = _AmaVenB.x < 1.5 ? float3(_AmaVenC.x, (_AmaVen.y + _AmaVen.w) * 0.5, (_AmaVen.x + _AmaVen.z) * 0.5) : float3((_AmaVen.x + _AmaVen.z) * 0.5, (_AmaVen.y + _AmaVen.w) * 0.5, _AmaVenC.x);

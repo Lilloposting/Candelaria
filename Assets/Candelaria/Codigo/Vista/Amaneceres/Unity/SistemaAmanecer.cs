@@ -32,7 +32,7 @@ namespace Cande.Vista
         sealed class Turno { public Am.Maqueta M; public List<int> Quien; public string Clave = "", Cuenta = ""; public float Dura; public bool Mio; public Task<Am.Escena> T; }
         enum Paso { Nada, Tapa, Espera, Ve, Sale, Destapa }
 
-        static readonly Vector3 Sitio = new Vector3(0f, -3000f, 0f); const float Corre = 1.15f;
+        static readonly Vector3 Sitio = new Vector3(0f, -3000f, 0f); const float Corre = 1.35f;
         Dictionary<string, Am.Maqueta> maquetas; readonly Queue<Turno> cola = new Queue<Turno>(); readonly HashSet<string> vistos = new HashSet<string>(); Turno ahora; Paso paso; float t; MaquetaVista vista; CartelAmanecer cartel; Camera camara; Transform raiz; Material solido, haz; bool camaraEra, apagada;
         readonly Dictionary<string, Task<Am.Escena>> hechas = new Dictionary<string, Task<Am.Escena>>(); readonly List<string> orden = new List<string>(); float tMio = -1f, tFinal = -1f; string mioFinal = "", mioDonde = "";
 
@@ -49,7 +49,7 @@ namespace Cande.Vista
         /// <summary>Arma y hornea una escena en otro hilo para que después entre sin esperar.</summary>
         public void Preparar(string finalId, string casaApodo, IList<int> monitos) { Turno x = Nuevo(finalId, casaApodo, monitos, Dura); if (x != null) Hornear(x); }
         /// <summary>Corta todo ahora mismo y devuelve la cámara.</summary>
-        public void Cerrar() { cola.Clear(); tMio = tFinal = -1f; bool habia = ahora != null; Desmontar(); ahora = null; paso = Paso.Nada; if (cartel != null) cartel.Ver(false); if (habia && AlTerminar != null) AlTerminar(); }
+        public void Cerrar() { cola.Clear(); tMio = tFinal = -1f; bool habia = ahora != null; Desmontar(); ahora = null; paso = Paso.Nada; if (cartel != null) cartel.Ver(false); if (!habia) return; J.Ocupado = false; if (AlTerminar != null) AlTerminar(); }
         /// <summary>Hay una maqueta para esto.</summary>
         public bool Existe(string finalId, string casaApodo) { return maquetas != null && Am.Amaneceres.Elegir(maquetas, finalId, IdCasa(casaApodo), "") != null; }
 
@@ -67,24 +67,26 @@ namespace Cande.Vista
         void Hornear(Turno x)
         {
             if (x.T != null) return; if (hechas.TryGetValue(x.Clave, out x.T) && !x.T.IsFaulted) return; Am.Maqueta m = x.M; Catalogo c = J.Fichas; int[] q = x.Quien.ToArray(); int cal = J.Opciones != null ? J.Opciones.Calidad : 2, pelo = cal <= 0 ? 3 : cal == 1 ? 5 : 7;
-            x.T = Task.Run(() => { Am.Escena e = Am.Amaneceres.Construir(m, c, q); e.Pelaje(pelo); return e; }); hechas[x.Clave] = x.T; orden.Remove(x.Clave); orden.Add(x.Clave); while (orden.Count > 6) { hechas.Remove(orden[0]); orden.RemoveAt(0); }
+            List<int> fuera = new List<int>(); if (J.Partida != null && J.Partida.Run != null) foreach (JugadorRun j in J.Partida.Run.Jugadores) { FichaJugable f = c.Jugable(j.Ficha); if (f != null && !x.Quien.Contains(f.Indice)) fuera.Add(f.Indice); }
+            x.T = Task.Run(() => { Am.Escena e = Am.Amaneceres.Construir(m, c, q, true, fuera); e.Pelaje(pelo); return e; }); hechas[x.Clave] = x.T; orden.Remove(x.Clave); orden.Add(x.Clave); while (orden.Count > 6) { hechas.Remove(orden[0]); orden.RemoveAt(0); }
         }
 
         // ---------- partida ----------
         public override void PartidaNueva(IPartida p) { Cerrar(); Olvidar(); }
         public override void PartidaCerrada() { Cerrar(); Olvidar(); }
-        void Olvidar() { vistos.Clear(); mioFinal = mioDonde = ""; tMio = tFinal = -1f; }
+        void Olvidar() { vistos.Clear(); hechas.Clear(); orden.Clear(); mioFinal = mioDonde = ""; tMio = tFinal = -1f; }
         public override void FaseNueva(Fase f)
         {
             if (f == Fase.Lobby || f == Fase.Intro) { Cerrar(); Olvidar(); } else if (f == Fase.Final && Automatico) { tMio = -1f; tFinal = 0.4f; }
         }
         public override void AlEvento(in Evento e)
         {
-            IPartida p = J.Partida; if (!Automatico || p == null || p.Run == null || p.Run.Fase != Fase.Run) return;
-            if (e.Tipo == TipoEvento.Final && e.Para == p.MiSlot && e.N < 0.5f)
+            IPartida p = J.Partida; if (!Automatico || p == null || p.Run == null) return; bool jugando = p.Run.Fase == Fase.Run;
+            if (e.Tipo == TipoEvento.Final && e.Para == p.MiSlot && e.Para >= 0)
             {
-                string id = e.Txt ?? ""; int i = id.IndexOf('|'); if (i >= 0) id = id.Substring(0, i); FichaFinal f = Finales.Buscar(id); if (f == null || f.Tipo == TipoFinal.Especial) return; mioFinal = id; JugadorRun y = Mio(p); if (y != null && y.Donde != "") mioDonde = y.Donde; if (tMio < 0f) tMio = Espera; Adelantar(p);
+                string id = e.Txt ?? ""; int i = id.IndexOf('|'); if (i >= 0) id = id.Substring(0, i); FichaFinal f = Finales.Buscar(id); if (f == null || f.Tipo == TipoFinal.Especial || id == "todos_juntos") return; mioFinal = id; if (!jugando || e.N > 0.5f) return; JugadorRun y = Mio(p); if (y != null && y.Donde != "") mioDonde = y.Donde; if (tMio < 0f) tMio = Espera; Adelantar(p);
             }
+            else if (!jugando) return;
             else if (e.Tipo == TipoEvento.Dormido && e.N > 1.5f && p.Yo != null && e.A == p.Yo.MonitoId) { mioDonde = e.Txt ?? ""; if (tMio < 0f) tMio = Espera; Adelantar(p); }
             else if (e.Tipo == TipoEvento.Revivido && p.Yo != null && e.A == p.Yo.MonitoId) { tMio = -1f; mioFinal = mioDonde = ""; if (ahora != null && ahora.Mio) Cerrar(); }
         }
@@ -104,11 +106,11 @@ namespace Cande.Vista
             Dictionary<string, Turno> por = new Dictionary<string, Turno>(); List<Turno> l = new List<Turno>(); JugadorRun y = Mio(p); List<JugadorRun> js = new List<JugadorRun>(p.Run.Jugadores); if (y != null) { js.Remove(y); js.Insert(0, y); }
             foreach (JugadorRun j in js)
             {
-                string donde = j.Donde ?? ""; if (donde == "" && j.Vivo && !j.Llego) continue; FichaFinal f = Finales.De(donde == "" ? "noqueado" : donde, j.Ficha, p.Mundo); FichaJugable d = J.Fichas.Jugable(j.Ficha); if (f == null || d == null) continue;
+                string donde = j.Donde ?? ""; if (donde == "" && j.Vivo && !j.Llego) continue; FichaFinal f = Finales.De(donde == "" ? "noqueado" : donde, j.Ficha, p.Mundo); FichaJugable d = J.Fichas.Jugable(j.Ficha); if (j == y && mioFinal != "") f = Finales.Buscar(mioFinal) ?? f; if (f == null || d == null) continue;
                 Turno n = Nuevo(f.Id, Cosas.Tipo(donde) == "casa" ? Cosas.De(donde) : "", new[] { d.Indice }, DuraGrupo), x; if (n == null) continue; if (por.TryGetValue(n.M.Id, out x)) { if (!x.Quien.Contains(d.Indice)) x.Quien.Add(d.Indice); } else { por[n.M.Id] = x = n; l.Add(x); } if (j == y) x.Mio = true;
             }
             foreach (Turno x in l) { StringBuilder s = new StringBuilder(x.M.Id); foreach (int i in x.Quien) s.Append(' ').Append(i); x.Clave = s.ToString(); }
-            l.RemoveAll(x => vistos.Contains(x.Clave)); List<Turno> mios = l.FindAll(x => x.Mio), otros = l.FindAll(x => !x.Mio); for (int i = 1; i < otros.Count; i++) { Turno x = otros[i]; int k = i - 1; while (k >= 0 && otros[k].Quien.Count < x.Quien.Count) { otros[k + 1] = otros[k]; k--; } otros[k + 1] = x; }
+            l.RemoveAll(x => vistos.Contains(x.Clave) || ahora != null && ahora.Clave == x.Clave); List<Turno> mios = l.FindAll(x => x.Mio), otros = l.FindAll(x => !x.Mio); for (int i = 1; i < otros.Count; i++) { Turno x = otros[i]; int k = i - 1; while (k >= 0 && otros[k].Quien.Count < x.Quien.Count) { otros[k + 1] = otros[k]; k--; } otros[k + 1] = x; }
             while (otros.Count > 0 && otros.Count + mios.Count > Tope) otros.RemoveAt(otros.Count - 1); otros.AddRange(mios); for (int i = 0; i < otros.Count; i++) { otros[i].Cuenta = otros.Count > 1 ? (i + 1) + " de " + otros.Count : ""; cola.Enqueue(otros[i]); }
         }
 
@@ -127,7 +129,7 @@ namespace Cande.Vista
                 case Paso.Ve:
                     if (todo) cola.Clear(); Ponerse(t); cartel.Cuadro(1f - t / 0.8f, t, 0f); if (t > ahora.Dura || (salta || todo) && t > 0.7f) { paso = Paso.Sale; vistos.Add(ahora.Clave); tSale = t; t = 0f; } break;
                 case Paso.Sale: Ponerse(tSale + t); cartel.Cuadro(t / 0.45f, tSale + t, Mathf.Clamp01(t / 0.35f)); if (t > 0.5f) Siguiente(); break;
-                case Paso.Destapa: cartel.Cuadro(1f - t / 0.5f, -1f, 0f); if (t > 0.5f) { ahora = null; paso = Paso.Nada; cartel.Ver(false); if (p == null) J.Ocupado = false; if (AlTerminar != null) AlTerminar(); } break;
+                case Paso.Destapa: cartel.Cuadro(1f - t / 0.5f, -1f, 0f); if (t > 0.5f) { ahora = null; paso = Paso.Nada; cartel.Ver(false); J.Ocupado = false; if (AlTerminar != null) AlTerminar(); } break;
             }
         }
         float tSale;

@@ -24,10 +24,10 @@ namespace Cande.Amanecer
         /// <summary>Id de ficha a partir de un id, nombre o apodo. "" si no es de nadie.</summary>
         public static string IdFicha(Catalogo c, string quien) { if (c == null || string.IsNullOrEmpty(quien)) return ""; if (c.Jugable(quien) != null) return quien; string q = Pelado(quien); foreach (FichaJugable f in c.Jugables) if (f.Id == q || Pelado(f.Nombre) == q) return f.Id; foreach (FichaJugable f in c.Jugables) foreach (string a in f.Apodos) if (Pelado(a) == q) return f.Id; return ""; }
         public static int Indice(Catalogo c, string id) { FichaJugable f = c != null ? c.Jugable(id) : null; return f != null ? f.Indice : -1; }
-        /// <summary>monitos: índices del catálogo, en orden de importancia: el primero se queda con la mejor cama.</summary>
-        public static Escena Construir(Maqueta m, Catalogo cat, IList<int> monitos, bool hornear = true)
+        /// <summary>monitos: índices del catálogo, en orden de importancia: el primero se queda con la mejor cama. fuera: los que se sabe que durmieron en otra parte, para no ponerlos de relleno.</summary>
+        public static Escena Construir(Maqueta m, Catalogo cat, IList<int> monitos, bool hornear = true, ICollection<int> fuera = null)
         {
-            List<Rasgos> q = new List<Rasgos>(), resto = new List<Rasgos>(); if (monitos != null) foreach (int i in monitos) if (i >= 0 && i < cat.Jugables.Count && q.Count < 8) q.Add(De(cat.Jugables[i])); int sal = m.Id.Length * 3; for (int i = 0; i < cat.Jugables.Count; i++) { FichaJugable f = cat.Jugables[(i * 5 + sal) % cat.Jugables.Count]; Rasgos r = De(f); if (f.Id != m.Id && !q.Contains(r) && !resto.Contains(r)) resto.Add(r); }
+            List<Rasgos> q = new List<Rasgos>(), resto = new List<Rasgos>(); if (monitos != null) foreach (int i in monitos) if (i >= 0 && i < cat.Jugables.Count && q.Count < 8) q.Add(De(cat.Jugables[i])); int sal = m.Id.Length * 3; for (int i = 0; i < cat.Jugables.Count; i++) { FichaJugable f = cat.Jugables[(i * 5 + sal) % cat.Jugables.Count]; Rasgos r = De(f); if (f.Id != m.Id && (fuera == null || !fuera.Contains(f.Indice)) && !q.Contains(r) && !resto.Contains(r)) resto.Add(r); }
             return Escena.Hacer(m, q, resto, hornear);
         }
     }

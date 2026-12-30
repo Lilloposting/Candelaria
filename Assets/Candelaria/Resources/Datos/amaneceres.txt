@@ -4,6 +4,7 @@
 #                 placa: lo que dice el bronce de la base.
 # sitio:          donde duerme cada uno, en orden: pose x@altura z giro [manta=color] [cama=ancho] [zzz=texto] [ko].
 #                 poses: cama lado piso guata estrella sentado sofa mesa tina saco abrazo reposera
+# extras x= z= y= giro= paso=   dónde se acuesta en fila la gente que sobra (lo que estorba no se dibuja).
 # relleno n=      cuantos sitios se llenan siempre, aunque no hayan llegado (con otros amigos).
 # piso / muro     material y c=color (c2 = muro del fondo). tamano x= z= alto=  camara giro= picado= dist= mira=
 # ventana         izq|fondo a=centro y= w= h= panos= filas= reja marco=   sol giro= alto= fuerza= c=   luz k= cielo= rebote=   aire = sin muros
@@ -73,6 +74,7 @@ tamano: x=4.8 z=4.6
 piso: tablas c=B98552
 muro: liso c=CDB9E8 c2=D9CBEF
 relleno: n=7
+extras: x=3.0 z=0.7 y=0.02
 sitio: cama 1.1@0.44 3.35 0 manta=6A4C9C cama=1.15
 sitio: tina 4.05@0.24 3.35 0
 sitio: sofa 0.52@0.43 1.0 90
@@ -224,14 +226,14 @@ piso: tablas c=C08A56
 muro: liso c=F2DFA8 c2=F0D28A
 sitio: cama 1.1@0.44 3.15 0 manta=C08A1C cama=1.15
 cama 1.1 3.3 0
-refri 2.45 4.0 0 abierto dentro=mayo
-cocina 3.75 4.08 0
-mayo 3.75@0.92 4.05 0 n=4 fila=2 sep=0.24 esc=0.95
+refri 2.95 4.0 0 abierto dentro=mayo
+cocina 3.98 4.08 0
+mayo 3.98@0.92 4.05 0 n=4 fila=2 sep=0.24 esc=0.95
 mayo_gigante 0.55 0.75 60 h=0.95
 mayo 1.9 2.2 0 n=5 fila=3 sep=0.2
 mayo 3.55 1.85 30 n=6 fila=3 sep=0.19 pisos=2
 peluche 0.62@0.62 3.95 25 abeja
-afiche 3.75@1.75 4.4 0 w=0.85 h=0.62 c=FFF6DA t="44 MENSAJES / 0 RESPUESTAS" alto=0.085 ty=-0.08 c2=7A4A10
+afiche 3.92@1.75 4.4 0 w=0.8 h=0.62 c=FFF6DA t="44 MENSAJES / 0 RESPUESTAS" alto=0.085 ty=-0.08 c2=7A4A10
 cartas 2.75 1.05 0 n=11 w=1.0 d=0.6
 papeles 2.05 0.6 20 torre n=14 t=ABEJAS
 letrero 0@1.78 0.85 90 t="TALA CORRETE / NO" alto=0.13 c=2B211B c2=F7C52E
@@ -321,7 +323,7 @@ silla 1.8 2.1 90 c2=3E7F63
 titulo: Womp womp, son las 6 allá
 bajada: Se despertó en el huso horario equivocado. Citación a las 10, hora de USA.
 visita: Durmió en la sucursal | Lo recibieron con una caja de USA. Traía barritas y otra caja.
-hora: 10:00 AM, HORA DE ALLÁ
+hora: 6:12 AM, HORA DE ALLÁ
 placa: SUCURSAL USA
 piso: alfombra c=B9A27A
 muro: liso c=CFE2F4 c2=DCE9F2
@@ -359,7 +361,7 @@ guitarra 0.5 0.5 60 c=E8A02E
 guitarra 2.15@1.95 4.4 0 pared c=C2553A
 afiche 3.2@1.92 4.4 0 w=1.3 h=0.62 c=F2E3C6 t="TOCATA HOY / ME VEN Y LE CAEMOS" alto=0.13 ty=-0.10 c2=3E5A2E
 microfono 2.35 1.7 -25 h=1.2
-tostador 3.7 1.35 -25 t="8 RAM" esc=1.25
+tostador 3.7 1.35 28 t="8 RAM" esc=1.25
 teclado 3.45 0.85 -20
 alfombra 2.7 1.7 0 redonda w=1.9 c=7A3A4A c2=F2E3C6
 frasco 1.95@0 2.35 0 r=0.09 h=0.17 c=F7B52E c2=F7B52E t=CHEDDAR
@@ -482,8 +484,8 @@ sitio: sofa 1.15@0.43 3.62 0
 sillon 1.15 3.8 0 w=1.9 c=6A7078
 tele 3.35 3.95 -18 w=1.35 d=jugada nd=6
 mesa 3.35 4.02 -18 w=1.4 d=0.45 h=0.02
-cuadro 1.15@1.72 4.4 0 w=0.72 h=0.72 d=camiseta cd=C8352E cd2=FFF6E0
-letrero 1.15@1.2 4.4 0 t="1 LUGAR EN LIKES" alto=0.065 c=E2B04A c2=3A2412
+cuadro 2.4@2.02 4.4 0 w=0.62 h=0.62 d=camiseta cd=C8352E cd2=FFF6E0
+letrero 2.4@1.61 4.4 0 t="1 EN LIKES" alto=0.075 c=E2B04A c2=3A2412
 acuario 0.42 1.3 90 w=0.95 h=0.55 caballito n=3
 mesa 0.42 1.3 90 w=1.0 d=0.4 h=0.02
 letrero 0@1.72 0.85 90 t="SEGUN YO: / FUENTE: YO" alto=0.13 c=FFFDF4 c2=2F4F7A borde
@@ -492,6 +494,7 @@ hielera 2.3 1.2 15 c=D8A02E t=COMUNITARIAS
 alfombra 2.45 2.2 0 w=2.0 d=1.2 c=8E9299 c2=F0EADC
 papas 3.35 1.6 0 plato
 perchero 2.35 4.12 0 w=0.8
+letrero 1.15@1.75 4.4 0 t="JAJJAJAJA" alto=0.10 c=E2DAC8 c2=4A4E58
 prenda 2.15@1.48 4.12 0 q=poleron c=F0EADC
 prenda 2.5@1.48 4.12 0 q=poleron c=B9B2A4
 hamburguesa 3.75 1.0 20 n=2
@@ -564,10 +567,10 @@ libros 4.0@0.07 4.15 0 parados n=8 g=0.09 c=7A2A2A t="EXCUSAS 1/EXCUSAS 2/EXCUSA
 libros 4.0@0.55 4.15 0 parados n=8 g=0.09 c=2A5A7A t="VOL 6/VOL 7/VOL 8/VOL 9/VOL 10"
 torta 4.0@1.05 4.15 40 pie
 maleta 3.55 1.75 -25 c=2A9D8F t=PANAMA
-palmera 0.5 0.6 0 h=1.5
-jockey 0.05@1.75 1.05 90 c=D8322E
-letrero 0@1.32 1.05 90 t="LLEGO EN 5" alto=0.15 c=F4A261 c2=7A2C1E borde
-jockey 2.0 1.6 40 c=D8322E esc=1.25
+palmera 0.45 0.4 0 h=1.15
+jockey 0.05@2.12 1.05 90 c=D8322E
+letrero 0@1.72 1.05 90 t="LLEGO EN 5" alto=0.15 c=F4A261 c2=7A2C1E borde
+jockey 2.05 1.45 50 c=D8322E esc=1.35
 crocs 1.9 0.95 20 c=F4A261
 gato 3.3 0.8 -30 sentado c=8A8F98
 
@@ -657,7 +660,7 @@ muro: liso c=F6D3D8 c2=F8E4DC
 sitio: sofa 1.35@0.43 3.6 0
 sillon 1.3 3.8 0 w=2.0 c=E8A0B0
 gato 1.38@0.62 3.24 -10 c=E8923A
-cojin 2.0@0.43 3.65 20 corazon c=D6336C
+cojin 2.02@0.45 3.5 12 corazon c=D6336C
 guirnalda 2.4@2.25 4.4 0 w=3.4 n=15
 espejo 3.4@1.45 4.4 0 luces
 comoda 3.4 4.12 0 w=1.1 c=F6F1E6
@@ -763,12 +766,14 @@ bajada: Se sentó cinco minutos. Las palomas ya lo votaron presidente de la plaz
 hora: 8:15 AM
 placa: CAMINO DEL YUNQUE CON HUINGANAL
 aire: si
-piso: pasto c=6FA054
+piso: concreto c=5A5C62
+extras: x=2.9 z=1.55 y=0.03
 sitio: lado 2.05@0.46 2.75 88
 banca 2.2 2.8 0 w=1.9 t="PROPIEDAD DE ABDO"
 suelo 2.2 1.55 0 w=4.4 d=1.25 h=0.02 c=C9B99A pastelones
 suelo 2.2 0.45 0 w=4.4 d=0.9 h=0.01 asfalto c=5A5C62 linea
 solera 2.2 0.92 0 h=0.07
+suelo 2.2 3.28 0 w=4.4 d=2.24 h=0.02 pasto c=6FA054
 arbol 0.75 3.65 0 h=2.5
 arbol 3.9 3.95 0 h=1.9 c=7FAE4A
 farol 3.75 2.35 0 h=2.3 on
@@ -789,6 +794,7 @@ hora: 7:41 AM
 placa: BANDEJON CENTRAL
 aire: si
 piso: concreto c=55575E
+extras: x=3.1 z=2.05 y=0.13 paso=0.62
 sitio: estrella 2.25@0.13 2.3 80
 suelo 2.2 2.3 0 w=4.4 d=1.7 h=0.12 pasto c=6FA054
 solera 2.2 1.42 0 h=0.14 amarilla
@@ -844,6 +850,7 @@ piso: concreto c=9A9C98
 muro: concreto c=B0B4A8 c2=A6AC9E zocalo=6A7A6A
 ventana: izq a=2.55 y=1.75 w=1.0 h=0.75 panos=6 filas=1 reja
 sol: fuerza=5
+extras: x=1.95 z=2.95 y=0.02 giro=20 paso=0.45
 sitio: lado 1.0@0.57 3.2 0
 litera 1.0 3.3 0
 barrotes 1.35 1.95 0 w=2.7 h=1.95 puerta
@@ -866,7 +873,8 @@ bajada: Discutió con alguien que sí sabía pelear. Los pajaritos dicen que per
 hora: ¿QUÉ HORA ES?
 placa: K.O. EN EL PRIMERO
 aire: si
-piso: concreto c=B4B0A6
+piso: concreto c=55575E
+extras: x=3.2 z=1.95 y=0.10 paso=0.7
 sitio: estrella 2.35@0.10 2.2 25 ko
 suelo 2.2 2.3 0 w=4.4 d=1.75 h=0.09 c=C4BEB0 pastelones
 solera 2.2 1.4 0 h=0.11
@@ -892,6 +900,7 @@ hora: 7:26 AM
 placa: ORILLA SUR
 aire: si
 piso: tierra c=A8906A
+extras: x=3.2 z=1.2 y=0.02
 sitio: guata 1.95@0.10 1.75 -35
 suelo 2.2 3.33 0 w=4.4 d=2.14 h=0.05 agua c=5F8C8E
 piedras 2.2 2.25 0 n=20 w=4.2 d=0.45 r=0.18
@@ -919,7 +928,8 @@ aire: si
 sol: alto=34 giro=118 fuerza=3.4 c=FFE3B0
 luz: k=0.8
 fondo: cerca=5A7A9A medio=A8C4D4 lejos=FFE6B8
-piso: concreto c=C4BEB0
+piso: concreto c=5A5C62
+extras: x=2.9 z=1.95 y=0.10 paso=0.7
 sitio: sentado 1.75@0.44 3.0 12 cosa=lentes
 suelo 2.2 2.6 0 w=4.4 d=2.0 h=0.09 c=CFC8B8 pastelones
 suelo 2.2 3.98 0 w=4.4 d=0.85 h=0.10 pasto c=6FA054
