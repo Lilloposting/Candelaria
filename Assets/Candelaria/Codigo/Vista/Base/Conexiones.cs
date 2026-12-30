@@ -42,6 +42,24 @@ namespace Cande.Vista
         };
         static void SonidoMini(string k) { Eco e; if (ecos.TryGetValue(k, out e)) SistemaAudio.Tocar(e.Clave, e.Vol); else SistemaAudio.Tocar(k); }
 
+        // ---------- mini poderes ----------
+        struct Pinta { public string Clave; public float N; public Pinta(string k, float n) { Clave = k; N = n; } }
+        /// <summary>Lo que avisan los mini poderes ("mini_…", contrato) → efectos que ya existen, para que se note cuándo están pasando. Los que no salen aquí ya mandan además uno normal o son solo de la tarjeta (mini_carga).</summary>
+        static readonly Dictionary<string, Pinta> pintas = new Dictionary<string, Pinta>
+        {
+            { "mini_bola", new Pinta("polvo", 1.6f) }, { "mini_palos", new Pinta("estrellas", 1f) }, { "mini_rabia", new Pinta("enojo", 0f) }, { "mini_regador", new Pinta("salpicon", 3f) }, { "mini_lata", new Pinta("notas", 0f) }, { "mini_rebote", new Pinta("onda", 1.6f) },
+            { "mini_llanto", new Pinta("salpicon", 1.5f) }, { "mini_pena", new Pinta("mareo", 0f) }, { "mini_stickers", new Pinta("confeti", 0f) }, { "mini_cerro", new Pinta("polvo", 1f) }, { "mini_touch", new Pinta("susto", 0f) }, { "mini_compas", new Pinta("notas", 0f) },
+            { "mini_tren", new Pinta("humo", 0.5f) }, { "mini_linea", new Pinta("polvo", 0.8f) }, { "mini_costra", new Pinta("escudo", 0.9f) }, { "mini_nel", new Pinta("escudo", 1.2f) }, { "mini_vaso", new Pinta("burbujas", 0f) }, { "mini_gancho", new Pinta("golpe", 0f) },
+            { "mini_punteado", new Pinta("humo", 0.5f) }, { "mini_aparece", new Pinta("teleport", 0f) }, { "mini_pez", new Pinta("susto", 0f) }, { "mini_solo", new Pinta("duda", 0f) }
+        };
+        public override void AlEvento(in Evento e)
+        {
+            if (e.Tipo != TipoEvento.Efecto || e.Txt == null || !e.Txt.StartsWith("mini_", System.StringComparison.Ordinal) || J.Partida == null) return; EntidadVista v = J.Partida.Buscar(e.A); Vector3 p = v != null ? v.Pos.U() : e.Pos.U();
+            if (e.Txt == "mini_costra" && e.N < 0f) { SistemaEfectos.Lanzar("vidrio", p, 1f, e.A); return; } if (e.N <= 0f && e.Txt != "mini_pez") return;        // 0 = se acabó; en mini_pez es un rumbo
+            if (e.Txt == "mini_chorro") { Vector3 d = v != null ? Mate.Dir(v.Rumbo).U() : Vector3.forward; for (float m = 1.2f; m <= e.N; m += 1.1f) SistemaEfectos.Lanzar("salpicon", p + d * m, 1.5f); return; }
+            Pinta x; if (pintas.TryGetValue(e.Txt, out x)) SistemaEfectos.Lanzar(x.Clave, p, x.N, e.A);
+        }
+
         /// <summary>Terminó una noche: se deja armando el pueblo de la siguiente.</summary>
         public override void PartidaCerrada() { Arranque.AdelantarMundo(); }
     }

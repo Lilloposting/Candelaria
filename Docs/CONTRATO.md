@@ -114,7 +114,16 @@ Los charcos de Abdo son `Objeto` `Charco` con `Item = "lagrimas"`; los de Lillo,
 | atmosfera | `SistemaAtmosfera`, `SistemaEfectos`, `SistemaAudio : Sistema` | Vista/Atmosfera, Vista/Audio |
 | integración | `SistemaCamara`, `SistemaEntrada`, `Arranque`, `Codigo/Editor` | Vista/Base, Editor |
 
-Orden de los módulos en la sala: Hub, Reja, Director, Encuentros, Lugares, Items, Pestes, Uber, MiniPoderes, Poderes, Gente, Amigos, Finales.
+Orden de los módulos en la sala: Hub, Reja, Director, Encuentros, Lugares, Items, Pestes, Uber, MiniPoderes, Poderes, Gente, Amigos, Finales. (Hoy están todos menos Hub, Encuentros y Finales.)
+
+## Cómo se arma el juego
+- **Sala**: `FabricaSala.Nueva` (módulos y su orden). **Vista**: `Arranque.Sistemas()` (sistemas y su orden). **Cables**: `Conexiones` (luces de la ciudad → halos, `ItemDeVariante`, sonidos de los minijuegos, `mini_*` → efectos) y `EnchufesUI` (todo lo que la interfaz pide a otros). Ningún sistema conoce a otro por su cuenta.
+- **Orden de la vista**: cámara, Ciudad, UI, Monitos, Portada, (hub, interiores, ola 2), Atmósfera, Efectos, Audio, Minis, entrada, Conexiones, EnchufesUI. La cámara va primero para que en `CuadroTarde` los nombres y halos la vean donde quedó; la entrada al final, cuando ya se sabe si hay una pantalla abierta.
+- **Mundo**: `Arranque.AdelantarMundo()` deja armándose el pueblo en otro hilo (al abrir y al cerrar cada partida) y `CargarMundo()` lo entrega. Lo que envuelve al pueblo (`MundoConHub`, `MundoConInteriores`) va en `Arranque.Envolver`, así lo usan igual la sala y el cliente. Siempre con `SistemaCiudad.LeerMundo`: es el que agrega el relleno de veredas y avenidas que se ve; con `MapaPueblo.Leer` a secas esas cosas se atraviesan.
+- **Para unir una rama**: su módulo en `FabricaSala` (y sus fichas fuera de `Prestados`), su sistema en `Arranque.Sistemas()`, su envoltura en `Envolver()`. Lo del hub en `EnchufesUI` ya está escrito entre `#if CANDE_HUB`: se borran los `#if` y el lobby pasa a jugarse adentro. Mientras tanto el lobby es la pantalla de elegir con el botón ¡Partir!
+- **Pausa**: en solitario congela la noche (`PartidaLocal.Pausa`); con invitados sigue.
+- La lógica de los minijuegos está en `Cande.Minijuegos` (no `Cande.Minis`: ese nombre es una clase de los encuentros).
+- **Revisar en Unity sin ventana**: `Herramientas/unity/recorrido.sh <carpeta fotos> <registro>`. Abre el proyecto, espera el pueblo, elige amigo, parte la noche, camina y vuelve al menú; deja fotos con la interfaz encima y termina con código 1 si hubo un error.
 
 ## Avisos internos (`Sala.Aviso(clave, quien, txt)`)
 `ruido` (txt = radio en metros; lo escuchan las enemigas) · `compro` (txt = item) · `monje` (le pegaron, txt = lucas que soltó) · `parada` (txt = lugar) · `espabilo` (txt = cómo) · `salvado` (txt = dónde lo acostaron) · `abriendo_reja` / `fallo_reja` / `abrio_reja` (txt = índice de casa) · `subio_uber` / `bajo_uber` · `durmio` · `poder` (txt = poder_id) · `llamar_jefa` (txt = índice de casa) · `sol`.
@@ -137,7 +146,7 @@ La sala abre uno con el evento `Mini` para un jugador: `Txt = "tipo|título|inst
 - Efectos: `pase` (los pacos no lo paran), `respeto` (−10% de daño), `embajador` (poder al doble, mientras reparte flyers), `susto` (npc que huye). El poder robado se ve como `Recarga`; el cambiado es una copia de `Ficha` con otro `PoderId` (mismo `Id` e `Indice`).
 - Item nuevo `chancla`: se tira y vuelve a la mano; lo maneja `ModuloGente.UsarItem`. En vuelo es un `Objeto` `Proyectil` con `Item = "chancla"` (`Extra` 1 = botada en el suelo).
 - Sonidos nuevos: `pisoton`, `campana`, `musiquita` (N = velocidad 0.35..1: más lenta mientras más cerca viene la jefa).
-- Efectos visuales nuevos: `flash` (N = segundos encandilado, A = a quién), `papelito` (tapa un tercio de la pantalla N segundos, solo a ese jugador), `flecha` (apunta a `Pos` por N segundos, solo a ese jugador), `linea` (raya en el suelo desde A hasta `Pos` por N segundos), `tema` (luz del DJ: N = 0 celeste, 1 blanca, 2 morada), `risa`. `onda` con N = radio avisa el pisotón de la Rena y el círculo del Viejo de 120.
+- Efectos visuales nuevos: `flash` (N = segundos encandilado, A = a quién), `papelito` (tapa un tercio de la pantalla N segundos, solo a ese jugador; lo dibuja `Papelito` en la interfaz), `flecha` (apunta a `Pos` por N segundos, solo a ese jugador), `linea` (raya en el suelo desde A hasta `Pos` por N segundos), `tema` (luz del DJ: N = 0 celeste, 1 blanca, 2 morada), `risa`. `onda` con N = radio avisa el pisotón de la Rena y el círculo del Viejo de 120.
 
 ## Lugares, items, pestes y Uber (lo que otros pueden usar)
 - **Avisos que escucha**: `invita_noche` (quien = monito que ya aceptó; txt = `after` o `vieja` si es ahí, cualquier otra cosa = donde una mina; revisa el sueño, hace el fundido y termina con `S.Llegar`) · `pegar_peste` (txt = ladillas, gonorrea, sifilis o vacío = al azar) · `curar_peste` · `descuento` (la próxima compra, a mitad de precio) · `waja` · `se_cayo`.

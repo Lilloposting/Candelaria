@@ -4,24 +4,24 @@ using UnityEngine.Rendering;
 
 namespace Cande.Vista
 {
-    /// <summary>Lo que se ve alrededor de un cuerpo segun sus marcas: burbuja, moscas, corazones, llaves, aro, estela, cono de linterna. Cada pieza se crea la primera vez que hace falta.</summary>
+    /// <summary>Lo que se ve alrededor de un cuerpo segun sus marcas: burbuja, moscas, corazones, aro, estela, cono de linterna. Cada pieza se crea la primera vez que hace falta.</summary>
     internal sealed class MarcasVista
     {
-        readonly TallerMonitos t; readonly CuerpoVista c; Transform burbuja, llaves, aro, halo, cono, nariz; readonly Transform[] moscas = new Transform[4], corazones = new Transform[3], rayas = new Transform[5], gotas = new Transform[4], humo = new Transform[3]; float reloj, tam; bool algo;
+        readonly TallerMonitos t; readonly CuerpoVista c; Transform burbuja, aro, halo, cono, nariz; readonly Transform[] moscas = new Transform[4], corazones = new Transform[3], rayas = new Transform[5], gotas = new Transform[4], humo = new Transform[3]; float reloj, tam; bool algo;
         public MarcasVista(TallerMonitos taller, CuerpoVista cuerpo) { t = taller; c = cuerpo; reloj = Random.value * 10f; }
 
         Transform Pieza(string n, Mesh m, Material mat) { GameObject g = new GameObject(n); g.layer = c.Go.layer; g.transform.SetParent(c.Raiz, false); g.AddComponent<MeshFilter>().sharedMesh = m; MeshRenderer r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false; r.reflectionProbeUsage = ReflectionProbeUsage.Off; r.enabled = mat != null; g.SetActive(false); return g.transform; }
         static void Ver(Transform x, bool si) { if (x != null && x.gameObject.activeSelf != si) x.gameObject.SetActive(si); }
         static void Ver(Transform[] v, bool si) { for (int i = 0; i < v.Length; i++) Ver(v[i], si); }
-        public void Apagar() { if (!algo) return; algo = false; Ver(burbuja, false); Ver(llaves, false); Ver(aro, false); Ver(halo, false); Ver(cono, false); Ver(nariz, false); Ver(moscas, false); Ver(corazones, false); Ver(rayas, false); Ver(gotas, false); Ver(humo, false); }
+        public void Apagar() { if (!algo) return; algo = false; Ver(burbuja, false); Ver(aro, false); Ver(halo, false); Ver(cono, false); Ver(nariz, false); Ver(moscas, false); Ver(corazones, false); Ver(rayas, false); Ver(gotas, false); Ver(humo, false); }
 
         public void Cuadro(in EntradaAnim e, float dt, float vida, bool cerca, bool esMia)
         {
-            if (!cerca) { Apagar(); return; } bool rena = c.Molde.R.Id == "rena"; const Marca visibles = Marca.Escudo | Marca.Peste | Marca.ConLlaves | Marca.Marcada | Marca.Turbo | Marca.Encantada | Marca.Mojado | Marca.Furiosa | Marca.Brillo | Marca.Linterna; if ((e.Marcas & visibles) == 0 && !rena) { Apagar(); return; }
+            if (!cerca) { Apagar(); return; } bool rena = c.Molde.R.Id == "rena"; const Marca visibles = Marca.Escudo | Marca.Peste | Marca.Marcada | Marca.Turbo | Marca.Encantada | Marca.Mojado | Marca.Furiosa | Marca.Brillo | Marca.Linterna; if ((e.Marcas & visibles) == 0 && !rena) { Apagar(); return; }
             reloj += dt; algo = true; float alto = c.Molde.R.Alto; Quaternion inv = Quaternion.Inverse(c.Raiz.rotation); bool acostado = e.Pose == Estado.Flop || e.Pose == Estado.Caido || e.Pose == Estado.Muerto; float yc = acostado ? 0.35f : alto * 0.52f;
 
             bool si = e.Es(Marca.Escudo); if (si) { if (burbuja == null) burbuja = Pieza("escudo", t.Forma("burbuja", m => { m.Liza(new Tinte(0.35f, 0.80f, 1f), 0, 0.10f); m.Bola(9, 1f); }), t.Burbuja); tam = Mathf.MoveTowards(tam, 1f, dt * 4f); float s = alto * 0.66f * tam * (1f + 0.025f * Mathf.Sin(reloj * 5f)); burbuja.localScale = new Vector3(s, s, s); burbuja.localPosition = new Vector3(0f, yc, 0f); } else tam = 0f; Ver(burbuja, si);
-            si = e.Es(Marca.ConLlaves); if (si) { if (llaves == null) llaves = Pieza("llaves", t.MallaItem("llaves"), t.Solido); llaves.localScale = Vector3.one * 2.1f; llaves.position = c.Cabeza() + Vector3.up * (0.22f + 0.04f * Mathf.Sin(reloj * 3f)); llaves.localRotation = inv * Quaternion.Euler(0f, reloj * 110f, 0f); } Ver(llaves, si);
+            // sin marca para Marca.ConLlaves: todos salen con las suyas; quién las tiene se ve en la lista de amigos
             si = e.Es(Marca.Marcada); if (si) { if (aro == null) aro = Pieza("marcada", t.Forma("aro", m => { m.Liza(new Tinte(1f, 0.10f, 0.12f), 0, 0f); m.Toro(4, 32, 0.62f, 0.028f); m.Toro(4, 32, 0.44f, 0.016f); for (int i = 0; i < 4; i++) { float a = i * Mate.PI * 0.5f; m.En(Mate.Sen(a) * 0.62f, 0f, Mate.Cos(a) * 0.62f).Girada(0f, a * 57.3f, 0f); m.Bloque(0.05f, 0.02f, 0.20f); } }), t.Haz); aro.localPosition = new Vector3(0f, 0.04f, 0f); aro.localRotation = Quaternion.Euler(0f, reloj * 70f, 0f); float s = 1f + 0.12f * Mathf.Sin(reloj * 6f); aro.localScale = new Vector3(s, 1f, s); } Ver(aro, si);
             si = e.Es(Marca.Brillo); if (si) { if (halo == null) halo = Pieza("brillo", t.Forma("halo", m => { m.Liza(new Tinte(1f, 0.80f, 0.25f), 0, 0f); m.Bola(8, 1f); }), t.Burbuja); float s = 0.55f + 0.04f * Mathf.Sin(reloj * 4f); halo.localScale = new Vector3(s, alto * 0.62f, s); halo.localPosition = new Vector3(0f, yc, 0f); } Ver(halo, si);
 

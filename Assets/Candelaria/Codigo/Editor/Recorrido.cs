@@ -16,14 +16,15 @@ namespace Cande.Editor
     /// </summary>
     public static class Recorrido
     {
-        const string Clave = "cande_recorrido", ClaveMal = "cande_recorrido_mal";
-        public static void Entrar() { Construir.Preparar(); SessionState.SetBool(Clave, true); SessionState.SetInt(ClaveMal, 0); EditorSceneManager.OpenScene(Construir.Escena); EditorApplication.EnterPlaymode(); }
+        const string Clave = "cande_recorrido";
+        public static void Entrar() { Construir.Preparar(); SessionState.SetBool(Clave, true); EditorSceneManager.OpenScene(Construir.Escena); Enganchar(); EditorApplication.EnterPlaymode(); }
 
+        /// <summary>El proyecto entra en Play sin recargar los scripts; si alguna vez recarga, se vuelve a enganchar solo.</summary>
         [InitializeOnLoadMethod]
-        static void Enganchar() { if (!SessionState.GetBool(Clave, false)) return; Application.logMessageReceived += Anotar; EditorApplication.update += Paso; reloj = EditorApplication.timeSinceStartup; }
+        static void Enganchar() { if (puesto || !SessionState.GetBool(Clave, false)) return; puesto = true; Application.logMessageReceived += Anotar; EditorApplication.update += Paso; reloj = EditorApplication.timeSinceStartup; }
 
-        static double reloj; static int paso, cuadros, ultimo = -1; static float inicio; static readonly List<string> fallas = new List<string>();
-        static void Anotar(string que, string pila, LogType t) { if (t == LogType.Error || t == LogType.Exception || t == LogType.Assert) { if (fallas.Count < 40) fallas.Add(t + ": " + que + "\n" + pila); } }
+        static bool puesto; static double reloj; static int paso, cuadros, ultimo = -1; static float inicio; static readonly List<string> fallas = new List<string>();
+        static void Anotar(string que, string pila, LogType t) { if (t == LogType.Error || t == LogType.Exception || t == LogType.Assert) { if (pila.Contains("UnityEditor.Search") || que.Contains("UnityEditor.Search")) return; if (fallas.Count < 40) fallas.Add(t + ": " + que + "\n" + pila); } }
         static void Decir(string s) { Debug.Log("[RECORRIDO] " + s); }
         static float Edad { get { return (float)(EditorApplication.timeSinceStartup - reloj); } }
         static void Seguir(string que) { Decir(que + " (" + Edad.ToString("0.0") + " s)"); reloj = EditorApplication.timeSinceStartup; paso++; cuadros = 0; }
@@ -54,7 +55,7 @@ namespace Cande.Editor
         /// <summary>Hacia la casa propia por la ruta de verdad. Si SistemaEntrada está, manda él y esto no se nota.</summary>
         static void Mover(Juego j, IPartida p)
         {
-            CasaAmigo c = p.Mundo.BuscarCasa(Var("CANDE_FICHA", "pablo")); if (c == null) return; if (cuadros % 30 == 1) p.Mundo.Ruta(p.Mia.Pos.XZ, c.Acceso, ruta); V2 d = c.Acceso - p.Mia.Pos.XZ; foreach (V2 q in ruta) if (V2.Dist(q, p.Mia.Pos.XZ) > 2.5f) { d = q - p.Mia.Pos.XZ; break; }
+            CasaAmigo c = p.Mundo.BuscarCasa(Var("CANDE_FICHA", "pablo")); if (c == null) return; if (cuadros % 30 == 1) p.Mundo.Ruta(p.Mia.Pos.XZ, c.Acceso, ruta, ModoRuta.Calle); V2 d = c.Acceso - p.Mia.Pos.XZ; foreach (V2 q in ruta) if (V2.Dist(q, p.Mia.Pos.XZ) > 2.5f) { d = q - p.Mia.Pos.XZ; break; }
             d = d.Normal; j.Entrada = new Entrada { Mover = d, Rumbo = Mate.Rumbo(d), Botones = Boton.Correr, Casilla = p.Yo.Casilla };
         }
         static readonly List<V2> ruta = new List<V2>();

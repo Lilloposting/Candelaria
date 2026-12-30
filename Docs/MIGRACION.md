@@ -1,6 +1,6 @@
 # De las reglas viejas a las nuevas (30-12)
 
-> **Hecho en `mod/integracion`:** puntos 1 a 10, 12 a 17 y 19 (menos los despertares que son de Ola 2). Quedan: Instagram, Tinder y casino (11 y 20, Ola 2), y unir encuentros, mini poderes, hub y paradas (18).
+> **Hecho en `mod/integracion`:** puntos 1 a 10, 12 a 17 y 19 (menos los despertares que son de Ola 2). Quedan: Instagram, Tinder y casino (11 y 20, Ola 2), y unir encuentros, hub y paradas (18). En la rama `juego` ya están además los mini poderes y toda la vista.
 
 El dueño cambió el corazón del juego cuando los módulos ya estaban en camino. La base (`Sala`, `Entidades`, `Reglas`, `Cosas`, `Contrato`, `IMundo`) ya trae lo nuevo. **Quien une módulos aplica esta lista**; `DISENO.md` y `FINALES.md` mandan.
 

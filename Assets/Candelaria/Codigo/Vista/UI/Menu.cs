@@ -26,7 +26,7 @@ namespace Cande.Vista
         protected override void AlCerrar() { U.SoltarFoco(); }
         public override void Cuadro(float dt)
         {
-            float meta = U.Hay3D ? 0f : 1f; if (tapado != meta) { tapado = Mathf.MoveTowards(tapado, meta, dt * 1.4f); Tapar(); } SistemaPortada po = SistemaPortada.Yo; int p = po != null && po.Avance != null ? Mathf.Min(99, (int)(po.Avance() * 100f)) : -1; if (p != pct) { pct = p; cargando.text = p < 0 ? "" : "Armando el pueblo… " + p + "%"; }
+            float meta = U.Hay3D ? 0f : 1f; if (tapado != meta) { tapado = Mathf.MoveTowards(tapado, meta, dt * 1.4f); Tapar(); } SistemaPortada po = SistemaPortada.Yo; float av = po != null && po.Avance != null ? po.Avance() : 1f; int p = av < 1f ? Mathf.Min(99, (int)(av * 100f)) : -1; if (p != pct) { pct = p; cargando.text = p < 0 ? "" : "Armando el pueblo… " + p + "%"; }
             if (!pidioFotos) { tFotos += dt; if (tFotos > (po != null && po.Avance != null ? 60f : 2f) || U.Hay3D) { pidioFotos = true; U.Fotos.Precargar(); } }        // las caras del lobby se sacan mientras el jugador mira el menú
             bool c = J.Conectando; if (c != conectando) { conectando = c; solo.SetEnabled(!c); crear.SetEnabled(!c); entrar.SetEnabled(!c); ir.SetEnabled(!c); } string a = J.Aviso ?? ""; Ui.Ver(cajaAviso, a != ""); Ui.Poner(aviso, a); if (Campo.Escribiendo && pideCodigo && SistemaUI.Entrar && codigo.value != "") Entrar();
         }
