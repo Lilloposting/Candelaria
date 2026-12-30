@@ -20,6 +20,8 @@ Pasar la noche en algún lado, ojalá en tu casa. Sales de Candelaria copeteado,
 - **Rincón de juegos**: practicar cornetes, beerpong y la reja sin apostar.
 - **Muro de fotos**: finales conseguidos y pistas de los que faltan. **Casilleros**: cambiar el recuerdo. **Baño**: se puede wajear antes de salir.
 - **VIP**: el anfitrión elige qué tan brava viene la noche.
+- **El Wajeado** (ficha `el_wajeado`): siempre tirado en el suelo cerca de la pista, en su charco resbaloso. Si le devuelves su zapato te da 2 lucas, la única plata con la que se puede salir.
+- **El Regador** (ficha `el_regador`): puede estar en la disco o en el camino; cuando habla, escupe y deja resbaloso el piso delante de él.
 - El código de la sala está en un letrero de neón.
 - **Easter eggs**: 10 o más escondidos con historias del grupo, sin explicación; cada uno se anota en un contador ("7 de 12"). Ideas: la patente pintada con plumón, *Bee Movie* en la tele del VIP, el soldadito Maximini, una foto de una banca, la encuesta pinchada en la pared, el helado en el piso, un cartel "Falta 1", el contacto de Pedro, un tarro de mayonesa donde no debería, la Bulla en la radio. El último solo sale con los 24 amigos usados.
 
