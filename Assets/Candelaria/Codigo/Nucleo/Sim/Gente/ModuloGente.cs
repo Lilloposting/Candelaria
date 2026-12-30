@@ -13,7 +13,7 @@ namespace Cande
     /// </summary>
     public sealed class ModuloGente : Modulo
     {
-        public const int RutasPorTick = 2;
+        public const int RutasPorTick = 1;
         /// <summary>Cuanto se ve esta noche (niebla y corte de luz lo bajan) y cuanto duele (segun cuantos juegan).</summary>
         public float Luz = 1f, Dureza = 1f;
         public int RutasPedidas { get; private set; }
@@ -163,6 +163,7 @@ namespace Cande
         internal bool PedirRuta() { if (rutas <= 0) return false; rutas--; RutasPedidas++; return true; }
         internal Monito MasCerca(V2 p, float radio)
         { Monito r = null; float md = radio * radio; for (int i = 0; i < S.Monitos.Count; i++) { Monito m = S.Monitos[i]; if (!Conducta.Blanco(m)) continue; float d = V2.Dist2(m.Pos.XZ, p); if (d < md) { md = d; r = m; } } return r; }
+        internal bool HayJugadores() { for (int i = 0; i < S.Monitos.Count; i++) if (S.Monitos[i].Jugador >= 0 && S.Monitos[i].Vivo) return true; return false; }
         internal int Cuantos(V2 p, float radio) { int n = 0; for (int i = 0; i < S.Monitos.Count; i++) if (S.Monitos[i].EnPie && V2.Dist2(S.Monitos[i].Pos.XZ, p) < radio * radio) n++; return n; }
         internal Npc HostilCerca(V2 p, float radio, Npc menos = null)
         { Npc r = null; float md = radio * radio; for (int i = 0; i < gente.Count; i++) { Npc n = gente[i].N; if (!n.Hostil || n == menos || n.Borrar) continue; float d = V2.Dist2(n.Mov.Pos.XZ, p); if (d < md) { md = d; r = n; } } return r; }

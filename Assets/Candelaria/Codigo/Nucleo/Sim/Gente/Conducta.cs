@@ -100,6 +100,7 @@ namespace Cande
         }
         bool Comer()
         {
+            if (comiendo != 0 && N.EstadoIA != Ia.Come) { comi = comiendo; comiendo = 0; }       // la sacaron del plato: ya no vuelve a ese
             Objeto o = comiendo != 0 ? S.Buscar(comiendo) as Objeto : null;
             if (o == null || o.Borrar) { comiendo = 0; if (!Toca(8)) return false; o = null; float md = Comun ? 12f : 9f; List<Objeto> l = S.Objetos; for (int i = 0; i < l.Count; i++) if (l[i].Id != comi && !l[i].Borrar && LeGusta(l[i])) { float d = Dist(l[i]); if (d < md) { md = d; o = l[i]; } } if (o == null) return false; comiendo = o.Id; Pasar(Ia.Come); }
             if (N.TEstado > (Comun ? 11f : 6f)) { comi = o.Id; comiendo = 0; AlComer(o); return false; }

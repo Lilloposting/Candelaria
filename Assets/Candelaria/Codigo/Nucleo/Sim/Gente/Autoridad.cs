@@ -78,7 +78,8 @@ namespace Cande
         }
         void Parte(Monito m, string por)
         {
-            S.Sonido("sirena", N.Pos, 0.6f); m.Poner("pase", 25f); if (S.Gastar(4)) { S.Toast(m, "Parte de 4 lucas " + por, 2); S.Visual("billetes", m.Pos, 1f, m.Id); return; }
+            S.Sonido("sirena", N.Pos, 0.6f); m.Poner("pase", 25f); if (m.Jugador < 0) { m.Poner("quieto", 3f); return; }          // el parte de los amigos de la IA no lo paga el grupo
+            if (S.Gastar(4)) { S.Toast(m, "Parte de 4 lucas " + por, 2); S.Visual("billetes", m.Pos, 1f, m.Id); return; }
             m.Poner("quieto", 7f); m.SinDano = Math.Max(m.SinDano, 7f); S.Toast(m, "Sin plata: 7 s mirando por la ventana del furgón", 2); S.Aviso("patrulla", m);
         }
     }

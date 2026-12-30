@@ -217,7 +217,8 @@ namespace Cande
     public sealed class ConductaCobra : ConductaMina
     {
         const string Vaquita = "vaquita"; const int Total = 12; int interes, vueltas; readonly List<Monito> lista = new List<Monito>(); int volverA;
-        protected override bool Sirve(Monito m) { return volverA != 0 ? m.Id == volverA : !YaPaso(Hecho.Cobra, m); }
+        /// <summary>Mientras haya jugadores no le cobra a los amigos de la IA: la plata es de todos.</summary>
+        protected override bool Sirve(Monito m) { return volverA != 0 ? m.Id == volverA : (!EsBot(m) || !G.HayJugadores()) && !YaPaso(Hecho.Cobra, m); }
         protected override void Iniciar()
         {
             base.Iniciar();
