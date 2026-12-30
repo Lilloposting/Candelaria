@@ -76,7 +76,7 @@ namespace Cande
                 {
                     nombre = (nombre ?? "").Trim(); if (nombre.Length == 0) nombre = "Curado " + (i + 1); if (nombre.Length > 16) nombre = nombre.Substring(0, 16);
                     Asientos[i] = new Asiento { Slot = i, Nombre = nombre, EsBot = bot, Ficha = FichaLibre(null) };
-                    if (Fase == Fase.Run && !TomarNpc(Asientos[i])) EntrarDeFantasma(Asientos[i]);          // entró tarde: maneja a un amigo que iba solo; si no queda ninguno, mira de fantasma
+                    if (Fase == Fase.Run && !bot && !TomarNpc(Asientos[i])) EntrarDeFantasma(Asientos[i]);          // entró tarde: maneja a un amigo que iba solo; si no queda ninguno, mira de fantasma
                     return i;
                 }
             return -1;

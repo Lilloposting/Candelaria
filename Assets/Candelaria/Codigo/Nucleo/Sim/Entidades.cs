@@ -19,7 +19,7 @@ namespace Cande
         public bool Es(Marca m) { return (Marcas & m) != 0; }
     }
 
-    /// <summary>Efecto con tiempo. Claves usadas: lento, rapido, invisible, escudo, encantada, marcada, aturdido, sin_frenos, pila_infinita, regenera, veneno, confuso, resbala, quieto, copete, volado, palida. Toda clave que parta con "lento" o "rapido" multiplica la velocidad (Rapidez).</summary>
+    /// <summary>Efecto con tiempo. Claves usadas: lento, rapido, invisible, escudo, encantada, marcada, aturdido, sin_frenos, pila_infinita, regenera, veneno, confuso, resbala, quieto, copete, volado, palida.</summary>
     public struct Efecto { public string Clave; public float Queda, Fuerza; public int De; }
 
     public abstract class Cuerpo : Entidad
