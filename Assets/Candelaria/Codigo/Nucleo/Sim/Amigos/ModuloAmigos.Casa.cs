@@ -30,9 +30,18 @@ namespace Cande
         }
         bool HoraDeDormir(Monito m, Mente b)
         {
-            if (b.TPlan > 0f || !S.PuedeDormir(m)) return false; b.TPlan = 2f; if (m.Sueno > 62f || S.Run.Hora > Reglas.HoraSol - 0.7f) return true;
+            if (b.TPlan > 0f) return false; b.TPlan = 2f; float alLlegar = m.Sueno + SuenoDelViaje(m, b); if (!S.PuedeDormir(m) && alLlegar < Reglas.SuenoMinimo + 3f) return false;
+            if (alLlegar > 84f || S.Run.Hora > Reglas.HoraSol - 0.9f) return true;                        // si espera más se duerme en el camino
             return m.Paradas.Count >= b.C.Paradas + (Ahorra(m, b) ? 2 : 0);
         }
+        /// <summary>Cuánto sueño le va a dar caminar hasta la casa más cercana que le sirva (la suya, si no queda lejos).</summary>
+        float SuenoDelViaje(Monito m, Mente b)
+        {
+            IList<CasaAmigo> l = S.Mundo.Casas; float d = 1e9f; if (b.ViveLejos && PuedeUber(m, b)) d = 150f;
+            else for (int i = 0; i < l.Count; i++) { CasaAmigo c = l[i]; if (c.Lejos || c.Afuera) continue; float x = V2.Dist(m.Pos.XZ, c.Reja); if (EsDe(c, m.Ficha.Id)) { d = x; break; } d = Math.Min(d, x); }
+            return Caminata(m, d);
+        }
+        static float Caminata(Monito m, float metros) { return metros * 1.35f / 3.9f * Reglas.SuenoPorSeg * Copete.Sueno(m.Curadera); }
         /// <summary>Vive lejos y anda juntando para el Uber: no gasta, se fija más en el suelo y da más vueltas.</summary>
         static bool Ahorra(Monito m, Mente b) { return b.ViveLejos && !b.SinUber && m.Plata < Reglas.UberLucas; }
         void Pasear(Monito m, Mente b)
@@ -75,7 +84,7 @@ namespace Cande
                 else
                 {
                     if (!mia) { Monito q = Dueno(c); v += 90f; Mente o = q != null ? q.Mente as Mente : null; if (q == null) v += 160f; else if (q.Llego && q.Donde != "") v += 30f; else if (!q.EnPie || V2.Dist(q.Pos.XZ, yo) > 70f) v += 120f; else if (o != null && o.ADormir && o.Casa == i) v -= 70f; }
-                    if (m.Sueno + d / 3.8f * 0.22f > 97f) v += 300f;     // se quedaría dormido en el camino
+                    if (m.Sueno + Caminata(m, d / 1.3f) > 97f) v += 300f;     // se quedaría dormido en el camino
                 }
                 if (v < mc) { mc = v; mejor = i; auto = lejos; }
             }
@@ -87,7 +96,7 @@ namespace Cande
 
         void IrADormir(Monito m, Mente b)
         {
-            CasaAmigo c = CasaDe(b); if (c == null || !S.PuedeDormir(m)) { b.ADormir = false; b.Casa = -1; return; }
+            CasaAmigo c = CasaDe(b); if (c == null || !S.PuedeDormir(m) && V2.Dist(m.Pos.XZ, c.Reja) < 12f) { b.ADormir = false; b.Casa = -1; return; }
             b.Pasar(Tarea.Dormir); if (b.PorUber) { EsperarUber(m, b, c); return; }
             if (b.SinRuta && b.TTarea > 6f) { b.Ignorar(IgnoraCasa - b.Casa, S.Tiempo + 150f); ElegirCasa(m, b); return; }
             Ir(b, c.Reja + Mate.Dir(c.RumboReja) * 1.6f, 1.4f, m.Cargando == 0 && (m.Mov.Pila > 60f || b.Corre && m.Mov.Pila > 25f));

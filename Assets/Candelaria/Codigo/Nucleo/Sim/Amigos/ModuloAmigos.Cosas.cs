@@ -20,7 +20,7 @@ namespace Cande
                 b.TComer -= CadaPensar * Reglas.Dt; if (b.TComer <= 0f) { b.TComer = -1f; b.Aprieta |= Boton.Item; }
                 Quedarse(m, b, m.Pos.XZ + Mate.Dir(m.Mov.Rumbo)); return true;
             }
-            if (b.Tarea == Tarea.Banca) return false; if (!tranquilo || Lejos(m, b) > 32f) { b.Cosa = null; return false; }
+            if (b.Tarea == Tarea.Banca) return false; if (!tranquilo || Lejos(m, b) > 32f) { if (b.Cosa != null) b.Ignorar(b.Cosa.Id, S.Tiempo + 40f); b.Cosa = null; return false; }
             if (b.Cosa != null && (b.Cosa.Borrar || b.TTarea > 16f + b.Cosa.Segundos && (b.Tarea == Tarea.Buscar || b.Tarea == Tarea.Comprar))) { b.Ignorar(b.Cosa.Id, S.Tiempo + 45f); b.Cosa = null; }
             if (b.Cosa == null && b.TCompra <= 0f) { b.TCompra = S.Azar.Entre(1f, 2f); b.Cosa = AlgoQueQuiera(m, b); }
             if (b.Cosa == null) return false;
@@ -92,18 +92,18 @@ namespace Cande
             for (int i = 0; i < S.Objetos.Count; i++)
             {
                 Objeto o = S.Objetos[i]; if (o.Borrar || o.Tipo != TipoObjeto.Item && o.Tipo != TipoObjeto.Paquete || o.Dueno == m.Id && o.T < 1.5f) continue;
-                string t = Cosas.Tipo(o.Item); bool mio = Cosas.Personal(o.Item) && Cosas.De(o.Item) == m.Ficha.Id; float r = mio ? 32f : t == Cosas.Lucas ? (Ahorra(m, b) ? 32f : solo ? 24f : 11f) : Cosas.Personal(o.Item) ? 12f : radio;
-                float d = V3.Dist(o.Pos, m.Pos); if (d > r || d - r * 0.5f > mejor || !LeCabe(m, o.Item) || !mio && HumanoMasCerca(o.Pos, d)) continue;
+                string t = Cosas.Tipo(o.Item); bool mio = Cosas.Personal(o.Item) && Cosas.De(o.Item) == m.Ficha.Id; float r = mio ? 32f : t == Cosas.Lucas ? (Ahorra(m, b) ? 32f : solo ? 24f : 11f) : Cosas.Personal(o.Item) ? 12f : radio; if (b.ADormir && !mio) r = Math.Min(r, 8f);      // ya va camino a acostarse
+                float d = V3.Dist(o.Pos, m.Pos); if (d > r || d - r * 0.5f > mejor || !LeCabe(m, o.Item) || !mio && HumanoMasCerca(o.Pos, d) || Cerca(o.Pos, 13f) != null) continue;
                 Interactuable y = InterDe(o.Id); if (y == null || b.Ignora(y.Id, S.Tiempo) || YaVaOtro(m, y)) continue; mejor = d - r * 0.5f; x = y;
             }
             if (x != null) return x;
             if (m.Plata >= 2 && (hambre > 0.25f || m.Peste != "" || m.Sueno > 65f || S.Azar.Prob(0.04f * b.C.Comida / 20f))) x = MasCerca(m, b, tiendas, Math.Max(radio * 1.4f, m.Sueno > 65f ? 20f : 0f), false);
-            if (x == null && m.Paradas.Count <= b.C.Paradas && (solo || S.Azar.Prob(0.2f))) x = MasCerca(m, b, paradas, solo ? 16f : 9f, true);
+            if (x == null && !b.ADormir && m.Paradas.Count <= b.C.Paradas && (solo || S.Azar.Prob(0.2f))) x = MasCerca(m, b, paradas, solo ? 16f : 9f, true);
             return x;
         }
         Interactuable MasCerca(Monito m, Mente b, List<Interactuable> l, float r, bool nueva)
         {
-            Interactuable q = null; for (int i = 0; i < l.Count; i++) { Interactuable x = l[i]; float d = V3.Dist(x.Pos, m.Pos); if (d < r && !x.Borrar && !b.Ignora(x.Id, S.Tiempo) && (!nueva || SirveDeParada(m, b, x)) && !YaVaOtro(m, x)) { r = d; q = x; } } return q;
+            Interactuable q = null; for (int i = 0; i < l.Count; i++) { Interactuable x = l[i]; float d = V3.Dist(x.Pos, m.Pos); if (d < r && !x.Borrar && !b.Ignora(x.Id, S.Tiempo) && (!nueva || SirveDeParada(m, b, x)) && !YaVaOtro(m, x) && Cerca(x.Pos, 13f) == null) { r = d; q = x; } } return q;
         }
         static bool LeCabe(Monito m, string cosa)
         {

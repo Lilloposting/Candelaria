@@ -191,7 +191,7 @@ namespace Cande
         void Acompanar(Monito m, Mente b)
         {
             Monito g = b.Sigue; Caracter c = b.C; if (g == null) { Guiar(m, b); return; } bool solo = LoManejaLaIA(g) && AndaSolo(m);
-            if (solo && HoraDeDormir(m, b) || !solo && m.Sueno > 88f && HoraDeDormir(m, b) && HayCasaCerca(m, 140f)) { ElegirCasa(m, b); if (b.ADormir) { IrADormir(m, b); return; } }
+            if (solo && HoraDeDormir(m, b) || !solo && m.Sueno > 82f && HayCasaCerca(m, 140f) && HoraDeDormir(m, b)) { ElegirCasa(m, b); if (b.ADormir) { IrADormir(m, b); return; } }
             V2 yo = m.Pos.XZ, pg = g.Pos.XZ; float d = V2.Dist(yo, pg), vg = g.Vel.XZ.Largo; bool quieto = vg < 0.9f;
             if (g.Ent.Tiene(Boton.Agachar) && d < 14f) b.Agacha = true;                  // si el jugador va agachado, por algo será
             if (d > 26f + Math.Max(0f, c.Adelanto))

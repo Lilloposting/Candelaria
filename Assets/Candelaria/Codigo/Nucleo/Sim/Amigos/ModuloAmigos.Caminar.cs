@@ -32,7 +32,7 @@ namespace Cande
             b.PideDesvio = false; V2 yo = m.Mov.Pos.XZ; ModoRuta modo = b.Urgente || b.C.Directo ? ModoRuta.Libre : ModoRuta.Calle; float largo; Npc n = EnElCamino(yo, b.Ruta, 60f, out largo); if (n == null) return;
             float lado = b.LadoDesvio, l1, l2; b.LadoDesvio = -lado; V2 via = S.Mundo.Caminable(n.Pos.XZ + (n.Pos.XZ - yo).Normal.Derecha * (lado * 38f));      // si resulta, la próxima vez insiste por el mismo lado
             if (V2.Dist(via, n.Pos.XZ) < 14f || !S.Mundo.Ruta(yo, via, rutaTmp, modo) || !S.Mundo.Ruta(via, b.Destino, rutaTmp2, modo)) return;
-            if (EnElCamino(yo, rutaTmp, 90f, out l1) != null || EnElCamino(via, rutaTmp2, 40f, out l2) != null || l1 + l2 > largo * (b.Tarea == Tarea.Guiar ? 1.55f : 1.3f) + 30f) return;
+            if (EnElCamino(yo, rutaTmp, 90f, out l1) != null || EnElCamino(via, rutaTmp2, 40f, out l2) != null || l1 + l2 > largo * (b.Tarea == Tarea.Guiar || b.Tarea == Tarea.Dormir ? 1.55f : 1.3f) + 30f) return;
             for (int i = 0; i < rutaTmp2.Count; i++) rutaTmp.Add(rutaTmp2[i]);
             List<V2> t = b.Ruta; b.Ruta = rutaTmp; rutaTmp = t; b.IRuta = 0; b.LadoDesvio = lado;
         }
@@ -156,8 +156,8 @@ namespace Cande
             if (b.Corriendo) { if (m.Mov.Pila < Reglas.PilaMinCorrer + 1f) b.Corriendo = false; } else if (m.Mov.Pila > (b.Tarea == Tarea.Huir ? 28f : b.Urgente ? 40f : 55f)) b.Corriendo = true;
             bool corre = (b.Corre || b.TCoraje > 0f) && b.Corriendo && mag > 0.8f && !b.Agacha && (b.Urgente || m.Curadera < Reglas.CuraderaTropieza) && (b.Tarea == Tarea.Huir || m.Vida > b.C.CansadoBajo && !(m.Curadera > 35f && S.Mundo.EnRio(yo.X, yo.Z)));     // curado, el puente se cruza caminando derechito
             // curado se va para un lado: se da cuenta a medias y corrige
-            V2 v = m.Mov.Vel.XZ; if (v.Largo2 > 4f && b.Ultima.Mover.Largo2 > 0.1f && m.Mov.EnSuelo) b.Chueco = Mate.Mezcla(b.Chueco, Mate.Limitar(Mate.DifAngulo(Mate.Rumbo(b.Ultima.Mover), Mate.Rumbo(v)), -0.9f, 0.9f), 0.12f);
-            if (Math.Abs(b.Chueco) > 0.05f) dir = Mate.Dir(Mate.Rumbo(dir) - b.Chueco * 0.65f);
+            V2 v = m.Mov.Vel.XZ; if (v.Largo2 > 4f && b.Ultima.Mover.Largo2 > 0.1f && m.Mov.EnSuelo) b.Chueco = Mate.Mezcla(b.Chueco, Mate.Limitar(Mate.DifAngulo(Mate.Rumbo(b.Ultima.Mover), Mate.Rumbo(v)), -1.1f, 1.1f), 0.18f);
+            if (Math.Abs(b.Chueco) > 0.05f) dir = Mate.Dir(Mate.Rumbo(dir) - b.Chueco * (S.Mundo.EnRio(yo.X, yo.Z) ? 0.95f : 0.7f));
             e.Mover = dir * mag; if ((e.Botones & (Boton.Golpe | Boton.Poder)) == 0) e.Rumbo = Mate.Rumbo(dir); if (corre) e.Botones |= Boton.Correr;
             Atascos(m, b, ref e, yo, dir, falta, (corre ? Reglas.Correr : Reglas.Caminar) * mag, dt);
         }
@@ -209,6 +209,7 @@ namespace Cande
                 V2 d; if (va.Largo > 1f && V2.Punto(va.Normal, v.Normal) > 0.75f) d = V2.Punto(v, va.Derecha) >= 0f ? va.Derecha.Normal : -va.Derecha.Normal; else if (l < 0.85f && m.Id > a.Id) d = l > 0.01f ? v.Normal : Mate.Dir(m.Id); else continue;
                 d = Orilla(m, yo, d); e.Mover = d * 0.8f; e.Rumbo = Mate.Rumbo(d); return;
             }
+            if (m.Quieto > 8f + m.Id % 3) { b.TDesvio = 0.45f; b.Desvio = Orilla(m, yo, Mate.Dir(S.Azar.Entre(0f, Mate.DosPI))); return; }      // quedarse quieto da sueño: estira las piernas
             V2 mira = b.MiraA - yo; if (b.TMira <= 0f || mira.Largo2 < 0.3f) return; float r = Mate.Rumbo(mira); e.Rumbo = r;
             if (Math.Abs(Mate.DifAngulo(m.Mov.Rumbo, r)) > 0.3f) e.Mover = Mate.Dir(r) * 0.16f;        // un pasito para darse vuelta
         }
