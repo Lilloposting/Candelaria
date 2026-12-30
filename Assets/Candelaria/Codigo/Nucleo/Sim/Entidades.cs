@@ -31,6 +31,12 @@ namespace Cande
         public override Estado Pose { get { return Mov.Estado; } }
         public bool Tiene(string clave) { for (int i = 0; i < Efectos.Count; i++) if (Efectos[i].Clave == clave) return true; return false; }
         public float Fuerza(string clave, float def) { for (int i = 0; i < Efectos.Count; i++) if (Efectos[i].Clave == clave) return Efectos[i].Fuerza; return def; }
+        /// <summary>Producto de todos los efectos "lento..." y "rapido...": así un poder no pisa el efecto de otro.</summary>
+        public float Rapidez()
+        {
+            float k = 1f; for (int i = 0; i < Efectos.Count; i++) { string c = Efectos[i].Clave; if (c.StartsWith("lento", StringComparison.Ordinal) || c.StartsWith("rapido", StringComparison.Ordinal)) k *= Efectos[i].Fuerza; }
+            return k;
+        }
         /// <summary>Pone o renueva un efecto (se queda con el que dure más).</summary>
         public void Poner(string clave, float segundos, float fuerza = 1f, int de = 0)
         {
@@ -38,12 +44,6 @@ namespace Cande
             Efectos.Add(new Efecto { Clave = clave, Queda = segundos, Fuerza = fuerza, De = de });
         }
         public void Sacar(string clave) { for (int i = Efectos.Count - 1; i >= 0; i--) if (Efectos[i].Clave == clave) Efectos.RemoveAt(i); }
-        /// <summary>Producto de todos los efectos "lento..." y "rapido...": así un poder no pisa el efecto de otro.</summary>
-        public float Rapidez()
-        {
-            float k = 1f; for (int i = 0; i < Efectos.Count; i++) { string c = Efectos[i].Clave; if (c.StartsWith("lento", StringComparison.Ordinal) || c.StartsWith("rapido", StringComparison.Ordinal)) k *= Efectos[i].Fuerza; }
-            return k;
-        }
         public void SincPos() { Pos = Mov.Pos; Vel = Mov.Vel; Rumbo = Mov.Rumbo; }
         public void Poner(V3 p) { Mov.Pos = p; Mov.Vel = new V3(0, 0, 0); Pos = p; Vel = Mov.Vel; }
     }

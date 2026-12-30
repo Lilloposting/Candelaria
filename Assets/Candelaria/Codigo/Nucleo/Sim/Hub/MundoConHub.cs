@@ -99,6 +99,7 @@ namespace Cande
         public void AbrirReja(int casa, bool abierta) { Pueblo.AbrirReja(casa, abierta); }
         public bool RejaAbierta(int casa) { return Pueblo.RejaAbierta(casa); }
         public void CortarPuente(int indice, bool cortado) { Pueblo.CortarPuente(indice, cortado); }
+        public bool PuenteCortado(int indice) { return Pueblo.PuenteCortado(indice); }
         public int Puentes { get { return Pueblo.Puentes; } }
     }
 
