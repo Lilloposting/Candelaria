@@ -13,9 +13,9 @@ namespace Cande.Vista.Ola2
     {
         public readonly VisualElement Vista; readonly SistemaCelularExtra S; readonly VisualElement portada, mesa, retiro, prestar; readonly Label saldoT, inutil, cinta, tituloMesa, resultado, resultadoSub, apuestaT, numeroT, autoT, falta, avisoRetiro, sinPlata; readonly Dibujo tablero, letrero, barraRetiro; readonly Toca jugar, pedir; readonly VisualElement opciones, historia, listaPrestar, filaApuesta, cajaRes; readonly List<Toca> jugadas = new List<Toca>();
         /// <summary>Dólares que tengo; -1 = todavía no se sabe.</summary>
-        public int Saldo = -1; float visto, t, tCinta, tEspera, tGana = 99f, tMalo = 99f; int iCinta, premio; string juego = "", espera = ""; bool gano;
+        public int Saldo = -1; float visto, t, tCinta, tEspera, tGana = 99f, tMalo = 99f; float tJugue = 99f; int iCinta, premio; string juego = "", espera = ""; bool gano;
         static readonly int[] montos = { 10, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000 }; int apuesta = 4;
-        const int Minimo = 1000000;
+        const int Minimo = 1000000; const float Entre = 1.6f;          // la sala acepta una apuesta cada 1,5 s
         static readonly string[] cintas = { "Retiro mínimo: US$ 1.000.000", "El Uber no recibe dólares", "La Copec tampoco", "Con esto te alcanza para 0 completos", "Juega con responsabilidad. O no, igual no sirve", "Valor en lucas de tus ganancias: 0", "Bono de bienvenida: más dólares inútiles", "El McDo pregunta si estás bien", "Soporte: no hay soporte" };
         static readonly string[] nadas = { "Que no sirven para nada", "Equivale a cero lucas", "Cuéntaselo al del Uber", "No se aceptan en ninguna parte", "Felicitaciones, supongo", "Rico. Inútil, pero rico" };
         static readonly string[] ayes = { "Tranquilo, no valían nada", "Perdiste algo que no tenías", "Da lo mismo, literalmente", "La casa agradece", "Casi" };
@@ -62,11 +62,11 @@ namespace Cande.Vista.Ola2
         void Botones()
         {
             bool cero = Saldo == 0; Kit.Ver(sinPlata, cero && !S.SoyPablo); Kit.Ver(pedir, cero && !S.SoyPablo); if (espera != "" && !vuela) { Kit.Poner(jugar, juego == "avion" ? "Despegando…" : juego == "ruleta" ? "No va más" : "Girando…"); jugar.SetEnabled(false); return; }
-            if (vuela) { jugar.SetEnabled(!cobrando); Kit.Clase(jugar, "o2-ca-jv", true); return; } Kit.Clase(jugar, "o2-ca-jv", false); bool alcanza = Saldo >= Monto() && Monto() >= 10; jugar.SetEnabled(alcanza); Kit.Poner(jugar, Saldo < 10 && Saldo >= 0 ? "Sin dólares" : !alcanza ? "No te alcanza" : juego == "avion" ? "Despegar" : juego == "ruleta" ? "Girar la ruleta" : "Tirar la palanca");
+            if (vuela) { jugar.SetEnabled(!cobrando); Kit.Clase(jugar, "o2-ca-jv", true); return; } Kit.Clase(jugar, "o2-ca-jv", false); bool alcanza = Saldo >= Monto() && Monto() >= 10; jugar.SetEnabled(alcanza && tJugue >= Entre); Kit.Poner(jugar, Saldo < 10 && Saldo >= 0 ? "Sin dólares" : !alcanza ? "No te alcanza" : juego == "avion" ? "Despegar" : juego == "ruleta" ? "Girar la ruleta" : "Tirar la palanca");
         }
         void Jugar()
         {
-            if (vuela) { if (!cobrando) { cobrando = true; S.Mandar("casino", 0, 1f, "avion"); Botones(); } return; } if (espera != "" || Saldo < 10) return; espera = juego; tEspera = 0f; tGana = tMalo = 99f; resultado.text = resultadoSub.text = ""; llego = false; tGiro = 0f; enJuego = Monto(); saldoDespues = Saldo; Kit.Suena("clic");
+            if (vuela) { if (!cobrando) { cobrando = true; S.Mandar("casino", 0, 1f, "avion"); Botones(); } return; } if (espera != "" || Saldo < 10 || tJugue < Entre) return; tJugue = 0f; espera = juego; tEspera = 0f; tGana = tMalo = 99f; resultado.text = resultadoSub.text = ""; llego = false; tGiro = 0f; enJuego = Monto(); saldoDespues = Saldo; Kit.Suena("clic");
             if (juego == "avion") S.Mandar("casino", enJuego, autos[auto], "avion"); else { S.Mandar("casino", enJuego, juego == "ruleta" ? jugada == -1 ? numero : jugada : 0f, juego); Saldo -= enJuego; } Botones();
         }
 
@@ -75,8 +75,8 @@ namespace Cande.Vista.Ola2
         {
             if (que != "aviso" || dolares > 0) { if (espera == "" || que == "saldo" || juego == "avion") Saldo = dolares; else saldoDespues = dolares; } switch (que)
             {
-                case "saldo": Saldo = dolares; Botones(); break;
-                case "aviso": if (espera != "" && juego != "avion") Saldo = saldoDespues; espera = ""; vuela = false; avisoRetiro.text = dato; if (juego != "retirar") { resultadoSub.text = dato; tMalo = 0f; } Botones(); break;
+                case "saldo": Saldo = dolares; if (vuela && cobrando) { vuela = cobrando = false; espera = ""; Pierde("Ya se había ido"); } Botones(); break;          // la sala no tenía ningún avión mío
+                case "aviso": if (vuela) { resultadoSub.text = dato; break; } if (espera != "" && juego != "avion") Saldo = saldoDespues; espera = ""; avisoRetiro.text = dato; if (juego != "retirar") { resultadoSub.text = dato; tMalo = 0f; } Botones(); break;
                 case "avion":
                     if (dato == "sube") { vuela = true; cobrando = false; tVuelo = 0f; espera = "avion"; caido = false; tGana = tMalo = 99f; Kit.Suena("abrir"); }
                     else { float x = Mult(dato); if (dato.StartsWith("cobro", StringComparison.Ordinal)) { Gana((int)n, "Te bajaste en " + Kit.Veces(x)); xFin = x; Historia(Kit.Veces(x), Tono.Verde); } else { Pierde("Se fue en " + Kit.Veces(x)); xFin = x; caido = true; Historia(Kit.Veces(x), Tono.Rojo); } vuela = false; espera = ""; }
@@ -85,6 +85,8 @@ namespace Cande.Vista.Ola2
                 case "tragamonedas": { string[] s = dato.Split(','); for (int i = 0; i < 3; i++) meta[i] = Mathf.Max(0, Array.IndexOf(Dibujos.Rodillo, i < s.Length ? s[i].Trim() : "")); llego = true; ganoN = (int)n; tLlego = Mathf.Max(0.9f, tGiro); break; }
             }
         }
+        /// <summary>Noche nueva, o se me acabó la mía: nada de lo que estaba en el aire vuelve.</summary>
+        public void Vaciar() { Saldo = -1; vuela = cobrando = caido = llego = gano = false; espera = ""; tJugue = 99f; tGana = tMalo = 99f; Ver(""); }
         int saldoDespues, ganoN, enJuego; bool llego; float tLlego;
         static float Mult(string d) { int k = d.IndexOf(':'); float x; return k >= 0 && float.TryParse(d.Substring(k + 1), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out x) ? x : 1f; }
         void Gana(int cuanto, string que) { gano = true; premio = cuanto; tGana = 0f; tMalo = 99f; resultado.text = "+" + Kit.Dolares(cuanto); resultadoSub.text = (que != "" ? que + ". " : "") + nadas[UnityEngine.Random.Range(0, nadas.Length)]; Kit.Clase(resultado, "o2-ca-mal", false); Kit.Suena("gano"); }
@@ -94,7 +96,7 @@ namespace Cande.Vista.Ola2
         // ---------- cada cuadro ----------
         public void Cuadro(float dt)
         {
-            t += dt; tCinta += dt; tGana += dt; tMalo += dt; if (tCinta > 4.2f) { tCinta = 0f; iCinta = (iCinta + 1) % cintas.Length; cinta.text = cintas[iCinta]; } Kit.Alfa(cinta, Mathf.Min(tCinta * 4f, (4.2f - tCinta) * 4f)); if (((int)(t * 30f) & 1) == 0) letrero.Repintar();
+            if (tJugue < Entre) { tJugue += dt; if (tJugue >= Entre) Botones(); } t += dt; tCinta += dt; tGana += dt; tMalo += dt; if (tCinta > 4.2f) { tCinta = 0f; iCinta = (iCinta + 1) % cintas.Length; cinta.text = cintas[iCinta]; } Kit.Alfa(cinta, Mathf.Min(tCinta * 4f, (4.2f - tCinta) * 4f)); if (((int)(t * 30f) & 1) == 0) letrero.Repintar();
             if (Saldo >= 0) { float d = Saldo - visto; visto = Mathf.Abs(d) < 1.5f ? Saldo : visto + d * Mathf.Clamp01(dt * 7f); Kit.Poner(saldoT, Kit.Dolares(Mathf.RoundToInt(visto))); Kit.Escala(saldoT, 1f + 0.14f * Mathf.Clamp01(1f - tGana * 2f)); }
             if (juego == "retirar") { Kit.Poner(falta, Saldo >= Minimo ? "¡Llegaste! Aprieta retirar" : "Te faltan " + Kit.Dolares(Minimo - Mathf.Max(0, Saldo))); barraRetiro.Repintar(); return; } if (juego != "avion" && juego != "ruleta" && juego != "tragamonedas") return;
             if (espera != "" && !vuela) { tEspera += dt; if (tEspera > 7f && !llego) { espera = ""; S.Mandar("casino", 0, 0f, "saldo"); resultado.text = ""; resultadoSub.text = "Se cayó la señal"; Botones(); } } if (vuela) { tVuelo += dt; float x = Mathf.Exp(0.13f * tVuelo); Kit.Poner(jugar, cobrando ? "Bajándote…" : "Bajarse con " + Kit.Dolares((int)(enJuego * x))); Kit.Poner(resultado, Kit.Veces(x)); Kit.Clase(resultado, "o2-ca-mal", false); Kit.Escala(resultado, 1f + 0.03f * Mathf.Sin(t * 9f)); } else Kit.Escala(resultado, Mathf.Lerp(1.5f, 1f, Kit.Rebote(Mathf.Min(tGana, tMalo) * 4f)));

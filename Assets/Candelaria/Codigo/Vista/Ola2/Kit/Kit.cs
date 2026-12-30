@@ -35,6 +35,15 @@ namespace Cande.Vista.Ola2
         public static Action<string> Sonar;
         public static void Suena(string clave) { if (Sonar != null) Sonar(clave); }
 
+        /// <summary>Dibujo de un item con ese tamaño, o null si la interfaz no lo conoce. Sin enchufe se usan los de Dibujos.</summary>
+        public static Func<string, float, VisualElement> ItemDe;
+        /// <summary>Dónde está la cabeza de esa entidad. Sin enchufe se calcula desde los pies.</summary>
+        public static Func<int, Vector3> CabezaDe;
+        public static Vector3 Cabeza(EntidadVista e)
+        { Vector3 pies = e.Pos.U(); if (CabezaDe != null) { Vector3 c = CabezaDe(e.Id); if ((c - pies).sqrMagnitude < 9f) return c; } bool echado = e.Pose == Estado.Durmiendo || e.Pose == Estado.Muerto || e.Pose == Estado.Caido || e.Pose == Estado.Flop; return pies + Vector3.up * (echado ? 0.5f : 1.65f); }
+        public static VisualElement Item(string clave, float tam, Tono? tinta = null)
+        { string k = Cosas.Tipo(clave); VisualElement v = ItemDe != null && Dibujos.Propio(k) == "" ? ItemDe(k, tam) : null; return v ?? Icono(Dibujos.DeCosa(k), tam, tinta ?? Dibujos.Tinte(k)); }
+
         // ---------- elementos ----------
         public static void Clases(VisualElement v, string clases) { if (string.IsNullOrEmpty(clases)) return; foreach (string c in clases.Split(' ')) if (c != "") v.AddToClassList(c); }
         public static VisualElement Caja(string clases, params VisualElement[] hijos) { VisualElement v = new VisualElement(); v.pickingMode = PickingMode.Ignore; Clases(v, clases); foreach (VisualElement h in hijos) if (h != null) v.Add(h); return v; }

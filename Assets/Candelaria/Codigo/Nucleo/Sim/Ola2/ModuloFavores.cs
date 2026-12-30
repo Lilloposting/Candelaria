@@ -155,7 +155,7 @@ namespace Cande
         {
             Npc n = a.N; a.Hecho = true; S.Decir(n, a.F.Gracias); Mostrar(a, 0f); S.Emitir(new Evento { Tipo = TipoEvento.Efecto, Txt = "favor:" + a.F.Npc + "|" + a.F.Da, A = m.Id, B = n.Id, N = 1f, Pos = n.Pos, Para = -1, Radio = SeVe }); S.Visual("corazones", n.Pos + new V3(0, 1.8f, 0), 1.5f, n.Id); S.Sonido("victoria", m.Pos, 0.5f, 18f);
             if (n.Ficha.Hostil) { amigas.Add(n.Ficha.Id); Calmar(n); } bool llevo = false; foreach (string d in a.F.Da.Split('+')) llevo |= Premiar(d, m, n);
-            S.Toast(m, "Favor cumplido: " + TextosFavores.Premios(a.F.Da) + (n.Ficha.Hostil ? ". Y te deja tranquilo toda la noche" : ""), 1); S.Parada(m, "favor_" + a.F.Npc); S.Aviso("favor", m, a.F.Npc);
+            if (n.Ficha.Hostil) S.Toast(m, n.Ficha.Nombre + " te deja tranquilo toda la noche. No le pegues", 1); S.Parada(m, "favor_" + a.F.Npc); S.Aviso("favor", m, a.F.Npc);
             bool mio = a.Mio; Desatar(a); if (mio && !llevo) { n.Mente = a; n.Caduca = 25f; mirones.Add(n); } if (mio && noche.Count < cupo) tPoner = Math.Min(tPoner, S.Tiempo + EntreMin);
         }
         readonly List<Npc> mirones = new List<Npc>();
@@ -287,7 +287,9 @@ namespace Cande
         };
         static string De(string[,] t, string k, string si) { for (int i = 0; i < t.GetLength(0); i++) if (t[i, 0] == k) return t[i, 1]; return si; }
         /// <summary>"un café", "una firma", "2 lucas".</summary>
-        public static string Quiere(Favor f) { return f.Como == ComoFavor.Lucas ? Lucas((int)f.Cuanto) : De(Nombres, f.Clave, f.Clave.Replace('_', ' ')); }
+        public static string Quiere(Favor f) { return f.Como == ComoFavor.Lucas ? Lucas((int)f.Cuanto) : Clave(f.Clave); }
+        /// <summary>Lo mismo a partir de la clave del evento "antojo:clave".</summary>
+        public static string Clave(string clave) { return clave == Cosas.Lucas ? "unas lucas" : De(Nombres, clave, clave.Replace('_', ' ')); }
         /// <summary>"el café".</summary>
         public static string Cosa(string item) { string t = Cosas.Tipo(item); return De(LaCosa, t, t.Replace('_', ' ')); }
         public static string Lucas(int n) { return n == 1 ? "1 luca" : n + " lucas"; }

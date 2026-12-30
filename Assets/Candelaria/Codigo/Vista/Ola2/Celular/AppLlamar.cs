@@ -8,9 +8,11 @@ namespace Cande.Vista.Ola2
     /// <summary>Llamar: el plan del grupo arriba, y la lista de amigos con su estado. Llamar a uno que se quedó dormido lo despierta; si no contesta, hay otras maneras.</summary>
     internal sealed class AppLlamar
     {
-        sealed class Contacto { public int Quien; public FichaJugable Ficha; public string Nombre = "", Donde = ""; public Estado Pose; public bool Termino, Jugador; public V3 Pos; public float TVisto = 99f; public VisualElement Raiz, Mas; public Label Est; public Toca Boton; public int Dibujado = -1; public bool Duerme { get { return Pose == Estado.Durmiendo; } } }
+        sealed class Contacto { public int Quien; public FichaJugable Ficha; public string Nombre = "", Donde = ""; public Estado Pose; public bool Termino, Jugador; public V3 Pos; public float TVisto = 99f; public VisualElement Raiz, Mas; public Label Est; public Toca Boton; public int Dibujado = -1; public bool Duerme { get { return Pose == Estado.Durmiendo; } }
+            /// <summary>Dormido o noqueado y a mano (no adentro de una casa): sirven las otras maneras de despertarlo.</summary>
+            public bool Botado { get { return (Pose == Estado.Durmiendo || Pose == Estado.Muerto) && !Donde.StartsWith("casa", StringComparison.Ordinal) && Donde != "mina" && Donde != "preso" && Donde != "after" && Donde != "vieja"; } } }
         public readonly VisualElement Vista; readonly SistemaCelularExtra S; readonly ScrollView lista; readonly VisualElement planCaja, llamada, llamadaCara; readonly Label planT, planS, llamadaN, llamadaE; readonly Dibujo ondas; readonly List<Contacto> gente = new List<Contacto>(); float t, tLlamada, tLista; int llamando = -99; string estado = "";
-        static readonly string[] maneras = { "arrobar", "Arrobarlo", "Insiste", "alarmas", "8 alarmas", "Una tras otra", "line", "LINE", "Ese sonido", "himno", "El himno", "Con todo" };
+        static readonly string[] maneras = { "arrobar", "Arrobarlo", "Insiste", "alarmas", "8 alarmas", "Una tras otra", "line", "LINE", "De a dos", "himno", "El himno", "Con todo" };
 
         public AppLlamar(SistemaCelularExtra s)
         {
@@ -51,7 +53,8 @@ namespace Cande.Vista.Ola2
             if (llamando == -99) return; estado = que; tLlamada = 0f; switch (que)
             {
                 case "suena": llamadaE.text = "Suena…"; break; case "desperto": llamadaE.text = "¡Despertó! No sabe dónde está"; Kit.Suena("gano"); break; case "contesta": llamadaE.text = "“¿Aló? ¿Dónde andan?”"; Kit.Suena("acierto"); break;
-                case "no_contesta": llamadaE.text = "No contesta. Duerme como tronco"; Kit.Suena("fallo"); break; case "sin_celular": llamadaE.text = "No lleva el celular encima"; Kit.Suena("fallo"); break; case "sin_bateria": llamadaE.text = "Apagado o fuera del área de servicio"; Kit.Suena("fallo"); break; default: llamadaE.text = Kit.Primera(que.Replace('_', ' ')); break;
+                case "no_contesta": llamadaE.text = "No contesta. Duerme como tronco"; Kit.Suena("fallo"); break; case "sin_celular": llamadaE.text = "No lleva el celular encima"; Kit.Suena("fallo"); break; case "sin_bateria": llamadaE.text = "Apagado o fuera del área de servicio"; Kit.Suena("fallo"); break; case "ocupado": llamadaE.text = "Da ocupado. Dale un segundo"; Kit.Suena("tic"); break; case "no_puedes": llamadaE.text = "No tienes con qué llamar"; Kit.Suena("fallo"); break;
+                default: llamadaE.text = Kit.Primera(que.Replace('_', ' ')); break;
             }
         }
 
@@ -72,11 +75,11 @@ namespace Cande.Vista.Ola2
             t += dt; IPartida p = S.P; if (p == null || p.Run == null) return; tLista -= dt; if (tLista <= 0f)
             {
                 tLista = 0.4f; PuntoMarcado plan = SistemaPlan.Yo != null ? SistemaPlan.Yo.Plan : null; Kit.Poner(planT, plan != null ? "El plan: " + plan.A.Nombre : "No hay plan"); Kit.Poner(planS, plan != null ? plan.Van.Count == 0 ? "Nadie está obligado" : plan.Van.Count == 1 ? "Va 1 más" : "Van " + plan.Van.Count + " más" : "Propón uno y que voten");
-                gente.Sort((a, b) => Orden(a) != Orden(b) ? Orden(a).CompareTo(Orden(b)) : a.Quien.CompareTo(b.Quien)); for (int i = 0; i < gente.Count; i++) { Contacto c = gente[i]; if (c.Dibujado < 0) { if (c.Raiz != null) c.Raiz.RemoveFromHierarchy(); Armar(c); } if (c.Raiz.parent == null || lista.IndexOf(c.Raiz) != i) { c.Raiz.RemoveFromHierarchy(); lista.Insert(Mathf.Min(i, lista.childCount), c.Raiz); } Kit.Poner(c.Est, Como(c)); Kit.Clase(c.Raiz, "o2-ll-du", c.Duerme); Kit.Ver(c.Mas, c.Duerme); }
+                gente.Sort((a, b) => Orden(a) != Orden(b) ? Orden(a).CompareTo(Orden(b)) : a.Quien.CompareTo(b.Quien)); for (int i = 0; i < gente.Count; i++) { Contacto c = gente[i]; if (c.Dibujado < 0) { if (c.Raiz != null) c.Raiz.RemoveFromHierarchy(); Armar(c); } if (c.Raiz.parent == null || lista.IndexOf(c.Raiz) != i) { c.Raiz.RemoveFromHierarchy(); lista.Insert(Mathf.Min(i, lista.childCount), c.Raiz); } Kit.Poner(c.Est, Como(c)); Kit.Clase(c.Raiz, "o2-ll-du", c.Duerme); Kit.Ver(c.Mas, c.Botado); }
                 if (gente.Count == 0 && lista.childCount == 0) lista.Add(Kit.Texto("No tienes a nadie. Ian te entiende", "o2-ca-sp"));
             }
             if (llamando != -99) { tLlamada += dt; ondas.Repintar(); bool suena = estado == "" || estado == "suena"; llamadaCara.style.rotate = new Rotate(new Angle(suena ? Mathf.Sin(t * 26f) * 5f * Mathf.Clamp01(Mathf.Sin(t * 3f)) : 0f)); if (tLlamada > (suena ? 9f : 2.8f)) Cortar(); }
         }
-        static int Orden(Contacto c) { return c.Duerme && !c.Termino ? 0 : c.Pose == Estado.Caido ? 1 : c.Duerme ? 2 : c.Termino ? 4 : 3; }
+        static int Orden(Contacto c) { return c.Duerme && !c.Termino ? 0 : c.Pose == Estado.Caido ? 1 : c.Botado ? 2 : c.Termino ? 4 : 3; }
     }
 }

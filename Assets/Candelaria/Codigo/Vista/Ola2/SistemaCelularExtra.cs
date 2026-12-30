@@ -33,10 +33,11 @@ namespace Cande.Vista
         void Toca(string id) { abierta = id; tAbierta = 0.4f; }
         /// <summary>Id de la app que se está mirando, o "".</summary>
         public string Mirando { get { return abierta; } }
-        public override void Cuadro(float dt) { if (tAbierta > 0f) { tAbierta -= dt; if (tAbierta <= 0f) abierta = ""; } if (J.Partida != null) { llamar.Seguir(dt); insta.Seguir(dt); tinder.Seguir(dt); } }
+        public override void Cuadro(float dt) { if (tAbierta > 0f) { tAbierta -= dt; if (tAbierta <= 0f) abierta = ""; } if (J.Partida != null) { EntidadVista mia = J.Partida.Mia; bool fantasma = mia != null && mia.Es(Marca.Fantasma); if (fantasma && !eraFantasma) casino.Vaciar(); eraFantasma = fantasma; llamar.Seguir(dt); insta.Seguir(dt); tinder.Seguir(dt); } }
         public override void PartidaNueva(IPartida p) { Noche(); }
         public override void FaseNueva(Fase f) { if (f == Fase.Intro && fase != f) Noche(); fase = f; }
-        void Noche() { casino.Saldo = -1; llamar.Vaciar(); insta.Vaciar(); tinder.Vaciar(); }
+        bool eraFantasma;
+        void Noche() { eraFantasma = false; casino.Vaciar(); llamar.Vaciar(); insta.Vaciar(); tinder.Vaciar(); }
 
         public override void AlEvento(in Evento e)
         {

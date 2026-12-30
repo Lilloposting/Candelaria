@@ -8,6 +8,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="*.cs" /><Compile Include="$(Ui)Herramientas/ui/Simulador/Exportador.cs" /><Compile Include="$(Ui)Assets/Candelaria/Codigo/Vista/UI/**/*.cs" /><Compile Include="$(Codigo)Vista/Base/*.cs" /><Compile Include="$(Codigo)Vista/Ola2/**/*.cs" Exclude="$(Codigo)Vista/Ola2/Escena/*.cs" />
-    <Compile Include="$(Codigo)Nucleo/**/*.cs" Exclude="$(Codigo)Nucleo/Mapa/**/*.cs;$(Codigo)Nucleo/Sim/Ola2/*.cs" /><Compile Include="$(Mapa)*.cs" />
+    <Compile Include="$(Codigo)Nucleo/**/*.cs" Exclude="$(Codigo)Nucleo/Mapa/**/*.cs" /><Compile Include="$(Mapa)*.cs" />
   </ItemGroup>
 </Project>
