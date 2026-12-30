@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Arma los interiores sin Unity, cocina su luz, revisa las mallas y las exporta para mirarlas en el visor (visor.html / fotos.js). No va al juego. -->
+  <PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><AssemblyName>Cande.VerInteriores</AssemblyName><RootNamespace>Cande.Interiores</RootNamespace><Optimize>true</Optimize></PropertyGroup>
+  <ItemGroup><Compile Include="*.cs" /><Compile Include="$(Codigo)Vista/Interiores/Puro/**/*.cs" /><Compile Include="$(Codigo)Nucleo/Comun/*.cs;$(Codigo)Nucleo/Mapa/IMundo.cs;$(Codigo)Nucleo/Sim/Reglas.cs;$(Codigo)Nucleo/Sim/Tipos.cs;$(Codigo)Nucleo/Sim/Paradas/MedidasInteriores.cs" /></ItemGroup>
+</Project>

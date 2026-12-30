@@ -1,0 +1,11 @@
+// node fotos.js <carpeta three> <carpeta salida> <carpeta fotos> <tomas.json> [filtro,filtro] : abre visor.html en Chromium y guarda un JPG por toma. Con "laminas" guarda las páginas del atlas.
+const { chromium } = require(process.env.PLAYWRIGHT || 'playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const [, , three, salida, fotos, tomas, filtro = ''] = process.argv, tipos = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json' };
+const srv = http.createServer((q, a) => { const u = decodeURIComponent(q.url.split('?')[0]), f = u.startsWith('/three/') ? path.join(three, u.slice(7)) : u.startsWith('/salida/') ? path.join(salida, u.slice(8)) : path.join(__dirname, u === '/' ? 'visor.html' : u); fs.readFile(f, (e, d) => { a.writeHead(e ? 404 : 200, { 'content-type': tipos[path.extname(f)] || 'application/octet-stream' }); a.end(d); }); });
+srv.listen(0, async () => {
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-dev-shm-usage'] }), p = await b.newPage({ viewport: { width: 1280, height: 720 } }); p.on('console', m => { if (m.type() !== 'log' && !/GPU stall|GL Driver/.test(m.text())) console.log(m.type(), m.text().slice(0, 1800)); }); p.on('pageerror', e => console.log('ERROR', e.message));
+  await p.goto(`http://127.0.0.1:${srv.address().port}/`); await p.waitForFunction('window.listo', null, { timeout: 40000 }); fs.mkdirSync(fotos, { recursive: true });
+  if (filtro === 'laminas') { const n = JSON.parse(fs.readFileSync(path.join(salida, 'comun.json'))).laminas; for (let i = 0; i < n; i++) fs.writeFileSync(path.join(fotos, 'laminas' + i + '.png'), Buffer.from((await p.evaluate(i => window.plancha(i), i)).split(',')[1], 'base64')); }
+  else { const L = JSON.parse(fs.readFileSync(tomas)); for (const [n, t] of Object.entries(L)) { if (filtro && !filtro.split(',').some(f => n.startsWith(f))) continue; const t0 = Date.now(), i = await p.evaluate(t => window.foto(t), t), d = await p.evaluate(() => document.querySelector('canvas').toDataURL('image/jpeg', 0.9)); fs.writeFileSync(path.join(fotos, n + '.jpg'), Buffer.from(d.split(',')[1], 'base64')); console.log(n, JSON.stringify(i), Date.now() - t0 + ' ms'); } }
+  await b.close(); srv.close();
+});
