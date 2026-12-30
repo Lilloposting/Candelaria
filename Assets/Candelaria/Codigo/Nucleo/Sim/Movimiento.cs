@@ -46,8 +46,8 @@ namespace Cande
 
             if (m.Estado == Estado.Trepando) return Trepar(ref m, e, p, mundo);
 
-            bool agachado = e.Tiene(Boton.Agachar) && m.Estado == Estado.DePie;
-            bool corre = e.Tiene(Boton.Correr) && !agachado && quiere.Largo2 > 0.1f && m.Estado != Estado.Caido && (p.PilaInfinita || m.Pila > (m.EsperaPila > 0f ? Reglas.PilaMinCorrer : 0f));
+            bool agachado = e.Tiene(Boton.Agachar) && m.Estado == Estado.DePie && !p.SinFrenos;
+            bool corre = (p.SinFrenos || e.Tiene(Boton.Correr) && !agachado && quiere.Largo2 > 0.1f) && m.Estado != Estado.Caido && (p.PilaInfinita || m.Pila > (m.EsperaPila > 0f ? Reglas.PilaMinCorrer : 0f));
             float tope = m.Estado == Estado.Caido ? 0.7f : agachado ? Reglas.Agachado : corre ? Reglas.Correr : Reglas.Caminar;
             tope *= p.Velocidad <= 0f ? 1f : p.Velocidad;
 
