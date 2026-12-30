@@ -12,12 +12,12 @@ namespace Cande
         enum Paso { Plata, Saludo, Espera, Macetero }
         const float Segundos = 85f, Ronda = 8f; const int Aguanta = 3;
         Paso paso; int costo, puesto, sospecha, intentos, enPasto; float tVisto, distraido, angulo, tMira, congelado, tEspera; bool enMano, tutoVenia, avisado; string quieto = ""; V3 macetero, pasto; readonly Dictionary<int, float> preguntaron = new Dictionary<int, float>();
-        ModuloParadas.Actor vende, segurito, perro, vago; Npc vendeAjeno; Auto patrulla; V2 patrullaDir; Interactuable aVende, aSegurito;
+        ModuloParadas.Actor vende, segurito, perro, vago; Npc vendeAjeno, seguritoAjeno; Auto patrulla; V2 patrullaDir; Interactuable aSegurito;
         /// <summary>El Tuto mientras espera en la plaza (lo sujeta este módulo). Null si ya anda con el grupo o no hay cupo.</summary>
         public Monito Tuto { get; private set; }
         public int Sospecha { get { return sospecha; } }
-        public Npc Segurito { get { return segurito != null ? segurito.N : null; } }
-        public bool Mirando { get { return distraido <= 0f && segurito != null && tMira > 0f; } }
+        public Npc Segurito { get { return segurito != null ? segurito.N : seguritoAjeno != null && !seguritoAjeno.Borrar ? seguritoAjeno : null; } }
+        public bool Mirando { get { Npc n = Segurito; return distraido <= 0f && n != null && (segurito != null ? tMira > 0f : Math.Abs(Mate.DifAngulo(n.Mov.Rumbo, Mate.Rumbo(Centro.XZ - n.Mov.Pos.XZ))) < 0.8f); } }
 
         public MisionPlaza() : base("plaza", "Hacer mano") { Radio = 22f; }
         V3 Cerca(float rumbo, float d) { V2 p = S.Mundo.Caminable(Centro.XZ + Mate.Dir(rumbo) * d); return p.Con(S.Mundo.Suelo(p.X, p.Z, 2f)); }
@@ -27,14 +27,14 @@ namespace Cande
         {
             macetero = Cerca(2.1f, 7f); pasto = Cerca(4.4f, 6f);
             Interactuable i = EnPunto(Centro, 2.4f, 0f, m => Disponible(m) ? vendeAjeno != null ? "Hacer mano entre todos" : "Hacer mano" : null, m => Empezar(m, Segundos, "junten la plata, pásenla en el saludo y que no los cache el segurito")); i.LugarId = "plaza"; i.Tipo = "pega";      // "pega": los amigos de la máquina la cuentan entre sus paradas
-            aVende = EnPunto(Centro, 2.4f, 0f, m => Jugando && paso == Paso.Plata && m.Plata > 0 ? "Poner una luca (faltan " + (costo - puesto) + ")" : null, m => { if (S.Pagar(m, 1)) { puesto++; Pagado(); } }, varios: true, prioridad: 2);
+            EnPunto(Centro, 2.4f, 0f, m => Jugando && paso == Paso.Plata && m.Plata > 0 ? "Poner una luca (faltan " + (costo - puesto) + ")" : null, m => { if (S.Pagar(m, 1)) { puesto++; Pagado(); } }, varios: true, prioridad: 2);
             EnPunto(pasto, 1.8f, 3f, m => Jugando && paso == Paso.Plata && enPasto > 0 && m.Plata == 0 ? "Buscar lucas en el pasto" : null, m => { int n = Math.Min(enPasto, S.Azar.Entre(1, 3)); enPasto -= n; P.Plata(m, n); }, varios: true);
             EnPunto(Centro, 2.4f, 0f, m => Jugando && paso == Paso.Saludo && !enMano ? "Estirar la mano" + (Mirando ? " (está mirando)" : "") : null, Saludar, prioridad: 2, cede: 14f);
             EnPunto(macetero, 1.8f, 1.2f, m => Jugando && paso == Paso.Macetero ? "Recoger el encargo" + (Mirando ? " (está mirando)" : "") : null, Recoger, prioridad: 2, cede: 6f);
         }
         public override void Poblar(bool si)
         {
-            base.Poblar(si); if (!si) { vende = segurito = perro = vago = null; vendeAjeno = null; if (Tuto != null && !Tuto.Llego) Soltar(false); return; }
+            base.Poblar(si); if (!si) { vende = segurito = perro = vago = null; vendeAjeno = seguritoAjeno = null; if (Tuto != null && !Tuto.Llego) Soltar(false); return; }
             vende = P.Poner(this, "", Centro + (Mate.Dir(0.4f) * 1.1f).Con(0f), Mate.PI, "vende_mota"); if (vende != null) vende.Fijo = true; angulo = S.Azar.Entre(0f, Mate.DosPI); segurito = P.Poner(this, "", Cerca(angulo, Ronda), 0f, "segurito", "guardia_candelaria"); tMira = 2f;
             if (segurito != null) { segurito.N.Marcar(Marca.Linterna, true); aSegurito = EnPunto(segurito.N.Pos, 2f, 1f, m => Jugando && distraido <= 0f && !Pregunto(m) ? "Preguntarle la hora" : null, Preguntar, cede: 5f); aSegurito.Sigue = segurito.N.Id; }
             TraerTuto();
@@ -54,27 +54,31 @@ namespace Cande
         public override void Siempre(float dt)
         {
             if (Tuto != null && (Tuto.Jugador >= 0 || Tuto.Llego)) Tuto = null; if (Tuto != null) { Tuto.Sueno = 0f; Tuto.Quieto = 0f; if (S.Tick % 330 == 0) S.DecirUna(Tuto, Tuto.Ficha.Frases); }
-            if (vendeAjeno == null && S.Tick % 30 == 0) { Npc n = S.NpcCerca(Centro, 40f, x => x.Ficha.Id == "vende_mota" && (vende == null || x != vende.N)); if (n != null && !Jugando) { vendeAjeno = n; P.Sacar(vende); vende = null; } }
+            if (vendeAjeno == null && S.Tick % 30 == 0) { Npc n = S.NpcCerca(Centro, 40f, x => x.Ficha.Id == "vende_mota" && (vende == null || x != vende.N)); if (n != null && !Jugando) { vendeAjeno = n; P.Sacar(vende); vende = null; seguritoAjeno = S.NpcCerca(Centro, 22f, x => x.Ficha.Id == "segurito" && (segurito == null || x != segurito.N)); if (seguritoAjeno != null) { P.Sacar(segurito); segurito = null; } } }      // encuentros ya puso a los suyos
             Rondar(dt);
         }
 
         // ---------- el segurito ----------
         void Rondar(float dt)
         {
-            if (segurito == null || !segurito.Vive) return; Npc n = segurito.N;
-            if (distraido > 0f) { distraido -= dt; segurito.Fijo = true; return; } segurito.Fijo = false; tMira -= dt;
-            if (tMira > 0f) { if (segurito.Llego) n.Mov.Rumbo = Mate.GirarHacia(n.Mov.Rumbo, Mate.Rumbo(Centro.XZ - n.Mov.Pos.XZ) + 0.5f * Mate.Sen(S.Tiempo * 1.4f), 3f * dt); }
-            else if (segurito.Llego) { if (tMira < -3.6f) { tMira = S.Azar.Entre(2.6f, 4.2f); if (S.Azar.Prob(0.4f)) S.DecirUna(n, n.Ficha.Frases, 25f); } else if (tMira < -0.4f) { angulo += S.Azar.Entre(0.5f, 1f); segurito.Ir(Cerca(angulo, Ronda), 1.9f); segurito.Rumbo = angulo; } }
-            if (!Jugando) return; tVisto -= dt; if (tVisto > 0f || !Mirando) return;
+            Npc n = Segurito; if (n == null) return; if (distraido > 0f) { distraido -= dt; if (segurito != null) segurito.Fijo = true; return; }
+            if (segurito != null) Pasear(n, dt); if (!Jugando) return; tVisto -= dt; if (tVisto > 0f || !Mirando) return;
             foreach (Monito m in S.Monitos)
             {
                 if (!m.EnPie || !Aqui(m)) continue; bool raro = P.Minis.Abierto(m) || m.Mov.Vel.XZ.Largo > 4.6f || m.Usando != 0 && paso == Paso.Macetero && V3.Dist(m.Mov.Pos, macetero) < 2f; if (!raro) continue; V2 v = m.Mov.Pos.XZ - n.Mov.Pos.XZ; if (v.Largo > 11f || Math.Abs(Mate.DifAngulo(n.Mov.Rumbo, Mate.Rumbo(v))) > 0.7f) continue;
                 Sospechar(1, "\"¿Todo bien por aquí, jóvenes?\""); break;
             }
         }
+        /// <summary>Camina un trecho del círculo, se para, mira un rato y sigue.</summary>
+        void Pasear(Npc n, float dt)
+        {
+            segurito.Fijo = false; tMira -= dt;
+            if (tMira > 0f) { if (segurito.Llego) n.Mov.Rumbo = Mate.GirarHacia(n.Mov.Rumbo, Mate.Rumbo(Centro.XZ - n.Mov.Pos.XZ) + 0.5f * Mate.Sen(S.Tiempo * 1.4f), 3f * dt); }
+            else if (segurito.Llego) { if (tMira < -3.6f) { tMira = S.Azar.Entre(2.6f, 4.2f); if (S.Azar.Prob(0.4f)) S.DecirUna(n, n.Ficha.Frases, 25f); } else if (tMira < -0.4f) { angulo += S.Azar.Entre(0.5f, 1f); segurito.Ir(Cerca(angulo, Ronda), 1.9f); segurito.Rumbo = angulo; } }
+        }
         void Sospechar(int n, string porque)
         {
-            if (!Jugando) return; tVisto = 5f; sospecha += n; Limpia = false; if (segurito != null) { S.Decir(segurito.N, "¿Todo bien por aquí, jóvenes?"); S.Visual("enojo", segurito.N.Pos + new V3(0, 2f, 0), 1f, segurito.N.Id); } ATodos(porque + " (sospecha " + sospecha + " de " + Aguanta + ")", 2); if (sospecha < Aguanta) return;
+            if (!Jugando) return; tVisto = 5f; sospecha += n; Limpia = false; if (Segurito != null) { S.Decir(Segurito, "¿Todo bien por aquí, jóvenes?"); S.Visual("enojo", Segurito.Pos + new V3(0, 2f, 0), 1f, Segurito.Id); } ATodos(porque + " (sospecha " + sospecha + " de " + Aguanta + ")", 2); if (sospecha < Aguanta) return;
             foreach (Monito m in Gente) if (P.Minis.Abierto(m)) P.Minis.Cerrar(m); S.Aviso("ruido", Gente.Count > 0 ? Gente[0] : null, "25"); S.Sonido("silbato", Centro, 1f, 45f); Perder("Los cachó el segurito: se queda con la plata y con el encargo");
         }
         void Preguntar(Monito m) { preguntaron[m.Id] = S.Tiempo + 22f; distraido = 12f; tMira = 0f; if (segurito != null) { segurito.Anda = false; segurito.Puesto = segurito.N.Mov.Pos; segurito.N.Mov.Rumbo = Mate.Rumbo(segurito.N.Mov.Pos.XZ - Centro.XZ); S.Decir(segurito.N, S.Azar.Uno(Hora)); } ATodos(m.Ficha.Nombre + " tiene entretenido al segurito: 12 segundos", 1); }
@@ -126,7 +130,7 @@ namespace Cande
         public override V3 PuestoDe(Monito m, int i) { if (m == Tuto) return Cerca(-0.7f, 1.7f); return Centro + (Mate.Dir(i * 0.85f + 1f) * 3.4f).Con(0f); }
         public override bool Guiar(Monito m, out Interactuable usar, out V3 ir)
         {
-            usar = null; ir = m.Mov.Pos; if (quieto != "" && congelado < 4.8f) return true; if (m == Tuto) { ir = PuestoDe(m, 0); if (Jugando && paso == Paso.Saludo && distraido <= 0f && !Pregunto(m) && aSegurito != null && T > 8f) usar = aSegurito; return true; }
+            usar = null; ir = m.Mov.Pos; if (quieto != "" && congelado < 4.8f) return true; if (m == Tuto) { ir = PuestoDe(m, 0); if (Jugando && paso == Paso.Saludo && distraido <= 0f && !Pregunto(m) && aSegurito != null && segurito != null && T > 8f) usar = aSegurito; return true; }
             // la mano y el macetero, solo cuando no miran
             if ((paso == Paso.Saludo || paso == Paso.Macetero) && Mirando && V3.Dist(m.Mov.Pos, paso == Paso.Saludo ? Centro : macetero) < 2.2f) return true; if (perro != null && Suceso == "perro_huele" && Barra(m, perro.N.Mov.Pos, 2f) == 0) { foreach (Tarea t in Tareas) if (t.I.Sigue == perro.N.Id && t.I.Texto(m) != null) { usar = t.I; return true; } }
             return false;

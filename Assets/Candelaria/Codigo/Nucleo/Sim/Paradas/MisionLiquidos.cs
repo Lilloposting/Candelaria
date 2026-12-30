@@ -62,7 +62,7 @@ namespace Cande
         }
         static readonly string[] Monje = { "Esta botillería es de mi viejo", "Ese pisco lo trajo mi viejo", "Mi viejo conoce al dueño. Mi viejo ES el dueño" };
         protected override void SeAcabo() { }                       // el tiempo de esta lo lleva la cortina
-        protected override void AlTerminar(EstadoMision fin) { foreach (Monito m in S.Monitos) Vaciar(m); }
+        protected override void AlTerminar(EstadoMision fin) { foreach (Monito m in S.Monitos) Vaciar(m); P.BotarSueltos("pisco", "vasos"); }
         /// <summary>El pisco y los vasos solo existen aquí. La bebida y el hielo también se compran: si alguien los trae de afuera, sirven igual.</summary>
         void Vaciar(Monito m) { for (int i = 0; i < 4; i += 3) while (S.Quitar(m, Piezas[i])) { } }
 

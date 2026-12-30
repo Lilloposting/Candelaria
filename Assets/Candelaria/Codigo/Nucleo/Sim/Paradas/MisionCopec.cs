@@ -8,7 +8,7 @@ namespace Cande
     /// </summary>
     public sealed class MisionCopec : MisionParada
     {
-        const float Segundos = 85f, Pasa1 = 8f, PasaRapido = 5f;
+        const float Segundos = 90f, Pasa1 = 8f, PasaRapido = 6f;
         int fila; float tFila, tCuela, tSolo, distraido, tQuiltro; bool respetado, peleando, quiltroConCompleto, cajeroLento; int respetoDe = -1; float respetoDesde = -999f; int cafes;
         readonly HashSet<int> yaPeleo = new HashSet<int>(), yaVideo = new HashSet<int>(), yaHablo = new HashSet<int>(); readonly Dictionary<Monito, int> apuestas = new Dictionary<Monito, int>();
         ModuloParadas.Actor choro, quiltro; readonly ModuloParadas.Actor[] cola = new ModuloParadas.Actor[4];
@@ -43,16 +43,16 @@ namespace Cande
 
         protected override void AlEmpezar(Monito m)
         {
-            fila = Presentes <= 1 ? 3 : 4; tFila = Pasa1 * 0.6f; tCuela = 5f; distraido = tSolo = 0f; respetado = peleando = quiltroConCompleto = cajeroLento = false; cafes = 0; yaPeleo.Clear(); yaVideo.Clear(); yaHablo.Clear(); apuestas.Clear(); Formar(fila); if (choro != null) S.DecirUna(choro.N, choro.N.Ficha.Frases, 30f);
+            fila = Presentes <= 1 ? 3 : 5; tFila = Pasa1 * 0.6f; tCuela = 5f; distraido = tSolo = 0f; respetado = peleando = quiltroConCompleto = cajeroLento = false; cafes = 0; yaPeleo.Clear(); yaVideo.Clear(); yaHablo.Clear(); apuestas.Clear(); Formar(fila); if (choro != null) S.DecirUna(choro.N, choro.N.Ficha.Frases, 30f);
             if (S.Tiempo - respetoDesde < 300f && S.Buscar(respetoDe) != null) Respetar("El choro se acuerda de lo de afuera"); else Toca("El choro no deja avanzar la fila", 0, fila);
         }
         protected override void Jugar(float dt)
         {
             if (distraido > 0f && !peleando) { distraido -= dt; if (distraido <= 0f && !respetado && choro != null) choro.Ir(En("choro"), 3f); }
             // alguien tiene que cuidar el puesto
-            bool puesto = false; foreach (Monito m in S.Monitos) if (Aqui(m) && m.EnPie && V3.Dist(m.Mov.Pos, En("completos")) < 5f) { puesto = true; break; } tSolo = puesto || peleando ? 0f : tSolo + dt; if (tSolo > 9f) { tSolo = 0f; if (fila < 6) { fila++; ATodos("Perdieron el puesto: uno más adelante", 2); Formar(fila); } }
+            bool puesto = false; foreach (Monito m in S.Monitos) if (Aqui(m) && m.EnPie && V3.Dist(m.Mov.Pos, En("completos")) < 5f) { puesto = true; break; } tSolo = puesto || peleando ? 0f : tSolo + dt; if (tSolo > 9f) { tSolo = 0f; if (fila < 7) { fila++; ATodos("Perdieron el puesto: uno más adelante", 2); Formar(fila); } }
             if (!cajeroLento && fila > 0) { tFila -= dt; if (tFila <= 0f) { fila--; tFila = respetado ? PasaRapido : Pasa1; S.Sonido("compra", En("completos"), 0.6f, 20f); Formar(fila); } }
-            if (!respetado && !peleando && !Pacos && distraido <= 0f) { tCuela -= dt; if (tCuela <= 0f) { tCuela = 8.5f; if (fila < 5) fila++; if (choro != null) { S.Decir(choro.N, S.Azar.Uno(Cuela)); choro.Ir(En("fila1") + new V3(0.9f, 0f, 0.2f), 3.4f); } Formar(fila); } }
+            if (!respetado && !peleando && !Pacos && distraido <= 0f) { tCuela -= dt; if (tCuela <= 0f) { tCuela = 8.5f; if (fila < 6) fila++; if (choro != null) { S.Decir(choro.N, S.Azar.Uno(Cuela)); choro.Ir(En("fila1") + new V3(0.9f, 0f, 0.2f), 3.4f); } Formar(fila); } }
             Toca(fila <= 0 ? "¡Les toca! Pide los completos" : respetado ? "La fila avanza" : distraido > 0f ? "Avanza la fila mientras el choro mira el celular" : "Haz que el choro respete la fila", 0, Math.Max(0, fila));
         }
         static readonly string[] Cuela = { "Yo estaba antes", "Permiso, permiso, voy apurado", "Aquí los turnos los doy yo", "Me estaban guardando el puesto" };
@@ -116,7 +116,7 @@ namespace Cande
                 case "cargador_disputa": a = P.Poner(this, id, En("cargador") + new V3(-0.9f, 0f, 0.8f), 2f, "vago_disco", "el_pegote"); if (a != null) S.Decir(a.N, "Yo lo enchufé primero"); a = P.Poner(this, id, En("cargador") + new V3(-0.6f, 0f, -0.9f), 0.5f, "curao_bandejon", "el_pegote"); if (a != null) S.Decir(a.N, "Estoy en 2%, hermano"); ATodos("Se pelean el único enchufe"); return 25f;
                 case "pacos_compran": foreach (string s in new[] { "paco1", "paco2" }) { a = P.PonerEn(this, id, s, "pacos", "segurito"); if (a != null && s == "paco1") S.Decir(a.N, "Dos italianos, sin escándalo"); } if (peleando) { foreach (Monito m in Gente) if (P.Minis.Abierto(m)) { P.Minis.Cerrar(m); S.Pagar(m, Math.Min(2, m.Plata)); S.Toast(m, "Los pacos separaron la pelea: −2 lucas", 2); } peleando = false; } ATodos("Entraron los pacos. Todos piolas, hasta el choro", 0); return 15f;
                 case "quiltro_ladron": if (fila <= 0) return 0f; quiltro = P.Poner(this, id, L.AMundo(L.Plano.Puerta), 0f, "quiltro"); if (quiltro == null) return 0f; quiltroConCompleto = false; quiltro.Ir(En("completos"), 6f); S.Sonido("perro", En("puerta"), 1f, 25f); return 16f;
-                case "cobs_fila": fila = Math.Min(6, fila + 2); for (int i = 0; i < 2; i++) { a = P.Poner(this, id, En("fila4") + new V3(1f + i, 0f, -0.6f), 0f, "del_cobs"); if (a != null && i == 0) S.Decir(a.N, "¡Dos completos para el tercer tiempo!"); } ATodos("Los del COBS se metieron a la fila: dos más adelante", 2); return 22f;
+                case "cobs_fila": fila = Math.Min(7, fila + 2); for (int i = 0; i < 2; i++) { a = P.Poner(this, id, En("fila4") + new V3(1f + i, 0f, -0.6f), 0f, "del_cobs"); if (a != null && i == 0) S.Decir(a.N, "¡Dos completos para el tercer tiempo!"); } ATodos("Los del COBS se metieron a la fila: dos más adelante", 2); return 22f;
             }
             return 0f;
         }
@@ -130,7 +130,7 @@ namespace Cande
         void Atrapar(Monito m) { if (!quiltroConCompleto) return; quiltroConCompleto = false; Resuelto = true; Participa(m); fila = Math.Max(0, fila - 1); ATodos(m.Ficha.Nombre + " recuperó el completo. Por la hazaña, uno menos en la fila", 1); }
         protected override void DejaDePasar(string id, bool solo)
         {
-            if (id == "cajero_lento") cajeroLento = false; if (id == "quiltro_ladron") { if (solo && quiltroConCompleto) { fila = Math.Min(6, fila + 1); ATodos("El quiltro se fue feliz. Hay que esperar otro", 0); Formar(fila); } quiltroConCompleto = false; quiltro = null; } if (id == "cobs_fila" && solo) fila = Math.Max(0, fila - 1);
+            if (id == "cajero_lento") cajeroLento = false; if (id == "quiltro_ladron") { if (solo && quiltroConCompleto) { fila = Math.Min(7, fila + 1); ATodos("El quiltro se fue feliz. Hay que esperar otro", 0); Formar(fila); } quiltroConCompleto = false; quiltro = null; } if (id == "cobs_fila" && solo) fila = Math.Max(0, fila - 1);
         }
     }
 }

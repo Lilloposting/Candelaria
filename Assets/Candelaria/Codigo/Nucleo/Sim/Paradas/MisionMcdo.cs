@@ -76,7 +76,7 @@ namespace Cande
         }
         void Pasar(Paso p) { paso = p; tPaso = 0f; }
         protected override void SeAcabo() { ATodos("\"Vamos a cerrar\". Se les enfrió el bajón", 2); Perder("No alcanzaron a comer. Algo picotearon"); }
-        protected override void AlTerminar(EstadoMision fin) { foreach (Monito m in S.Monitos) while (S.Quitar(m, "bandeja")) { } P.Sacar(colado); colado = null; mesaTomada = false; }
+        protected override void AlTerminar(EstadoMision fin) { foreach (Monito m in S.Monitos) while (S.Quitar(m, "bandeja")) { } P.BotarSueltos("bandeja"); P.Sacar(colado); colado = null; mesaTomada = false; }
 
         // ---------- pedir ----------
         void Pedir(Monito m)

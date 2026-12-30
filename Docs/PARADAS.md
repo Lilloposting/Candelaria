@@ -40,3 +40,18 @@ El after (beerpong y baile), el cerro (llegar al mirador: se ve todo el mapa y m
 - `MundoConInteriores : IMundo` envuelve al mundo (igual que `MundoConHub`): cada interior vive bajo tierra, en y ≈ −60, en el mismo x/z de su lugar; se entra y sale por la puerta con un fundido corto. Medidas en `MedidasInteriores` compartidas con la vista.
 - `ModuloParadas : Modulo` en `Nucleo/Sim/Paradas`; se apoya en `ModuloEncuentros` (cornetes, mods, mano) y `ModuloLugares` (cajas) sin duplicarlos.
 - `SistemaInteriores : Sistema` en `Vista/Interiores`: McDo, Líquidos, tienda de la Copec, farmacia y la casa del after por dentro.
+
+## Cómo quedó en la sala (para quien une)
+**Enchufar.** Mundo: `new MundoConInteriores(new MundoConHub(mapa))`, el mismo en la sala y en cada cliente. Módulo: `new ModuloParadas()` **después de Amigos y antes de Finales** (adentro de un local o en una misión, a los amigos de la máquina los mueve él). Si el envoltorio de más afuera es otro, `ModuloParadas.Locales = ...`.
+- `Plaza = s => punto`: el evento `vende_mota` del mapa (el mismo de `ModuloEncuentros.Puntos`). Sin eso usa la plaza o parque más cercano.
+- `Minis`: por defecto `MinisParadas`, que manda el evento `Mini` y espera el mensaje `mini` de siempre (con `A` ≥ 100). Para usar otro, implementar `IMinijuegos`.
+- `PonerAfter(casa, true)` si encuentros armó su after: se entra por la puerta de la casa, desde el patio, y es la misma fiesta. Sin eso elige una casa sola y la puerta queda en la vereda.
+- Las cajas y el enchufe de `ModuloLugares` se mudan solos adentro (tipos `caja` y `enchufe`); en la vereda queda la puerta con tipo `tienda`, para que los amigos de la máquina la cuenten como parada.
+- El director no pone en la vereda a los de `ModuloParadas.DeAdentro`.
+
+**Mensaje nuevo:** `premio(Txt "maletin" | "dura" | "")`: gasta un trago del maletín o los 40 s en la dura. También sirve usar con la mano vacía.
+**Avisos internos:** `mision` / `mision_ganada` / `mision_perdida` / `mision_abandonada` (txt = parada) · `entro` / `salio` (txt = local) · `en_racha` · `noche_historica` · `propone_parada` · `se_sumo`. Escucha `gano_mini`, `after_en` (txt = índice de casa), `parada`, `se_cayo` y `tomo`.
+**Efectos en el monito:** `guata_llena`, `respeto`, `maletin`, `en_la_dura` (Fuerza = cargas), `rapido_racha` (1,05) y `noche_historica`.
+**Eventos para la vista:** en `AvisosParada` (misión, sello, premio, racha, suceso, cortina, bandeja y el fundido de la puerta). Sonido nuevo: `puerta`.
+**Items que solo viven en una misión:** `bandeja`, `pisco`, `vasos` (faltan en `CatalogoItems`, solo para que tengan nombre y dibujo).
+**Guata vacía:** a los 150 s sin parar en ninguna parte el sueño sube 1,5 veces más rápido y a los 240 s, 2,1. Cualquier parada lo borra. En la simulación (solo caminar, sin enemigas), 1.230 m directo no llega nadie; con una parada, cerca de 9 de 10; con dos, casi todos.

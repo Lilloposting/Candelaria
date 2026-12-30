@@ -21,6 +21,9 @@ namespace Cande
         /// <summary>Para pruebas: maneja también a este monito aunque lo tenga una persona (los minijuegos se le abren igual en la pantalla).</summary>
         public Func<Monito, bool> Autopiloto;
 
+        /// <summary>Los locales. Si es null se saca de Sala.Mundo; hay que ponerlo solo si MundoConInteriores no es el envoltorio de más afuera.</summary>
+        public MundoConInteriores Locales;
+
         MinisParadas propios; MundoConInteriores mundo; readonly List<MisionParada> misiones = new List<MisionParada>(); readonly Dictionary<int, Persona> personas = new Dictionary<int, Persona>(); readonly Dictionary<MisionParada, float> pobladas = new Dictionary<MisionParada, float>();
         readonly List<Actor> actores = new List<Actor>(); bool mudado; int entrantes; float tLejos, tOpina;
         public IList<MisionParada> Misiones { get { return misiones; } }
@@ -52,7 +55,7 @@ namespace Cande
         }
         public override void IniciarRun()
         {
-            mundo = MundoConInteriores.De(S.Mundo);
+            mundo = Locales ?? S.Mundo as MundoConInteriores;
             if (mundo != null) foreach (LocalInterior l in mundo.Locales)
                 {
                     if (l.Lugar == null) continue; string id = l.Plano.Id; MisionParada m = id == "mcdo" ? new MisionMcdo(l) : id == "liquidos" ? new MisionLiquidos(l) : id == "farmacia" ? MisionCorta.Farmacia(l) : id == "copec" ? l.Lugar.Id == "copec_pronto" ? (MisionParada)MisionCorta.Pronto(l) : new MisionCopec(l) : null;
@@ -177,6 +180,12 @@ namespace Cande
         bool avisando;
         /// <summary>Cuenta afuera cómo salió un minijuego de una parada, sin tomarlo de vuelta como si fuera de un encuentro.</summary>
         internal void AvisarMini(Monito m, bool gano, string tipo) { avisando = true; S.Aviso(gano ? "gano_mini" : "perdio_mini", m, tipo); avisando = false; }
+        /// <summary>Lo que solo existe dentro de una misión no se usa ni se come: se lleva adonde va.</summary>
+        public override bool UsarItem(Monito m, string item, ref bool gasta)
+        {
+            if (item != "bandeja" && item != "pisco" && item != "vasos") return false; gasta = false; S.Toast(m, item == "bandeja" ? "Espérate a llegar a la mesa" : "Es de la promo: primero a la caja", 2); return true;
+        }
+        internal void BotarSueltos(params string[] items) { foreach (Objeto o in S.Objetos) if (o.Tipo == TipoObjeto.Item && Array.IndexOf(items, o.Item) >= 0) o.Borrar = true; }
         void AlAviso(string clave, Entidad quien, string txt)
         {
             if (S.Fase != Fase.Run) return; Monito m = quien as Monito;

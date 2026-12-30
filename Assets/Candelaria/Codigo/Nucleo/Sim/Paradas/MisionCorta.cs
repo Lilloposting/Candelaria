@@ -104,7 +104,7 @@ namespace Cande
         /// <summary>Marca en el mapa de ese jugador hasta 4 montoncitos de plata que se ven desde arriba.</summary>
         void MostrarLucas(Monito m)
         {
-            int n = 0; foreach (Objeto o in S.Objetos) { if (n >= 4 || o.Borrar || o.Tipo != TipoObjeto.Item || o.Item != Cosas.Lucas) continue; n++; S.Visual("luz", o.Pos + new V3(0, 1f, 0), 30f); if (m.Jugador >= 0) S.Emitir(new Evento { Tipo = TipoEvento.Punto, A = 100 + n, B = 1, Pos = o.Pos, Txt = Lucas(o.Cantidad), N = 90f, Para = m.Jugador }); }
+            int n = 0; foreach (Objeto o in S.Objetos) { if (n >= 4 || o.Borrar || o.Tipo != TipoObjeto.Item || o.Item != Cosas.Lucas) continue; n++; S.Visual("luz", o.Pos + new V3(0, 1f, 0), 30f); if (m.Jugador >= 0) S.Emitir(new Evento { Tipo = TipoEvento.Punto, A = 90 + n, B = 1, Pos = o.Pos, Txt = Lucas(o.Cantidad), N = 90f, Para = m.Jugador }); }
             S.Toast(m, n > 0 ? "Desde aquí brillan " + n + " montoncitos de plata" : "De plata, nada. Pero la vista es gratis", n > 0 ? 1 : 0);
         }
         public override V3 PuestoDe(Monito m, int i) { return L != null ? L.AMundo(new V3(-1.5f + (i % 4) * 1f, 0f, L.Plano.Id == "after" ? 0.4f : -1.2f - (i / 4) * 0.8f)) : base.PuestoDe(m, i); }

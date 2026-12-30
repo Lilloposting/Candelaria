@@ -27,8 +27,6 @@ namespace Cande
             for (bool pisa = true; pisa;) { pisa = false; foreach (LocalInterior o in Locales) if (o.Piso == n.Piso && Math.Abs(o.Centro.X - centro.X) < o.Plano.MedioX + p.MedioX + 1.5f && Math.Abs(o.Centro.Z - centro.Z) < o.Plano.MedioZ + p.MedioZ + 1.5f) { n.Piso -= MedidasInteriores.BajoPiso; pisa = true; break; } }
             V2 a = entrada + Mate.Dir(rumbo) * 1.1f; n.Afuera = Base.Caminable(a); Locales.Add(n);
         }
-        /// <summary>El de la sala, aunque venga envuelto en otro que también sea de este tipo o null si no hay interiores.</summary>
-        public static MundoConInteriores De(IMundo m) { return m as MundoConInteriores; }
 
         /// <summary>El local en que está ese punto, o null si está en el pueblo.</summary>
         public LocalInterior En(V3 p) { if (p.Y > techo) return null; for (int i = 0; i < Locales.Count; i++) if (Locales[i].Tiene(p)) return Locales[i]; return null; }

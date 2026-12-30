@@ -21,7 +21,7 @@ namespace Cande
         protected readonly List<Tarea> Tareas = new List<Tarea>();
         /// <summary>Algo que también sabe hacer la máquina. Cede: segundos que espera a que lo haga un jugador, si hay alguno en la misión.</summary>
         protected sealed class Tarea { public Interactuable I; public bool Varios; public float Cede, Desde; public int Visto = -99; }
-        string que = ""; int hecho, total; float tAviso, tSolos;
+        string que = ""; int hecho, total; float tAviso, tSolos, tLetrero;
 
         protected MisionParada(string id, string nombre) { Id = id; Nombre = nombre; }
         internal void Conectar(ModuloParadas p, Sala s) { P = p; S = s; Preparar(); }
@@ -68,7 +68,7 @@ namespace Cande
         // ---------- ciclo ----------
         public void Empezar(Monito m, float segundos, string frase)
         {
-            if (Jugando) return; Jugando = true; Limpia = true; T = 0f; Queda = segundos; Intentos++; tSolos = 0f; Gente.Clear(); que = ""; hecho = 0; total = 0; SortearSucesos(); Participa(m);
+            if (Jugando) return; Jugando = true; Limpia = true; T = 0f; tLetrero = 0f; Queda = segundos; Intentos++; tSolos = 0f; Gente.Clear(); que = ""; hecho = 0; total = 0; SortearSucesos(); Participa(m);
             for (int i = 0; i < S.Monitos.Count; i++) if (Aqui(S.Monitos[i])) S.Toast(S.Monitos[i], Nombre + ": " + frase, 1);
             S.Aviso("mision", m, Id); AlEmpezar(m);
         }
@@ -84,7 +84,7 @@ namespace Cande
         }
         protected virtual void SeAcabo() { Perder("Se acabó el tiempo"); }
         /// <summary>Qué hay que hacer ahora, para la pantalla.</summary>
-        protected void Toca(string texto, int van = 0, int son = 0) { if (que == texto && hecho == van && total == son) return; bool nuevo = que != texto; que = texto; hecho = van; total = son; tAviso = 0f; if (nuevo) for (int i = 0; i < Gente.Count; i++) S.Toast(Gente[i], texto, 0); }
+        protected void Toca(string texto, int van = 0, int son = 0) { if (que == texto && hecho == van && total == son) return; bool nuevo = que != texto; que = texto; hecho = van; total = son; tAviso = 0f; if (!nuevo || T < tLetrero) return; tLetrero = T + 2.5f; for (int i = 0; i < Gente.Count; i++) S.Toast(Gente[i], texto, 0); }
         public string QueToca { get { return que; } }
         void Contarles(EstadoMision e, List<Monito> l) { string t = AvisosParada.Mision + "|" + Id + "|" + que + "|" + hecho + "|" + total; for (int i = 0; i < l.Count; i++) if (l[i].Jugador >= 0) S.Emitir(new Evento { Tipo = TipoEvento.Efecto, Txt = t, A = (int)e, B = L != null ? L.Indice : -1, N = Math.Max(0f, Queda), Pos = Centro, Para = l[i].Jugador }); }
         protected void Ganar(string frase) { if (!Jugando) return; Fin(Limpia ? EstadoMision.Perfecta : EstadoMision.Ganada, frase); }

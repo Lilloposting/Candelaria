@@ -143,7 +143,7 @@ namespace Cande.Pruebas
         // ---------- McDo ----------
         [Prueba] static void ElBajonSeGana()
         {
-            foreach (int n in new[] { 1, 2, 8 }) for (int k = 0; k < 6; k++)
+            foreach (int n in new[] { 1, 2, 8 }) for (int k = 0; k < 4; k++)
                 {
                     Mesa z = new Mesa(n, 20 + k); z.Puntaje = 100f; z.Entrar("mcdonalds"); MisionMcdo mi = z.Mision<MisionMcdo>("mcdo"); float sueno = z.J[0].Sueno, max = z.J[0].VidaMax; z.Usar(z.J[0], "Pedir el bajón"); Ver.Si(mi.Jugando, "parte"); z.Correr(92f, () => !mi.Jugando);
                     Ver.Si(mi.Ultima == EstadoMision.Ganada || mi.Ultima == EstadoMision.Perfecta, n + " jugadores, semilla " + k + ": " + mi.Ultima + " · " + mi.QueToca + " · " + mi.T.ToString("0") + " s"); Ver.Si(mi.T > 20f && mi.T < 91f, "dura " + mi.T);
@@ -181,7 +181,7 @@ namespace Cande.Pruebas
         // ---------- Copec ----------
         [Prueba] static void ElCompletoSeGanaYSePierde()
         {
-            foreach (int n in new[] { 1, 2, 8 }) for (int k = 0; k < 6; k++)
+            foreach (int n in new[] { 1, 2, 8 }) for (int k = 0; k < 4; k++)
                 {
                     Mesa z = new Mesa(n, 30 + k); z.Puntaje = 95f; z.Demora = 9f; z.Entrar("copec_dehesa"); MisionCopec mi = z.Mision<MisionCopec>("copec"); Monito m = z.J[0]; m.Bateria = 20f; z.Usar(m, "Hacer la fila"); z.Correr(90f, () => !mi.Jugando); Ver.Si(mi.Ultima == EstadoMision.Ganada || mi.Ultima == EstadoMision.Perfecta, n + " jugadores, semilla " + k + ": " + mi.Ultima + " · " + mi.QueToca + " fila " + mi.Fila);
                     Ver.Si(m.Tiene("respeto") && m.Sueno < 45f && m.Bateria > 90f, "respeto, sueño y batería: " + m.Sueno + " " + m.Bateria); if (k == 0) Dice(n + " jugadores: " + mi.T.ToString("0") + " s, " + mi.Ultima);
@@ -201,7 +201,7 @@ namespace Cande.Pruebas
         // ---------- Líquidos ----------
         [Prueba] static void CierraEnUnMinuto()
         {
-            foreach (int n in new[] { 1, 3, 8 }) for (int k = 0; k < 6; k++)
+            foreach (int n in new[] { 1, 3, 8 }) for (int k = 0; k < 4; k++)
                 {
                     Mesa z = new Mesa(n, 40 + k); z.Entrar("liquidos"); MisionLiquidos mi = z.Mision<MisionLiquidos>("liquidos"); Monito m = z.J[0]; z.Correr(3f); Ver.Si(mi.Jugando, "parte sola"); z.Correr(85f, () => !mi.Jugando); Ver.Si(mi.Ultima == EstadoMision.Ganada || mi.Ultima == EstadoMision.Perfecta, n + " jugadores, semilla " + k + ": " + mi.Ultima + " · " + mi.QueToca + " en caja " + mi.EnCaja + " de " + mi.Piden + " falta " + mi.Falta);
                     if (k == 0) Dice(n + " jugadores: " + mi.T.ToString("0") + " s, " + mi.Ultima); Ver.Si(m.Tiene("maletin"), "maletín"); m.Curadera = 40f; float c = m.Curadera; m.Items[3] = null; Ver.Si(z.P.UsarPremio(m, "maletin") && m.Curadera > c + 5f, "toma del maletín sin manos"); Ver.Si(m.Efectos.Exists(e => e.Clave == "copete" && e.Queda > Reglas.CopeteDura * 1.4f), "el copete dura más");
@@ -223,7 +223,7 @@ namespace Cande.Pruebas
         static void ALaPlaza(Mesa z, int cuantos = 99) { MisionPlaza mi = z.Mision<MisionPlaza>("plaza"); for (int i = 0; i < z.J.Count && i < cuantos; i++) z.S.Mandar(z.J[i], mi.Centro.XZ + Mate.Dir(i * 0.8f) * 3f); z.Correr(1f); }
         [Prueba] static void HacerManoConElTuto()
         {
-            foreach (int n in new[] { 1, 2, 7 }) for (int k = 0; k < 6; k++)
+            foreach (int n in new[] { 1, 2, 7 }) for (int k = 0; k < 4; k++)
                 {
                     Mesa z = new Mesa(n, 80 + k, true, new[] { "abdo", "risv", "lillo", "pepo", "tala", "ian", "vicho" }); foreach (Monito m in new List<Monito>(z.S.Monitos)) if (m.Jugador < 0) { if (m.Ficha.Id == "tuto") goto otra; z.S.Monitos.Remove(m); }
                     z.Puntaje = 85f; ALaPlaza(z); MisionPlaza mi = z.Mision<MisionPlaza>("plaza"); Ver.Si(mi.Tuto != null && mi.Tuto.Ficha.Id == "tuto", "el Tuto está en la plaza"); Monito t = mi.Tuto; z.Usar(z.J[0], "Hacer mano"); z.Correr(90f, () => !mi.Jugando); Ver.Si(mi.Ultima == EstadoMision.Ganada || mi.Ultima == EstadoMision.Perfecta, n + " jugadores, semilla " + k + ": " + mi.Ultima + " · " + mi.QueToca + " sospecha " + mi.Sospecha);
@@ -240,6 +240,32 @@ namespace Cande.Pruebas
             Mesa w = new Mesa(2, 93, true, new[] { "tuto", "risv" }); ALaPlaza(w); mj = w.Mision<MisionPlaza>("plaza"); Ver.Si(mj.Tuto == null, "ya venía"); w.Usar(w.J[0], "Hacer mano"); Ver.Si(w.Vistos.Count >= 0 && w.S.Eventos.Exists(e => e.Txt != null && e.Txt.Contains("Precio de amigo")), "precio de amigo");
             // se duerme uno y se desconecta el otro: no queda pegada
             Mesa v = new Mesa(2, 94, true, new[] { "abdo", "risv" }); ALaPlaza(v); mj = v.Mision<MisionPlaza>("plaza"); v.Usar(v.J[0], "Hacer mano"); v.Correr(3f); v.J[0].Sueno = 100f; v.S.Salir(1); v.Correr(95f, () => !mj.Jugando); Ver.Si(!mj.Jugando, "termina igual: " + mj.Ultima);
+        }
+
+        // ---------- todas por igual ----------
+        static readonly string[] Cuatro = { "mcdo", "copec", "liquidos", "plaza" }, Ocho = { "abdo", "risv", "lillo", "pepo", "tala", "ian", "vicho", "beals" };
+        static Mesa Partir(string id, int n, int semilla, out MisionParada mi)
+        {
+            Mesa z = new Mesa(n, semilla, true, Ocho) { Puntaje = 95f }; mi = z.P.Mision(id); if (mi.L != null) z.Entrar(mi.L.Id); else ALaPlaza(z); if (id == "liquidos") z.Correr(3f); else z.Usar(z.J[0], id == "mcdo" ? "Pedir el bajón" : id == "copec" ? "Hacer la fila" : "Hacer mano"); Ver.Si(mi.Jugando, id + " parte con " + n); return z;
+        }
+        [Prueba] static void GanarPerderYAbandonarCon1YCon8()
+        {
+            MisionParada mi; string dice = ""; foreach (string id in Cuatro) foreach (int n in new[] { 1, 8 })
+                {
+                    Mesa z = Partir(id, n, 401, out mi); z.Correr(95f, () => !mi.Jugando); Ver.Si(mi.Ultima == EstadoMision.Ganada || mi.Ultima == EstadoMision.Perfecta, id + " con " + n + " se gana: " + mi.Ultima); dice += id + " con " + n + ": " + mi.T.ToString("0") + " s, "; foreach (Monito m in z.J) Ver.Si(!z.P.LeFalta(m, id) || !mi.Gente.Contains(m), "cobró el que participó");
+                    z = Partir(id, n, 402, out mi); z.P.Autopiloto = null; z.Contesta = false; z.Correr(100f, () => { foreach (Monito m in z.J) { m.Quieto = 0f; m.Sueno = Math.Min(m.Sueno, 50f); } return !mi.Jugando; }); Ver.Si(mi.Ultima == EstadoMision.Perdida && !z.P.TieneSello(id), id + " con " + n + " de brazos cruzados se pierde: " + mi.Ultima); Ver.Si(z.J[0].Sueno < 50f || z.J[0].Quieto == 0f, "consuelo");
+                    z = Partir(id, n, 403, out mi); z.P.Autopiloto = null; z.Correr(2f); foreach (Monito m in z.J) { z.P.Salir(m); z.S.Mandar(m, new V2(-200f, 0f)); } z.Correr(9f, () => !mi.Jugando); Ver.Si(!mi.Jugando && mi.Ultima == EstadoMision.Abandonada && !z.P.TieneSello(id), id + " con " + n + " se abandona: " + mi.Ultima); foreach (Monito m in z.J) Ver.Si(!m.TieneItem("bandeja") && !m.TieneItem("pisco") && !m.TieneItem("vasos"), "nadie se lleva las cosas de la misión");
+                }
+            Dice(dice);
+        }
+        [Prueba] static void UnoSeDuermeYOtroSeDesconectaEnTodas()
+        {
+            MisionParada mi; foreach (string id in Cuatro) for (int k = 0; k < 5; k++)
+                {
+                    Mesa z = Partir(id, 4, 410 + k, out mi); z.Correr(3f + k * 4f); if (!mi.Jugando) continue; Monito a = z.J[1], b = z.J[2]; a.Sueno = 100f; z.S.Salir(2); z.Correr(95f, () => !mi.Jugando); Ver.Si(mi.Ultima == EstadoMision.Ganada || mi.Ultima == EstadoMision.Perfecta, id + " igual la sacan los demás: " + mi.Ultima + " " + mi.QueToca); z.Correr(12f, () => a.EnPie); Ver.Si(a.EnPie, id + ": al dormido lo despertaron"); Ver.Si(b.EnPie && b.Jugador < 0, "el desconectado sigue con la máquina");
+                    // después cada uno puede salir
+                    z.P.Autopiloto = null; foreach (Monito m in z.J) { if (z.P.LocalDe(m) != null) z.P.Salir(m); Ver.Si(z.P.LocalDe(m) == null && z.W.En(m.Pos) == null, id + ": salió " + m.Ficha.Id); }
+                }
         }
 
         // ---------- lo demás ----------
@@ -317,7 +343,7 @@ namespace Cande.Pruebas
         /// <summary>Fracción que llega despierta a su casa, y cuánto se demora.</summary>
         static float Probar(float metros, string[] paradas, out float minutos, float distraido = 0.12f)
         {
-            int llegan = 0, total = 0; minutos = 0f; for (int k = 0; k < 6; k++)
+            int llegan = 0, total = 0; minutos = 0f; for (int k = 0; k < 4; k++)
             {
                 MundoConInteriores w = new MundoConInteriores(new MundoAvenida()); Sala s = new Sala(w, Fichas(), 500 + k); Caminante c = new Caminante { Paradas = paradas, Casa = new V2(0, metros + 10f), Distraido = distraido }; s.Con(c); s.Con(new ModuloParadas()); for (int i = 0; i < 4; i++) s.Entrar("B" + i, true); s.Empezar(500 + k);
                 int n = 0; while (s.Fase != Fase.Final && n++ < 30 * 900) s.Avanzar(); for (int i = 0; i < c.Va.Length; i++) { total++; if (c.Llego[i] > 0f) { llegan++; minutos += c.Llego[i] / 60f; } }

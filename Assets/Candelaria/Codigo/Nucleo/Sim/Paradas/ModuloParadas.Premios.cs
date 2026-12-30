@@ -35,7 +35,7 @@ namespace Cande
                 if (!p.Premios.Add(x.Id)) { S.Despabilar(m, SuenoConsuelo); S.Toast(m, "Este premio ya lo tenías. Igual despierta un poco", 0); continue; }
                 if (c != null) c.Dar(m, perfecta); else Dar(m, p, x.Id, perfecta); S.Visual("confeti", m.Pos + new V3(0, 1.6f, 0), 1f, m.Id);
             }
-            S.Sonido("victoria", x.Centro, 0.8f, 40f); Rachas();
+            S.Sonido("magia", x.Centro, 0.8f, 40f); Rachas();
         }
         /// <summary>El premio de una parada que se jugó en un encuentro de la calle.</summary>
         internal void PremiarSolo(MisionParada x, Monito m) { Persona p = De(m); p.SinParar = 0f; if (!p.Premios.Add(x.Id)) return; sellos.Add(x.Id); MisionCorta c = x as MisionCorta; if (c != null) c.Dar(m, false); else Dar(m, p, x.Id, false); Rachas(); }
