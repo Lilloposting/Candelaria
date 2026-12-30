@@ -1,6 +1,6 @@
 using System;
 
-namespace Cande.Minis
+namespace Cande.Minijuegos
 {
     /// <summary>Caminar derecho con el cuerpo en contra. dato: segundos;salidas que te reprueban;quién mira;ancho.</summary>
     public sealed class Derecho : MiniJuego

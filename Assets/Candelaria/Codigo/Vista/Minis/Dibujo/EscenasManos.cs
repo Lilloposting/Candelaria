@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Cande.Minis
+namespace Cande.Minijuegos
 {
     /// <summary>La pantalla del notebook del Mods.</summary>
     sealed class EMods : Escena

@@ -1,6 +1,6 @@
 using System;
 
-namespace Cande.Minis
+namespace Cande.Minijuegos
 {
     public enum Peinado : byte { Corto, Chascon, Mullet, Olla, Atras, Remolino, Mechas, Jockey, Gorro, Capucha, Tubos, Gorra, Mono }
     public enum Ropa : byte { Nada, Rugby, Reflectante, Bata, Delantal, Poleron, Camisa, Bufanda }

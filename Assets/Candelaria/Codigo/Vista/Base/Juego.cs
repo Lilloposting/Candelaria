@@ -55,13 +55,18 @@ namespace Cande.Vista
         }
 
         // ---------- lo que piden los menús ----------
-        public void JugarSolo() { Abrir(Arranque.Solo(Fichas, Opciones)); }
+        public async void JugarSolo()
+        {
+            if (Conectando) return; Conectando = true; Aviso = "Preparando la noche…";
+            try { await Arranque.AdelantarMundo(); Aviso = ""; Abrir(Arranque.Solo(Fichas, Opciones)); } catch (Exception e) { Debug.LogException(e); Aviso = "No se pudo partir: " + e.Message; }
+            Conectando = false;
+        }
         /// <summary>lan = en la misma red, por IP. No necesita internet.</summary>
         public async void CrearSala(bool lan = false)
         {
             if (Conectando) return; if (Online == null || !lan && Online.Problema != "") { Aviso = Online == null ? "El online no está instalado todavía" : Online.Problema; return; }
             Conectando = true; CerrarPartida(); Aviso = "Creando sala…";
-            try { ITransporteServidor t = lan ? await Online.CrearLan() : await Online.CrearSala(Reglas.MaxJugadores); Aviso = ""; Abrir(Arranque.Anfitrion(Fichas, Opciones, t, Online.Codigo)); }
+            try { await Arranque.AdelantarMundo(); ITransporteServidor t = lan ? await Online.CrearLan() : await Online.CrearSala(Reglas.MaxJugadores); Aviso = ""; Abrir(Arranque.Anfitrion(Fichas, Opciones, t, Online.Codigo)); }
             catch (Exception e) { Debug.LogException(e); Aviso = "No se pudo crear la sala: " + e.Message; }
             Conectando = false;
         }
@@ -69,7 +74,7 @@ namespace Cande.Vista
         {
             if (Conectando) return; bool lan = codigo.IndexOf('.') > 0; if (Online == null || !lan && Online.Problema != "") { Aviso = Online == null ? "El online no está instalado todavía" : Online.Problema; return; }
             Conectando = true; CerrarPartida(); Aviso = "Entrando…";
-            try { ITransporteCliente t = await Online.Entrar(codigo.Trim().ToUpperInvariant()); Aviso = ""; Opciones.UltimoCodigo = codigo; Opciones.Guardar(); Abrir(Arranque.Invitado(Fichas, Opciones, t)); }
+            try { await Arranque.AdelantarMundo(); ITransporteCliente t = await Online.Entrar(codigo.Trim().ToUpperInvariant()); Aviso = ""; Opciones.UltimoCodigo = codigo; Opciones.Guardar(); Abrir(Arranque.Invitado(Fichas, Opciones, t)); }
             catch (Exception e) { Debug.LogException(e); Aviso = "No se pudo entrar: " + e.Message; }
             Conectando = false;
         }
@@ -86,6 +91,7 @@ namespace Cande.Vista
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
             if (Partida != null)
             {
+                PartidaLocal local = Partida as PartidaLocal; if (local != null) local.Pausa = EnPausa;        // en solitario la pausa detiene la noche; con invitados no
                 Partida.Actualizar(dt, Entrada);
                 if (Partida.Error != null && Partida.Error != "") { Aviso = Partida.Error; CerrarPartida(); }
                 else

@@ -88,7 +88,7 @@ namespace Cande.Vista
         /// <summary>Se ve el pueblo o la disco en 3D detrás de los menús.</summary>
         internal bool Hay3D { get { return MenuTransparente || SistemaPortada.Yo != null && SistemaPortada.Yo.Activa || P != null && fase == Fase.Lobby && HubJugable; } }
         internal readonly Dictionary<int, Recuerdo> Gente = new Dictionary<int, Recuerdo>(); internal readonly List<Recuerdo> Orden = new List<Recuerdo>();
-        internal Hud Hud; internal Etiquetas Etiquetas; internal Chat Chat; internal Celular Celular; internal Tienda Tienda; internal Rueda Rueda; internal Mini Mini; internal Menu Menu; internal Lobby Lobby; internal Intro Intro; internal Final Final; internal Pausa Pausa; internal Cine Cine; internal Caido Caido; internal Toasts Toasts; internal Fotos Fotos;
+        internal Hud Hud; internal Etiquetas Etiquetas; internal Chat Chat; internal Celular Celular; internal Tienda Tienda; internal Rueda Rueda; internal Mini Mini; internal Menu Menu; internal Lobby Lobby; internal Intro Intro; internal Final Final; internal Pausa Pausa; internal Cine Cine; internal Caido Caido; internal Toasts Toasts; internal Fotos Fotos; internal Papelito Papelito;
         readonly List<Pantalla> pantallas = new List<Pantalla>(); PanelSettings ajustes; UIDocument doc; VisualElement raiz; int pantallaAlto; Fase fase = (Fase)255; int focoEn = -1; float suelta; VisualElement focoA;
 
         protected override void Crear()
@@ -98,9 +98,9 @@ namespace Cande.Vista
             r.style.position = Position.Absolute; r.style.left = 0f; r.style.top = 0f; r.style.right = 0f; r.style.bottom = 0f; r.pickingMode = PickingMode.Ignore;
             raiz = Ui.Caja("raiz"); r.Add(raiz); StyleSheet uss = Resources.Load<StyleSheet>("UI/Estilos"); if (uss != null) raiz.styleSheets.Add(uss); else Debug.LogWarning("Falta Resources/UI/Estilos.uss");
             Font f = Resources.Load<Font>("UI/CandeTexto"); if (f != null) raiz.style.unityFontDefinition = FontDefinition.FromFont(f); titulo = Resources.Load<Font>("UI/CandeTitulo");
-            Hud = Poner(new Hud()); Etiquetas = Poner(new Etiquetas()); raiz.Insert(0, Etiquetas.Raiz); Caido = Poner(new Caido()); CapaAjena = Ui.Caja("capa"); raiz.Add(CapaAjena); Mini = Poner(new Mini()); Chat = Poner(new Chat()); Tienda = Poner(new Tienda()); Celular = Poner(new Celular()); Rueda = Poner(new Rueda());
+            Hud = Poner(new Hud()); Etiquetas = Poner(new Etiquetas()); raiz.Insert(0, Etiquetas.Raiz); Caido = Poner(new Caido()); Papelito = Poner(new Papelito()); CapaAjena = Ui.Caja("capa"); raiz.Add(CapaAjena); Mini = Poner(new Mini()); Chat = Poner(new Chat()); Tienda = Poner(new Tienda()); Celular = Poner(new Celular()); Rueda = Poner(new Rueda());
             Intro = Poner(new Intro()); Lobby = Poner(new Lobby()); Final = Poner(new Final()); Menu = Poner(new Menu()); Cine = Poner(new Cine()); Pausa = Poner(new Pausa()); Toasts = Poner(new Toasts());
-            Titulos(raiz); Toasts.Abrir(); Cine.Abrir(); Menu.Abrir(); Opcion();
+            Titulos(raiz); Toasts.Abrir(); Cine.Abrir(); Papelito.Abrir(); Menu.Abrir(); Opcion();
         }
         T Poner<T>(T p) where T : Pantalla { p.Conectar(this); pantallas.Add(p); raiz.Add(p.Raiz); return p; }
 
@@ -118,11 +118,11 @@ namespace Cande.Vista
 
         // ---------- ciclo ----------
         public override void PartidaNueva(IPartida p) { fase = (Fase)255; Gente.Clear(); Orden.Clear(); prestadaDe = casaDe = null; Menu.Cerrar(); Pausa.Cerrar(); J.EnPausa = false; Chat.Vaciar(); Celular.Vaciar(); Final.Vaciar(); Caido.Vaciar(); if (P != null && P.Run != null) CambiarA(P.Run.Fase); }
-        public override void PartidaCerrada() { foreach (Pantalla p in pantallas) if (p != Toasts && p != Cine) p.Cerrar(); Mini.Olvidar(); Cine.Limpiar(); Menu.Abrir(); fase = (Fase)255; Gente.Clear(); Orden.Clear(); }
+        public override void PartidaCerrada() { Papelito.Quitar(); foreach (Pantalla p in pantallas) if (p != Toasts && p != Cine && p != Papelito) p.Cerrar(); Mini.Olvidar(); Cine.Limpiar(); Menu.Abrir(); fase = (Fase)255; Gente.Clear(); Orden.Clear(); }
         public override void FaseNueva(Fase f) { CambiarA(f); }
         void CambiarA(Fase f)
         {
-            if (f == fase || raiz == null) return; fase = f; SoltarFoco(); Tienda.Cerrar(); Rueda.Cerrar(); Celular.Cerrar(); Mini.Olvidar(); Caido.Cerrar(); if (f != Fase.Run) Pausa.Cerrar();
+            if (f == fase || raiz == null) return; fase = f; SoltarFoco(); Papelito.Quitar(); Tienda.Cerrar(); Rueda.Cerrar(); Celular.Cerrar(); Mini.Olvidar(); Caido.Cerrar(); if (f != Fase.Run) Pausa.Cerrar();
             bool hub = f == Fase.Lobby && HubJugable; Lobby.Compacto = hub; if (f == Fase.Lobby) Lobby.Abrir(); else Lobby.Cerrar(); if (f == Fase.Intro) { Puntos.Clear(); Gente.Clear(); Orden.Clear(); Celular.NocheNueva(); Final.Vaciar(); if (!IntroAjena) Intro.Abrir(); } else Intro.Cerrar(); if (f == Fase.Run || hub) { Hud.Cerrar(); Hud.Previa = hub; Hud.Abrir(); Etiquetas.Abrir(); Caido.Vaciar(); if (!hub) Caido.Abrir(); } else { Hud.Cerrar(); Etiquetas.Cerrar(); } if (f == Fase.Final) Final.Abrir(); else Final.Cerrar();
             if (f == Fase.Run || hub) Chat.Abrir(); else Chat.Cerrar();
         }

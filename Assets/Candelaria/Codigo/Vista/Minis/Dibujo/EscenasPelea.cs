@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Cande.Minis
+namespace Cande.Minijuegos
 {
     /// <summary>Bajo el techo de la bencinera: el rival de frente y tú de espalda.</summary>
     sealed class ECornetes : Escena

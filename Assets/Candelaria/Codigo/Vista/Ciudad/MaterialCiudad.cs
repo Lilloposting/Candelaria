@@ -41,7 +41,7 @@ namespace Cande.Vista
         }
         public MeshRenderer Poner(Mesh malla, string nombre, Transform padre, Material mat, ShadowCastingMode sombra)
         {
-            GameObject g = new GameObject(nombre); g.transform.SetParent(padre, false); g.AddComponent<MeshFilter>().sharedMesh = malla; MeshRenderer r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = sombra; r.receiveShadows = true; r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.Off; r.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion; r.allowOcclusionWhenDynamic = false; return r;
+            GameObject g = new GameObject(nombre); g.transform.SetParent(padre, false); g.AddComponent<MeshFilter>().sharedMesh = malla; MeshRenderer r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = sombra; r.receiveShadows = true; r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.Off; r.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion; return r;
         }
 
         // ---------- reemplazo URP/Lit: la uv apunta al color del vértice en una paleta de 32768 colores ----------

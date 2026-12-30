@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using Cande.Minis;
+using Cande.Minijuegos;
 using UnityEngine;
 using UnityEngine.UIElements;
 

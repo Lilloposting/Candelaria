@@ -34,7 +34,7 @@ namespace Cande
             I("cafe", "Café", "+60 de pila, −10 de curadera", 1, "vaso", "bebida"),
             I("piscola", "Piscola", "Valentía por 20 s, pero +25 de curadera", 2, "vaso", "trago"),
             I("chela", "Chela", "+10 de vida, +12 de curadera", 1, "botella", "trago"),
-            I("monster", "Monster", "Corres sin cansarte 8 s. Después, fundido", 2, "lata", "bebida"),
+            I("monster", "Energética", "Corres sin cansarte 8 s. Después, fundido", 2, "lata", "bebida"),
             I("helado", "Helado", "+12 de vida. No corras con él en la mano", 1, "cono_helado", "comida"),
             I("pan_con_queso", "Pan con queso", "+15 de vida y +15 de pila", 1, "pan", "comida"),
             I("cargador", "Cargador", "+45 de batería", 2, "cable", "util"),

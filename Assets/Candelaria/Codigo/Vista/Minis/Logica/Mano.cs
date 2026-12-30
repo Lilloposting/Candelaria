@@ -1,6 +1,6 @@
 using System;
 
-namespace Cande.Minis
+namespace Cande.Minijuegos
 {
     /// <summary>Estirar la mano cuando el segurito no mira y copiar el saludo. dato: quién vigila;sospechas que te pillan.</summary>
     public sealed class Mano : MiniJuego

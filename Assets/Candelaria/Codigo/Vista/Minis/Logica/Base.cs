@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 
-namespace Cande.Minis
+namespace Cande.Minijuegos
 {
     /// <summary>Lo que aprieta el jugador en un cuadro. "Baja" es recién apretada. Las posiciones van en el lienzo de 1200 x 660 (y hacia abajo).</summary>
     public struct Mando

@@ -1,6 +1,6 @@
 using System;
 
-namespace Cande.Minis
+namespace Cande.Minijuegos
 {
     /// <summary>La instalación se pega en 99%: clavar la aguja en el 100%. dato: mod;clavadas;fallos.</summary>
     public sealed class Mods : MiniJuego

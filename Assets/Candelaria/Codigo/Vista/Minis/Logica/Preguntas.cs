@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 
-namespace Cande.Minis
+namespace Cande.Minijuegos
 {
     /// <summary>Contestar rápido y sin contradecirse. dato: segundos;memoria;texto de memoria / pregunta;correcta;r1;r2;r3 / ...</summary>
     public sealed class Preguntas : MiniJuego

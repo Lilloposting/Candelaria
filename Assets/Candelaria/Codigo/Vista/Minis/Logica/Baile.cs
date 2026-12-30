@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Cande.Minis
+namespace Cande.Minijuegos
 {
     /// <summary>Cuatro carriles de flechas al ritmo. dato: sonido;segundos;pose.</summary>
     public sealed class Baile : MiniJuego

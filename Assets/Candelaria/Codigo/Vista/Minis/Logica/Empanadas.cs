@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Cande.Minis
+namespace Cande.Minijuegos
 {
     /// <summary>Palmada a las manos ladronas y no a la de la señora. dato: empanadas;segundos;ladrón estrella.</summary>
     public sealed class Empanadas : MiniJuego

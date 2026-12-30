@@ -105,7 +105,7 @@ namespace Cande
             Monito m = S.Buscar(x.Quien) as Monito; if (m == null || !m.EnPie) return;
             switch (x.Que)
             {
-                case "fundido": m.Mov.Pila = 0f; m.Mov.EsperaPila = 2f; m.Poner("lento", 6f, 0.75f); S.Toast(m, "Se te pasó el Monster", 2); break;
+                case "fundido": m.Mov.Pila = 0f; m.Mov.EsperaPila = 2f; m.Poner("lento", 6f, 0.75f); S.Toast(m, "Se te pasó la energética", 2); break;
                 case "helado_usa": if (S.Dar(m, "helado")) S.Toast(m, "Llegó el helado de USA", 1); break;
             }
         }

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Cande.Minis
+namespace Cande.Minijuegos
 {
     /// <summary>Una tecla dibujada bajo el marco. Ahora = brilla y salta: es el momento de apretarla.</summary>
     public struct Tecla { public string T, Que; public bool Baja, Ahora; }

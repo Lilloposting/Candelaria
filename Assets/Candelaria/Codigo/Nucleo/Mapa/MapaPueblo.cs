@@ -74,6 +74,10 @@ namespace Cande
                     case "poste": case "semaforo": Poner(Solido.Redondo(o.Pos, 0.13f, -1f, 6f, Rasgo.Transparente | Rasgo.Rodear)); break;
                     case "basurero": Poner(Solido.Redondo(o.Pos, 0.32f, -1f, 1f, Trepa)); break;
                     case "contenedor": Obra(o.Pos, new V2(1.1f, 1.9f), o.Rot, 0f, 1.35f, Trepa); break;
+                    case "grifo": Poner(Solido.Redondo(o.Pos, 0.17f, -1f, 0.8f, Trepa)); break;
+                    case "macetero": Obra(o.Pos, new V2(1.7f, 0.75f), o.Rot, 0f, 0.75f, Trepa); break;
+                    case "caja_luz": Obra(o.Pos, new V2(0.8f, 0.4f), o.Rot, 0f, 1.3f, Trepa); break;
+                    case "quiosco": Obra(o.Pos, new V2(2.4f, 1.6f), o.Rot, 0f, 2.35f, Duro); break;
                     case "paradero": Obra(MapaDatos.Junto(o.Pos, o.Rot, 0f, -0.72f), new V2(4f, 0.12f), o.Rot, 0f, 2.4f, Duro | Rasgo.Transparente); break;
                 }
             for (int i = 0; i < d.Casas.Count; i++) { CasaAmigo c = d.Casas[i]; if (!c.Afuera) Llave(Solido.Caja(MapaDatos.Junto(c.Reja, c.RumboReja, 0f, -0.15f), c.RumboReja, 1.7f, 0.08f, -3f, 2.2f, Trepa | Rasgo.Transparente, i)); }

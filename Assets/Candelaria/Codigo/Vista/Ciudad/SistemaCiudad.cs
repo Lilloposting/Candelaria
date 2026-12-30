@@ -30,7 +30,9 @@ namespace Cande.Vista
         public const int Zonas = Pz.Constructor.Zonas;
 
         /// <summary>El mapa de choques con los mismos autos y muebles de vereda que se dibujan. Arranque.CargarMundo debería devolver esto (o envolverlo): con MapaPueblo.Leer a secas los autos de las avenidas se ven pero se atraviesan.</summary>
-        public static MapaPueblo CargarMundo() { TextAsset t = Resources.Load<TextAsset>(Archivo); if (t == null) { Debug.LogError("Falta Resources/" + Archivo + ".json"); return null; } MapaDatos d = MapaDatos.Leer(t.text); Pz.Relleno.Completar(d); return new MapaPueblo(d); }
+        public static MapaPueblo CargarMundo() { TextAsset t = Resources.Load<TextAsset>(Archivo); if (t == null) { Debug.LogError("Falta Resources/" + Archivo + ".json"); return null; } return LeerMundo(t.text); }
+        /// <summary>Lo mismo desde el texto ya leído: no usa nada de Unity, se puede llamar en otro hilo.</summary>
+        public static MapaPueblo LeerMundo(string json) { MapaDatos d = MapaDatos.Leer(json); Pz.Relleno.Completar(d); return new MapaPueblo(d); }
         const string Archivo = "Datos/mapa";
 
         // ---------- luz ----------

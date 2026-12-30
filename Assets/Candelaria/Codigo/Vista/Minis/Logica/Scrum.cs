@@ -1,6 +1,6 @@
 using System;
 
-namespace Cande.Minis
+namespace Cande.Minijuegos
 {
     /// <summary>Dos montones empujándose: pasos parejos y aguantar cuando el otro se infla. dato: fuerza;rival.</summary>
     public sealed class Scrum : MiniJuego

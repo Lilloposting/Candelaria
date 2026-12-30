@@ -1,6 +1,6 @@
 using System;
 
-namespace Cande.Minis
+namespace Cande.Minijuegos
 {
     /// <summary>Empinar la jarra sin que se te caiga en la polera. dato: segundos del rival;rival.</summary>
     public sealed class FondoBlanco : MiniJuego

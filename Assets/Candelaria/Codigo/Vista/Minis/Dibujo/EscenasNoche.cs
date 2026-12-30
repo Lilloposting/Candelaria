@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Cande.Minis
+namespace Cande.Minijuegos
 {
     /// <summary>Tus párpados por dentro; al medio, la calle cada vez más borrosa.</summary>
     sealed class EBanquita : Escena
