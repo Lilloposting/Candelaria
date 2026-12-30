@@ -33,9 +33,26 @@ namespace Cande
         int MejorItem(Monito m, bool tranquilo)
         {
             int r = -1; float mv = 0.35f;
-            for (int i = 0; i < m.Items.Length; i++) { if (string.IsNullOrEmpty(m.Items[i]) || m.Cantidad[i] <= 0) continue; float v = Valor(m, m.Mente as Mente, m.Items[i], tranquilo); if (v > mv) { mv = v; r = i; } }
+            for (int i = 0; i < m.Items.Length; i++) { if (string.IsNullOrEmpty(m.Items[i]) || m.Cantidad[i] <= 0) continue; float v = Math.Max(Valor(m, m.Mente as Mente, m.Items[i], tranquilo), Especial(m, m.Mente as Mente, m.Items[i], tranquilo)); if (v > mv) { mv = v; r = i; } }
             return r;
         }
+        /// <summary>Lo que depende de quién anda cerca: casi todo lo que cada uno trae de su casa.</summary>
+        float Especial(Monito m, Mente b, string item, bool tranquilo)
+        {
+            if (b == null) return 0f; bool lejos = tranquilo && (b.Sigue == null || V3.Dist(b.Sigue.Pos, m.Pos) > 24f);
+            switch (item)
+            {
+                case "boleta": case "plumon": return tranquilo && !m.Tiene("pase") && S.NpcCerca(m.Pos, 7f, Uniforme) != null ? 0.8f : 0f;
+                case "pinganillo": case "audifonos": return b.DEnemiga > 9f && b.DEnemiga < 24f ? 0.6f : 0f;
+                case "servilleta_dato": return tranquilo && m.Plata >= 2 && MasCerca(m, b, tiendas, 14f, false) != null ? 0.7f : 0f;
+                case "live_location": case "link_reu": return lejos && b.TTarea > 5f ? 0.5f : 0f;
+                case "cables": { if (!tranquilo) return 0f; Monito a = S.MonitoCerca(m.Pos, 3f, o => o != m && o.Recarga > 12f); return a != null ? 0.7f : 0f; }
+                case "pano": return m.Tiene("resbala") ? 0.7f : 0f;
+                case "six_pack": case "promo": return tranquilo && m.Curadera < 70f && !lejos ? 0.5f : 0f;
+            }
+            return 0f;
+        }
+        static readonly Func<Npc, bool> Uniforme = n => n.Ficha.Clase == "autoridad";
         /// <summary>Ganas de usar un item, 0 a 1, según cómo anda. Lo que no conoce vale 0: se lo guarda.</summary>
         static float Valor(Monito m, Mente b, string item, bool tranquilo)
         {
@@ -45,16 +62,18 @@ namespace Cande
                 if (b == null) return 0f; bool encima = b.MePersigue && b.DEnemiga < 8f;
                 switch (item)
                 {
-                    case "bocina": case "petardo": case "hielo": case "parlante": case "celular_robado": case "pelota_rugby": return encima ? 1f : 0f;
+                    case "bocina": case "petardo": case "hielo": case "parlante": case "celular_robado": case "pelota_rugby": case "donuts": case "piscina_cheddar": case "aceite_oliva": case "linterna_buena": return encima ? 1f : 0f;
                     case "aire_comprimido": case "excusas": case "guion_abejas": case "notebook": return b.MePersigue && b.DEnemiga < 5f ? 1f : 0f;
                     case "cono": case "cabezal_usado": return b.DEnemiga < 14f ? 0.8f : 0f;
+                    case "piscola": case "ron": return b.DEnemiga < 12f && m.Curadera < 60f ? 0.5f : 0f;
                     case "monster": case "chela": return b.MePersigue && m.Curadera < 70f && sed > 0.5f ? 0.9f : 0f;
                     default: return 0f;
                 }
             }
             switch (item)
             {
-                case "completo": case "hamburguesa": case "curita": case "calamar_frito": case "papas_mayo": return falta * 1.5f;
+                case "completo": case "hamburguesa": case "curita": case "calamar_frito": case "papas_mayo": case "turbo_tasty": return falta * 1.5f;
+                case "suero": return Math.Max(falta * 1.3f, cura > 0.7f ? cura : 0f);
                 case "papas": case "helado": case "pan_con_queso": case "mayo_casera": case "snack_gringo": case "barrita_proteina": return falta * 1.8f;
                 case "agua": case "agua_litro_medio": return cura > 0.6f || cura > 0.4f && b != null && b.C.Directo ? cura : 0f;
                 case "cafe": return Math.Max(sueno, cura > 0.7f ? cura * 0.9f : sed > 0.7f ? 0.6f : 0f);
@@ -62,7 +81,7 @@ namespace Cande
                 case "bebida": return sed > 0.6f ? sed : 0f;
                 case "tropical_gin": case "piscola_hora_media": case "chelas_comunitarias": return cura < 0.6f && sed > 0.6f ? sed : 0f;
                 case "antibiotico": return m.Peste != "" ? 1f : 0f;
-                case "cargador": return m.Bateria < 15f ? 0.8f : 0f;
+                case "cargador": return m.Bateria < 30f ? 0.8f : 0f;
                 case "chela": return cura < 0.4f ? 0.5f : 0f;             // para ponerse a tono, nunca hasta irse de waja
                 case "piscola": return cura < 0.3f ? 0.5f : 0f;
             }

@@ -14,7 +14,7 @@ namespace Cande
         public float Pajareo = 0.4f, Paseo = 12f, Banca = 0.15f;      // ganas de distraerse, hasta dónde, y de sentarse
         public float HablaCada = 16f, Mano = 0.8f, CansadoBajo;       // Mano: acierto en minijuegos. CansadoBajo: con menos vida que esto ya no corre
         public float SaleTarde;                                       // segundos que se demora en aparecer al partir
-        public bool Directo, EntraUltimo, Vueltas;                    // no pasea; entra al final; trota en círculos si está aburrido
+        public bool Directo, EntraUltimo, Vueltas, Explora;                    // no pasea; entra al final; trota en círculos si está aburrido
         public int Paradas = 5;                                       // cuántas quiere hacer antes de irse a dormir
         // frases de situación (de su ficha .md); las de siempre van en FichaJugable.Frases
         public string Voy = "", Lejos = "", Quieto = "", Cansado = "", Peligro = "", Reja = "", Pasea = "";
@@ -24,7 +24,7 @@ namespace Cande
             Caracter c = new Caracter();
             switch (f.NpcPrioridad)
             {
-                case "explorar": c.Adelanto = 7f; c.Pajareo = 0.9f; c.Paseo = 28f; break;
+                case "explorar": c.Explora = true; c.Adelanto = 7f; c.Pajareo = 0.9f; c.Paseo = 28f; break;
                 case "rescatar": c.Rescate = 34f; c.Valentia = 0.8f; c.Miedo = 6f; c.Adelanto = -2.5f; c.Pajareo = 0.25f; break;
                 case "comer": c.Comida = 20f; c.DemoraComer = 1.2f; c.Pajareo = 0.5f; break;
                 case "huir": c.Miedo = 13f; c.Valentia = 0.25f; c.Adelanto = 5f; c.Rescate = 14f; c.Pajareo = 0.15f; c.Directo = true; c.Paradas = 4; break;

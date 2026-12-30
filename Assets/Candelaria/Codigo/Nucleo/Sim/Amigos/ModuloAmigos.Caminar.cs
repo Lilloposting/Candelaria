@@ -125,7 +125,7 @@ namespace Cande
         bool Empujon(Monito m, Mente b, ref Entrada e, float dt)
         {
             if (m.EsperaGolpe > 0f || m.Cargando != 0 || m.Mov.Pila < Reglas.EmpujonPila) return false; Cuerpo n = null;
-            if (b.Objetivo != null && AlAlcance(m, b.Objetivo)) n = b.Objetivo; else if (b.Enemiga != null && (b.MePersigue || b.C.Valentia > 0.5f && b.Enemiga.Objetivo != 0) && AlAlcance(m, b.Enemiga)) n = b.Enemiga;
+            if (b.Objetivo != null && AlAlcance(m, b.Objetivo)) n = b.Objetivo; else if (b.Presa != null && AlAlcance(m, b.Presa)) n = b.Presa; else if (b.Enemiga != null && (b.MePersigue || b.C.Valentia > 0.5f && b.Enemiga.Objetivo != 0) && AlAlcance(m, b.Enemiga)) n = b.Enemiga;
             else if (b.Venganza != 0 && b.TVenganza > 0f) { Monito a = S.Buscar(b.Venganza) as Monito; if (a != null && a.EnPie && a.Mini == "" && a.Usando == 0 && b.DEnemiga > 20f && AlAlcance(m, a)) { n = a; b.Venganza = 0; } }
             if (n == null) { b.TReflejo = 0f; return false; }
             b.TReflejo += dt; if (b.TReflejo < 0.12f + b.C.Reaccion * 0.3f) return false;

@@ -108,6 +108,7 @@ namespace Cande
                 string t = o.Item.Tipo; if (CatalogoItems.PrecioPara(o.Precio, m.Curadera) > m.Plata || quiere != null) continue;
                 if (o.Item.Id == "cura_peste" && m.Peste != "" || t == "comida" && m.Vida01 < 0.75f || t == "salud" && m.Vida01 < 0.6f && o.Item.Id == "curita" || o.Item.Id == "agua" && m.Curadera > 70f || o.Item.Id == "cafe" && m.Sueno > 60f) { quiere = o.Item.Id; precio = o.Precio; }
             }
+            if (quiere == null && m.Plata >= 2 && l.Count > 0 && S.Azar.Prob(0.4f)) { Oferta o = S.Azar.Uno(l); if (o.Item.Tipo != "servicio" && CatalogoItems.PrecioPara(o.Precio, m.Curadera) <= m.Plata) { quiere = o.Item.Id; precio = o.Precio; } }      // un gustito
             if (quiere != null) Vender(m, v, quiere, precio); else if (m.Plata == 0 && l.Count > 0 && S.Azar.Prob(0.6f)) Robar(m, v, S.Azar.Uno(l).Item);
         }
         /// <summary>Mensaje "tienda" del cliente: compra una unidad, o se la echa a la mano si viene como "robar:item". La sala revisa que esté ahí y que se venda.</summary>

@@ -31,14 +31,14 @@ namespace Cande
         bool HoraDeDormir(Monito m, Mente b)
         {
             if (b.TPlan > 0f) return false; b.TPlan = 2f; float alLlegar = m.Sueno + SuenoDelViaje(m, b); if (!S.PuedeDormir(m) && alLlegar < Reglas.SuenoMinimo + 3f) return false;
-            if (alLlegar > b.Tope || S.Run.Hora > Reglas.HoraSol - 0.9f) return true;                        // si espera más se duerme en el camino
+            if (alLlegar > b.Tope || S.Run.Hora > Reglas.HoraSol - 0.9f || b.ViveLejos && PuedeUber(m, b) && S.PuedeDormir(m)) return true;                        // si espera más se duerme en el camino
             return m.Paradas.Count >= b.C.Paradas + (Ahorra(m, b) ? 2 : 0);
         }
-        /// <summary>Cuánto sueño le va a dar caminar hasta la casa más cercana que le sirva (la suya, si no queda lejos).</summary>
+        /// <summary>Cuánto sueño le va a dar caminar hasta la casa más cercana: es lo que decide si ya no puede esperar más.</summary>
         float SuenoDelViaje(Monito m, Mente b)
         {
             IList<CasaAmigo> l = S.Mundo.Casas; float d = 1e9f; if (b.ViveLejos && PuedeUber(m, b)) return 34f;      // esperar el auto e ir sentado también da sueño
-            for (int i = 0; i < l.Count; i++) { CasaAmigo c = l[i]; if (c.Lejos || c.Afuera) continue; float x = V2.Dist(m.Pos.XZ, c.Reja); if (EsDe(c, m.Ficha.Id)) { d = x; break; } d = Math.Min(d, x); }
+            for (int i = 0; i < l.Count; i++) { CasaAmigo c = l[i]; if (c.Lejos || c.Afuera) continue; float x = V2.Dist(m.Pos.XZ, c.Reja); d = Math.Min(d, x); }
             return Caminata(m, d);
         }
         static float Caminata(Monito m, float metros) { return metros * 1.35f / 3.9f * Reglas.SuenoPorSeg * Copete.Sueno(m.Curadera); }
@@ -58,18 +58,26 @@ namespace Cande
             // llegó: se quedan un rato y cada cual hace lo suyo
             if (d < 7f) { b.TEstar = S.Azar.Entre(8f, 16f); b.Cosa = b.Visita; b.TTarea = 0f; b.TCompra = 0f; } else b.Ignorar(b.Visita.Id, S.Tiempo + 300f); b.Visto(b.Visita.Pos.XZ); b.Visita = null;
         }
-        /// <summary>Un lugar donde no haya estado, ni muy lejos de aquí ni de su casa, con harto de capricho.</summary>
+        /// <summary>Un lugar donde no haya estado, que lo vaya acercando a su casa, con harto de capricho. El que junta para el Uber prefiere donde pagan.</summary>
         Interactuable ElegirParada(Monito m, Mente b)
         {
-            Interactuable r = null; float mc = 1e9f; CasaAmigo mia = S.Mundo.BuscarCasa(m.Ficha.Id); V2 yo = m.Pos.XZ;
+            Interactuable r = null; float mc = 1e9f, capricho = b.C.Explora ? 900f : 240f; CasaAmigo mia = S.Mundo.BuscarCasa(m.Ficha.Id); V2 yo = m.Pos.XZ;
             for (int i = 0; i < paradas.Count; i++)
             {
                 Interactuable x = paradas[i]; V2 p = x.Pos.XZ; if (!SirveDeParada(m, b, x) || b.YaVio(p)) continue;
-                float c = V2.Dist(yo, p) + (mia != null && !mia.Lejos && !mia.Afuera ? V2.Dist(p, mia.Reja) * 0.5f : 0f) + S.Azar.Entre(0f, 240f); if (c < mc) { mc = c; r = x; }
+                float c = V2.Dist(yo, p) + (mia != null ? V2.Dist(p, mia.Reja) * (b.ViveLejos ? 0.3f : 0.9f) : 0f) + S.Azar.Entre(0f, capricho) - (Ahorra(m, b) && (x.Tipo == "pega" || x.Tipo == "cajero") ? 200f : 0f); if (c < mc) { mc = c; r = x; }
             }
             return r;
         }
         bool SirveDeParada(Monito m, Mente b, Interactuable x) { return !x.Borrar && !b.Ignora(x.Id, S.Tiempo) && !(x.LugarId != "" && m.Paradas.Contains(x.LugarId)) && (x.Tipo != "tienda" && x.Tipo != "apuesta" || m.Plata >= (b.ViveLejos && !b.SinUber ? Reglas.UberLucas + 2 : 2) || b.Ratero && m.Plata == 0 && x.Tipo == "tienda") && !S.Mundo.SoloAuto(x.Pos.X, x.Pos.Z); }
+
+        /// <summary>Le faltan lucas y hay un monje cerca que todavía no ha pagado: un empujón y salen las cinco del Uber.</summary>
+        bool Cobrarle(Monito m, Mente b)
+        {
+            if (b.Presa != null && (b.Presa.Borrar || b.Presa.EstadoIA == Ia.Huye || b.Presa.EstadoIA == Ia.SeVa || V3.Dist(b.Presa.Pos, m.Pos) > 45f || b.TPresa > 12f)) { b.Ignorar(-b.Presa.Id, S.Tiempo + 90f); b.Presa = null; }
+            if (b.Presa == null) { b.TPresa = 0f; if (!Ahorra(m, b) || m.Cargando != 0 || b.DEnemiga < 12f) return false; for (int i = 0; i < S.Npcs.Count; i++) { Npc n = S.Npcs[i]; if (n.Ficha.Id == "el_monje" && !n.Borrar && !b.Ignora(-n.Id, S.Tiempo) && V3.Dist(n.Pos, m.Pos) < 32f) b.Presa = n; } if (b.Presa == null) return false; }
+            b.TPresa += Pensada; b.Pasar(Tarea.Buscar); Ir(b, b.Presa.Pos.XZ, 0.9f, true); return true;
+        }
 
         // ---------- a dónde se va a dormir ----------
         bool PuedeUber(Monito m, Mente b) { return !b.SinUber && m.TieneCelular && m.TieneBilletera && m.Bateria > 6f && m.Plata >= ((S.Run.Mods & Modificador.UberCaro) != 0 ? 8 : Reglas.UberLucas); }
@@ -83,7 +91,7 @@ namespace Cande
                 if (lejos) { if (!mia || !PuedeUber(m, b)) continue; v = 50f; }
                 else
                 {
-                    if (!mia) { Monito q = Dueno(c); v += 320f; Mente o = q != null ? q.Mente as Mente : null; if (q == null) v += 160f; else if (q.Llego && q.Donde != "") v += 30f; else if (!q.EnPie || V2.Dist(q.Pos.XZ, yo) > 70f) v += 120f; else if (o != null && o.ADormir && o.Casa == i) v -= 70f; }
+                    if (!mia) { Monito q = Dueno(c); v += 650f; Mente o = q != null ? q.Mente as Mente : null; if (q == null) v += 160f; else if (q.Llego && q.Donde != "") v += 30f; else if (!q.EnPie || V2.Dist(q.Pos.XZ, yo) > 70f) v += 120f; else if (o != null && o.ADormir && o.Casa == i) v -= 70f; }
                     if (m.Sueno + Caminata(m, d / 1.3f) > 97f) v += 500f;     // se quedaría dormido en el camino
                 }
                 if (v < mc) { mc = v; mejor = i; auto = lejos; }

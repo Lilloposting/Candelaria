@@ -12,7 +12,7 @@ namespace Cande
             if (!PuedeMoverse(m) || m.Mini != "") { b.Pasar(Tarea.Nada); b.Subio |= m.Mov.Estado == Estado.EnAuto; return; }
             Poder(m, b); b.Agacha = false; b.Segura = false; b.Trepa = false;
             if (Peligro(m, b)) return;                                   // arranca sin ruta: DirHuida
-            if (!(Rescatar(m, b) || Llevar(m, b) || Defender(m, b) || EnLaReja(m, b) || Cuidarse(m, b) || Subirse(m, b) || Pajarear(m, b))) Acompanar(m, b);
+            if (!(Rescatar(m, b) || Llevar(m, b) || Defender(m, b) || EnLaReja(m, b) || Cobrarle(m, b) || Cuidarse(m, b) || Subirse(m, b) || Pajarear(m, b))) Acompanar(m, b);
             Encaminar(m, b);
         }
 

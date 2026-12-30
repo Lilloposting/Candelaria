@@ -23,7 +23,7 @@ namespace Cande
         // compañía
         public Monito Sigue; public float TElegir, RumboG, Angulo, Lado, TMiraLinterna;
         // peligro
-        public Npc Enemiga, Evita, Objetivo; public float DEnemiga = 1e9f, TPeligro, TReflejo, Sustos, TCoraje, TDefensa, TCalma, LadoDesvio = 1f; public bool MePersigue;      // Sustos: veces que arrancó hace poco; TCoraje: se aburrió de arrancar y pasa corriendo; TDefensa: rato que lleva peleando; TCalma: hace cuánto no ve a ninguna
+        public Npc Enemiga, Evita, Objetivo, Presa; public float TPresa, DEnemiga = 1e9f, TPeligro, TReflejo, Sustos, TCoraje, TDefensa, TCalma, LadoDesvio = 1f; public bool MePersigue;      // Sustos: veces que arrancó hace poco; TCoraje: se aburrió de arrancar y pasa corriendo; TDefensa: rato que lleva peleando; TCalma: hace cuánto no ve a ninguna
         // rescate
         public int Rescata; public float TDemora;
         // dónde duerme: Casa es la que tiene entre manos (-1 = ninguna); ADormir: ya decidió irse a acostar ahí
