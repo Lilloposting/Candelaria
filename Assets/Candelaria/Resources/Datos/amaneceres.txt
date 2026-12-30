@@ -1,0 +1,11 @@
+[amigos]
+tala pelo=antenas c=2B211B cosa=audifonos cc=2B2B33 ancho=1.15
+[tala]
+titulo: Amaneció enmayonesado
+bajada: Prueba
+placa: CASA DE TALA
+sitio: cama 1.1@0.44 3.15 0 manta=B4483C cama=1.15
+cama 1.1 3.3 0
+velador 2.1 4.1 0
+lampara 2.1@0.52 4.1 0 on
+alfombra 2.6 1.7 0
