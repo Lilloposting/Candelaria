@@ -148,7 +148,7 @@ namespace Cande.Vista
         IEnumerator Entero()
         {
             string ficha = Var("CANDE_FICHA", "pepo"); yield return EsperarMenu(); yield return Foto("menu"); yield return Paso("disco", Disco(ficha), 90f); Tramo("disco");
-            P.Mensaje("listo"); yield return Hasta("la salida", () => P.Run.Fase == Fase.Intro, 12f); for (int i = 0; i < 5; i++) { yield return Segundos(2f); yield return Foto("salida_" + i); if (P.Run.Fase == Fase.Run) break; } yield return Hasta("la calle", () => P.Run.Fase == Fase.Run && Mia != null, 30f); yield return Segundos(1.5f); yield return Foto("afuera"); cuida = true; Tramo("salida");
+            P.Mensaje("listo", 1); yield return Hasta("la salida", () => P.Run.Fase == Fase.Intro, 12f); for (int i = 0; i < 5; i++) { yield return Segundos(2f); yield return Foto("salida_" + i); if (P.Run.Fase == Fase.Run) break; } yield return Hasta("la calle", () => P.Run.Fase == Fase.Run && Mia != null, 30f); yield return Segundos(1.5f); yield return Foto("afuera"); cuida = true; Tramo("salida");
             yield return Segundos(6f); yield return Foto("afuera_plan"); yield return Paso("caminar y correr", Caminar(), 60f); yield return Paso("celular", Celu(), 60f); Tramo("calle");
             yield return Paso("tour", Recorre(), 200f); Tramo("tour"); yield return Paso("a la casa", Casa(), 420f); cuida = false; Tramo("a la casa"); yield return Paso("amanecer", Fin(), 60f); yield return Segundos(6f); yield return Foto("amanecer_2"); yield return Segundos(6f); yield return Foto("amanecer_3"); Tramo("amanecer"); P.Mensaje("lobby"); yield return Hasta("de vuelta a la disco", () => P != null && P.Run.Fase == Fase.Lobby, 10f); yield return Segundos(2.5f); yield return Foto("lobby_otra_vez");
         }
