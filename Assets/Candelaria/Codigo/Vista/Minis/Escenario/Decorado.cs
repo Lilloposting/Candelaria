@@ -47,7 +47,7 @@ namespace Cande.Vista
                 if (f == Forma.Indice) { m.Con(piel).Tubo(P(0f, 0.004f, zp + 0.045f), P(0f, 0f, -0.018f), 0.021f * e, 0.017f * e).Con(piel.Luz(0.45f)).En(0f, 0.013f * e, -0.012f * e).Bola(0.011f * e, 0.006f * e, 0.013f * e, 6).En(0f, 0f, 0f); continue; }
                 float baja = f == Forma.Garra ? -0.035f : -0.004f; m.Con(i % 2 == 0 ? piel : os).Tubo(P(x, 0f, zp + 0.045f), P(x * 1.25f, f == Forma.Garra ? 0.012f : 0.004f, zp + 0.045f + l * 0.55f), 0.018f * e, 0.017f * e).Tubo(P(x * 1.25f, f == Forma.Garra ? 0.012f : 0.004f, zp + 0.045f + l * 0.55f), P(x * 1.35f, baja, zp + 0.045f + l), 0.017f * e, 0.014f * e);
             }
-            m.Con(piel).Tubo(P(-0.045f, 0f, zp - 0.01f), P(-0.088f, -0.004f, zp + 0.045f), 0.021f * e, 0.016f * e); m.Con(piel).Tubo(P(0f, 0f, zp - 0.04f), P(0f, 0f, zp - 0.10f), 0.040f * e, 0.042f * e); if (brazo > 0f) m.Con(manga).Tubo(P(0f, 0f, zp - 0.11f), P(0f, 0f, zp - 0.11f - brazo), 0.056f * e, 0.085f * e, 14).Con(manga.Luz(0.18f)).En(0f, 0f, (zp - 0.115f) * e, 90f).Rosca(0.050f * e, 0.017f * e); return m;
+            m.Con(piel).Tubo(P(-0.045f, 0f, zp - 0.01f), P(-0.088f, -0.004f, zp + 0.045f), 0.021f * e, 0.016f * e); m.Con(piel).Tubo(P(0f, 0f, zp - 0.04f), P(0f, 0f, zp - 0.10f), 0.040f * e, 0.042f * e); if (brazo > 0f) m.Con(manga).Tubo(P(0f, 0f, zp - 0.11f), P(0f, 0f, zp - 0.11f - brazo), 0.056f * e, (brazo < 0.3f ? 0.060f : 0.085f) * e, 14).Con(manga.Luz(0.18f)).En(0f, 0f, (zp - 0.115f) * e, 90f).Rosca(0.050f * e, 0.017f * e); return m;
         }
         public static float Pulso(float t, float dura) { return t < dura ? Mathf.Sin(t / dura * Mathf.PI) : 0f; }
     }

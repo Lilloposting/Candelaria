@@ -12,6 +12,13 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UIElements;
 
+namespace Cande.Pruebas
+{
+    // lo poco de Programa.cs que usa PruebaMinis.cs
+    [AttributeUsage(AttributeTargets.Method)] public sealed class PruebaAttribute : Attribute { }
+    public static class Ver { public static void Si(bool c, string que) { if (!c) throw new Exception("FALLA: " + que); } public static void Cerca(float a, float b, float tol, string que) { Si(Math.Abs(a - b) <= tol, que); } }
+}
+
 namespace Cande.Editor
 {
     /// <summary>
