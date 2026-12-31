@@ -26,7 +26,8 @@ namespace Cande.Vista
         // ---------- moverse ----------
         bool cuida; int atascos;
         /// <summary>Trampa: que no se muera ni se duerma mientras se revisa otra cosa.</summary>
-        void LateUpdate() { if (!cuida || Yo == null || Yo.Llego) return; if (Yo.Vida < 45f) Yo.Vida = 45f; if (Yo.Sueno > 60f) Yo.Sueno = 60f; if (Yo.Curadera > 80f) Yo.Curadera = 80f; }
+        bool sinJefa;
+        void LateUpdate() { if (sinJefa && S != null) foreach (Npc n in S.Npcs) if (n.Hostil) n.Borrar = true; if (!cuida || Yo == null || Yo.Llego) return; if (Yo.Vida < 45f) Yo.Vida = 45f; if (Yo.Sueno > 60f) Yo.Sueno = 60f; if (Yo.Curadera > 80f) Yo.Curadera = 80f; }
         bool Camina { get { return Mia != null && !J.Ocupado && (Mia.Pose == Estado.DePie || Mia.Pose == Estado.Aire); } }
         /// <summary>Camina con W mirando hacia donde va la ruta. Salta si se queda pegado; si no hay caso, trampa: aparece allá.</summary>
         IEnumerator Ir(Func<V2> meta, float cerca, float max, bool corre = true)
@@ -150,7 +151,7 @@ namespace Cande.Vista
             string ficha = Var("CANDE_FICHA", "pepo"); yield return EsperarMenu(); yield return Foto("menu"); yield return Paso("disco", Disco(ficha), 90f); Tramo("disco");
             P.Mensaje("listo", 1); yield return Hasta("la salida", () => P.Run.Fase == Fase.Intro, 12f); for (int i = 0; i < 5; i++) { yield return Segundos(2f); yield return Foto("salida_" + i); if (P.Run.Fase == Fase.Run) break; } yield return Hasta("la calle", () => P.Run.Fase == Fase.Run && Mia != null, 30f); yield return Segundos(1.5f); yield return Foto("afuera"); cuida = true; Tramo("salida");
             yield return Segundos(6f); yield return Foto("afuera_plan"); yield return Paso("caminar y correr", Caminar(), 60f); yield return Paso("celular", Celu(), 60f); Tramo("calle");
-            yield return Paso("tour", Recorre(), 200f); Tramo("tour"); yield return Paso("a la casa", Casa(), 420f); cuida = false; Tramo("a la casa"); yield return Paso("amanecer", Fin(), 60f); yield return Segundos(6f); yield return Foto("amanecer_2"); yield return Segundos(6f); yield return Foto("amanecer_3"); Tramo("amanecer"); P.Mensaje("lobby"); yield return Hasta("de vuelta a la disco", () => P != null && P.Run.Fase == Fase.Lobby, 10f); yield return Segundos(2.5f); yield return Foto("lobby_otra_vez");
+            yield return Paso("tour", Recorre(), 200f); Tramo("tour"); sinJefa = true; yield return Paso("a la casa", Casa(), 420f); sinJefa = cuida = false; Tramo("a la casa"); yield return Paso("amanecer", Fin(), 60f); yield return Segundos(6f); yield return Foto("amanecer_2"); yield return Segundos(6f); yield return Foto("amanecer_3"); Tramo("amanecer"); P.Mensaje("lobby"); yield return Hasta("de vuelta a la disco", () => P != null && P.Run.Fase == Fase.Lobby, 10f); yield return Segundos(2.5f); yield return Foto("lobby_otra_vez");
         }
         IEnumerator Tour() { yield return Directo(Var("CANDE_FICHA", "lillo")); cuida = true; yield return Recorre(); }
         /// <summary>Trampa: aparece en la puerta de cada lugar grande, mira para adentro, entra y saca fotos.</summary>

@@ -72,7 +72,7 @@ namespace Cande.Vista
             {
                 EntidadVista e = es[i]; float d = Vector3.Distance(cam, e.Pos.U()) * lupa; switch (e.Clase)
                 {
-                    case Clase.Auto: { AutoVista a; if (!autos.TryGetValue(e.Id, out a)) { a = libresA.Count > 0 ? libresA.Pop() : new AutoVista(t, raiz, hechosA++); a.Tomar(e.Id, e.Modelo); autos[e.Id] = a; } a.Vista = cuadro; a.Dist = d; a.Ocupantes = 0; a.Cuadro(e, dt, luces, noche); break; }
+                    case Clase.Auto: { AutoVista a; if (autos.TryGetValue(e.Id, out a) && a.Tipo != e.Modelo) { autos.Remove(e.Id); SoltarAuto(a); a = null; } if (a == null) { a = libresA.Count > 0 ? libresA.Pop() : new AutoVista(t, raiz, hechosA++); a.Tomar(e.Id, e.Modelo); autos[e.Id] = a; } a.Vista = cuadro; a.Dist = d; a.Ocupantes = 0; a.Cuadro(e, dt, luces, noche); break; }
                     case Clase.Objeto: { ObjetoVista o; if (!objetos.TryGetValue(e.Id, out o)) { o = libresO.Count > 0 ? libresO.Pop() : new ObjetoVista(t, raiz, hechosO++); o.Tomar(e.Id, e.Modelo, e.Extra); objetos[e.Id] = o; } o.Vista = cuadro; o.Cuadro(e, dt, luces, d); break; }
                     default: { CuerpoVista c = Cuerpo(p, e); c.Vista = cuadro; c.Dist = e.EsMia ? 0.01f : d; lista.Add(c); break; }
                 }
@@ -86,8 +86,9 @@ namespace Cande.Vista
         }
         CuerpoVista Cuerpo(IPartida p, EntidadVista e)
         {
-            CuerpoVista c; if (cuerpos.TryGetValue(e.Id, out c)) return c; Tinte prenda = Tinte.De(0xE58A3C); int mio = -1; EntidadVista yo = p.Mia; if (yo != null && yo.Clase == Clase.Monito && yo.Modelo >= 0 && yo.Modelo < p.Fichas.Jugables.Count) { mio = yo.Modelo; prenda = Tinte.Hex(p.Fichas.Jugables[mio].ColorPelaje); }
-            c = NuevoCuerpo(); c.Tomar(e.Id, t.Molde(e.Clase, e.Modelo, p.Fichas, prenda, mio)); if (e.Clase == Clase.Npc) c.Curadera = 35f; cuerpos[e.Id] = c; return c;
+            CuerpoVista c; if (cuerpos.TryGetValue(e.Id, out c)) { if (c.Clase == e.Clase && c.Modelo == e.Modelo) return c; cuerpos.Remove(e.Id); c.Soltar(); libresC.Push(c); }        // al salir de la disco la sala reparte los números de nuevo
+            Tinte prenda = Tinte.De(0xE58A3C); int mio = -1; EntidadVista yo = p.Mia; if (yo != null && yo.Clase == Clase.Monito && yo.Modelo >= 0 && yo.Modelo < p.Fichas.Jugables.Count) { mio = yo.Modelo; prenda = Tinte.Hex(p.Fichas.Jugables[mio].ColorPelaje); }
+            c = NuevoCuerpo(); c.Tomar(e.Id, t.Molde(e.Clase, e.Modelo, p.Fichas, prenda, mio)); if (e.Clase == Clase.Npc) c.Curadera = 35f; c.Clase = e.Clase; c.Modelo = e.Modelo; cuerpos[e.Id] = c; return c;
         }
         void Barrer()
         {

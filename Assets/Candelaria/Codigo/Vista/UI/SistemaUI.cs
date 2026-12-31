@@ -114,7 +114,7 @@ namespace Cande.Vista
         void CambiarA(Fase f)
         {
             if (f == fase || raiz == null) return; fase = f; SoltarFoco(); Papelito.Quitar(); Tienda.Cerrar(); Rueda.Cerrar(); Celular.Cerrar(); Mini.Olvidar(); Caido.Cerrar(); if (f != Fase.Run) Pausa.Cerrar();
-            bool disco = f == Fase.Lobby; Hud.Cerrar(); Etiquetas.Cerrar(); Caido.Vaciar(); if (disco) { Hud.Olvidar(); Puntos.Clear(); } else if (f == Fase.Intro) { Puntos.Clear(); Gente.Clear(); Orden.Clear(); Celular.NocheNueva(); }
+            bool disco = f == Fase.Lobby; Hud.Cerrar(); Etiquetas.Cerrar(); Caido.Vaciar(); if (disco) { Hud.Olvidar(); Puntos.Clear(); } else if (f == Fase.Intro) { Puntos.Clear(); Gente.Clear(); Orden.Clear(); Celular.NocheNueva(); } else if (f == Fase.Run) { Gente.Clear(); Orden.Clear(); }        // el último cuadro de la disco alcanza a colarse en la salida
             if (f == Fase.Run || disco) { Hud.Previa = disco; Hud.Abrir(); Etiquetas.Abrir(); Chat.Abrir(); if (!disco) Caido.Abrir(); } else Chat.Cerrar(); Destapar();
         }
         public override void AlEvento(in Evento e)
