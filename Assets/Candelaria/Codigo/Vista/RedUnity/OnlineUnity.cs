@@ -44,7 +44,7 @@ namespace Cande.Vista
             {
                 await Preparar(); using (CancellationTokenSource fin = new CancellationTokenSource(TimeSpan.FromSeconds(Paciencia)))
                 {
-                    SessionOptions o = new SessionOptions { Name = "Candelaria", MaxPlayers = cupos, IsPrivate = true }.WithRelayNetwork().WithNetworkHandler(x);
+                    SessionOptions o = new SessionOptions { Name = "Candelaria", MaxPlayers = cupos, IsPrivate = true }.WithRelayNetwork("southamerica-east1").WithNetworkHandler(x);
                     IHostSession s = await Esperar(MultiplayerService.Instance.CreateSessionAsync(o, fin.Token), x); sesion = s; if (x.Sala == null) throw new InvalidOperationException("Unity no entregó la red"); Codigo = s.Code; return x.Sala;
                 }
             }

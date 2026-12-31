@@ -137,7 +137,7 @@ namespace Cande
             if (m.Tiene("monje")) precio = S.Azar.Prob(0.3f) ? 0 : precio * 2;                       // "esto es de mi viejo": a veces gratis, casi siempre el doble
             if (item == "vasito_cheddar" && m.Ficha.Id == "tuto") precio = 0;
             if (item == "cura_peste") { if (m.Peste == "") { S.Toast(m, "No tienes nada. Todavía", 0); return; } }
-            else if (!m.Cabe(item)) { S.Toast(m, "Tienes las manos llenas", 2); return; }
+            else if (!m.Cabe(item)) { S.Toast(m, "Manos llenas: usa algo o bótalo con G", 2); return; }
             if (precio > 0 && S.Gratis(m, "tienda:" + v.Id)) precio = 0;
             if (!S.Pagar(m, precio)) { S.Toast(m, m.TieneBilletera ? "No alcanza: vale " + precio + " y tienes " + m.Plata : "Sin billetera no puedes pagar", 2); S.Sonido("reja_falla", v.I.Pos, 0.4f, 10f); return; }
             if (mitad) descuento = false; m.Compras++; S.Sonido("compra", v.I.Pos, 0.8f, 20f); ItemInfo i = CatalogoItems.Buscar(item);
@@ -153,7 +153,7 @@ namespace Cande
         }
         void Robar(Monito m, Venta v, ItemInfo i)
         {
-            if (i.Tipo == "servicio") { S.Toast(m, "Eso no se puede robar", 2); return; } if (!m.Cabe(i.Id)) { S.Toast(m, "Tienes las manos llenas", 2); return; }
+            if (i.Tipo == "servicio") { S.Toast(m, "Eso no se puede robar", 2); return; } if (!m.Cabe(i.Id)) { S.Toast(m, "Manos llenas: usa algo o bótalo con G", 2); return; }
             float riesgo = Riesgo(m, v); v.Robos++; S.Parada(m, v.Id); if (S.Azar.Prob(riesgo)) { S.Aviso("pillado", m, v.Id); S.Preso(m); return; }
             S.Dar(m, i.Id); S.Toast(m, "Nadie vio nada: " + i.Nombre.ToLowerInvariant(), 1); S.Aviso("robo", m, i.Id);
         }

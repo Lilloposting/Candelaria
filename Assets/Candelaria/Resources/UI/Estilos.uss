@@ -50,7 +50,7 @@
 /* ---------- menu ---------- */
 .menu-c { position: absolute; left: 90px; top: 0; bottom: 0; width: 470px; justify-content: center; }
 .menu-ca { position: absolute; right: 40px; bottom: 30px; font-size: 18px; color: #cfc4ac; }
-.menu-t { font-size: 76px; color: #ffe9b8; white-space: nowrap; text-shadow: 0 6px 0 #7a2c4a; margin-left: -4px; }
+.menu-t { font-size: 75px; color: #ffe9b8; white-space: nowrap; text-shadow: 0 6px 0 #7a2c4a; margin-left: -4px; }
 .menu-s { font-size: 21px; color: #e9d3a4; margin-bottom: 22px; margin-top: 2px; }
 .menu-nc { margin-bottom: 6px; }
 .menu-l { font-size: 16px; color: #cfc4ac; margin-bottom: 5px; }

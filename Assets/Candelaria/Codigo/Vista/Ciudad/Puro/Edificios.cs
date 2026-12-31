@@ -53,7 +53,7 @@ namespace Cande.Ciudad
             float y = 0.62f, h = alto - 0.95f - y; float izq = -l * 0.5f + 0.35f, der = l * 0.5f - 0.35f; Pano(izq, xp - wp * 0.5f - 0.2f, y, h, m, prendida); Pano(xp + wp * 0.5f + 0.2f, der, y, h, m, prendida);
             Puerta(xp, wp, 2.35f, Pinta.De(Tinta.Mezcla(tri, Tinta.H(0x6b3a2c), 0.5f), Capas.Madera), m); string t = nombre ?? Rubros[Az.Entre(0, Rubros.Length)]; uint letra = Tinta.Luma(tri) > 0.5f ? Tinta.H(0x3a2a22) : Tinta.H(0xf0dba6); Letras.Texto(D, t, 0, alto - 0.62f, 0.135f, 0.42f, 0.16f, prendida ? Pinta.De(letra).Emite(0.7f, Zona, 0.12f) : Pinta.De(letra), 0f, 0f, l * 0.8f);
             if (toldo != 0u && Az.Prob(0.7f) && !K.HayParadero(C.M.P2(0, 1.6f), l * 0.5f + 2.5f)) Toldo(0, alto - 0.82f, l - 0.7f, 1.35f, 0.62f, toldo, Blanco); if (prendida) K.Focos.Add(new FocoC { Pos = C.M.P(new V3(0, 1.8f, 1.8f)), Color = Calida, Radio = 7f, Fuerza = 0.5f, Zona = Zona });
-            if (Az.Prob(0.22f)) MaquinaBebidas(-xp * 0.8f, 0.55f);
+            if (Az.Prob(0.22f)) MaquinaBebidas(-xp * 0.8f, -0.17f);        // metida en el muro: asoma menos de lo que ocupa un monito, así no se atraviesa ni tapa la cámara
         }
         void Pano(float a, float b, float y, float h, Pinta m, bool luz) { float w = b - a; if (w < 0.5f) return; Pinta v = luz ? Pinta.De(Tinta.Mezcla(Calida, Blanco, 0.2f), Capas.Vidrio).Emite(0.55f, Zona, 0.12f) : VidrioOscuro; C.Panel((a + b) * 0.5f, y, 0.03f, w, h, v); int n = Math.Max(1, (int)(w / 1.7f)); for (int i = 0; i <= n; i++) D.Panel(a + w * i / n, y, 0.07f, 0.10f, h, m); D.Panel((a + b) * 0.5f, y + h * 0.74f, 0.06f, w, 0.07f, m); }
         public void MaquinaBebidas(float x, float z)

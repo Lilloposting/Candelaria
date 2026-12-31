@@ -188,10 +188,13 @@ namespace Cande.Vista
                 {
                     EntidadVista v = l[i]; bool auto = v.Clase == Clase.Auto, lin = v.Clase == Clase.Monito && v.Es(Marca.Linterna) && v.Pose != Estado.Adentro && v.Pose != Estado.Muerto; if (!auto && !lin) continue;
                     Movil m; if (!moviles.TryGetValue(v.Id, out m)) { int id = AgregarLuz(auto ? TipoLuz.Auto : TipoLuz.Linterna, v.Pos.U(), auto ? new Color(1f, 0.98f, 0.84f) : new Color(1f, 0.96f, 0.86f)); moviles[v.Id] = m = new Movil { F = Luces.Buscar(id) }; }
-                    m.Visto = cuadro; V2 d = Mate.Dir(v.Rumbo); if (auto) { m.F.Pos = v.Pos + new V3(d.X * 2.15f, 0.72f, d.Z * 2.15f); m.F.Dir = new V3(d.X, -0.10f, d.Z).Normal; m.F.Suelo = v.Pos.Y; } else { m.F.Pos = v.Pos + new V3(d.X * 0.45f, v.Pose == Estado.Caido ? 0.4f : 1.15f, d.Z * 0.45f); m.F.Dir = new V3(d.X, -0.17f, d.Z).Normal; m.F.Suelo = v.Pos.Y; }
+                    m.Visto = cuadro; V2 d = Mate.Dir(v.Rumbo); if (auto) { m.F.Pos = v.Pos + new V3(d.X * 2.15f, 0.72f, d.Z * 2.15f); m.F.Dir = new V3(d.X, -0.10f, d.Z).Normal; m.F.Suelo = v.Pos.Y; } else { m.F.Pos = v.Pos + new V3(d.X * 0.45f, v.Pose == Estado.Caido ? 0.4f : 1.15f, d.Z * 0.45f); m.F.Dir = new V3(d.X, -0.17f, d.Z).Normal; m.F.Suelo = v.Pos.Y; float a = Largo(J.Partida.Mundo, m.F.Pos, m.F.Dir); m.F.Encima = Mathf.MoveTowards(m.F.Encima, a, Time.deltaTime * 4f); }
                 }
             fuera.Clear(); foreach (KeyValuePair<int, Movil> k in moviles) if (k.Value.Visto != cuadro) fuera.Add(k.Key); for (int i = 0; i < fuera.Count; i++) { Luces.Quitar(moviles[fuera[i]].F.Id); moviles.Remove(fuera[i]); }
         }
+        static readonly float[] pasos = { 0.7f, 1.3f, 2f, 3f, 4.5f, 6.5f };
+        /// <summary>Cuánta fuerza le toca a una linterna según a cuántos metros tiene un muro adelante: la luz real crece con el cuadrado de lo cerca.</summary>
+        static float Largo(IMundo w, V3 de, V3 hacia) { if (w == null) return 1f; for (int i = 0; i < pasos.Length; i++) if (!w.Ve(de, de + hacia * pasos[i])) { float k = pasos[i] / 7.5f; return Mathf.Clamp(k * k * 1.15f, 0.018f, 1f); } return 1f; }
         /// <summary>Qué tan prendida está cada fuente: hora, corte de luz y parpadeos.</summary>
         void Encender()
         {
@@ -217,7 +220,7 @@ namespace Cande.Vista
             for (int i = 0; i < luces.Length; i++)
             {
                 FuenteLuz f = Luces.Casillas[i]; Light l = luces[i]; float w = Luces.Peso[i]; if (f == null || w <= 0.001f || f.Prendida <= 0.01f) { if (l.enabled) l.enabled = false; continue; }
-                bool haz = f.Tipo == TipoLuz.Foco || f.Tipo == TipoLuz.Auto || f.Tipo == TipoLuz.Linterna; LightType t = haz ? LightType.Spot : LightType.Point; if (l.type != t) l.type = t; l.transform.position = f.Pos.U(); l.color = RecursosAmbiente.C(f.Color); l.range = f.Alcance; l.intensity = f.Fuerza * f.Prendida * w * (1f + 0.25f * niebla);
+                bool haz = f.Tipo == TipoLuz.Foco || f.Tipo == TipoLuz.Auto || f.Tipo == TipoLuz.Linterna; LightType t = haz ? LightType.Spot : LightType.Point; if (l.type != t) l.type = t; l.transform.position = f.Pos.U(); l.color = RecursosAmbiente.C(f.Color); l.range = f.Alcance; l.intensity = f.Fuerza * f.Prendida * f.Encima * w * (1f + 0.25f * niebla);
                 if (haz) { Vector3 d = f.Dir.U(); l.transform.rotation = Quaternion.LookRotation(d, Mathf.Abs(d.y) > 0.95f ? Vector3.forward : Vector3.up); if (f.Tipo == TipoLuz.Foco) { l.spotAngle = 128f; l.innerSpotAngle = 40f; } else if (f.Tipo == TipoLuz.Auto) { l.spotAngle = 66f; l.innerSpotAngle = 26f; } else { l.spotAngle = 50f; l.innerSpotAngle = 18f; } }
                 LightShadows q = i == s1 || i == s2 && conSombra > 1 ? LightShadows.Soft : LightShadows.None; if (l.shadows != q) l.shadows = q; if (q != LightShadows.None) { l.shadowStrength = 0.85f * w; l.shadowBias = 0.06f; l.shadowNormalBias = 0.5f; l.shadowNearPlane = 0.3f; } if (!l.enabled) l.enabled = true;
             }

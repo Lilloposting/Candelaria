@@ -92,7 +92,13 @@ namespace Cande.Vista
             if (Partida != null)
             {
                 PartidaLocal local = Partida as PartidaLocal; if (local != null) local.Pausa = EnPausa;        // en solitario la pausa detiene la noche; con invitados no
+#if UNITY_EDITOR || CANDE_PRUEBA
+                long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
                 try { Partida.Actualizar(dt, Entrada); } catch (Exception e) { Fallo(null, e); }
+#if UNITY_EDITOR || CANDE_PRUEBA
+                Cronometro.Sumar("Partida", System.Diagnostics.Stopwatch.GetTimestamp() - t0);
+#endif
                 if (!string.IsNullOrEmpty(Partida.Error)) { Aviso = Partida.Error; CerrarPartida(); }
                 else
                 {
@@ -109,5 +115,9 @@ namespace Cande.Vista
         /// <summary>Si un sistema falla, los demás siguen y el error queda en la consola (máximo 5 veces por sistema). En lo que corre en cada cuadro el try va directo: envolverlo en una función crea basura.</summary>
         void Fallo(Sistema s, Exception e) { string de = s != null ? s.GetType().Name : "partida"; int n; fallas.TryGetValue(de, out n); fallas[de] = n + 1; if (n < 5) Debug.LogException(e); }
         void Proteger(Sistema s, Action a) { try { a(); } catch (Exception e) { Fallo(s, e); } }
+#if UNITY_EDITOR || CANDE_PRUEBA
+        /// <summary>Solo para el jugador automático: salas en memoria en vez de Unity Cloud.</summary>
+        internal void CambiarOnline(IOnline o) { Online = o; }
+#endif
     }
 }

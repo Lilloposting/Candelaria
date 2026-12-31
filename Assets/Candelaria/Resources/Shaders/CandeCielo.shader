@@ -52,8 +52,9 @@ Shader "Cande/Cielo"
 
             float3 Estrellas(float3 d, float pix, float t)
             {
-                float3 c = floor(d * 90.0), h = Azar3(c + 217.0); if (h.x > 0.017) return float3(0.0, 0.0, 0.0);
+                float3 c = floor(d * 90.0), h = Azar3(c + 217.0); if (h.x > 0.06) return float3(0.0, 0.0, 0.0);
                 float3 g = Azar3(c + 411.0), s = normalize(c + 0.25 + 0.5 * g); float tam = lerp(0.0010, 0.0024, h.y * h.y * h.y), w = max(tam, pix * 0.8), k = saturate(1.25 - length(d - s) / w);
+                float3 q = s * 90.0 - c; float m = min(w * 112.5, 0.45); if (any(q < m) || any(q > 1.0 - m)) return float3(0.0, 0.0, 0.0);       // al llevarla a la esfera se puede salir de su celda: se vería cortada, como una rayita
                 float brillo = lerp(0.12, 1.5, h.y * h.y * h.y) * (tam * tam) / (w * w) * (0.78 + 0.22 * sin(t * (1.0 + g.x * 3.0) + g.y * 40.0));
                 return lerp(float3(0.70, 0.82, 1.0), float3(1.0, 0.88, 0.70), h.z) * (k * brillo);
             }

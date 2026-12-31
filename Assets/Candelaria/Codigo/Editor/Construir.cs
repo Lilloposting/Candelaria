@@ -39,15 +39,17 @@ namespace Cande.Editor
             AssetDatabase.SaveAssets();
         }
 
-        static string Hacer(BuildTarget t, string salida, BuildOptions op)
+        static string Hacer(BuildTarget t, string salida, BuildOptions op, params string[] simbolos)
         {
             Preparar(); Directory.CreateDirectory(Path.GetDirectoryName(salida));
-            BuildReport r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Escena }, locationPathName = salida, target = t, targetGroup = BuildTargetGroup.Standalone, options = op });
+            BuildReport r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Escena }, locationPathName = salida, target = t, targetGroup = BuildTargetGroup.Standalone, options = op, extraScriptingDefines = simbolos });
             Debug.Log("[Candelaria] " + r.summary.result + " · " + r.summary.totalErrors + " errores · " + (r.summary.totalSize / 1048576) + " MB · " + salida);
             return r.summary.result == BuildResult.Succeeded ? null : r.summary.totalErrors + " errores, mira la Consola";
         }
         public static void WindowsConsola() { Consola(BuildTarget.StandaloneWindows64, Salida); }
         public static void LinuxConsola() { Consola(BuildTarget.StandaloneLinux64, "Builds/Linux/Candelaria.x86_64"); }
-        static void Consola(BuildTarget t, string salida) { string e; try { e = Hacer(t, salida, BuildOptions.None); } catch (Exception x) { Debug.LogException(x); e = x.Message; } EditorApplication.Exit(e == null ? 0 : 1); }
+        /// <summary>El mismo juego con el jugador automático adentro (Vista/Prueba), para revisar aquí un ejecutable de verdad con Herramientas/unity/probar.sh. No es para repartir.</summary>
+        public static void PruebaLinuxConsola() { Consola(BuildTarget.StandaloneLinux64, "Builds/Prueba/Candelaria.x86_64", "CANDE_PRUEBA"); }
+        static void Consola(BuildTarget t, string salida, params string[] simbolos) { string e; try { e = Hacer(t, salida, BuildOptions.None, simbolos); } catch (Exception x) { Debug.LogException(x); e = x.Message; } EditorApplication.Exit(e == null ? 0 : 1); }
     }
 }
