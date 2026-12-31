@@ -69,7 +69,7 @@ namespace Cande
         }
         void SoltarMini(Puerta p, bool gano)
         {
-            Monito m = p.Quien; p.Quien = null; if (m.Mini == MiniReja.Tipo) m.Mini = "";
+            Monito m = p.Quien; if (m == null) return; p.Quien = null; if (m.Mini == MiniReja.Tipo) m.Mini = "";
             if (p.Slot >= 0) S.Emitir(new Evento { Tipo = TipoEvento.MiniFin, Txt = MiniReja.Tipo, N = gano ? 1f : 0f, Para = p.Slot });
             if (!gano) PonerReja(p, 0);
         }
