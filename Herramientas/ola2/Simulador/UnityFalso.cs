@@ -82,8 +82,8 @@ namespace UnityEngine.InputSystem.Controls
 
 namespace UnityEngine.UIElements
 {
-    public enum PickingMode { Position, Ignore } public enum DisplayStyle { Flex, None } public enum Position { Relative, Absolute } public enum LengthUnit { Pixel, Percent } public enum ScrollViewMode { Vertical } public enum ScrollerVisibility { Auto, AlwaysVisible, Hidden } public enum PanelScaleMode { ConstantPixelSize, ConstantPhysicalSize, ScaleWithScreenSize } public enum PanelScreenMatchMode { MatchWidthOrHeight, Shrink, Expand }
-    public struct Length { public float value; public LengthUnit unit; public Length(float v) { value = v; unit = LengthUnit.Pixel; } public static implicit operator Length(float f) { return new Length(f); } public override string ToString() { return value.ToString("0.###", CultureInfo.InvariantCulture) + (unit == LengthUnit.Percent ? "%" : "px"); } }
+    public enum PickingMode { Position, Ignore } public enum DisplayStyle { Flex, None } public enum Position { Relative, Absolute } public enum Align { Auto, FlexStart, Center, FlexEnd, Stretch } public enum Justify { FlexStart, Center, FlexEnd, SpaceBetween } public enum FlexDirection { Column, ColumnReverse, Row, RowReverse } public enum Wrap { NoWrap, Wrap } public enum Overflow { Visible, Hidden } public enum WhiteSpace { Normal, NoWrap } public enum LengthUnit { Pixel, Percent } public enum ScrollViewMode { Vertical } public enum ScrollerVisibility { Auto, AlwaysVisible, Hidden } public enum PanelScaleMode { ConstantPixelSize, ConstantPhysicalSize, ScaleWithScreenSize } public enum PanelScreenMatchMode { MatchWidthOrHeight, Shrink, Expand }
+    public struct Length { public float value; public LengthUnit unit; public Length(float v) { value = v; unit = LengthUnit.Pixel; } public Length(float v, LengthUnit u) { value = v; unit = u; } public static Length Percent(float v) { return new Length(v, LengthUnit.Percent); } public static implicit operator Length(float f) { return new Length(f); } public override string ToString() { return value.ToString("0.###", CultureInfo.InvariantCulture) + (unit == LengthUnit.Percent ? "%" : "px"); } }
     public struct StyleLength { public Length value; public static implicit operator StyleLength(float f) { return new StyleLength { value = f }; } public static implicit operator StyleLength(Length f) { return new StyleLength { value = f }; } }
     public struct StyleFloat { public float value; public static implicit operator StyleFloat(float f) { return new StyleFloat { value = f }; } }
     public struct StyleColor { public Color value; public static implicit operator StyleColor(Color c) { return new StyleColor { value = c }; } }
@@ -95,7 +95,7 @@ namespace UnityEngine.UIElements
     public struct TransformOrigin { public Length x, y; public TransformOrigin(Length x, Length y, float z) { this.x = x; this.y = y; } } public struct StyleTransformOrigin { public TransformOrigin value; public static implicit operator StyleTransformOrigin(TransformOrigin r) { return new StyleTransformOrigin { value = r }; } }
     public struct FontDefinition { public Font font; public static FontDefinition FromFont(Font f) { return new FontDefinition { font = f }; } } public struct StyleFontDefinition { public FontDefinition value; public static implicit operator StyleFontDefinition(FontDefinition r) { return new StyleFontDefinition { value = r }; } }
 
-    public sealed class Estilo
+    public sealed partial class IStyle
     {
         public readonly SortedDictionary<string, string> css = new SortedDictionary<string, string>(); static string F(float f) { return f.ToString("0.####", CultureInfo.InvariantCulture); }
         StyleEnum<DisplayStyle> d; public StyleEnum<DisplayStyle> display { get { return d; } set { d = value; css["display"] = value.value == DisplayStyle.None ? "none" : "flex"; } }
@@ -126,7 +126,7 @@ namespace UnityEngine.UIElements
     public class VisualElement : Focusable
     {
         public UsageHints usageHints; public object userData; public int IndexOf(VisualElement v) { return Dentro.hijos.IndexOf(v); }
-        public string name = "", tooltip = ""; public PickingMode pickingMode; public readonly Estilo style = new Estilo(); public readonly List<string> clases = new List<string>(); public readonly List<VisualElement> hijos = new List<VisualElement>(); public VisualElement parent; public object panel { get { return this; } } public readonly Hojas styleSheets = new Hojas(); public readonly FocusController focusController = new FocusController(); public readonly Agenda schedule = new Agenda();
+        public string name = "", tooltip = ""; public PickingMode pickingMode; public readonly IStyle style = new IStyle(); public readonly List<string> clases = new List<string>(); public readonly List<VisualElement> hijos = new List<VisualElement>(); public VisualElement parent; public object panel { get { return this; } } public readonly Hojas styleSheets = new Hojas(); public readonly FocusController focusController = new FocusController(); public readonly Agenda schedule = new Agenda();
         public Action<MeshGenerationContext> generateVisualContent; public Rect contentRect, layout; public bool enabledSelf = true; public bool enabledInHierarchy { get { return enabledSelf && (parent == null || parent.enabledInHierarchy); } }
         protected virtual VisualElement Dentro { get { return this; } }
         public int childCount { get { return Dentro.hijos.Count; } } public VisualElement this[int i] { get { return Dentro.hijos[i]; } }

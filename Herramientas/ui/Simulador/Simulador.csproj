@@ -6,6 +6,6 @@
     <NoWarn>$(NoWarn);CS0649;CS0067;CS0414;CS0169;CS0108;CS1591;CS0660;CS0661</NoWarn><InvariantGlobalization>true</InvariantGlobalization><SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="*.cs" /><Compile Include="$(Codigo)Vista/UI/**/*.cs" /><Compile Include="$(Codigo)Vista/Base/*.cs" /><Compile Include="$(Codigo)Nucleo/**/*.cs" Exclude="$(Codigo)Nucleo/Mapa/**/*.cs" /><Compile Include="$(Mapa)*.cs" />
+    <Compile Include="*.cs" /><Compile Include="$(Codigo)Vista/UI/**/*.cs" Exclude="$(Codigo)Vista/UI/EnchufesUI.cs" /><Compile Include="$(Codigo)Vista/Base/Sistema.cs;$(Codigo)Vista/Base/Opciones.cs;$(Codigo)Vista/Base/Juego.cs" /><Compile Include="$(Codigo)Nucleo/**/*.cs" Exclude="$(Codigo)Nucleo/Mapa/**/*.cs" /><Compile Include="$(Mapa)*.cs" />
   </ItemGroup>
 </Project>

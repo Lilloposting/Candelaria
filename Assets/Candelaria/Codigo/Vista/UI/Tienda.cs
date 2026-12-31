@@ -23,7 +23,7 @@ namespace Cande.Vista
         public override void AlEvento(in Evento e)
         {
             if (e.Tipo != TipoEvento.Tienda) return; string id = e.Txt ?? ""; inter = e.A; donde = e.Pos; IMundo m = U.P != null ? U.P.Mundo : null; Lugar l = m != null ? m.BuscarLugar(id) : null; carta.Clear();
-            EstadoRun r = U.Run; if (m != null && r != null) foreach (Oferta o in CartaLugares.Ofertas(id, m, r.Semilla, r.Hora)) { FichaItem f = FichaItem.De(o.Item, o.Item.Id); f.Precio = o.Precio; carta.Add(f); }
+            EstadoRun r = U.Run; if (m != null && r != null) foreach (Oferta o in CartaLugares.Ofertas(id, m, r.Semilla, r.Hora)) { FichaItem f = FichaItem.De(o.Item, o.Item.Id); f.Precio = o.Precio; carta.Add(f); } if (carta.Count == 0) return;        // cerró justo
             FichaNpc npc = J.Fichas != null ? J.Fichas.Npc(id) : null; vendedor = l == null ? U.CaraNpc(npc) : null; Robar(false); titulo.text = l != null ? l.Nombre : npc != null ? npc.Nombre : Textos.Primera(id.Replace('_', ' ')); claveIcono = l != null ? Iconos.DeLugar(l) : "compra"; if (claveIcono == "pin") claveIcono = "compra"; icono.Repintar(); Llenar(); if (Abierta) AlAbrir(); else Abrir();
         }
         void Llenar()

@@ -7,7 +7,7 @@
     <DefineConstants>$(DefineConstants);CANDE_SIMULADOR</DefineConstants><NoWarn>$(NoWarn);CS0649;CS0067;CS0414;CS0169;CS0108;CS1591;CS0660;CS0661;CS0436</NoWarn><InvariantGlobalization>true</InvariantGlobalization><SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="*.cs" /><Compile Include="$(Ui)Herramientas/ui/Simulador/Exportador.cs" /><Compile Include="$(Ui)Assets/Candelaria/Codigo/Vista/UI/**/*.cs" /><Compile Include="$(Codigo)Vista/Base/*.cs" /><Compile Include="$(Codigo)Vista/Ola2/**/*.cs" Exclude="$(Codigo)Vista/Ola2/Escena/*.cs" />
+    <Compile Include="*.cs" /><Compile Include="$(Ui)Herramientas/ui/Simulador/Exportador.cs;$(Ui)Herramientas/ui/Simulador/Falsos.cs;$(Ui)Herramientas/ui/Simulador/Estilos.cs" /><Compile Include="$(Ui)Assets/Candelaria/Codigo/Vista/UI/**/*.cs" Exclude="$(Ui)Assets/Candelaria/Codigo/Vista/UI/EnchufesUI.cs" /><Compile Include="$(Codigo)Vista/Base/Sistema.cs;$(Codigo)Vista/Base/Opciones.cs;$(Codigo)Vista/Base/Juego.cs" /><Compile Include="$(Codigo)Vista/Ola2/**/*.cs" Exclude="$(Codigo)Vista/Ola2/Escena/*.cs" />
     <Compile Include="$(Codigo)Nucleo/**/*.cs" Exclude="$(Codigo)Nucleo/Mapa/**/*.cs" /><Compile Include="$(Mapa)*.cs" />
   </ItemGroup>
 </Project>

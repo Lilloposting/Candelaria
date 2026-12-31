@@ -106,7 +106,7 @@ namespace Cande
         static Func<Monito, string> Comprarle(Npc n, Func<Monito, string> t) { string txt = "Comprarle a " + n.Ficha.Nombre; return m => n.Hostil || n.Es(Marca.Furiosa) || t(m) == null ? null : txt; }
         void Atender(Monito m, Venta v)
         {
-            if (m.Jugador < 0) { ComprarSolo(m, v); return; }
+            if (m.Jugador < 0) { ComprarSolo(m, v); return; } if (Carta(v).Count == 0) { S.Toast(m, "Ya cerraron la caja", 0); return; }
             S.Emitir(new Evento { Tipo = TipoEvento.Tienda, Txt = v.Id, A = v.I.Id, Pos = v.I.Pos, Para = m.Jugador });
         }
         /// <summary>Los amigos de la IA compran lo que les hace falta. El que entra sin plata, a veces se lo echa a la mano.</summary>

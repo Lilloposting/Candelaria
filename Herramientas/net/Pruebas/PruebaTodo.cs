@@ -38,10 +38,10 @@ namespace Cande.Pruebas
         /// <summary>Uno que aprieta de todo: a ratos camina a algo que sirve, a ratos para cualquier lado, y le contesta cualquier cosa a lo que la sala le pregunte.</summary>
         sealed class Loco
         {
-            public IPartida P; public readonly Azar Az; public readonly List<Fase> Fases = new List<Fase>(); public string Titular = "", Causa = ""; public int Eventos, Compras, Minis, Charlas; readonly bool ordenado; bool presentado; Entrada e; float tCambio, tMsj, t, tMini, tListo; string mini = ""; int miniA; V2 meta; bool conMeta; readonly List<V2> ruta = new List<V2>(); ushort seq; Boton pega; float tPega;
+            public IPartida P; readonly Sala sala; public readonly Azar Az; public readonly List<Fase> Fases = new List<Fase>(); public string Titular = "", Causa = ""; public int Eventos, Compras, Minis, Charlas; readonly bool ordenado; bool presentado; Entrada e; float tCambio, tMsj, t, tMini, tListo; string mini = ""; int miniA; V2 meta; bool conMeta; readonly List<V2> ruta = new List<V2>(); ushort seq; Boton pega; float tPega;
             readonly Queue<Action> luego = new Queue<Action>(); static readonly string[] Txts = { "", "x", "casa:abdo", "lugar:mcdonalds", "jugar", "robar:completo", "completo", "ian", "tala", "maletin", "dura", "siguiente", "frase", "asustar", "|||", "por acá|10.0|-20.0", "avion", "ruleta", "Ian ha despertado", "LETHAL ALERT" };
             static readonly string[] Tipos = { "frase", "baile", "chat", "votar", "punto", "responder", "guardar", "pasar_plata", "telefono", "uber", "casino", "llamar", "like", "swipe", "tienda", "despertar", "posponer", "premio", "fantasma", "recuerdo", "charla", "opcion", "bolsillos", "elegir", "mini", "listo", "saltar", "no_existe" };
-            public Loco(IPartida p, int semilla) { P = p; Az = new Azar(semilla); ordenado = semilla % 2 == 0; }
+            public Loco(IPartida p, Sala s, int semilla) { P = p; sala = s; Az = new Azar(semilla); ordenado = semilla % 2 == 0; }
             void Ev(in Evento v)
             {
                 Eventos++; if (v.Para >= 0 && v.Para != P.MiSlot) throw new Exception("llegó un evento ajeno: " + v.Tipo + " " + v.Txt); switch (v.Tipo)
@@ -71,14 +71,19 @@ namespace Cande.Pruebas
                 if (!presentado) { presentado = true; P.Mensaje("perfil", Az.Entre(0, 64), Az.Entre(0, 24), Az.Prob(0.5f) ? "mi_casa,copec" : ""); P.Mensaje("recuerdo", 0, 0f, Recuerdos.Todos[Az.Entre(0, Recuerdos.Todos.Length)].Id); P.Mensaje("bolsillos", 0, 0f, "celular,billetera,llaves"); P.Mensaje("elegir", 0, 0f, P.Fichas.Jugables[Az.Entre(0, P.Fichas.Jugables.Count)].Id); }
                 if (P.Yo.MonitoId == 0 && Az.Prob(dt * 0.7f)) P.Mensaje("caer"); if (P.Yo.MonitoId != 0) { tListo -= dt; if (tListo <= 0f) { tListo = 3f; P.Mensaje("listo", 1); } }
             }
+            /// <summary>La gente ve los avisos en pantalla; éste le pregunta a la sala qué hay cerca y en el mismo lado de la puerta.</summary>
+            Interactuable Cerca(V3 p)
+            {
+                MundoConInteriores w = (MundoConInteriores)P.Mundo; Monito m = sala.MonitoDe(P.MiSlot); if (m == null) return null; List<Interactuable> l = new List<Interactuable>(); foreach (Interactuable i in sala.Interactuables) if (!i.Borrar && V3.Dist(i.Pos, p) < 70f && w.En(i.Pos) == w.En(p) && i.Texto != null && i.Texto(m) != null) l.Add(i); return l.Count > 0 ? l[Az.Entre(0, l.Count)] : null;
+            }
             void Mover(float dt)
             {
                 EntidadVista yo = P.Mia; if (yo == null) { e = new Entrada { Seq = ++seq }; return; } tCambio -= dt; if (tCambio <= 0f)
                 {
                     tCambio = Az.Entre(1f, 14f); conMeta = false; pega = Boton.Nada; if (P.Run.Fase == Fase.Run && Az.Prob(ordenado ? 0.85f : 0.45f))
                     {
-                        // a una parada, a una casa o a algo que se vea cerca
-                        float q = Az.Entre(0f, 1f); if (q < 0.4f) meta = P.Mundo.Lugares[Az.Entre(0, P.Mundo.Lugares.Count)].Entrada; else if (q < 0.6f) { CasaAmigo c = P.Mundo.Casas[Az.Entre(0, P.Mundo.Casas.Count)]; meta = c.Reja + Mate.Dir(c.RumboReja) * 1.2f; } else { EntidadVista x = P.Entidades[Az.Entre(0, P.Entidades.Count)]; meta = x.Pos.XZ; } conMeta = P.Mundo.Ruta(yo.Pos.XZ, meta, ruta, ModoRuta.Calle); tCambio = conMeta ? Az.Entre(20f, 90f) : 2f;
+                        // a algo que se use y quede a mano, a una parada, a una casa o a algo que se vea cerca
+                        float q = Az.Entre(0f, 1f); Interactuable u = q < 0.55f ? Cerca(yo.Pos) : null; if (u != null) { MundoConInteriores w = (MundoConInteriores)P.Mundo; meta = u.Pos.XZ; if (w.En(yo.Pos) != null) { w.RutaEn(yo.Pos, u.Pos, ruta); conMeta = ruta.Count > 0; tCambio = 12f; return; } } else if (q < 0.7f) meta = P.Mundo.Lugares[Az.Entre(0, P.Mundo.Lugares.Count)].Entrada; else if (q < 0.85f) { CasaAmigo c = P.Mundo.Casas[Az.Entre(0, P.Mundo.Casas.Count)]; meta = c.Reja + Mate.Dir(c.RumboReja) * 1.2f; } else { EntidadVista x = P.Entidades[Az.Entre(0, P.Entidades.Count)]; meta = x.Pos.XZ; } conMeta = P.Mundo.Ruta(yo.Pos.XZ, meta, ruta, ModoRuta.Calle); tCambio = conMeta ? Az.Entre(20f, 90f) : 2f;
                     }
                     e.Mover = Az.Prob(0.8f) ? Mate.Dir(Az.Entre(0f, Mate.DosPI)) : new V2(0f, 0f); e.Rumbo = Mate.Rumbo(e.Mover);
                 }
@@ -89,14 +94,14 @@ namespace Cande.Pruebas
         }
         static void PorRed(int sem)
         {
-            const float dt = 1f / 60f; List<string> mal = new List<string>(); Sala s = FabricaSala.Nueva(Simulador.Mundo(), Simulador.Fichas(), sem * 977); TransporteMemoria red = new TransporteMemoria(sem) { Latencia = 0.03f + 0.01f * sem, Variacion = 0.03f, Perdida = 0.02f + 0.008f * sem, Duplicados = 0.02f, Desorden = 0.03f };
-            PartidaLocal local = new PartidaLocal(s, "Uno", "lillo", red, "LOCOS"); local.Servidor.AlFallar = x => mal.Add("sala: " + x); List<Loco> gente = new List<Loco> { new Loco(local, sem * 10) }; Func<int, IPartida> entrar = i => new ClientePartida(red.NuevoCliente(), Simulador.Mundo(), Simulador.Fichas(), "Loco " + i, "", 1000 + i); for (int i = 1; i < 4; i++) gente.Add(new Loco(entrar(i), sem * 10 + i));
+            const float dt = 1f / 60f; List<string> mal = new List<string>(); Sala s = FabricaSala.Nueva(Simulador.Mundo(), Simulador.Fichas(), sem * 977); TransporteMemoria red = new TransporteMemoria(sem) { Latencia = 0.03f + 0.01f * (sem % 8), Variacion = 0.03f, Perdida = 0.02f + 0.008f * (sem % 8), Duplicados = 0.02f, Desorden = 0.03f };
+            PartidaLocal local = new PartidaLocal(s, "Uno", "lillo", red, "LOCOS"); local.Servidor.AlFallar = x => mal.Add("sala: " + x); List<Loco> gente = new List<Loco> { new Loco(local, s, sem * 10) }; Func<int, IPartida> entrar = i => new ClientePartida(red.NuevoCliente(), Simulador.Mundo(), Simulador.Fichas(), "Loco " + i, "", 1000 + i); for (int i = 1; i < 4; i++) gente.Add(new Loco(entrar(i), s, sem * 10 + i));
             int noches = 0, volvio = 0; float t = 0f, fuera = -1f; bool saliendo = false; Fase antes = Fase.Lobby; while (noches < 2 && t < Tope * 2f + 400f)
             {
                 t += dt; red.Avanzar(dt); for (int i = 0; i < gente.Count; i++) { if (i == 3 && fuera > 0f) continue; try { gente[i].Cuadro(dt); } catch (Exception x) { if (mal.Count < 8) mal.Add("jugador " + i + ": " + x); } if (gente[i].P.Error != "" && mal.Count < 8) mal.Add("jugador " + i + " se cayó en " + s.Fase + ": " + gente[i].P.Error); }
                 if (mal.Count > 6) break; if ((int)(t * 60f) % 600 == 0) Revisar(s, mal);
                 // el último se corta a media noche y vuelve
-                if (!saliendo && s.Fase == Fase.Run && s.TFase > 60f + sem * 15f) { saliendo = true; gente[3].P.Cerrar(); fuera = 6f + sem; } if (fuera > 0f) { fuera -= dt; if (fuera <= 0f) { Loco n = new Loco(entrar(3), sem * 10 + 7); gente[3] = n; volvio++; } }
+                if (!saliendo && s.Fase == Fase.Run && s.TFase > 60f + sem * 15f) { saliendo = true; gente[3].P.Cerrar(); fuera = 6f + sem; } if (fuera > 0f) { fuera -= dt; if (fuera <= 0f) { Loco n = new Loco(entrar(3), s, sem * 10 + 7); gente[3] = n; volvio++; } }
                 if (s.Fase == Fase.Lobby && antes == Fase.Final) { noches++; for (int i = 0; i < 90; i++) { red.Avanzar(dt); foreach (Loco l in gente) l.Cuadro(dt); } string ti = gente[0].Titular; for (int i = 0; i < gente.Count; i++) { if (gente[i].Titular != ti || ti == "") mal.Add("titular distinto: " + ti + " / " + gente[i].Titular); if (gente[i].P.Run.Fase != Fase.Lobby) mal.Add(i + " no volvió a la disco: " + gente[i].P.Run.Fase); } } antes = s.Fase;
             }
             int ev = 0, co = 0, mi = 0, ch = 0; for (int i = 0; i < gente.Count; i++) { Loco l = gente[i]; ev += l.Eventos; co += l.Compras; mi += l.Minis; ch += l.Charlas; ClientePartida c = l.P as ClientePartida; if (c != null && c.Fallas > 0) mal.Add("el cliente " + i + " tuvo " + c.Fallas + " fallas"); }
@@ -108,5 +113,7 @@ namespace Cande.Pruebas
         [Prueba] static void GenteAlAzarPorRed3() { PorRed(3); }
         [Prueba] static void GenteAlAzarPorRed4() { PorRed(4); }
         [Prueba] static void GenteAlAzarPorRed5() { PorRed(5); }
+        /// <summary>Más salas cuando se le piden: CANDE_SALAS="6-20".</summary>
+        [Prueba] static void MasGenteAlAzarPorRed() { string q = Environment.GetEnvironmentVariable("CANDE_SALAS"); if (string.IsNullOrEmpty(q)) return; string[] x = q.Split('-'); string mal = ""; for (int i = int.Parse(x[0]); i <= int.Parse(x[1]); i++) try { PorRed(i); } catch (Exception e) { mal += "\n" + i + ": " + e.Message; } Ver.Si(mal == "", mal); }
     }
 }
