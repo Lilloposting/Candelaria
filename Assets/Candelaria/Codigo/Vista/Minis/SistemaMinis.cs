@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using Cande.Minis;
+using Cande.Minijuegos;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
@@ -9,9 +9,9 @@ using UnityEngine.UIElements;
 namespace Cande.Vista
 {
     /// <summary>
-    /// Todos los minijuegos menos la reja. La sala abre con el evento Mini ("tipo|título|instrucción|dato"), aquí se juega y se contesta con el mensaje "mini" (A = puntaje, N = resultado, Txt = tipo). Se cierra con MiniFin.
-    /// La lógica está en Logica/, el dibujo en Dibujo/ (ninguno conoce Unity); esto solo lee teclas, sube triángulos y habla con la partida.
-    /// Quien integra conecta: Sonar al audio, SistemaUI.MiniAjeno = SistemaMinis.Dibuja y SistemaUI.OtroOcupa = () => minis.Jugando.
+    /// Todos los minijuegos menos la reja. La sala abre con el evento Mini ("tipo|título|instrucción|dato"), aquí se juega y se contesta con el mensaje "mini" (A = puntaje, N = resultado o -1 si se arrancó, Txt = tipo). Se cierra con MiniFin.
+    /// La lógica está en Logica/, las barras y textos en Dibujo/ (ninguno conoce Unity) y el lugar con sus personajes, en 3D, en Escenario/. Esto lee teclas, sube triángulos y habla con la partida.
+    /// Quien integra conecta: ActorDe a los monitos, Sonar al audio, SistemaUI.MiniAjeno = SistemaMinis.Dibuja y SistemaUI.OtroOcupa = () => minis.Jugando. Va después de SistemaMonitos.
     /// </summary>
     public sealed class SistemaMinis : Sistema
     {
@@ -20,6 +20,15 @@ namespace Cande.Vista
         /// <summary>Todo lo que puede salir por Sonar. Las primeras ya existen en CONTRATO.md; desde "mini_abre" son nuevas.</summary>
         public static readonly string[] Claves = { "golpe", "paso", "tropiezo", "risa", "agua", "tomar", "eructo", "comer", "vidrio", "magia", "silbato", "chancleta", "mensaje", "victoria", "campana", "timbre", "barra", "aguja", "pelota",
             "mini_abre", "mini_ya", "mini_cierra", "mini_aviso", "mini_toque", "mini_bien", "mini_mal", "mini_tic", "mini_medias", "mini_gano", "mini_perdio", "pulso", "medio", "latido", "bostezo", "palmada" };
+        /// <summary>
+        /// Quién presta los monitos 3D: (ficha, padre, capa) => actor, o null si no hay. Con SistemaMonitos: m = CrearMuestra(ficha, padre, capa); Raiz = m.Raiz, Poner = (p, g) => { m.Posicion = p; m.Giro = g; }, Pose = e => m.Pose = e, Bailar = m.Bailar, Gesto = m.Gesto, Quitar = m.Quitar.
+        /// Sin esto salen muñecos simples, también en 3D.
+        /// </summary>
+        public static Func<string, Transform, int, ActorMini> ActorDe;
+        /// <summary>Para revisar sin teclado: si no es null, juega él.</summary>
+        public static Func<MiniJuego, float, Mando> Piloto;
+        /// <summary>false = no se saca la foto del escenario en este cuadro (para revisar rápido).</summary>
+        public static bool Fotografiar = true;
         /// <summary>true si ese tipo de Mini es de este sistema.</summary>
         public static bool Dibuja(string tipo) { return Regla.De(tipo) != null; }
         /// <summary>Hay un minijuego abierto y el jugador está metido en él.</summary>
@@ -28,9 +37,9 @@ namespace Cande.Vista
         public string Abierto { get { return obra != null ? obra.J.Tipo : ""; } }
 
         const float Ancho = MiniJuego.Ancho, Alto = MiniJuego.Alto; readonly Pincel pincel = new Pincel(); Obra obra; bool eLibre, teniaOcupado;
-        GameObject objeto; UIDocument doc; VisualElement velo, mueble; readonly LaminaMini[] laminas = new LaminaMini[3];
+        GameObject objeto; UIDocument doc; VisualElement velo, mueble, marco; Image foto, foto2; Escenario escenario; readonly LaminaMini[] laminas = new LaminaMini[3];
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Limpiar() { Sonar = null; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Limpiar() { Sonar = null; ActorDe = null; Piloto = null; Fotografiar = true; }
 
         // ---------- panel ----------
         /// <summary>Arma el panel la primera vez que hay partida, para que el primer minijuego no pegue un tirón.</summary>
@@ -41,8 +50,11 @@ namespace Cande.Vista
             VisualElement raiz = doc.rootVisualElement; raiz.pickingMode = PickingMode.Ignore; raiz.style.position = Position.Absolute; raiz.style.left = 0f; raiz.style.top = 0f; raiz.style.right = 0f; raiz.style.bottom = 0f;
             velo = new VisualElement { pickingMode = PickingMode.Ignore }; Llenar(velo); velo.style.backgroundColor = new Color(0.08f, 0.04f, 0.1f, 0.55f); raiz.Add(velo);
             mueble = new VisualElement { pickingMode = PickingMode.Ignore }; IStyle s = mueble.style; s.position = Position.Absolute; s.left = new Length(50f, LengthUnit.Percent); s.top = new Length(50f, LengthUnit.Percent); s.width = Ancho; s.height = Alto; s.marginLeft = -Ancho * 0.5f; s.marginTop = -Alto * 0.5f - 8f; raiz.Add(mueble);
+            // el escenario 3D va adentro del marco; la segunda copia es la doble visión de la curadera
+            marco = new VisualElement { pickingMode = PickingMode.Ignore }; Llenar(marco); IStyle q = marco.style; q.overflow = Overflow.Hidden; q.borderTopLeftRadius = 34f; q.borderTopRightRadius = 34f; q.borderBottomLeftRadius = 34f; q.borderBottomRightRadius = 34f; q.backgroundColor = new Color(0.10f, 0.05f, 0.12f); mueble.Add(marco); foto = Lamina(marco); foto2 = Lamina(marco);
             Font letra = Resources.Load<Font>("UI/CandeTitulo"); for (int i = 0; i < 3; i++) { laminas[i] = new LaminaMini(pincel.Capas[i], letra, i == 0 ? 34f : 0f); mueble.Add(laminas[i]); } Ver(false);
         }
+        static Image Lamina(VisualElement en) { Image i = new Image { pickingMode = PickingMode.Ignore, scaleMode = ScaleMode.StretchToFill }; Llenar(i); en.Add(i); return i; }
         static void Llenar(VisualElement v) { v.style.position = Position.Absolute; v.style.left = 0f; v.style.top = 0f; v.style.right = 0f; v.style.bottom = 0f; }
         static PanelSettings Ajustes()
         {
@@ -65,24 +77,29 @@ namespace Cande.Vista
         static string Primero(string txt) { int i = txt.IndexOf('|'); return i < 0 ? txt : txt.Substring(0, i); }
         void Abrir(in Evento e)
         {
-            string tipo = Primero(e.Txt ?? ""); if (!Dibuja(tipo)) return; MiniJuego j = MiniJuego.Leer(e.Txt, e.N, e.B); Armar(); obra = new Obra(j, Vestir, MiFicha()); obra.Sonar = Suena; obra.Practica = e.A == 0; obra.AlTerminar = (p, r) => { if (J.Partida != null) J.Partida.Mensaje("mini", p, r, tipo); };
+            string tipo = Primero(e.Txt ?? ""); if (!Dibuja(tipo)) return; MiniJuego j = MiniJuego.Leer(e.Txt, e.N, e.B); Armar(); obra = new Obra(j, Vestir, MiFicha()); obra.Sonar = Suena; obra.Practica = e.A == 0; obra.Junto = !obra.Practica && (j.Junto || j.Comparado(EsAmigo)); if (escenario == null) escenario = new Escenario(objeto.transform); escenario.Actores = ActorDe; escenario.Trajes = Vestir; escenario.Montar(Tablado.De(tipo), obra); obra.AlTerminar = (p, r) => { if (J.Partida != null) J.Partida.Mensaje("mini", p, r, tipo); };
             eLibre = false; Ver(true); J.Ocupado = true; teniaOcupado = true; Suena("mini_abre"); Dibujar();
         }
         static void Suena(string k) { Action<string> s = Sonar; if (s != null) s(k); }
-        void Soltar() { obra = null; Ver(false); if (teniaOcupado) { teniaOcupado = false; if (J != null) J.Ocupado = false; } }
+        bool EsAmigo(string id) { Catalogo c = J.Partida != null && J.Partida.Fichas != null ? J.Partida.Fichas : J.Fichas; return c != null && c.Jugable(id) != null; }
+        void Soltar() { obra = null; Ver(false); if (escenario != null) escenario.Desmontar(); if (teniaOcupado) { teniaOcupado = false; if (J != null) J.Ocupado = false; } }
         public override void FaseNueva(Fase f) { Soltar(); }
         public override void PartidaCerrada() { Soltar(); }
 
         // ---------- cada cuadro ----------
         public override void Cuadro(float dt)
         {
-            if (obra == null) return; if (J.Partida == null) { Soltar(); return; } bool ocupa = obra.Ocupa; Keyboard k = Keyboard.current; EstadoPropio yo = J.Partida.Yo; if (yo != null) obra.Curadera = yo.Curadera > 60f ? 60f + (yo.Curadera - 60f) * J.Opciones.Curadera : yo.Curadera;
-            bool e = k != null && k[Key.E].isPressed; if (!e) eLibre = true; if (ocupa && k != null && k[Key.Escape].wasPressedThisFrame) obra.Arrancar();
-            obra.Cuadro(ocupa ? Leer(k) : new Mando(), e && eLibre, dt); if (obra.Q == Obra.Acto.Cerrada) { Suena("mini_cierra"); Soltar(); return; }
+            if (obra == null) return; if (J.Partida == null && Piloto == null) { Soltar(); return; } bool ocupa = obra.Ocupa; Keyboard k = Keyboard.current; EstadoPropio yo = J.Partida != null ? J.Partida.Yo : null; obra.Retenido = yo != null && yo.Mini == obra.J.Tipo; if (yo != null) obra.Curadera = yo.Curadera > 60f ? 60f + (yo.Curadera - 60f) * J.Opciones.Curadera : yo.Curadera;
+            bool e = k != null && k[Key.E].isPressed; if (!e) eLibre = true; if (ocupa && k != null && !J.EnPausa && k[Key.Escape].wasPressedThisFrame) obra.Arrancar();
+            obra.Cuadro(!ocupa ? new Mando() : Piloto != null ? obra.Jugando ? Piloto(obra.J, dt) : new Mando() : Leer(k), e && eLibre, dt); if (obra.Q == Obra.Acto.Cerrada) { Suena("mini_cierra"); Soltar(); return; }
             if (obra.Ocupa) { J.Ocupado = true; teniaOcupado = true; } else if (teniaOcupado) { teniaOcupado = false; J.Ocupado = false; } Dibujar();
         }
-        /// <summary>Por si otro sistema bajó la bandera en este cuadro.</summary>
-        public override void CuadroTarde(float dt) { if (Jugando) J.Ocupado = true; }
+        /// <summary>El escenario se mueve al final, cuando los monitos ya hicieron su animación de este cuadro: encima van las manos y el cuerpo. Después se saca la foto.</summary>
+        public override void CuadroTarde(float dt)
+        {
+            if (Jugando) J.Ocupado = true; if (obra == null || escenario == null) return; escenario.Cuadro(dt); if (!Fotografiar) return; escenario.Disparar(J.Opciones != null ? J.Opciones.Calidad : 2);
+            if (foto.image != escenario.Foto) { foto.image = escenario.Foto; foto2.image = escenario.Foto; } float cu = Mate.Uno((obra.Curadera - 60f) / 40f); foto2.style.opacity = 0.38f * cu; foto2.style.translate = new StyleTranslate(new Translate(new Length((10f + 14f * cu) * Mathf.Sin(obra.Reloj * 0.8f + 1f)), new Length(5f * cu * Mathf.Cos(obra.Reloj * 1.1f)), 0f)); foto.MarkDirtyRepaint(); foto2.MarkDirtyRepaint();
+        }
 
         void Dibujar()
         {

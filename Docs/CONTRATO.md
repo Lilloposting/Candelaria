@@ -29,6 +29,8 @@ elegir(Txt ficha) · listo(A) · empezar(A semilla) · lobby · caer · votar(Tx
 ## Claves de sonido (Evento.Sonido) y visuales (Evento.Efecto)
 Sonido: paso, tropiezo, golpe, caida, agua, bocina, frenazo, motor, reja_abre, reja_falla, reja_acierto, compra, plata, comer, tomar, eructo, vomito, perro, grito, risa, chancleta, celular, mensaje, sirena, silbato, trueno, magia, poder, jefa, victoria, muerte, cumbia, petardo, vidrio, uber_llega.
 Efecto: polvo, estrellas, corazones, onda, aceite, humo, chispas, teleport, pelos, notas, billetes, vapor, salpicon, confeti, grito, enojo, zzz, luz, explosion.
+Minijuegos (evento estático `SistemaMinis.Sonar`, no pasan por la sala): mini_abre, mini_ya, mini_cierra, mini_aviso, mini_toque, mini_bien, mini_mal, mini_tic, mini_medias, mini_gano, mini_perdio, pulso, medio, latido, bostezo, palmada, timbre, barra, aguja, pelota, campana.
+Pantalla de los minijuegos: el lugar y los personajes son 3D (`Vista/Minis/Escenario`, un tablado por juego, en la capa 28 y a 3600 m bajo el pueblo; los monitos los presta `SistemaMinis.ActorDe`) y encima van solo barras, teclas, iconos y textos. El que se arranca contesta `mini` con `A` = 0 y `N` = −1, como en la reja. Mientras `EstadoPropio.Mini` siga puesto la pantalla no se cierra: espera a los demás. Si la sala compara o promedia (baile, scrum, empanadas, don Erminio, cornetes contra un amigo, beerpong con aciertos −1), el "¡GANASTE!" sale recién con el `N` de `MiniFin`.
 Un módulo puede agregar claves nuevas si las anota aquí.
 
 ## Quién hace cada cosa (nombres fijos: los demás los van a usar)

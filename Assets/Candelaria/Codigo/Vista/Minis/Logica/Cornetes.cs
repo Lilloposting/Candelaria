@@ -1,6 +1,6 @@
 using System;
 
-namespace Cande.Minis
+namespace Cande.Minijuegos
 {
     /// <summary>Cornetes: leer el hombro, sacar la cara y aprovechar que el otro quedó abierto. dato: rival;aguante;fuerza.</summary>
     public sealed class Cornetes : MiniJuego

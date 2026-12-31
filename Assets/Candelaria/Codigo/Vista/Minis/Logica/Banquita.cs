@@ -1,6 +1,6 @@
 using System;
 
-namespace Cande.Minis
+namespace Cande.Minijuegos
 {
     /// <summary>Aguantar el sueño: los párpados caen y hay que subirlos de a poquito. dato: segundos;codazos.</summary>
     public sealed class Banquita : MiniJuego

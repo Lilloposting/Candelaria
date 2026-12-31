@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 
-namespace Cande.Minis
+namespace Cande.Minijuegos
 {
     /// <summary>Contestar rápido y sin contradecirse. dato: segundos;memoria;texto de memoria / pregunta;correcta;r1;r2;r3 / ...</summary>
     public sealed class Preguntas : MiniJuego
@@ -11,6 +11,8 @@ namespace Cande.Minis
         public readonly List<Una> Lista = new List<Una>(); public float PorPregunta = 4f, Memoria, TP; public string TextoMemoria = ""; public int I, Aciertos, Fallas;
         /// <summary>Segundos desde que se contestó la última; mientras tanto se muestra si estuvo bien.</summary>
         public float TContesto = 9f; public int Marcada = -1; const float Pausa = 0.55f; bool espera; Azar azar2;
+        /// <summary>El viaje en el Uber ajeno: contesta la familia entera y la sala promedia.</summary>
+        public bool DeErminio { get { return Titulo.IndexOf("Erminio", StringComparison.OrdinalIgnoreCase) >= 0; } }
         public bool Memorizando { get { return T < Memoria; } }
         public bool Tapando { get { return Memoria > 0f && T >= Memoria && T < Memoria + 0.35f; } }
         public Una Actual { get { return I < Lista.Count ? Lista[I] : null; } }

@@ -1,6 +1,6 @@
 using System;
 
-namespace Cande.Minis
+namespace Cande.Minijuegos
 {
     /// <summary>El dedo se va solo al timbre; hay que tenerlo lejos hasta que contesten. dato: segundos;sujeto;dueño de casa.</summary>
     public sealed class Timbre : MiniJuego

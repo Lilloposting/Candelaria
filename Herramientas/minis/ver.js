@@ -1,4 +1,4 @@
-// Mira los minijuegos sin Unity: pinta en Chromium los mismos triángulos y textos que SistemaMinis le pasa a UI Toolkit.
+// Mira las barras y textos de los minijuegos sin Unity: pinta en Chromium los mismos triángulos que SistemaMinis le pasa a UI Toolkit. El escenario 3D no sale aquí: para eso está FotosMinis.cs.
 // 1) CANDE_CAPTURAS=<json> dotnet run --project ../net/Pruebas.csproj -- VerMinis    2) node ver.js <json> <salida> [fuente.ttf] [tipo...]
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const pagina = `<body style="margin:0;background:#000"><canvas id=c width=1600 height=900></canvas><script>

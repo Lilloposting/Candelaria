@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
-using Cande.Minis;
+using Cande.Minijuegos;
 
 namespace Cande.Pruebas
 {
@@ -95,10 +95,44 @@ namespace Cande.Pruebas
         {
             foreach (string t in Tipos)
             {
-                MiniJuego j = MiniJuego.Leer(Texto(t, 0.35f), 0.35f, 3); Obra o = new Obra(j, null, "lillo"); int n = 0, pun = -1; float res = -1f; o.AlTerminar = (a, b) => { n++; pun = a; res = b; }; for (int k = 0; k < 66; k++) o.Cuadro(new Mando(), false, 1f / 60f); Ver.Si(o.Jugando && o.Ocupa && n == 0, t + ": jugando"); for (int k = 0; k < 60; k++) o.Cuadro(new Mando(), true, 1f / 60f); Ver.Si(n == 0, t + ": un segundo de E no basta"); for (int k = 0; k < 15; k++) o.Cuadro(new Mando(), true, 1f / 60f); Ver.Si(n == 1 && pun == 0 && res == 0f, t + ": 1,2 s de E arranca con 0");
+                MiniJuego j = MiniJuego.Leer(Texto(t, 0.35f), 0.35f, 3); Obra o = new Obra(j, null, "lillo"); int n = 0, pun = -1; float res = -1f; o.AlTerminar = (a, b) => { n++; pun = a; res = b; }; for (int k = 0; k < 66; k++) o.Cuadro(new Mando(), false, 1f / 60f); Ver.Si(o.Jugando && o.Ocupa && n == 0, t + ": jugando"); for (int k = 0; k < 60; k++) o.Cuadro(new Mando(), true, 1f / 60f); Ver.Si(n == 0, t + ": un segundo de E no basta"); for (int k = 0; k < 15; k++) o.Cuadro(new Mando(), true, 1f / 60f); Ver.Si(n == 1 && pun == 0 && res == -1f, t + ": 1,2 s de E arranca con 0 y le avisa a la sala con -1");
                 o.Arrancar(); for (int k = 0; k < 60 * 8 && o.Q != Obra.Acto.Cerrada; k++) o.Cuadro(new Mando(), false, 1f / 60f); Ver.Si(n == 1 && o.Q == Obra.Acto.Cerrada, t + ": se cierra solo si la sala no contesta");
                 o = new Obra(MiniJuego.Leer(Texto(t, 0.35f), 0.35f, 3), null, "abdo"); n = 0; o.AlTerminar = (a, b) => n++; for (int k = 0; k < 90; k++) o.Cuadro(new Mando(), false, 1f / 60f); o.Cerrar(-1f, 0); Ver.Si(!o.Ocupa && o.Interrumpido, t + ": MiniFin suelta al tiro"); for (int k = 0; k < 120; k++) o.Cuadro(new Mando(), false, 1f / 60f); Ver.Si(n == 0 && o.Q == Obra.Acto.Cerrada, t + ": interrumpido no manda puntaje");
             }
+        }
+        /// <summary>Todo lo que se lee en pantalla en este cuadro.</summary>
+        static string Leer(Obra o) { Pincel p = new Pincel(); o.Dibujar(p); StringBuilder s = new StringBuilder(); foreach (Capa c in p.Capas) foreach (Letrero l in c.Textos) if (l.Alfa > 0.05f) s.Append(l.S).Append(" / "); return s.ToString(); }
+        static void Correr(Obra o, float s, bool retenido) { for (int k = 0; k < (int)(s * 60f); k++) { o.Retenido = retenido; o.Cuadro(new Mando(), false, 1f / 60f); } }
+        static Obra HastaElFinal(string txt, int semilla, Action<Obra> antes = null) { MiniJuego j = MiniJuego.Leer(txt, 0.35f, semilla); Obra o = new Obra(j, null, "lillo"); if (antes != null) antes(o); Jugador q = Jugador.De(j, new Persona(semilla)); for (int k = 0; k < 60 * 45 && o.Q < Obra.Acto.Salida; k++) o.Cuadro(o.Jugando ? q.Cuadro(1f / 60f) : new Mando(), false, 1f / 60f); return o; }
+        static bool Canta(string s) { return s.Contains("GANASTE") || s.Contains("PERDISTE") || s.Contains("A MEDIAS"); }
+
+        [Prueba] static void MientrasLaSalaTeTieneLaPantallaNoSeCierra()
+        {
+            // terminó antes que el resto
+            Obra o = HastaElFinal(Texto("scrum", 0.35f), 4); int n = 0; o.AlTerminar = (a, b) => n++; Correr(o, 38f, true); Ver.Si(n == 1 && o.Ocupa && o.Esperando, "a los 38 s sigue esperando a los demás"); Ver.Si(Leer(o).Contains("Esperando a los demás"), "lo dice en pantalla"); o.Cerrar(1f, 3); Ver.Si(!o.Ocupa, "MiniFin lo suelta al tiro"); Correr(o, 0.4f, false); string s = Leer(o); Ver.Si(s.Contains("GANASTE") && s.Contains("+3 lucas"), "y se ve el resultado: " + s); Correr(o, 2f, false); Ver.Si(o.Q == Obra.Acto.Cerrada && n == 1, "después se cierra");
+            // se arrancó
+            o = new Obra(MiniJuego.Leer(Texto("baile", 0.35f), 0.35f, 4), null, "lillo"); Correr(o, 3f, true); o.Arrancar(); Correr(o, 20f, true); Ver.Si(o.Ocupa && Leer(o).Contains("Esperando a los demás"), "el que se arrancó no queda congelado sin pantalla"); o.Cerrar(0f, 0); Correr(o, 1f, false); Ver.Si(o.Q == Obra.Acto.Cerrada, "y sale cuando la sala lo suelta");
+            // se perdió MiniFin: la sala ya lo soltó
+            o = HastaElFinal(Texto("mano", 0.35f), 4); Correr(o, 8f, false); Ver.Si(o.Q == Obra.Acto.Cerrada, "sin MiniFin y suelto, se cierra a los 5 s");
+        }
+        [Prueba] static void SoloLaSalaCantaCuandoSeCompara()
+        {
+            string lista = "preguntas|La lista|x|5;2.5;Lillo 3,-Risv 3/¿Nombre?;1;Lillo 3;Risv 3;Ian 3", duelo = "cornetes|¡CORNETES!|x|prato;6;1", amigo = "beerpong|Beerpong|x|6;4;-1;prato"; Func<string, bool> esAmigo = id => id == "prato";
+            string[] entre = { Texto("scrum", 0.3f), Texto("baile", 0.3f), Texto("empanadas", 0.3f), Texto("preguntas", 0.3f), duelo, amigo, "mano|x|x|segurito;3;junto" }, solos = { Texto("cornetes", 0.3f), Texto("beerpong", 0.3f), Texto("mods", 0.3f), Texto("banquita", 0.3f), Texto("fondo_blanco", 0.3f), Texto("mano", 0.3f), Texto("derecho", 0.3f), Texto("timbre", 0.3f), lista, "preguntas|El pedido del grupo|x|6;0;/¿Qué quería Tala?;1;Papas;Agua;Completo/¿Qué quería Pepo?;2;Papas;Agua;Completo" };
+            foreach (string t in entre) for (int i = 1; i < 6; i++) foreach (float n in new[] { 1f, 0.5f, 0f })
+                    {
+                        Obra o = HastaElFinal(t, i, x => x.Junto = x.J.Junto || x.J.Comparado(esAmigo)); Ver.Si(o.Junto, t + ": lo resuelve la sala"); Correr(o, 0.4f, true); Ver.Si(!Canta(Leer(o)) && Leer(o).Contains("LISTO"), t + ": no canta antes de tiempo: " + Leer(o)); Correr(o, 2f, true); Ver.Si(!Canta(Leer(o)), t + ": tampoco mientras espera"); o.Cerrar(n, 0); Correr(o, 0.5f, false); string s = Leer(o); Ver.Si(s.Contains(n == 1f ? "GANASTE" : n == 0.5f ? "A MEDIAS" : "PERDISTE"), t + ": muestra lo que dijo la sala (" + n + "): " + s);
+                    }
+            foreach (string t in solos) { Obra o = HastaElFinal(t, 3, x => x.Junto = x.J.Junto || x.J.Comparado(esAmigo)); Ver.Si(!o.Junto, t + ": es de uno solo"); Correr(o, 0.4f, true); Ver.Si(Canta(Leer(o)), t + ": canta al tiro"); float r = o.J.Resultado; Correr(o, 1f, true); o.Cerrar(r == 0f ? 1f : 0f, 0); Correr(o, 0.5f, false); Ver.Si(Leer(o).Contains(r == 0f ? "GANASTE" : "PERDISTE"), t + ": si la sala opina otra cosa, se corrige"); }
+        }
+        [Prueba] static void EnLaPracticaValeLoQueSeVio()
+        {
+            // la sala mide el beerpong con la tabla (2 de 4 = 50 = gana); en pantalla se ve el marcador contra el rival
+            for (int i = 1; i < 60; i++) { Obra o = HastaElFinal(Texto("beerpong", 0.35f), i, x => x.Practica = true); Beerpong b = (Beerpong)o.J; if (b.Metidos != b.MetioRival) continue; Correr(o, 1f, false); o.Cerrar(1f, 0); Ver.Si(o.ResultadoSala == 0.5f && !o.Cantar, "empate es a medias aunque la sala diga 1"); return; } Ver.Si(false, "no salió ningún empate");
+        }
+        [Prueba] static void ElJuntoDelFinalNoMolesta()
+        {
+            Preguntas p = (Preguntas)MiniJuego.Leer(Texto("preguntas", 0.3f) + ";junto", 0.3f, 1); Ver.Si(p.Junto && p.Lista.Count == 4 && p.Lista[3].R[2] == "Ninguno que llame", "la última respuesta queda entera"); Empanadas e = (Empanadas)MiniJuego.Leer("empanadas|x|x|10;22;beals;junto", 0.3f, 1); Ver.Si(e.Junto && e.Estrella == "beals", "el ladrón también"); Ver.Si(!MiniJuego.Leer("mods|x|x|pata;3;3", 0.3f, 1).Junto, "sin la marca, solo");
         }
         [Prueba] static void TextosRaros()
         {

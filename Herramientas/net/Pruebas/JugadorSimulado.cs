@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using Cande.Minis;
+using Cande.Minijuegos;
 
 namespace Cande.Pruebas
 {

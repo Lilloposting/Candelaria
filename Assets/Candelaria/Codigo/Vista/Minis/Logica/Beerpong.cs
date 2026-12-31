@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Cande.Minis
+namespace Cande.Minijuegos
 {
     /// <summary>Apuntar, cargar y soltar. dato: vasos;tiros;aciertos del rival (-1 = no se sabe);rival.</summary>
     public sealed class Beerpong : MiniJuego
