@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Cande
 {
     /// <summary>
-    /// Lo que se puede hacer en cada lugar: comprar o robar, juntar lucas, trabajar un rato, apostar, cargar el celular, prender velas. La gente que vende caminando se atiende sola (módulo gente). Bancas, refugios y dormir afuera están en ModuloLugares.Descanso.cs.
+    /// Lo que se puede hacer en cada lugar: comprar o robar, juntar lucas, trabajar un rato, apostar, cargar el celular, prender velas. Los que venden caminando llevan su caja con ellos. Bancas, refugios y dormir afuera están en ModuloLugares.Descanso.cs.
     /// Interactuable.Tipo: tienda, cajero, pega, reparto, apuesta, cargador, refugio, velaton, banca, visita.
     /// </summary>
     public sealed partial class ModuloLugares : Modulo
@@ -94,6 +94,16 @@ namespace Cande
             Venta v = new Venta { Id = id }; string txt = "Comprar en " + nombre;
             v.I = S.Interactua("tienda", p, 2.2f, 0f, m => m.Disponible() && m.Cargando == 0 ? txt : null, m => Atender(m, v)); v.I.LugarId = id; ventas.Add(v);
         }
+        /// <summary>Los que venden caminando (la tía de los completos y el heladero) llevan su caja con ellos. Los que trae un encuentro no venden.</summary>
+        void CajasAPie()
+        {
+            for (int i = 0; i < S.Npcs.Count; i++)
+            {
+                Npc n = S.Npcs[i]; if (n.Borrar || n.Dueno != 0 || n.Ficha.Id != "tia_completo" && n.Ficha.Id != "heladero") continue; bool ya = false; foreach (Venta v in ventas) ya |= v.I.Sigue == n.Id && !v.I.Borrar; if (ya) continue;
+                PonerVenta(n.Ficha.Id, n.Ficha.Nombre, n.Pos); Interactuable c = ventas[ventas.Count - 1].I; c.Sigue = n.Id; c.Texto = Comprarle(n, c.Texto);
+            }
+        }
+        static Func<Monito, string> Comprarle(Npc n, Func<Monito, string> t) { string txt = "Comprarle a " + n.Ficha.Nombre; return m => n.Hostil || n.Es(Marca.Furiosa) || t(m) == null ? null : txt; }
         void Atender(Monito m, Venta v)
         {
             if (m.Jugador < 0) { ComprarSolo(m, v); return; }
@@ -103,7 +113,7 @@ namespace Cande
         void ComprarSolo(Monito m, Venta v)
         {
             if (!Libre(v.I, m)) return; Ocupar(v.I, m, 20f); string quiere = null; int precio = 0;
-            List<Oferta> l = CatalogoItems.Ofertas(v.Id, S.Mundo); foreach (Oferta o in l)
+            List<Oferta> l = Carta(v); foreach (Oferta o in l)
             {
                 string t = o.Item.Tipo; if (CatalogoItems.PrecioPara(o.Precio, m.Curadera) > m.Plata || quiere != null) continue;
                 if (o.Item.Id == "cura_peste" && m.Peste != "" || t == "comida" && m.Vida01 < 0.75f || t == "salud" && m.Vida01 < 0.6f && o.Item.Id == "curita" || o.Item.Id == "agua" && m.Curadera > 70f || o.Item.Id == "cafe" && m.Sueno > 60f) { quiere = o.Item.Id; precio = o.Precio; }
@@ -116,19 +126,23 @@ namespace Cande
         {
             Venta v = null; foreach (Venta x in ventas) if (x.I.Id == inter && !x.I.Borrar) v = x; if (v == null || V3.Dist(v.I.Pos, m.Pos) > v.I.Radio + 2.5f) { S.Toast(m, "Acércate a la caja", 2); return; }
             bool roba = item.StartsWith("robar:", StringComparison.Ordinal); item = CatalogoItems.Normal(roba ? item.Substring(6) : item);
-            foreach (Oferta o in CatalogoItems.Ofertas(v.Id, S.Mundo)) if (o.Item.Id == item) { if (roba) Robar(m, v, o.Item); else Vender(m, v, item, o.Precio); return; }
+            foreach (Oferta o in Carta(v)) if (o.Item.Id == item) { if (roba) Robar(m, v, o.Item); else Vender(m, v, item, o.Precio); return; }
             S.Toast(m, "De eso no queda", 2);
         }
+        List<Oferta> Carta(Venta v) { return CartaLugares.Ofertas(v.Id, S.Mundo, S.Run.Semilla, S.Run.Hora); }
         void Vender(Monito m, Venta v, string item, int precio)
         {
+            if (m.Tiene("funado")) { S.Toast(m, "Te funaron por asociación: no te atienden", 2); return; }
             precio = CatalogoItems.PrecioPara(precio, m.Curadera); bool mitad = descuento && precio > 1; if (mitad) precio = (precio + 1) / 2;
+            if (m.Tiene("monje")) precio = S.Azar.Prob(0.3f) ? 0 : precio * 2;                       // "esto es de mi viejo": a veces gratis, casi siempre el doble
+            if (item == "vasito_cheddar" && m.Ficha.Id == "tuto") precio = 0;
             if (item == "cura_peste") { if (m.Peste == "") { S.Toast(m, "No tienes nada. Todavía", 0); return; } }
             else if (!m.Cabe(item)) { S.Toast(m, "Tienes las manos llenas", 2); return; }
             if (precio > 0 && S.Gratis(m, "tienda:" + v.Id)) precio = 0;
             if (!S.Pagar(m, precio)) { S.Toast(m, m.TieneBilletera ? "No alcanza: vale " + precio + " y tienes " + m.Plata : "Sin billetera no puedes pagar", 2); S.Sonido("reja_falla", v.I.Pos, 0.4f, 10f); return; }
             if (mitad) descuento = false; m.Compras++; S.Sonido("compra", v.I.Pos, 0.8f, 20f); ItemInfo i = CatalogoItems.Buscar(item);
             if (item == "cura_peste") { S.Parlante(v.I.Pos, "¡" + ModuloPestes.Nombre(m.Peste).ToUpperInvariant() + ", NÚMERO " + S.Azar.Entre(12, 90) + "!", 40f); S.Aviso("ruido", m, "40"); S.Aviso("curar_peste", m); }
-            else { S.Dar(m, item, i.Usos); S.Toast(m, i.Nombre + ": −" + precio + (precio == 1 ? " luca" : " lucas"), 1); }
+            else { S.Dar(m, item, i.Usos); S.Toast(m, i.Nombre + (precio == 0 ? ": gratis" : ": −" + precio + (precio == 1 ? " luca" : " lucas")), 1); }
             S.Parada(m, v.Id); S.Aviso("compro", m, item);
         }
         /// <summary>Chance de que lo pillen: 35% base; menos si un amigo distrae al de la caja o nadie mira, más si ya robaron ahí, si va muy curado o si hay pacos.</summary>
@@ -223,7 +237,7 @@ namespace Cande
 
         public override void Tick(float dt)
         {
-            if (!velas) PonerVelas();
+            if (!velas) PonerVelas(); if (S.Tick % 30 == 11) CajasAPie();
             TickRepartos(dt); TickNoches(dt); TickDescansos(dt);
         }
     }

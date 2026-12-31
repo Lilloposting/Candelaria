@@ -103,28 +103,6 @@ namespace Cande
         public override void AlSalir() { base.AlSalir(); if (En(EnVivo)) { Monito o = ObjM; if (o != null) G.Deshacer(o); } }
     }
 
-    /// <summary>Espera junto a su puerta con luz rosada. Presta el sofá al que ya puede dormir y anda con harto sueño o sin llaves, y despierta de un beso al que le lleven a caballito. De las dos maneras, sífilis.</summary>
-    public sealed class ConductaPocha : ConductaMina
-    {
-        float llamo;
-        protected override void Iniciar()
-        {
-            Pasar(Ia.Espera);
-            Ofrecer("sofa", 2.8f, 1.2f, m => m.Cargando == 0 && Necesita(m) ? "Aceptarle el sofá" : null, Hospedar);
-            Ofrecer("beso", 3f, 2f, m => m.Cargando != 0 ? "\"Déjenmelo a mí\": un beso para despertarlo" : null, m =>
-            { Monito a = S.Buscar(m.Cargando) as Monito; if (a == null || !S.Espabilar(a, m, "beso", a.VidaMax)) return; S.Visual("corazones", a.Pos, 2f, a.Id); Di("¡MUA!"); S.Toast(a, "Te despertó un beso. Algo te pica", 2); S.Aviso("pegar_peste", a, "sifilis"); }, 2);
-        }
-        bool Necesita(Monito m) { return S.PuedeDormir(m) && (m.Sueno > 72f || !m.ConLlaves); }
-        void Hospedar(Monito m) { Di("Pasa, si el sofá se hace cama"); S.Aviso("invita_noche", m, "vieja"); }
-        protected override bool Sirve(Monito m) { return (m.Sueno > 60f || !m.ConLlaves) && Solo(m) > 8f; }
-        protected override void Pensar()
-        {
-            llamo -= dt; if (V2.Dist2(Yo, N.Casa) > 2f) IrA(N.Casa, N.Ficha.Velocidad, 1f); if (Toca(45)) S.Visual("luz", N.Pos, 4f, N.Id);
-            if (Toca(12)) { Monito o = Elegir(N.Ficha.Vision); if (o != null) { Mirar(o.Pos.XZ, 60f); if (llamo <= 0f) { llamo = 20f; Frase(N.Ficha.FrasesAtaque, 4f); } } else Charla(9f); }
-            if (Toca(30)) { Monito r = G.MasCerca(Yo, 6f); if (r != null && EsBot(r) && r.Cargando == 0 && r.Sueno > 84f && S.PuedeDormir(r) && S.Azar.Prob(0.3f)) Hospedar(r); }
-        }
-    }
-
     /// <summary>Tres pulseras en toda la run: el poder recarga al doble por 60 s, pero hay que pegarle tres flyers a otros (con empujones).</summary>
     public sealed class ConductaPromotora : ConductaMina
     {

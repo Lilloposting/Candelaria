@@ -16,7 +16,7 @@ namespace Cande
         /// <summary>La instancia que solo contesta a los pacos del pueblo.</summary>
         internal void Suelto() { Paso = Paso.ALaVista; }
         /// <summary>Donde el mapa ya tiene control (evento alcotest), si queda a mano; si no, cruzados en la ruta.</summary>
-        public override bool ElegirLugar() { V2 p; if (ModuloEncuentros.Puntos.TryGetValue("alcotest", out p) && T.Dist(p) < 150f && M.Cabe(p, this)) { float r; Pos = S.Mundo.PuntoAuto(p, out r); Rumbo = r; return true; } return M.EnLaCalle(this, true); }
+        public override bool ElegirLugar() { V2 p; if (M.Puntos.TryGetValue("alcotest", out p) && T.Dist(p) < 150f && M.Cabe(p, this)) { float r; Pos = S.Mundo.PuntoAuto(p, out r); Rumbo = r; return true; } return M.EnLaCalle(this, true); }
         protected override void Armar()
         {
             propio = false; tOjo = 0f; V2 l = Mate.Dir(Rumbo).Derecha; for (int i = 0; i < 2; i++) { FichaNpc f = S.Fichas.Npc("pacos"); Npc ya = S.NpcCerca(Pos.Con(0f), 30f, x => x.Ficha == f && x != pacos[0] && !(x.Mente is Encuentro)); if (f != null && ya != null) { pacos[i] = ya; continue; }           // el director ya puso un control aquí: se usa ese

@@ -133,15 +133,15 @@ namespace Cande
         // ---------- práctica ----------
         void AbrirMini(Puesto p, Monito m, string tipo)
         {
-            p.Mini = m.Mini = tipo; p.TMini = 0f; p.Rondas = 0; int semilla = S.Azar.Entre(1, 1 << 27); bool reja = tipo == "reja"; CasaAmigo c = S.Mundo.BuscarCasa(m.Ficha.Id);
-            S.Emitir(new Evento { Tipo = TipoEvento.Mini, Txt = reja ? "reja" : tipo + "|Práctica|No vale nada, pero igual te miran|practica", A = reja && c != null ? c.Indice : 0, N = reja ? 0.1f : 0.3f, B = reja ? semilla << 3 | 3 : semilla, Para = p.Slot });
+            p.Mini = m.Mini = tipo; p.TMini = 0f; p.Rondas = 0; int semilla = S.Azar.Entre(1, 1 << 27); bool reja = tipo == "reja"; p.Juego = reja ? null : Minis.DePractica(tipo, S.Azar); CasaAmigo c = S.Mundo.BuscarCasa(m.Ficha.Id);
+            S.Emitir(new Evento { Tipo = TipoEvento.Mini, Txt = reja ? "reja" : p.Juego.Txt, A = reja && c != null ? c.Indice : 0, N = reja ? 0.1f : 0.3f, B = reja ? semilla << 3 | 3 : semilla, Para = p.Slot });
         }
         /// <summary>La reja contesta ronda por ronda; los demás, una vez al final.</summary>
         void RecibirMini(Puesto p, MensajeCliente m)
         {
             if (p.Mini == "" || m.Txt != p.Mini || float.IsNaN(m.N)) return; if (m.N < 0f) { CerrarMini(p, 0f); return; }
             if (p.Mini == "reja") { if (m.N < 0.25f) CerrarMini(p, 0f); else if (++p.Rondas >= 3 || m.N > 0.75f) CerrarMini(p, 1f); else S.Sonido("reja_acierto", p.M.Pos, 0.7f, 12f); return; }
-            CerrarMini(p, m.N >= 0.75f ? 1f : m.N >= 0.25f ? 0.5f : 0f);
+            CerrarMini(p, Minis.Resultado(p.Juego, Mate.Limitar(m.A, 0, 100)));
         }
         void TickMini(Puesto p, float dt) { p.TMini += dt; if (p.TMini > 110f || p.M.Mov.Estado == Estado.Flop) CerrarMini(p, 0f); }
         void CerrarMini(Puesto p, float n)

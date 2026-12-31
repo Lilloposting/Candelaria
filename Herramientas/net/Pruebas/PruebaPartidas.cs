@@ -59,6 +59,8 @@ namespace Cande.Pruebas
         public static string Archivo(string cual) { DirectoryInfo d = new DirectoryInfo(Directory.GetCurrentDirectory()); while (d != null && !File.Exists(Path.Combine(d.FullName, cual))) d = d.Parent; Ver.Si(d != null, "no encuentro " + cual); return File.ReadAllText(Path.Combine(d.FullName, cual)); }
         const string Datos = "Assets/Candelaria/Resources/Datos/"; static string mapa; static Catalogo fichas;
         public static MapaPueblo Pueblo() { if (mapa == null) mapa = Archivo(Datos + "mapa.json"); return MapaPueblo.Leer(mapa); }
+        /// <summary>El pueblo con la disco y los locales por dentro, como en el juego.</summary>
+        public static IMundo Mundo() { return FabricaSala.Envolver(Pueblo()); }
         public static Catalogo Fichas() { return fichas ?? (fichas = Catalogo.Leer(Archivo(Datos + "personajes.json"))); }
 
         /// <summary>Juega esas noches repartidas en hilos: cada hilo tiene su propio pueblo.</summary>
@@ -67,13 +69,13 @@ namespace Cande.Pruebas
             if (hilos <= 0) hilos = Environment.ProcessorCount; Catalogo f = Fichas(); Pueblo(); int sigue = -1; Resumen todo = new Resumen(); List<Thread> l = new List<Thread>();
             for (int h = 0; h < hilos; h++)
             {
-                Thread t = new Thread(() => { Resumen r = new Resumen(); MapaPueblo m = Pueblo(); int i; while ((i = Interlocked.Increment(ref sigue)) < noches) Noche(m, f, semilla + i, 1 + i % 8, r); lock (todo) todo.Sumar(r); }, 16 << 20); t.Start(); l.Add(t);
+                Thread t = new Thread(() => { Resumen r = new Resumen(); IMundo m = Mundo(); int i; while ((i = Interlocked.Increment(ref sigue)) < noches) Noche(m, f, semilla + i, 1 + i % 8, r); lock (todo) todo.Sumar(r); }, 16 << 20); t.Start(); l.Add(t);
             }
             foreach (Thread t in l) t.Join(); return todo;
         }
 
         sealed class Vista { public V2 P; public float T; }
-        public static void Noche(MapaPueblo m, Catalogo f, int semilla, int bots, Resumen r)
+        public static void Noche(IMundo m, Catalogo f, int semilla, int bots, Resumen r)
         {
             string cual = "semilla " + semilla + " con " + bots + " bots"; Sala s = FabricaSala.Nueva(m, f, semilla); HashSet<int> vistos = new HashSet<int>(); bool jefa = false; Dictionary<int, Vista> marcas = new Dictionary<int, Vista>(); ModuloAmigos ia = s.Mod<ModuloAmigos>();
             s.AlAviso += (c, q, x) => { Resumen.Uno(r.Avisos, c); if (c == "poder") Resumen.Uno(r.Poderes, x); else if (c == "parada") Resumen.Uno(r.Lugares, x); else if (c == "bajo_uber") Resumen.Uno(r.Ubers, x); }; s.AlMorir += (a, q, c) => Resumen.Uno(r.Causas, c);
@@ -93,18 +95,18 @@ namespace Cande.Pruebas
             catch (Exception x) { r.Excepciones++; r.Fallas.Add(cual + " a los " + (int)s.TFase + " s: " + x); }
         }
         /// <summary>Una vez por segundo: quien aparecio, quien se salio del mundo y quien quiere caminar y no avanza.</summary>
-        static void Mirar(Sala s, MapaPueblo m, ModuloAmigos ia, HashSet<int> vistos, Dictionary<int, Vista> marcas, Resumen r, string cual)
+        static void Mirar(Sala s, IMundo m, ModuloAmigos ia, HashSet<int> vistos, Dictionary<int, Vista> marcas, Resumen r, string cual)
         {
             foreach (Npc n in s.Npcs) if (vistos.Add(n.Id)) Resumen.Uno(r.Npcs, n.Ficha.Id);
             foreach (Monito a in s.Monitos)
             {
-                if (!a.EnPie) { marcas.Remove(a.Id); continue; } V3 p = a.Pos; if (float.IsNaN(p.X) || p.X < m.Min.X || p.X > m.Max.X || p.Z < m.Min.Z || p.Z > m.Max.Z || p.Y < -6f || p.Y > 60f) { r.Fuera++; r.Rarezas.Add(cual + ": " + a.Ficha.Id + " fuera en " + p); }
+                if (!a.EnPie) { marcas.Remove(a.Id); continue; } V3 p = a.Pos; if (float.IsNaN(p.X) || p.X < m.Min.X || p.X > m.Max.X || p.Z < m.Min.Z || p.Z > m.Max.Z || p.Y < -6f && ((MundoConInteriores)m).En(p) == null || p.Y > 60f) { r.Fuera++; r.Rarezas.Add(cual + ": " + a.Ficha.Id + " fuera en " + p); }
                 Vista v; if (!marcas.TryGetValue(a.Id, out v)) marcas[a.Id] = v = new Vista { P = p.XZ };
                 bool quiere = a.Ent.Mover.Largo > 0.5f && a.Mov.Estado != Estado.EnAuto && a.Mov.Estado != Estado.Adentro && a.Cargando == 0; if (V2.Dist(v.P, p.XZ) > 2.5f || !quiere) { if (V2.Dist(v.P, p.XZ) > 2.5f) { v.P = p.XZ; v.T = 0f; } continue; }
                 v.T += 1f; if (v.T < 15f) continue; v.T = 0f; r.Pegados++; r.Rarezas.Add(cual + " a los " + (int)s.TFase + " s: " + a.Ficha.Id + " pegado en " + p + " (" + ia.QueHace(a) + ", " + a.Mov.Estado + ")");
             }
         }
-        static void Cerrar(Sala s, MapaPueblo m, Resumen r)
+        static void Cerrar(Sala s, IMundo m, Resumen r)
         {
             foreach (Monito a in s.Monitos)
             {
@@ -140,8 +142,8 @@ namespace Cande.Pruebas
         }
         [Prueba] static void CuatroClientesJueganUnaNocheEntera()
         {
-            TransporteMemoria red = new TransporteMemoria(7) { Latencia = 0.05f, Variacion = 0.02f, Perdida = 0.03f, Duplicados = 0.01f, Desorden = 0.03f }; Catalogo f = Simulador.Fichas(); Apuntador ap = new Apuntador(); Sala s = FabricaSala.Nueva(Simulador.Pueblo(), f, 4).Con(ap);
-            List<IPartida> ps = new List<IPartida>(); PartidaLocal h = new PartidaLocal(s, "Dueño", "lillo", red, "NOCHE1"); ps.Add(h); int[] cons = new int[4]; for (int i = 1; i < 4; i++) ps.Add(new ClientePartida(red.NuevoCliente(out cons[i]), Simulador.Pueblo(), f, "Visita " + i, new[] { "", "abdo", "pepo", "risv" }[i], 500 + i));
+            TransporteMemoria red = new TransporteMemoria(7) { Latencia = 0.05f, Variacion = 0.02f, Perdida = 0.03f, Duplicados = 0.01f, Desorden = 0.03f }; Catalogo f = Simulador.Fichas(); Apuntador ap = new Apuntador(); Sala s = FabricaSala.Nueva(Simulador.Mundo(), f, 4).Con(ap);
+            List<IPartida> ps = new List<IPartida>(); PartidaLocal h = new PartidaLocal(s, "Dueño", "lillo", red, "NOCHE1"); ps.Add(h); int[] cons = new int[4]; for (int i = 1; i < 4; i++) ps.Add(new ClientePartida(red.NuevoCliente(out cons[i]), Simulador.Mundo(), f, "Visita " + i, new[] { "", "abdo", "pepo", "risv" }[i], 500 + i));
             StringBuilder[] vio = { new StringBuilder(), new StringBuilder(), new StringBuilder(), new StringBuilder() }; List<float> corr = new List<float>(); int[] van = new int[4]; float[] falta = new float[4]; Azar az = new Azar(3); bool empezo = false; Evento e; const float paso = 0.008f; float t = 0f, peorTick = 0f; int fallas = 0;
             for (; t < 60f * Simulador.MaxMinutos && s.Fase != Fase.Final; t += paso)
             {

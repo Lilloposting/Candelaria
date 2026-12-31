@@ -69,8 +69,8 @@ namespace Cande
     /// </summary>
     public sealed class ConductaVieja : ConductaEnemiga
     {
-        const string Duerme = "duerme", Luz = "luz", Sapea = "sapea", Reporta = "reporta", Descalza = "descalza"; const float Patio = 14f;
-        int chanclas = 2, atrapadas, dados, tiros; float recarga, sinRuido, viendo, reporte, ventana; V2 punteria;
+        const string Duerme = "duerme", Luz = "luz", Sapea = "sapea", Reporta = "reporta", Descalza = "descalza", Recibe = "recibe"; const float Patio = 14f;
+        int chanclas = 2, atrapadas, dados, tiros; bool atendio; float recarga, sinRuido, viendo, reporte, ventana; V2 punteria;
         public override float Peso { get { return 1.5f; } }
         protected override string Causa { get { return "un chancletazo de la Vieja del Pepo"; } }
         protected override void Iniciar() { Pasar(Duerme); N.TEstado = 5f; }
@@ -85,7 +85,7 @@ namespace Cande
 
         protected override void Pensar()
         {
-            sinRuido += dt; if (recarga > 0f) recarga -= dt; if (reporte > 0f) reporte -= dt; if (ventana > 0f) ventana -= dt;
+            sinRuido += dt; if (recarga > 0f) recarga -= dt; if (reporte > 0f) reporte -= dt; if (ventana > 0f) ventana -= dt; if (!atendio && Toca(10)) BuscarAlPepo();
             switch (N.EstadoIA)
             {
                 case Duerme: if (V2.Dist2(Yo, N.Casa) > 2f) IrA(N.Casa, 1.6f, 1f); else if (Toca(90) && G.MasCerca(Yo, 20f) != null) S.Visual("zzz", N.Pos, 1f, N.Id); break;
@@ -93,10 +93,11 @@ namespace Cande
                 case Sapea: Vigilar(); break;
                 case Ia.Avisa:
                     { Cuerpo o = Obj; if (o != null && N.TEstado < 0.4f) { float t = Dist(o) / 14f; punteria = o.Pos.XZ + o.Mov.Vel.XZ * (t * 0.75f); Mirar(punteria, 14f); }
-                        if (N.TEstado >= 0.55f) { Pasar(Ia.Ataca); chanclas--; tiros++; recarga = 2.2f; G.Lanzar(N, (punteria - Yo).Normal, 14f, 12f, N.Ficha.Dano); } break; }
+                        if (N.TEstado >= 0.55f) { Pasar(Ia.Ataca); chanclas--; tiros++; recarga = 2.2f; G.Lanzar(N, (punteria - Yo).Normal, 14f, 12f, EsPepo(o) ? N.Ficha.Dano * 1.5f : N.Ficha.Dano); } break; }
                 case Ia.Ataca: if (N.TEstado > 0.4f) { if (tiros < 6) Pasar(Sapea); else { tiros = 0; Di("Me cansé. Mañana hablamos con la directiva."); Pasar(Ia.Cansada); } } break;
                 case Ia.Cansada: if (N.TEstado > 14f) Pasar(Duerme); break;
                 case Reporta: if (N.TEstado > 2f) { reporte = 60f; ConductaSegurito g = G.Primera<ConductaSegurito>(); if (g != null) g.Acudir(Visto); else Di("...la grabadora. ¡La grabadora!"); G.Ruido(Yo, 30f, N); Pasar(Sapea); } break;
+                case Recibe: LoVeo = false; Mirar(Visto); if (N.TEstado > 14f) Pasar(Duerme); break;
                 case Descalza: Dir = Mate.Dir(N.TEstado * 3f); Vel = 1.2f; Charla(5f); if (N.TEstado > 20f) { chanclas = 2; Pasar(Duerme); } break;
                 default: Pasar(Sapea); break;
             }
@@ -110,12 +111,24 @@ namespace Cande
             if (d < 13f && chanclas > 0 && recarga <= 0f) { Frase(N.Ficha.FrasesAtaque, 3f); Pasar(Ia.Avisa); return; }
             if (d < 4.5f && V2.Dist(Visto, N.Casa) < Patio && V2.Dist(Yo, N.Casa) < 5f) { LoVeo = true; IrA(Visto, N.Ficha.Velocidad, 1.4f); }
         }
-        /// <summary>Le interesa el que se mueve; el que lleva rato tieso dentro de la luz pasa piola.</summary>
+        static bool EsPepo(Cuerpo c) { Monito m = c as Monito; return m != null && m.Ficha.Id == "pepo"; }
+        /// <summary>El Pepo llegó dormido (o lo traen a caballito): no le pega a nadie, abre la reja, reta en voz baja y deja desayuno. Una vez por noche.</summary>
+        void BuscarAlPepo()
+        {
+            if (N.Vida <= 0f) return; for (int i = 0; i < S.Monitos.Count; i++)
+            {
+                Monito m = S.Monitos[i]; if (!EsPepo(m) || m.Fantasma || m.Mov.Estado != Estado.Durmiendo && m.Mov.Estado != Estado.Caido && m.Mov.Estado != Estado.Muerto || V2.Dist2(m.Pos.XZ, N.Casa) > Patio * Patio) continue;
+                atendio = true; N.Objetivo = 0; Visto = m.Pos.XZ; Pasar(Recibe); Monito q = S.Buscar(m.CargadoPor) as Monito ?? S.MonitoCerca(m.Pos, 12f); Di("Shhh. ¿Y esta es la hora? Pasen, sin hacer ruido"); CasaAmigo c = S.Mundo.BuscarCasa("pepo"); if (c != null && q != null) S.Aviso("abrele", q, c.Indice.ToString());
+                V2 d = Mate.Dir(N.Mov.Rumbo).Derecha; for (int k = 0; k < 2; k++) { V2 p = S.Mundo.Caminable(Yo + d * (k * 1.6f - 0.8f)); S.CrearObjeto(TipoObjeto.Item, p.Con(S.Mundo.Suelo(p.X, p.Z, 2f) + 0.1f), 180f, 0, k == 0 ? "cafe" : "pan_con_queso"); }
+                if (q != null) S.Toast(q, "La Vieja del Pepo abrió la reja y dejó desayuno", 1); return;
+            }
+        }
+        /// <summary>Le interesa el que se mueve, y si anda el Pepo, primero el Pepo; el que lleva rato tieso dentro de la luz pasa piola.</summary>
         void Elegir()
         {
             Cuerpo r = null; float mejor = 1e9f;
             for (int i = 0; i < S.Monitos.Count; i++)
-            { Monito m = S.Monitos[i]; if (V2.Dist2(m.Pos.XZ, N.Casa) > Patio * Patio || !Ve(m, N.Ficha.Vision, 4f)) continue; float v = m.Mov.Vel.XZ.Largo; if (v < 0.4f) continue; float p = Dist(m) - v * 1.5f; if (p < mejor) { mejor = p; r = m; } }
+            { Monito m = S.Monitos[i]; if (V2.Dist2(m.Pos.XZ, N.Casa) > Patio * Patio || !Ve(m, N.Ficha.Vision, 4f)) continue; float v = m.Mov.Vel.XZ.Largo; if (v < 0.4f) continue; float p = Dist(m) - v * 1.5f - (EsPepo(m) ? 50f : 0f); if (p < mejor) { mejor = p; r = m; } }
             if (r != null) { N.Objetivo = r.Id; SinVer = 0f; } else { SinVer += dt * 5f; if (SinVer > 0.8f) N.Objetivo = 0; }
         }
     }

@@ -66,7 +66,7 @@ namespace Cande
                 });
             c.AgregarInvocados(); return c;
         }
-        /// <summary>Personajes que solo existen por un poder. Van al final para no mover los índices, iguales en la sala y en el cliente.</summary>
+        /// <summary>Personajes que no están en personajes.json: el soldadito del poder de Risv y el curado genérico de rondas, fiestas y carreras. Van al final para no mover los índices, iguales en la sala y en el cliente.</summary>
         public void AgregarInvocados()
         {
             if (Npc("maximini") != null) return;
@@ -74,6 +74,11 @@ namespace Cande
             {
                 Id = "maximini", Nombre = "Maximini", Clase = "aliado", Titulo = "Soldadito italiano de 40 cm", ColorPelaje = "#3f6b46", ColorSecundario = "#e7d3a8", Accesorio = "casco y mostacho", VozTono = 1.4f, Vida = 3f, Velocidad = 3f, Vision = 25f, Dano = 5f, Probabilidad = 0f,
                 Frases = new List<string> { "Avanti!", "Attenti!", "Ma che fai?", "Uno, due, uno, due!" }, FrasesAtaque = new List<string> { "Prendi questo!", "In guardia!" }, FrasesDerrota = new List<string> { "Mamma mia...", "Arrivederci, soldato" }
+            });
+            Agregar(new FichaNpc
+            {
+                Id = "colado", Nombre = "El Colado", Clase = "ambiente", Titulo = "yo venía con otro grupo", ColorPelaje = "#a9886a", ColorSecundario = "#7fb3a6", Accesorio = "vaso plástico y una pulsera de otra fiesta", Vida = 60f, Velocidad = 3.6f, Vision = 12f, Dano = 0f, Probabilidad = 0f,
+                Descripcion = "El que está en todas y no conoce a nadie.", Frases = new List<string> { "¿Tú conocí al dueño?", "Yo venía con otro grupo", "¿Queda hielo?", "¡Uuuuh!", "Esto en mi época era distinto" }
             });
         }
         static List<string> Varios(Json x) { if (x.EsLista) return x.Textos(); List<string> r = new List<string>(); if (x.Existe && x.S() != "") foreach (string p in x.S().Split(',')) r.Add(p.Trim()); return r; }

@@ -341,6 +341,12 @@ namespace Cande
             if (c.Tiene("escudo")) return; foreach (Modulo x in modulos) if (!x.AlEmpujar(c, ref impulso)) return;
             c.Mov.Vel = c.Mov.Vel + impulso; if (impulso.Y > 1f) c.Mov.EnSuelo = false;
         }
+        /// <summary>Come algo. La vida se multiplica por el bajón (el del vasito de cheddar dura una comida; el de andar volado, lo que dure) y el orégano suma 8. Con la guata llena además se pasa un poco el sueño.</summary>
+        public void Comer(Monito m, float vida, float curadera = 0f, float pila = 0f)
+        {
+            if (vida > 0f) { float k = m.Fuerza("bajon", 1f), extra = m.Fuerza("aderezo", 0f); if (k > 1f && k < 1.5f) m.Sacar("bajon"); if (extra > 0f) m.Sacar("aderezo"); Curar(m, vida * k + extra); Despabilar(m, vida * 0.25f); }
+            if (curadera != 0f) m.Curadera = Mate.Limitar(m.Curadera + curadera, Math.Min(m.Curadera, Reglas.CuraderaPiso), 100f); m.Mov.Pila = Mate.Limitar(m.Mov.Pila + pila, 0f, Reglas.PilaMax); Sonido("comer", m.Pos, 0.7f, 12f);
+        }
         /// <summary>Se toma un trago: sube la curadera y da un empujón de velocidad. Lo usan chela, piscola y todo copete.</summary>
         public void Tomar(Monito m, float grados, string que)
         {

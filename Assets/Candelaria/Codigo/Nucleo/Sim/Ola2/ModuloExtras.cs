@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Cande
 {
     /// <summary>
-    /// Más cosas en el camino: un lance cada tanto (Lance, 16 distintos, archivos Lances*.cs), El Regador (ModuloExtras.Regador.cs) y los items nuevos (ItemsOla2, ModuloExtras.Items.cs).
+    /// Más cosas en el camino: un lance cada tanto (Lance, 16 distintos, archivos Lances*.cs), El Regador (ModuloExtras.Regador.cs) y los items nuevos (ModuloExtras.Items.cs).
     /// Los lances salen cerca del grupo, de a uno, nunca con la jefa encima ni con alguien en un minijuego. Avisa "lance" (txt = id) al partir.
     /// </summary>
     public sealed partial class ModuloExtras : Modulo

@@ -41,7 +41,7 @@ namespace Cande.Pruebas
         static Catalogo Fichas()
         {
             Catalogo c = new Catalogo(); foreach (string i in Amigos.Split(' ')) c.Agregar(new FichaJugable { Id = i, Nombre = i, PoderId = i, ItemInicial = "agua" });
-            foreach (string g in Gente.Split(' ')) { string[] p = g.Split(':'); c.Agregar(new FichaNpc { Id = p[0], Nombre = p[0], Clase = p[1], Frases = new List<string> { "hola" } }); } FichasEncuentros.Completar(c); return c;
+            foreach (string g in Gente.Split(' ')) { string[] p = g.Split(':'); c.Agregar(new FichaNpc { Id = p[0], Nombre = p[0], Clase = p[1], Frases = new List<string> { "hola" } }); } c.AgregarInvocados(); return c;
         }
         // ---------- armar y manejar ----------
         /// <summary>Una run ya en la calle, sin nada repartido (se fuerza el que se prueba) y sin sucesos.</summary>
@@ -99,8 +99,8 @@ namespace Cande.Pruebas
                     if (run > 0) { s.Run.CasaDestino = run == 4 ? k % s.Mundo.Casas.Count : -1; s.Terminar(); s.Empezar(5000 + k * 31 + run); while (s.Fase == Fase.Intro) s.Avanzar(); }
                     HashSet<string> ids = new HashSet<string>(); foreach (Encuentro e in m.Noche) ids.Add(e.Id); total++; min = Math.Min(min, ids.Count); max = Math.Max(max, ids.Count); List<string> l = new List<string>(ids); l.Sort(); combos.Add(string.Join(",", l)); foreach (string i in ids) { int n; veces.TryGetValue(i, out n); veces[i] = n + 1; }
                     string que = "semilla " + s.Run.Semilla + " (" + string.Join(" ", l) + ")"; Ver.Si(ids.Count >= 5 && ids.Count <= 8, "entre 5 y 8: " + ids.Count + " " + que); Ver.Si(ids.Contains("cornetes_copec") && ids.Contains("vago_esquina"), "siempre cornetes y vago, " + que);
-                    if (run == 0) Ver.Si(ids.Contains("mods_mcdo") && ids.Contains("after"), "la primera noche van el mods y el after, " + que); foreach (string d in new[] { "mods_mcdo", "after", "banquita", "cobs", "mano" }) if (antes != null && !antes.Contains(d)) Ver.Si(ids.Contains(d), d + " no puede faltar dos veces seguidas, " + que);
-                    foreach (Encuentro e in m.Noche) { Ver.Si(m.T.Dist(e.Pos) < (e.Num == 1 || e.Num == 15 ? 260f : 205f), e.Id + " lejos de la ruta: " + m.T.Dist(e.Pos)); foreach (int c in m.T.Casas) if (c >= 0) Ver.Si(V2.Dist(s.Mundo.Casas[c].Reja, e.Pos) > 20f, e.Id + " pegado a la casa"); } antes = l;
+                    if (run == 0) Ver.Si(ids.Contains("mods_mcdo") && ids.Contains("after"), "la primera noche van el mods y el after, " + que); foreach (string d in new[] { "mods_mcdo", "after", "banquita", "cobs" }) if (antes != null && !antes.Contains(d)) Ver.Si(ids.Contains(d), d + " no puede faltar dos veces seguidas, " + que);
+                    foreach (Encuentro e in m.Noche) { Ver.Si(m.T.Dist(e.Pos) < (e.Num == 1 || e.Id == "empanadas" ? 260f : 205f), e.Id + " lejos de la ruta: " + m.T.Dist(e.Pos)); foreach (int c in m.T.Casas) if (c >= 0) Ver.Si(V2.Dist(s.Mundo.Casas[c].Reja, e.Pos) > 20f, e.Id + " pegado a la casa"); } antes = l;
                 }
             }
             Ver.Si(total == 300 && combos.Count > 150, "variedad: " + combos.Count + " combinaciones en " + total); foreach (string id in ModuloEncuentros.Ids) Ver.Si(veces.ContainsKey(id), "sale alguna vez " + id); Console.WriteLine("       " + combos.Count + " combinaciones, de " + min + " a " + max + " por noche; " + string.Join(" ", new List<string>(Contar(veces, total))));
@@ -173,12 +173,6 @@ namespace Cande.Pruebas
                 Correr(s, 0.4f); Ver.Si(m.SesionDe(a) == null && a.Mini == "", caso + ": cerrado"); Ver.Si(ultimoFin.ContainsKey(0) && ultimoFin[0].Txt == "cornetes" && ultimoFin[0].N == n, caso + ": MiniFin " + (ultimoFin.ContainsKey(0) ? ultimoFin[0].N : 99f)); if (devuelve) Ver.Si(a.Plata == 9 || caso == "waja" && a.Plata == 9, caso + ": devuelve la apuesta entera, quedó " + a.Plata); if (caso == "sale" || caso == "caido") continue; foreach (Npc e in s.Npcs) if (!(e.Mente is Encuentro)) e.Borrar = true; Suelto(s, m, 0, caso);
             }
         }
-        [Prueba] static void PracticarEnLaBarra()
-        {
-            Sala s = new Sala(new MundoEncuentros(), Fichas(), 3); ModuloEncuentros m = new ModuloEncuentros(); s.Con(m); s.Entrar("J0"); Monito a = new Monito { Ficha = s.Fichas.Jugable("abdo"), Jugador = 0 }; s.Monitos.Add(a); List<Evento> ev = new List<Evento>(); Action tic = () => { s.Avanzar(); ev.AddRange(s.Eventos); };
-            foreach (Minis.Regla r in Minis.Todos) { ev.Clear(); s.Aviso("practicar", a, r.Tipo); ev.AddRange(s.Eventos); Evento x = ev.Find(e => e.Tipo == TipoEvento.Mini); Ver.Si(x.Txt != null && x.A == 0 && x.Para == 0 && Math.Abs(x.N - 0.3f) < 0.001f, "abre " + r.Tipo + " en el lobby"); for (int i = 0; i < 27 * Reglas.Hz; i++) tic(); if (r.Max < 27f) { Responder(s, 0, r.Tipo, 100); ev.AddRange(s.Eventos); Ver.Si(ev.Exists(e => e.Tipo == TipoEvento.MiniFin && e.Txt == r.Tipo), "y lo cierra: " + r.Tipo); } }
-            Ver.Si(a.Plata == 0 && a.Mini == "", "sin premio y sin tocar al monito");
-        }
 
         // ---------- uno por uno: ganar, a medias, perder, abandonar ----------
         [Prueba] static void Cornetes()
@@ -249,13 +243,9 @@ namespace Cande.Pruebas
             { Sala s = Calle("abdo", out m); EncCobs e = (EncCobs)Poner(s, m, "cobs", 0); Monito a = s.MonitoDe(0); bool volo = false; Correr(s, 40f, () => { a.Sueno = 0f; volo |= a.Mov.Estado == Estado.Flop; }); Ver.Si(volo && e.Paso == Paso.Cerrado, "si los ignora, dos embestidas y se aburren: " + e.Paso + " " + e.Etapa); Suelto(s, m, 0, "embestida"); }
             { Sala s = Calle("abdo", out m); Encuentro e = Poner(s, m, "cobs", 0); Monito a = s.MonitoDe(0); Usar(s, 0, "scrum"); Correr(s, 0.5f); s.Mandar(a, new V2(80, 240)); Correr(s, 6f); Ver.Si(a.Mini == "", "si se va en la junta no se abre nada"); Suelto(s, m, 0, "se fue"); int fun = 0; for (int k = 0; k < 40; k++) { s = Calle("abdo", out m, 50 + k); e = Poner(s, m, "cobs", 0); Npc f = s.Npcs.Find(n => n.Ficha.Id == "funado_cobs"); if (f == null) continue; fun++; if (fun > 1) continue; a = s.MonitoDe(0); s.Mandar(f, a.Pos.XZ + new V2(0, 2)); Correr(s, 1f); Ver.Si(e.Paso == Paso.Cerrado, "llega el Funado y se cambian de vereda"); } Ver.Si(fun > 5 && fun < 25, "35% trae al Funado: " + fun); }
         }
-        [Prueba] static void VagoYMano()
+        [Prueba] static void Vago()
         {
             ModuloEncuentros m; Sala s = Calle("abdo", out m); Poner(s, m, "vago_esquina", 0); m.Forzar("himno", new V2(-200, 300)); Monito a = s.MonitoDe(0); Lucas(a, 5); int mota = 0; for (int i = 0; i < 3; i++) { Manos(a); a.Items[1] = null; a.Cantidad[1] = 0; Usar(s, 0, "vago_compra"); if (a.TieneItem("mota")) mota++; else Ver.Si(a.TieneItem("oregano"), "mota u orégano"); } Ver.Si(a.Plata == 2 && Tecla(s, "vago_compra", a) == null, "tres por run"); bool dato = false; Interactuable c = Tecla(s, "vago_cuento", a); c.Hacer(a); foreach (Evento e in s.Eventos) dato |= e.Tipo == TipoEvento.Telefono; Ver.Si(dato, "manda el dato al celular"); Manos(a); s.Dar(a, "completo"); a.Casilla = 3; Tecla(s, "vago_convida", a).Hacer(a); Ver.Si(a.Plata == 5 && !a.TieneItem("completo"), "presta 3 lucas: " + a.Plata); Suelto(s, m, 0, "vago");
-            foreach (int p in new[] { 100, 40, 0 })
-            {
-                s = Calle("abdo", out m, 9); s.Run.Caidos.Add("tuto|x"); foreach (Monito q in s.Monitos.ToArray()) if (q.Ficha.Id == "tuto" || q.Jugador < 0 && s.Monitos.Count > 5) s.Monitos.Remove(q); EncMano e = (EncMano)Poner(s, m, "mano", 0); a = s.MonitoDe(0); Ver.Si(e.Tuto != null && !s.Run.Caidos.Contains("tuto|x"), "Tuto estaba acá"); Manos(a); Lucas(a, 9); Usar(s, 0, "mano"); Monito t = e.Tuto; Sesion x = Jugar(s, m, 0, p); int n = 0; for (int i = 0; i < 4; i++) if (a.Items[i] == "mota") n += a.Cantidad[i]; Ver.Si(a.Plata == 5 && n == (p == 100 ? 2 : p == 40 ? 1 : 0), "mota: " + n + " con " + p); Correr(s, 1f); Ver.Si(!t.Tiene("quieto"), "Tuto se suma al grupo"); Correr(s, 13f); Suelto(s, m, 0, "mano " + p);
-            }
         }
         [Prueba] static void Alcotest()
         {
@@ -337,10 +327,11 @@ namespace Cande.Pruebas
         // ---------- carta e items ----------
         [Prueba] static void Carta()
         {
-            MundoEncuentros w = new MundoEncuentros(); CartaLugares.Semilla = 9; CartaLugares.Hora = 4.2f; int nuevos = 0; HashSet<string> ids = new HashSet<string>(), seVenden = new HashSet<string>(); foreach (ItemCarta i in CartaLugares.Items) { Ver.Si(ids.Add(i.Id) && i.Nombre != "" && i.Descripcion != "" && i.Icono != "" && i.Usos > 0 && (i.Forma != "") == i.Nuevo, "ficha de " + i.Id); if (i.Nuevo) nuevos++; } Ver.Si(ids.Count == 38 && nuevos == 21, "36 de la carta más 2, 21 nuevos: " + ids.Count + "/" + nuevos);
-            foreach (string l in "liquidos botilleria mcdonalds copec_trapenses copec_pronto copec_dehesa la_petro shell_trapenses shell_pie_andino streat wendys burger_king brunapoli uncle_fletch flannerys farmacia jumbo_portal lider pie_andino_mall portal vivo paseo_trapenses tia_completo heladero".Split(' ')) { List<LineaCarta> o = CartaLugares.Ofertas(l, w); Ver.Si(o != null && o.Count >= 2, "vende " + l); foreach (LineaCarta x in o) { Ver.Si(x.Item != null && x.Precio >= 1, l + " " + x.Item.Id); seVenden.Add(x.Item.Id); } }
-            foreach (ItemCarta i in CartaLugares.Items) if (i.Id != "piscina_cheddar" && i.Id != "mota" && i.Id != "oregano" && i.Id != "bolsa_llena") Ver.Si(seVenden.Contains(i.Id), "se vende en alguna parte " + i.Id); Ver.Si(CartaLugares.Ofertas("xx", w) == null && CartaLugares.Ofertas("teclados", w).Count == 0, "desconocido = null, cerrado = vacía");
-            CartaLugares.Hora = 4.96f; Ver.Si(CartaLugares.Ofertas("burger_king", w).Find(x => x.Item.Id == "combo_499").Precio == 0, "gratis entre 4:57 y las 5"); CartaLugares.Hora = 5.01f; Ver.Si(CartaLugares.Ofertas("burger_king", w).Count == 0, "a las 5 cierra"); HashSet<int> p = new HashSet<int>(); for (int k = 0; k < 300; k++) { float h = 4.12f + k * 0.0096f; int a = CartaLugares.PrecioAceite(k / 7, h, k % 40); p.Add(a); Ver.Si(a >= 2 && a <= 8 && a == CartaLugares.PrecioAceite(k / 7, h, k % 40), "aceite entre 2 y 8, siempre igual: " + a); } Ver.Si(p.Count >= 6, "la pizarra se mueve"); CartaLugares.Hora = Reglas.HoraInicio;
+            MundoEncuentros w = new MundoEncuentros(); HashSet<string> seVenden = new HashSet<string>(); foreach (ItemInfo i in CatalogoItems.Todos) Ver.Si(i.Nombre != "" && i.Efecto != "" && i.Icono != "" && i.Usos > 0, "ficha de " + i.Id);
+            foreach (string l in "liquidos botilleria mcdonalds copec_trapenses copec_pronto copec_dehesa la_petro shell_trapenses shell_pie_andino streat wendys burger_king brunapoli uncle_fletch flannerys farmacia jumbo_portal lider pie_andino_mall portal vivo paseo_trapenses tia_completo heladero".Split(' ')) { List<Oferta> o = CartaLugares.Ofertas(l, w, 9, 4.2f); Ver.Si(o.Count >= 2 && o.Count <= 12, "vende " + l + " " + o.Count); foreach (Oferta x in o) { Ver.Si(x.Item != null && x.Precio >= 1, l + " " + x.Item.Id); seVenden.Add(x.Item.Id); } }
+            foreach (string i in "completo hamburguesa turbo_tasty vasito_cheddar cajita_feliz empanada siete_carnes balde_champions picante combo_499 pizza miguelayo torta trencito chela six_pack piscola promo tropical_gin tequila pipeno fanta agua cafe monster suero chicles perfume bolsa_waja hielo donuts aceite_oliva velas nueve_regla vote_kick pasador chaqueta_puerto paraguas caja_polera paleta nerf_agua siete_canciones cartilla_mufa chocolate_dubai".Split(' ')) Ver.Si(seVenden.Contains(i), "se vende en alguna parte " + i);
+            Ver.Si(CartaLugares.Ofertas("xx", w, 9, 4.2f).Count == 0 && CartaLugares.Ofertas("teclados", w, 9, 4.2f).Count == 0, "lo desconocido y lo cerrado no venden"); Ver.Si(CatalogoItems.Buscar("completo").Precio == 4 && CatalogoItems.Buscar("chela").Precio == 2 && CatalogoItems.Buscar("agua").Nombre == "Agüita", "manda la carta de encuentros");
+            Ver.Si(CartaLugares.Ofertas("burger_king", w, 9, 4.96f).Find(x => x.Item.Id == "combo_499").Precio == 0, "gratis entre 4:57 y las 5"); Ver.Si(CartaLugares.Ofertas("burger_king", w, 9, 5.01f).Count == 0, "a las 5 cierra"); HashSet<int> p = new HashSet<int>(); for (int k = 0; k < 300; k++) { float h = 4.12f + k * 0.0096f; int a = CartaLugares.PrecioAceite(k / 7, h, k % 40); p.Add(a); Ver.Si(a >= 2 && a <= 8 && a == CartaLugares.PrecioAceite(k / 7, h, k % 40), "aceite entre 2 y 8, siempre igual: " + a); } Ver.Si(p.Count >= 6, "la pizarra se mueve");
         }
         /// <summary>Lo pone en la mano derecha y lo usa.</summary>
         static void Comerse(Sala s, int slot, string item, int cuantos = 1) { Monito m = s.MonitoDe(slot); if (m.Items[3] != item) { m.Items[3] = item; m.Cantidad[3] = cuantos; } Correr(s, 0.07f, () => s.Entrada(slot, E())); s.Entrada(slot, E(Boton.Item)); Correr(s, 0.1f); s.Entrada(slot, E()); Correr(s, 0.07f); }
@@ -458,11 +449,6 @@ namespace Cande.Pruebas
             s = Calle("abdo risv pepo", out m); e = Poner(s, m, "cornetes_copec", 0, 1, 2); a = s.MonitoDe(0); Monito b = s.MonitoDe(1), c3 = s.MonitoDe(2); s.Flop(b, new V3(0, 2, 0), 2f); Correr(s, 0.1f); Ver.Si(Reto(s, b).Texto(a) == null, "al que está en el suelo no se le desafía"); Correr(s, 3f);
             foreach (Monito r in new[] { b, c3 }) { a.Recarga = 30f; Reto(s, r).Hacer(a); Reto(s, a).Hacer(r); Correr(s, 9f); Responder(s, 0, "cornetes", 90); Responder(s, r.Jugador, "cornetes", 40); Correr(s, 4f); Ver.Si(a.Tiene("campeon"), "campeón"); Ver.Si(r == b ? a.Recarga == 0f : a.Recarga > 5f, "el poder se carga al ganar el título, no al defenderlo: " + a.Recarga); Ver.Si(Reto(s, r).Texto(a) == null && Reto(s, a).Texto(r) == null, "y esos dos descansan"); }
         }
-        [Prueba] static void TutoNoSeDuermeEsperando()
-        {
-            ModuloEncuentros m; Sala s = Calle("abdo", out m, 5); foreach (Monito x in s.Monitos.ToArray()) if (x.Ficha.Id == "tuto") s.Monitos.Remove(x); EncMano e = (EncMano)Poner(s, m, "mano", 0); Monito a = s.MonitoDe(0), t = e.Tuto; Ver.Si(t != null, "está el Tuto"); s.Mandar(a, e.Pos + new V2(20, 0));
-            Correr(s, 80f, () => a.Sueno = 0f); Ver.Si(e.Tuto == t && t.Mov.Estado == Estado.DePie && t.Sueno <= 31f, "a los 80 s sigue ahí, despierto: " + t.Mov.Estado + " " + t.Sueno); Correr(s, 12f, () => a.Sueno = 0f); Ver.Si(e.Tuto == null && !t.Tiene("quieto") && t.EnPie, "a los 90 s se aburre y sigue con el grupo");
-        }
         [Prueba] static void SinPlataIgualSeJuega()
         {
             for (int k = 0; k < 12; k++)
@@ -473,11 +459,6 @@ namespace Cande.Pruebas
                 foreach (Interactuable i in s.Interactuables) if (i.Tipo == "mod") { string t = i.Texto(a); Ver.Si(t == null || t.Contains(": ") && t.Contains("no te alcanza"), "el vanilla es uno por persona, y los demás dicen qué hacen: " + t); } if (k > 0) continue;
                 Lucas(a, 9); Usar(s, 0, "mod", true, "Instalar"); Ver.Si(a.Plata < 9 && a.Mini == "mods", "y queda para comprar otro"); s.Danar(a, Enemiga(s, a.Pos.XZ), 3f, "x"); Correr(s, 0.2f); int hay = 0; foreach (Objeto o in e.Objetos) if (o.Extra == (byte)Utileria.Pendrive && !o.Borrar) hay++; Ver.Si(a.Plata == 9 && hay == 3, "si lo interrumpen vuelve la plata y el pendrive: " + a.Plata + " " + hay);
             }
-            foreach (int plata in new[] { 0, 3 }) foreach (int p in new[] { 100, 0 })
-                {
-                    ModuloEncuentros m; Sala s = Calle("abdo", out m, 9); Poner(s, m, "mano", 0); Monito a = s.MonitoDe(0); Manos(a); Lucas(a, plata); string t = Usar(s, 0, "mano"); Ver.Si(t.Contains("lo que tengas") && a.Plata == 0, t); Sesion x = Jugar(s, m, 0, p); int n = 0; for (int i = 0; i < 4; i++) if (a.Items[i] == "mota") n += a.Cantidad[i]; Ver.Si(n == (p == 100 ? 1 : 0) && x.Lucas == -plata, "con " + plata + " lucas sale una: " + n); Correr(s, 13f); Suelto(s, m, 0, "mano con " + plata);
-                    s = Calle("abdo", out m, 9); Poner(s, m, "mano", 0); a = s.MonitoDe(0); Lucas(a, 4); Usar(s, 0, "mano"); Ver.Cerca(x.N - Abierta(s, m, 0).N, 0.1f, 0.21f, "y un poco más difícil"); if (plata == 3) { s.Mandar(a, new V2(0, 240)); }
-                }
         }
         [Prueba] static void LosPacosEsperanElBaile()
         {

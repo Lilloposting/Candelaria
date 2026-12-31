@@ -76,17 +76,17 @@ namespace Cande
         protected override void SeAcabo() { if (hechas.Count > 0 && (cadaUno || conMini && mejor > 0f)) { Limpia = false; Ganar(gana); } else Perder(conMini && hechas.Count > 0 ? pierde : "Se les fue el tiempo. Otra vez será"); }
         void Jugada(Monito m, int i)
         {
-            string t = minis[Math.Min(i, minis.Length - 1)]; PedidoMini p = new PedidoMini { Tipo = t, Base = 0.32f };
+            string t = minis[Math.Min(i, minis.Length - 1)]; JuegoMini j;
             switch (t)
             {
-                case "beerpong": p.Titulo = "Beerpong"; p.Instruccion = "Apunta, mantén Espacio y suelta"; { int mete = 0; for (int k = 0; k < 4; k++) if (S.Azar.Prob(0.45f)) mete++; p.Dato = "6;4;" + mete + ";anfitrion_after"; } break;
-                case "baile": p.Titulo = "La pista"; p.Instruccion = "Flechas al ritmo"; p.Dato = "cumbia;20;t"; break;
-                case "scrum": p.Titulo = "Scrum contra el COBS"; p.Instruccion = "A y D alternadas, sin patinar. Espacio aguanta"; p.Dato = (1f + 0.25f * Math.Min(3, Barra(m, m.Mov.Pos, 5f)) + (m.Ficha.Id == "prato" ? 0.5f : 0f)).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + ";del_cobs"; break;
-                case "banquita": p.Titulo = "La banquita de Abdo"; p.Instruccion = "Espacio de a poquito, sin pelar el ojo"; p.Dato = "12;" + (Barra(m, m.Mov.Pos, 6f) > 0 ? 1 : 0); break;
+                case "beerpong": { int mete = 0; for (int k = 0; k < 4; k++) if (S.Azar.Prob(0.45f)) mete++; j = Minis.Beerpong(mete, "anfitrion_after"); } break;
+                case "scrum": j = Minis.Scrum(1f + 0.25f * Math.Min(3, Barra(m, m.Mov.Pos, 5f)) + (m.Ficha.Id == "prato" ? 0.5f : 0f), "del_cobs"); break;
+                case "banquita": j = Minis.Banquita(Barra(m, m.Mov.Pos, 6f) > 0); break;
+                default: j = Minis.DePractica(t, S.Azar); break;
             }
-            if (!P.Minis.Abrir(m, p, (q, puntaje) =>
+            if (!P.Minis.Abrir(m, new PedidoMini { Juego = j, Base = 0.32f }, (q, puntaje) =>
             {
-                float r = MinisParadas.Resultado(t, puntaje); if (r < 0f || !Jugando) return; hechas.Add(Clave(q.Id, 0)); mejor = Math.Max(mejor, r); P.AvisarMini(q, r >= 1f, t); if (r < 1f) Limpia = false;
+                float r = MinisParadas.Resultado(j, puntaje); if (r < 0f || !Jugando) return; hechas.Add(Clave(q.Id, 0)); mejor = Math.Max(mejor, r); P.AvisarMini(q, r >= 1f, t); if (r < 1f) Limpia = false;
                 if (!Jugando) return; foreach (Monito o in S.Monitos) if (Aqui(o) && P.Minis.Abierto(o)) return;      // cuando terminen todos: basta con que a uno le vaya bien
                 if (mejor > 0f) Ganar(gana); else Perder(pierde);
             })) return;

@@ -72,9 +72,9 @@ namespace Cande
         void Respetar(string porque) { if (respetado) return; respetado = true; distraido = 0f; tFila = Math.Min(tFila, PasaRapido); ATodos(porque + ". La fila avanza rápido", 1); if (choro != null) { S.DecirUna(choro.N, choro.N.Ficha.FrasesDerrota, 30f); choro.Ir(En("fila4") + new V3(0f, 0f, -1f), 2.4f); } }
         void Pelear(Monito m)
         {
-            int barra = Math.Min(4, Barra(m, m.Mov.Pos, 6f)); peleando = P.Minis.Abrir(m, new PedidoMini { Tipo = "cornetes", Titulo = "¡CORNETES!", Instruccion = "A y D esquivan, S se agacha, Espacio pega", Dato = "choro_copec;6;" + (m.Curadera >= 60f || m.Ficha.Id == "pablo" ? 2 : 1), Base = 0.30f, Extra = -0.04f * barra }, (q, p) =>
+            int barra = Math.Min(4, Barra(m, m.Mov.Pos, 6f)); JuegoMini duelo = Minis.Cornetes("choro_copec", 6, m.Curadera >= 60f || m.Ficha.Id == "pablo" ? 2 : 1); peleando = P.Minis.Abrir(m, new PedidoMini { Juego = duelo, Base = 0.30f, Extra = -0.04f * barra }, (q, p) =>
             {
-                peleando = false; if (!Jugando) return; float r = MinisParadas.Resultado("cornetes", p); if (r < 0f) { Devolver(); return; } yaPeleo.Add(q.Id); P.AvisarMini(q, r >= 1f, "cornetes");
+                peleando = false; if (!Jugando) return; float r = MinisParadas.Resultado(duelo, p); if (r < 0f) { Devolver(); return; } yaPeleo.Add(q.Id); P.AvisarMini(q, r >= 1f, "cornetes");
                 if (r >= 1f) { int n = Apostado(); foreach (KeyValuePair<Monito, int> k in apuestas) P.Plata(k.Key, k.Value * 2); apuestas.Clear(); S.Visual("estrellas", En("choro"), 1.5f); respetoDe = q.Id; respetoDesde = S.Tiempo; Respetar(q.Ficha.Nombre + " se hizo respetar" + (n > 0 ? " y la barra cobró doble" : "")); return; }
                 Limpia = false; if (r > 0f) { Devolver(); distraido = 12f; S.Flop(q, new V3(0f, 2f, -2f), 1.2f); ATodos("Doble KO. El choro queda viendo estrellas un rato", 0); return; }
                 apuestas.Clear(); P.Pegarle(q, choro != null ? choro.N : null, 15f, "el choro de la Copec"); S.Flop(q, new V3(0f, 3f, -4f), 2.5f); S.Sonido("golpe", q.Pos); S.Visual("estrellas", q.Pos, 1.5f, q.Id); ATodos("Le dieron a " + q.Ficha.Nombre + ". Que pruebe otro, o por las buenas", 2);

@@ -21,11 +21,11 @@ namespace Cande
         /// <summary>La jefa de esta noche, elegida al partir.</summary>
         public string JefaId { get; private set; } = "";
         public int Puestos { get { return puestos.Count; } }
-        /// <summary>Las fichas que coloca o suelta el director. El resto (encuentros, uber, invocados) lo pone otro modulo. Se puede cambiar antes de partir la run: sacar una si otro modulo la quiere manejar, o agregar una enemiga nueva.</summary>
+        /// <summary>Las fichas que coloca o suelta el director. El resto (encuentros, paradas, ola 2, uber, invocados) lo pone otro modulo. Se puede cambiar antes de partir la run: sacar una si otro modulo la quiere manejar, o agregar una enemiga nueva.</summary>
         public readonly HashSet<string> Mios = new HashSet<string>
         {
             "hartmann", "rena", "vieja_en_bata", "viejo_120", "ninja_pudahuel", "quiltro", "choma_hackeado", "la_cobra", "la_ex", "la_del_after", "influencer", "promotora", "dj", "bruja_tarot", "pacos", "segurito", "guardia_candelaria",
-            "acomodador", "velero", "don_comedia", "meta_ai", "lomo_de_toro", "micrero", "heladero", "tia_completo", "rive_mods", "bartender", "cajera_mcdo", "cajero_pronto", "farmaceutica", "dependiente_liquidos", "el_monje", "tia_pocha"
+            "acomodador", "velero", "don_comedia", "meta_ai", "lomo_de_toro", "micrero", "heladero", "tia_completo", "bartender", "cajera_mcdo", "cajero_pronto", "farmaceutica", "dependiente_liquidos", "el_monje"
         };
         /// <summary>Para pruebas o partidas a la carta: si no es null, se usan estos modificadores.</summary>
         public Modificador? Fijos;
@@ -61,7 +61,6 @@ namespace Cande
                 if (!suelta && f.Clase == "enemiga" && f.Id != "vieja_en_bata" && f.Id != "choro_copec") { Suelta(f.Id, 1.1f, 3, 20f, 20f); suelta = true; }
                 if (!suelta) Colocar(f);
             }
-            Vecinas();
             JefaId = pr + ph <= 0f ? "" : S.Azar.Prob(pr / (pr + ph)) ? "rena" : "hartmann";
             if (Mod(Modificador.PartidoCDA)) TercerTiempo(); if (Mod(Modificador.Quiltros)) for (int i = 0; i < 4; i++) Poner(S.Fichas.Npc("quiltro"), S.Mundo.PuntoCalle(S.Azar, DelCamino(0.15f + 0.22f * i), 2f, 25f), 0f);
             trueno = S.Azar.Entre(8f, 25f); Revisar();
@@ -97,8 +96,6 @@ namespace Cande
             int n = S.Mundo.Puentes; if (n > 0) { int de = S.Azar.Entre(0, n); for (int k = 0; k < n; k++) { int i = (de + k) % n; S.Mundo.CortarPuente(i, true); if (S.Mundo.Ruta(ini, meta, camino, ModoRuta.Calle)) return; S.Mundo.CortarPuente(i, false); } }
             S.Run.Mods &= ~Modificador.PuenteCortado;
         }
-        /// <summary>La Vieja del Pepo original vive donde el Pepo; en el camino hay un par de vecinas igual de sapas, separadas entre si.</summary>
-        void Vecinas() { FichaNpc f = S.Fichas.Npc("vieja_en_bata"); for (int i = 0; f != null && i < 3; i++) { V2 q = DelCamino(0.22f + 0.25f * i + S.Azar.Entre(-0.06f, 0.06f)); Poner(f, S.Mundo.PuntoCalle(S.Azar, q, 4f, 12f), Mate.Rumbo(q - meta)); } }
         void TercerTiempo()
         {
             V2 p; float r; if (!Ubicar("CDA", false, out p, out r)) p = DelCamino(0.4f); string[] quienes = { "dj", "don_comedia", "viejo_120", "la_cobra" };

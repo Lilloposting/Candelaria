@@ -39,24 +39,24 @@ namespace Cande
         {
             if (Array.IndexOf(Pasan, Cosas.Tipo(item)) >= 0) AlTomarAlgo(m); Monito a; switch (Cosas.Tipo(item))
             {
-                case "vasito_cheddar": Comer(m, 0f, 0f, 0f); m.Poner("bajon", 60f, 1.4f); S.Toast(m, "La próxima comida cura 40% más", 1); return true;
-                case "cajita_feliz": { Comer(m, 10f, 0f, 0f); float r = S.Azar.F(); string j = m.Ficha.Id == "beals" ? "linterna_buena" : r < 0.4f ? "bocina" : r < 0.7f ? "linterna_buena" : "cono"; S.Quitar(m, item); gasta = false; DarOBotar(m, j); S.Toast(m, j == "bocina" ? "Traía una bocina" : j == "cono" ? "Traía un cono" : "Traía una linterna", 1); return true; }
-                case "empanada": Comer(m, 20f, 0f, 0f); return true;
+                case "vasito_cheddar": S.Comer(m, 0f, 0f, 0f); m.Poner("bajon", 60f, 1.4f); S.Toast(m, "La próxima comida cura 40% más", 1); return true;
+                case "cajita_feliz": { S.Comer(m, 10f, 0f, 0f); float r = S.Azar.F(); string j = m.Ficha.Id == "beals" ? "linterna_buena" : r < 0.4f ? "bocina" : r < 0.7f ? "linterna_buena" : "cono"; S.Quitar(m, item); gasta = false; DarOBotar(m, j); S.Toast(m, j == "bocina" ? "Traía una bocina" : j == "cono" ? "Traía un cono" : "Traía una linterna", 1); return true; }
+                case "empanada": S.Comer(m, 20f, 0f, 0f); return true;
                 case "siete_carnes":
-                    { int n = 0; foreach (Monito o in S.Monitos) if (o != m && o.EnPie && !o.Fantasma && n < 3 && V3.Dist(o.Pos, m.Pos) < 3f) { n++; Comer(o, 30f, 0f, 0f); o.Poner("lento", 8f, 0.9f); S.Toast(o, m.Ficha.Nombre + " te convidó de las 7 carnes", 1); } if (n > 0) { Comer(m, 30f, 0f, 0f); m.Poner("lento", 8f, 0.9f); } else { Comer(m, 80f, 0f, 0f); m.Poner("lento", 15f, 0.7f); S.Toast(m, "Una hazaña. No puedes ni caminar", 0); } return true; }
-                case "balde_champions": a = Cerca(m, 8f); Comer(m, a != null ? 8f : 4f, 0f, 0f); if (a == null) S.Decir(m, "Comer KFC solo es lo más triste que hay"); if (Quedan(m) <= 1) { S.Quitar(m, item); gasta = false; DarOBotar(m, "cono"); S.Toast(m, "Se acabó. El balde queda de casco", 0); } return true;
-                case "picante": Comer(m, 15f, 0f, 0f); m.Poner("rapido", 8f, 1.3f); m.Poner("picante", 8f); picados.Add(new Picado { M = m, T = 12f }); S.Visual("vapor", m.Pos, 8f, m.Id); S.Toast(m, "PICA. Toma algo en 12 segundos", 2); return true;
-                case "combo_499": Comer(m, 35f, 0f, 20f); return true;
-                case "pizza": { bool q = S.Azar.Prob(0.25f); Comer(m, q ? m.Ficha.Id == "tfer" ? 20f : 4f : 10f, -8f, 0f); if (q) S.Toast(m, "Esta salió quemada", 0); return true; }
+                    { int n = 0; foreach (Monito o in S.Monitos) if (o != m && o.EnPie && !o.Fantasma && n < 3 && V3.Dist(o.Pos, m.Pos) < 3f) { n++; S.Comer(o, 30f, 0f, 0f); o.Poner("lento", 8f, 0.9f); S.Toast(o, m.Ficha.Nombre + " te convidó de las 7 carnes", 1); } if (n > 0) { S.Comer(m, 30f, 0f, 0f); m.Poner("lento", 8f, 0.9f); } else { S.Comer(m, 80f, 0f, 0f); m.Poner("lento", 15f, 0.7f); S.Toast(m, "Una hazaña. No puedes ni caminar", 0); } return true; }
+                case "balde_champions": a = Cerca(m, 8f); S.Comer(m, a != null ? 8f : 4f, 0f, 0f); if (a == null) S.Decir(m, "Comer KFC solo es lo más triste que hay"); if (Quedan(m) <= 1) { S.Quitar(m, item); gasta = false; DarOBotar(m, "cono"); S.Toast(m, "Se acabó. El balde queda de casco", 0); } return true;
+                case "picante": S.Comer(m, 15f, 0f, 0f); m.Poner("rapido", 8f, 1.3f); m.Poner("picante", 8f); picados.Add(new Picado { M = m, T = 12f }); S.Visual("vapor", m.Pos, 8f, m.Id); S.Toast(m, "PICA. Toma algo en 12 segundos", 2); return true;
+                case "combo_499": S.Comer(m, 35f, 0f, 20f); return true;
+                case "pizza": { bool q = S.Azar.Prob(0.25f); S.Comer(m, q ? m.Ficha.Id == "tfer" ? 20f : 4f : 10f, -8f, 0f); if (q) S.Toast(m, "Esta salió quemada", 0); return true; }
                 case "miguelayo":
-                    { float r = S.Azar.F(); if (r < 0.40f) Comer(m, 50f, 0f, 0f); else if (r < 0.65f) { Comer(m, 30f, 0f, 0f); m.Poner("marcada", 10f); S.Toast(m, "Quedaste con mayo en la cara: te ven de lejos", 2); } else if (r < 0.85f) { Comer(m, 25f, 0f, 0f); S.Toast(m, "Esto no es un miguelayo. Es una burga", 0); } else { Comer(m, 0f, 0f, 0f); S.DarPlata(m, 9); S.Toast(m, "¡Miguelayo de oro! +9 lucas", 1); S.Visual("billetes", m.Pos); } return true; }
-                case "torta": foreach (Monito o in S.Monitos) if (o.EnPie && !o.Fantasma && V3.Dist(o.Pos, m.Pos) < 3f) Comer(o, 12f, 0f, 0f); if (m.Ficha.Id != "valde") { a = Cerca(m, 3f, "valde"); if (a != null && Quedan(m) > 1) { S.Quitar(m, item); S.Decir(a, "Ese pedazo era mío"); } } return true;
+                    { float r = S.Azar.F(); if (r < 0.40f) S.Comer(m, 50f, 0f, 0f); else if (r < 0.65f) { S.Comer(m, 30f, 0f, 0f); m.Poner("marcada", 10f); S.Toast(m, "Quedaste con mayo en la cara: te ven de lejos", 2); } else if (r < 0.85f) { S.Comer(m, 25f, 0f, 0f); S.Toast(m, "Esto no es un miguelayo. Es una burga", 0); } else { S.Comer(m, 0f, 0f, 0f); S.DarPlata(m, 9); S.Toast(m, "¡Miguelayo de oro! +9 lucas", 1); S.Visual("billetes", m.Pos); } return true; }
+                case "torta": foreach (Monito o in S.Monitos) if (o.EnPie && !o.Fantasma && V3.Dist(o.Pos, m.Pos) < 3f) S.Comer(o, 12f, 0f, 0f); if (m.Ficha.Id != "valde") { a = Cerca(m, 3f, "valde"); if (a != null && Quedan(m) > 1) { S.Quitar(m, item); S.Decir(a, "Ese pedazo era mío"); } } return true;
                 case "trencito": m.Poner("regenera", 8f, 1.5f); S.Sonido("comer", m.Pos, 0.5f, 12f); a = Cerca(m, 2f); if (a != null) a.Poner("regenera", 8f, 1.5f); return true;
                 case "tequila": if (S.Azar.Prob(0.5f)) { S.Tomar(m, 30f, "tequila"); S.Sonido("grito", m.Pos); S.Aviso("ruido", m, "25"); Aturdir(m.Pos, 6f, 1.5f); S.Toast(m, "Era tequila tequila", 2); } else { S.Tomar(m, 8f, "tequila"); S.Curar(m, 15f); S.Toast(m, "Era de chocolate", 1); } return true;
                 case "pipeno":
                     if (!m.TieneItem("helado")) { S.Tomar(m, 15f, "pipeno"); return true; } S.Quitar(m, m.Items[m.CasillaDe("helado")]); S.Tomar(m, 35f, "terremoto"); S.Sonido("trueno", m.Pos, 0.8f); S.Visual("onda", m.Pos, 5f); S.Aviso("ruido", m, "30"); S.Toast(m, "¡TERREMOTO!", 1);
                     foreach (Npc n in S.Npcs) if (Mala(n) && V3.Dist(n.Pos, m.Pos) < 5f) { if (n.Ficha.Clase == "jefa") n.Poner("lento", 2f, 0.6f); else S.Flop(n, new V3(0, 3f, 0), 2f); } return true;
-                case "fanta": if (m.TieneItem("chela")) { S.Quitar(m, m.Items[m.CasillaDe("chela")]); S.Tomar(m, 6f, "fanschop"); Comer(m, 15f, 0f, 30f); S.Toast(m, "Fanschop. Un clásico", 1); } else Comer(m, 0f, 0f, 40f); S.Sonido("tomar", m.Pos, 0.6f, 12f); return true;
+                case "fanta": if (m.TieneItem("chela")) { S.Quitar(m, m.Items[m.CasillaDe("chela")]); S.Tomar(m, 6f, "fanschop"); S.Comer(m, 15f, 0f, 30f); S.Toast(m, "Fanschop. Un clásico", 1); } else S.Comer(m, 0f, 0f, 40f); S.Sonido("tomar", m.Pos, 0.6f, 12f); return true;
                 case "chicles":
                     m.Poner("aliento", 60f); S.Sonido("comer", m.Pos, 0.4f, 10f); S.Toast(m, "Aliento de menta: 60 segundos sin oler a nada", 1); if (m.Ficha.Id == "tala" && !chicleDeTala.ContainsKey(m.Id)) { chicleDeTala[m.Id] = 1f; gasta = false; S.Decir(m, "Este ya lo había guardado"); } return true;       // Tala saca 5: el primero no se gasta
                 case "perfume":
@@ -67,15 +67,9 @@ namespace Cande
                 case "mota":
                     if (m.Curadera > 75f) { m.Poner("palida", 7f); S.Toast(m, "Te dio la pálida", 2); S.Decir(m, "Me siento raro. Me siento. Me senté"); } m.Poner("volado", 40f); m.Poner("bajon", 40f, 1.6f); S.Visual("humo", m.Pos + new V3(0, 1.6f, 0), 3f, m.Id); S.Toast(m, "Quedaste volado: todo más suave y con harta hambre", 1); S.Aviso("volado", m); return true;
                 case "oregano": m.Poner("aderezo", 600f, 8f); S.Toast(m, "Era orégano. La próxima comida cura +8", 0); if (Cerca(m, 10f, "pablo") != null) S.Decir(Cerca(m, 10f, "pablo"), "¡Bota esa wea en la carne!"); return true;
-                case "piscina_cheddar": foreach (Monito o in S.Monitos) if (o.EnPie && !o.Fantasma && V3.Dist(o.Pos, m.Pos) < 3f) { Comer(o, 25f, 0f, 0f); if (o != m) S.Toast(o, "Untaste en la piscina de " + m.Ficha.Nombre, 1); } return true;
+                case "piscina_cheddar": foreach (Monito o in S.Monitos) if (o.EnPie && !o.Fantasma && V3.Dist(o.Pos, m.Pos) < 3f) { S.Comer(o, 25f, 0f, 0f); if (o != m) S.Toast(o, "Untaste en la piscina de " + m.Ficha.Nombre, 1); } return true;
             }
             return false;
-        }
-        /// <summary>Come: la vida se multiplica por el bajón (el vasito dura una comida, el de volado lo que dure) y el orégano suma 8.</summary>
-        void Comer(Monito m, float vida, float curadera, float pila)
-        {
-            if (vida > 0f) { float k = m.Fuerza("bajon", 1f), extra = m.Fuerza("aderezo", 0f); if (k > 1f && k < 1.5f) m.Sacar("bajon"); if (extra > 0f) m.Sacar("aderezo"); S.Curar(m, vida * k + extra); S.Despabilar(m, vida * 0.25f); }
-            if (curadera != 0f) m.Curadera = Mate.Limitar(m.Curadera + curadera, Math.Min(m.Curadera, Reglas.CuraderaPiso), 100f); m.Mov.Pila = Mate.Limitar(m.Mov.Pila + pila, 0f, Reglas.PilaMax); S.Sonido("comer", m.Pos, 0.7f, 12f);
         }
         static int Quedan(Monito m) { return m.Cantidad[m.Casilla]; }
         Monito Cerca(Monito m, float radio, string ficha = null) { Monito r = null; float md = radio; foreach (Monito o in S.Monitos) if (o != m && o.EnPie && !o.Fantasma && o.Mov.Estado != Estado.EnAuto && (ficha == null || o.Ficha.Id == ficha)) { float d = V3.Dist(o.Pos, m.Pos); if (d < md) { md = d; r = o; } } return r; }

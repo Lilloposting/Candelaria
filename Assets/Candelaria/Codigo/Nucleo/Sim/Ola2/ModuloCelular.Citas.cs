@@ -7,8 +7,6 @@ namespace Cande
     public sealed partial class ModuloCelular
     {
         public const float EntreLikes = 0.5f, IntensoMax = 10f, BloqueoDura = 25f, EsperaMina = 35f, PreguntaDura = 20f, CitaDura = 240f, CitaCerca = 120f, CitaLejos = 260f; public const int CharlasMax = 2, Rondas = 2;
-        /// <summary>Enchufe: esa persona consiguió un Instagram en la disco (en el hub, m.Contactos.Count &gt; 0).</summary>
-        public Func<Monito, bool> ConContacto;
 
         /// <summary>La invitación que quedó en pie: dónde vive y hasta cuándo espera.</summary>
         sealed class Cita { public Monito M; public string App, Nombre; public V3 Pos; public float Queda; public Interactuable Puerta; public Objeto Vela; }
@@ -37,7 +35,7 @@ namespace Cande
             if (l.Castigo > 0f) { S.Toast(m, "Sigues bloqueado por intenso: " + (int)Math.Ceiling(l.Castigo) + " s", 2); return; } l.Intenso += 1f; if (l.Intenso > IntensoMax) { l.Intenso = 0f; l.Castigo = BloqueoDura; AyudaOla2.Telefono(S, m, app + "|Seguridad|Te bloqueamos un rato por intenso"); return; }
             FichaJugable amigo = S.Fichas.Jugable(id); if (amigo != null) { if (l.Queridos.Add(id)) foreach (Monito o in S.Monitos) if (o.Ficha.Id == id && o != m) S.Toast(o, "A " + m.Ficha.Nombre + " le gustó tu foto de 2019", 0); return; }
             if (l.Pregunta >= 0 || l.TMina != 0f || l.Charlas >= CharlasMax || CitaDe(m) != null || l.Cita == 1) return;
-            float p = (insta ? 0.05f + 0.012f * m.Ficha.Labia : 0.08f + 0.02f * m.Ficha.Labia) + (ConContacto != null && ConContacto(m) ? 0.1f : 0f); if (m.Bateria < 10f) p *= 0.5f; if (!S.Azar.Prob(p)) return;
+            float p = (insta ? 0.05f + 0.012f * m.Ficha.Labia : 0.08f + 0.02f * m.Ficha.Labia) + (m.Contactos.Count > 0 ? 0.1f : 0f); if (m.Bateria < 10f) p *= 0.5f; if (!S.Azar.Prob(p)) return;
             FichaNpc f = S.Fichas.Npc(id); l.Mina = f != null && f.Clase == "mina" ? f.Nombre : S.Azar.Uno(Ellas); l.App2 = app; l.MinaId = id; l.Charlas++; l.Ronda = l.Puntos = 0; S.Sonido("celular", m.Pos, 0.7f, 12f); if (!insta) S.Toast(m, "¡Match con " + l.Mina + "!", 1); Preguntar(m, l);
         }
         void Preguntar(Monito m, Linea l)
@@ -53,7 +51,7 @@ namespace Cande
             l.TMina = EsperaMina; if (!S.Azar.Prob(Suerte(m, l.Puntos)) || !Invitar(m, l)) AyudaOla2.Telefono(S, m, l.App2 + "|" + l.Mina + "|" + S.Azar.Uno(Cortes));
         }
         /// <summary>Chance de que lo invite. puntos 0..4.</summary>
-        public float Suerte(Monito m, int puntos) { return Mate.Limitar(0.02f + 0.04f * m.Ficha.Labia + 0.08f * puntos + (ConContacto != null && ConContacto(m) ? 0.2f : 0f) - (m.Bateria < 15f ? 0.1f : 0f) - (m.Curadera > 75f ? 0.1f : 0f), 0f, 0.9f); }
+        public float Suerte(Monito m, int puntos) { return Mate.Limitar(0.02f + 0.04f * m.Ficha.Labia + 0.08f * puntos + (m.Contactos.Count > 0 ? 0.2f : 0f) - (m.Bateria < 15f ? 0.1f : 0f) - (m.Curadera > 75f ? 0.1f : 0f), 0f, 0.9f); }
         static readonly List<V2> tmp = new List<V2>();
         bool Invitar(Monito m, Linea l)
         {

@@ -19,7 +19,7 @@ namespace Cande
         sealed class Disputa { public int Reta, Tiene, JReta = -1, JTiene = -1, Vueltas; public string Ficha = ""; public float T; }
         sealed class Puesto
         {
-            public int Slot; public Asiento A; public Monito M; public bool Cayo; public readonly string[] Orden = { Cosas.Billetera, Cosas.Llaves, Cosas.Celular };
+            public int Slot; public Asiento A; public Monito M; public bool Cayo; public JuegoMini Juego; public readonly string[] Orden = { Cosas.Billetera, Cosas.Llaves, Cosas.Celular };
             // lo que se lleva a la noche
             public float Curadera = -1f, Waja; public int Lucas, Tragos; public readonly List<string> Contactos = new List<string>();
             // de su perfil

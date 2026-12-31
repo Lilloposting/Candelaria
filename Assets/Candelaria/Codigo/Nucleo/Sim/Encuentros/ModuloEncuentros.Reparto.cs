@@ -27,10 +27,10 @@ namespace Cande
 
     public sealed partial class ModuloEncuentros
     {
-        /// <summary>Puntos con nombre del mapa que no son lugares (eventos "vago_esquina", "vende_mota"…). Los puede llenar quien carga el mapa; si faltan, no pasa nada.</summary>
-        public static readonly Dictionary<string, V2> Puntos = new Dictionary<string, V2>();
+        /// <summary>Puntos con nombre del mapa que no son lugares (eventos "vago_esquina", "alcotest", "choque_bandejon"). Los llena FabricaSala con los de mapa.json; si faltan, no pasa nada.</summary>
+        public readonly Dictionary<string, V2> Puntos = new Dictionary<string, V2>();
         public Trazado T { get; private set; } = new Trazado();
-        static readonly string[] DelDueno = { "mods_mcdo", "after", "banquita", "cobs", "mano" };
+        static readonly string[] DelDueno = { "mods_mcdo", "after", "banquita", "cobs" };      // hacer mano es la misión de la plaza (ModuloParadas): aquí no se sortea
         struct Resto { public string Id; public float Peso; }
         static readonly Resto[] Restos =
         {
@@ -43,13 +43,13 @@ namespace Cande
         readonly List<V2> tmpRuta = new List<V2>();
 
         /// <summary>Todos los ids, en el orden de ENCUENTROS.md (el número es el A del evento Mini).</summary>
-        public static readonly string[] Ids = { "cornetes_copec", "mods_mcdo", "banquita", "after", "cobs", "vago_esquina", "mano", "alcotest", "timbre", "erminio", "karting", "mesa", "himno", "hielo", "empanadas", "lista", "tarima", "furgon" };
+        public static readonly string[] Ids = { "cornetes_copec", "mods_mcdo", "banquita", "after", "cobs", "vago_esquina", "alcotest", "timbre", "erminio", "karting", "mesa", "himno", "hielo", "empanadas", "lista", "tarima", "furgon" };
         static Encuentro Nuevo(string id)
         {
             switch (id)
             {
                 case "cornetes_copec": return new EncCornetes(); case "mods_mcdo": return new EncMods(); case "banquita": return new EncBanquita(); case "after": return new EncAfter(); case "cobs": return new EncCobs(); case "vago_esquina": return new EncVago();
-                case "mano": return new EncMano(); case "alcotest": return new EncAlcotest(); case "timbre": return new EncTimbre(); case "erminio": return new EncErminio(); case "karting": return new EncKarting(); case "mesa": return new EncMesa();
+                case "alcotest": return new EncAlcotest(); case "timbre": return new EncTimbre(); case "erminio": return new EncErminio(); case "karting": return new EncKarting(); case "mesa": return new EncMesa();
                 case "himno": return new EncHimno(); case "hielo": return new EncHielo(); case "empanadas": return new EncEmpanadas(); case "lista": return new EncLista(); case "tarima": return new EncTarima(); case "furgon": return new EncFurgon();
             }
             return null;
@@ -82,9 +82,7 @@ namespace Cande
             if (casa < 0 || T.Casas.Contains(casa)) return; CasaAmigo c = S.Mundo.Casas[casa]; if ((c.Lejos || c.Afuera) && casa != S.Run.CasaDestino) return;
             List<V2> r = new List<V2>(); if (!S.Mundo.Ruta(T.Inicio, c.Reja, r, ModoRuta.Calle) || r.Count == 0) return; r.Insert(0, T.Inicio); T.Agregar(r, casa);
         }
-        /// <summary>Un solo punto para saber de quién es una casa (con el mapa definitivo puede vivir más de uno: CasaAmigo.EsDe).</summary>
-        static bool EsDe(CasaAmigo c, string ficha) { return string.Equals(c.Apodo, ficha, StringComparison.OrdinalIgnoreCase); }
-        internal int CasaDe(string ficha) { IList<CasaAmigo> l = S.Mundo.Casas; for (int i = 0; i < l.Count; i++) if (EsDe(l[i], ficha)) return i; return -1; }
+        internal int CasaDe(string ficha) { IList<CasaAmigo> l = S.Mundo.Casas; for (int i = 0; i < l.Count; i++) if (l[i].EsDe(ficha)) return i; return -1; }
         int CasaCerca(V2 p, float minimo) { int r = -1; float md = 1e9f; IList<CasaAmigo> l = S.Mundo.Casas; for (int i = 0; i < l.Count; i++) { float d = V2.Dist(l[i].Reja, p); if (!l[i].Lejos && !l[i].Afuera && d > minimo && d < md) { md = d; r = i; } } return r; }
         /// <summary>Hacia dónde va este: su casa si llega a pie, y si no la del trazado que tenga más cerca.</summary>
         internal V2 Meta(Monito m)

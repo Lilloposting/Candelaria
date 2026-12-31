@@ -37,6 +37,8 @@ namespace Cande
         public static float Resultado(string tipo, int puntaje) { Regla r = Buscar(tipo); return r == null ? 0f : puntaje >= r.Gana ? 1f : puntaje >= r.Medias ? 0.5f : 0f; }
         /// <summary>Lo mismo, pero el beerpong contra la casa se decide por vasos y no por la tabla.</summary>
         public static float Resultado(JuegoMini j, int puntaje) { if (j.Tipo != "beerpong" || j.Rival < 0) return Resultado(j.Tipo, puntaje); int yo = (int)Math.Round(puntaje * j.Partes / 100.0); return yo > j.Rival ? 1f : yo == j.Rival ? 0.5f : 0f; }
+        /// <summary>Lo que saca un amigo de la máquina: nunca se le abre pantalla.</summary>
+        public static int DeMaquina(Monito m, Azar az) { return Mate.Limitar((int)(60f + 8f * (m.Ficha.Suerte - 3) - 0.35f * Math.Max(0f, m.Curadera - 50f) + az.Entre(-18f, 18f)), 0, 100); }
         /// <summary>N del evento: ya trae la curadera, la pantalla no la vuelve a sumar.</summary>
         public static float Dificultad(string tipo, float curadera, bool solo, float extra)
         { Regla r = Buscar(tipo); return Mate.Limitar((r != null ? r.Base : 0.3f) + 0.35f * Curado(curadera) + (solo ? -0.10f : 0f) + extra, 0.05f, 0.95f); }

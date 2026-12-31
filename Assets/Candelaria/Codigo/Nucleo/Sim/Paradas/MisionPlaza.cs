@@ -108,9 +108,9 @@ namespace Cande
         {
             float extra = distraido > 0f ? -0.20f : 0f; foreach (Monito o in S.Monitos) if (o != m && o.EnPie && Aqui(o)) extra += o.Ficha.Id == "maluk" || o.Ficha.Id == "pedro" ? -0.05f : o.Ficha.Id == "palacios" ? 0.05f : 0f;
             if (Vende != null) S.DecirUna(Vende, Vende.Ficha.FrasesAtaque); intentos++;
-            enMano = P.Minis.Abrir(m, new PedidoMini { Tipo = "mano", Titulo = "Hacer mano", Instruccion = "Mantén Espacio cuando no mire. Después copia el saludo", Dato = "segurito;3", Base = 0.35f, Extra = extra }, (q, p) =>
+            JuegoMini mano = Minis.Mano("segurito"); enMano = P.Minis.Abrir(m, new PedidoMini { Juego = mano, Base = 0.35f, Extra = extra }, (q, p) =>
             {
-                enMano = false; if (!Jugando) return; float r = MinisParadas.Resultado("mano", p); if (r < 0f) return; P.AvisarMini(q, r >= 1f, "mano");
+                enMano = false; if (!Jugando) return; float r = MinisParadas.Resultado(mano, p); if (r < 0f) return; P.AvisarMini(q, r >= 1f, "mano");
                 if (r < 1f) Limpia = false; if (r <= 0f) { Sospechar(1, "La mano, wn, la MANO. No así"); if (Jugando && intentos >= 3) Esperar(); return; }
                 if (r < 1f && intentos < 2) { if (Vende != null) S.Decir(Vende, "Era con giro. Siempre es con giro. De nuevo"); return; }
                 Esperar();

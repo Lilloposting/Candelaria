@@ -75,7 +75,9 @@ namespace Cande
     public sealed class BancaMapa { public string Id = "", Nombre = "", Gag = ""; public V2 Pos; public float Rot; public bool OtroLado; }
     public sealed class SalidaMapa { public string Id = "", Nombre = "", Calle = "", Amigo = "", Gag = ""; public V2 Pos; }
     /// <summary>Punto con gracia: lomo_de_toro, camara, pacos, npc, corte, pendiente, uber, broma, animales, evento. Modificador = nombre del enum Modificador, o vacío si está siempre.</summary>
-    public sealed class PuntoMapa { public string Id = "", Nombre = "", Tipo = "", Calle = "", Modificador = "", Gag = ""; public V2 Pos; public float Rot, Radio; }
+    public sealed class PuntoMapa { public string Id = "", Nombre = "", Tipo = "", Calle = "", Modificador = "", Gag = ""; public V2 Pos; public float Rot, Radio;
+        /// <summary>Otras partes donde puede pasar: cambia cada noche.</summary>
+        public List<V2> Otros = new List<V2>(); }
     public sealed class AficheMapa { public string Id = "", Texto = ""; public V2 Pos; }
     public sealed class EstacionamientoMapa { public string Id = "", Calle = ""; public V2 Pos, Tam, Acceso; public float Rot; public int Cupos; }
     /// <summary>Pedazo duro de un lugar: cuerpo, marquesina, pilar, surtidor, domo. Es lo que choca, entre Base y Alto; la vista debería dibujar esto mismo.</summary>
@@ -138,7 +140,7 @@ namespace Cande
             foreach (Json x in d["objetos"].Lista) o.Objetos.Add(new ObjetoMapa { Id = x["id"].S(), Tipo = x["tipo"].S(), Pos = P(x["pos"]), Rot = R(x["rot"]), Luz = x["luz"].B(), Calle = x["calle"].S() });
             foreach (Json x in d["bancas"].Lista) o.Bancas.Add(new BancaMapa { Id = x["id"].S(), Nombre = x["nombre"].S(), Pos = P(x["pos"]), Rot = R(x["rot"]), OtroLado = x["despierta_en_otro_lado"].B(), Gag = x["gag"].S() });
             foreach (Json x in d["salidas"].Lista) o.Salidas.Add(new SalidaMapa { Id = x["id"].S(), Nombre = x["nombre"].S(), Calle = x["calle"].S(), Amigo = x["amigo"].S(), Gag = x["gag"].S(), Pos = P(x["pos"]) });
-            foreach (Json x in d["eventos"].Lista) o.Puntos.Add(new PuntoMapa { Id = x["id"].S(), Nombre = x["nombre"].S(), Tipo = x["tipo"].S(), Calle = x["calle"].S(), Modificador = x["modificador"].S(), Gag = x["gag"].S(), Pos = P(x["pos"]), Rot = R(x["rot"]), Radio = x["radio"].F(8f) });
+            foreach (Json x in d["eventos"].Lista) o.Puntos.Add(new PuntoMapa { Id = x["id"].S(), Nombre = x["nombre"].S(), Tipo = x["tipo"].S(), Calle = x["calle"].S(), Modificador = x["modificador"].S(), Gag = x["gag"].S(), Pos = P(x["pos"]), Rot = R(x["rot"]), Radio = x["radio"].F(8f), Otros = Ps(x["otros_puntos"]) });
             foreach (Json x in d["afiches"].Lista) o.Afiches.Add(new AficheMapa { Id = x["id"].S(), Texto = x["texto"].S(), Pos = P(x["pos"]) });
             foreach (Json x in d["estacionamientos"].Lista) o.Estacionamientos.Add(new EstacionamientoMapa { Id = x["id"].S(), Calle = x["calle"].S(), Pos = P(x["pos"]), Tam = T(x["tam"]), Rot = R(x["rot"]), Acceso = P(x["acceso"]), Cupos = x["cupos"].I() });
             foreach (Json x in d["lugares"].Lista)

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Cande
 {
-    /// <summary>Qué hace cada item de ItemsOla2. El trombón está en ModuloDespertar. Si no sirve de nada en ese momento, avisa y no se gasta.</summary>
+    /// <summary>Qué hace cada item de la ola 2 (los últimos de CatalogoItems). El trombón está en ModuloDespertar. Si no sirve de nada en ese momento, avisa y no se gasta.</summary>
     public sealed partial class ModuloExtras
     {
         public const float ReglaRadio = 15f, ReglaDura = 20f, ReglaGracia = 1.5f, ReglaSentado = 2.5f, KickAlcance = 12f, PasadorAlcance = 6f, ChaquetaDura = 90f, ChaquetaPare = 4f, PaletaMas = 1.2f, PaletaVentana = 0.35f, NerfAlcance = 9f, CancionRadio = 8f, CancionCada = 40f, CancionSueno = 4f, MufaAlcance = 14f, MufaDura = 20f, MufaRebote = 0.2f, TuboAturde = 1.2f, CaidaParaguas = -3.4f;
@@ -23,10 +23,10 @@ namespace Cande
         /// <summary>El trombón y otros cuatro, botados cerca del camino.</summary>
         void PonerItems()
         {
-            if (S.Monitos.Count == 0) return; List<string> l = new List<string>(); foreach (ItemOla2 i in ItemsOla2.Todos) if (i.Botado && i.Id != "trombon") l.Add(i.Id); S.Azar.Barajar(l); l.Insert(0, "trombon"); V2 de = S.Monitos[0].Pos.XZ;
+            if (S.Monitos.Count == 0) return; List<string> l = new List<string>(); foreach (ItemInfo i in CatalogoItems.Todos) if (i.Botado && i.Id != "trombon") l.Add(i.Id); S.Azar.Barajar(l); l.Insert(0, "trombon"); V2 de = S.Monitos[0].Pos.XZ;
             for (int i = 0; i < 5 && i < l.Count; i++) { V2 p = S.Mundo.PuntoCalle(S.Azar, de, 40f + i * 45f, 90f + i * 60f); Dejar(l[i], AyudaOla2.Suelo(S, p), -1f); }
         }
-        internal Objeto Dejar(string item, V3 p, float dura, int cantidad = 0) { ItemOla2 i = ItemsOla2.Buscar(item); Objeto o = S.CrearObjeto(TipoObjeto.Item, p + new V3(0, 0.1f, 0), dura, 0, item); o.Cantidad = cantidad > 0 ? cantidad : i != null ? i.Usos : 1; return o; }
+        internal Objeto Dejar(string item, V3 p, float dura, int cantidad = 0) { ItemInfo i = CatalogoItems.Buscar(item); Objeto o = S.CrearObjeto(TipoObjeto.Item, p + new V3(0, 0.1f, 0), dura, 0, item); o.Cantidad = cantidad > 0 ? cantidad : i != null ? i.Usos : 1; return o; }
         static bool EnMano(Monito m, string tipo) { return Cosas.Tipo(m.Items[Reglas.ManoDer]) == tipo && m.Cantidad[Reglas.ManoDer] > 0 || Cosas.Tipo(m.Items[Reglas.ManoIzq]) == tipo && m.Cantidad[Reglas.ManoIzq] > 0; }
         internal bool ConParaguas(Monito m) { Puesto p; return puestos.TryGetValue(m.Id, out p) && p.Paraguas && EnMano(m, "paraguas"); }
         /// <summary>No hizo nada: dice por qué y no se gasta.</summary>

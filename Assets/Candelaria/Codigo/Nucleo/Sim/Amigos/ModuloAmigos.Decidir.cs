@@ -12,7 +12,7 @@ namespace Cande
             if (!PuedeMoverse(m) || m.Mini != "") { b.Pasar(Tarea.Nada); b.Subio |= m.Mov.Estado == Estado.EnAuto; return; }
             Poder(m, b); b.Agacha = false; b.Segura = false; b.Trepa = false;
             if (Peligro(m, b)) return;                                   // arranca sin ruta: DirHuida
-            if (!(Rescatar(m, b) || Llevar(m, b) || Defender(m, b) || EnLaReja(m, b) || SalirDelPatio(m, b) || Cobrarle(m, b) || Cuidarse(m, b) || Subirse(m, b) || Pajarear(m, b))) Acompanar(m, b);
+            if (!(Rescatar(m, b) || Llevar(m, b) || Defender(m, b) || EnLaReja(m, b) || SalirDelPatio(m, b) || EnSuPuesto(m, b) || Cobrarle(m, b) || Cuidarse(m, b) || Subirse(m, b) || Pajarear(m, b))) Acompanar(m, b);
             Encaminar(m, b);
         }
 
@@ -125,6 +125,17 @@ namespace Cande
             // por la espalda, para empujarla lejos de la víctima y no encima de ella
             Entidad f = S.Buscar(n.Objetivo); V2 q = n.Pos.XZ + n.Vel.XZ * 0.2f; if (f != null) q = q + (f.Pos.XZ - n.Pos.XZ).Normal * 0.4f;
             Ir(b, q, 0.6f + n.Radio, true, true); return true;
+        }
+
+        /// <summary>Un encuentro lo llamó a la ronda, a la pista o a hacer barra (efecto "puesto": quédate a Fuerza metros de la entidad De). Una enemiga a 8 m lo suelta; los caídos ya pasaron antes.</summary>
+        bool EnSuPuesto(Monito m, Mente b)
+        {
+            for (int i = 0; i < m.Efectos.Count; i++)
+            {
+                Efecto f = m.Efectos[i]; if (f.Clave != "puesto") continue; Entidad e = S.Buscar(f.De); if (e == null || e.Borrar || b.DEnemiga < 8f || V3.Dist(e.Pos, m.Pos) > 45f) { m.Sacar("puesto"); return false; }
+                b.Pasar(Tarea.Seguir); b.Parado = false; V2 p = e.Pos.XZ + Mate.Dir(b.Angulo) * Math.Max(1.2f, f.Fuerza); float d = V2.Dist(p, m.Pos.XZ); if (d < 1.4f) Quedarse(m, b, e.Pos.XZ); else Ir(b, p, 0.8f, d > 9f); return true;
+            }
+            return false;
         }
 
         // ---------- autos ----------

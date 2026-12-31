@@ -107,7 +107,7 @@ namespace Cande
     public static class RutaHub
     {
         const float Paso = 0.5f, Holgura = 0.46f; const int W = 56, H = 36;
-        static readonly bool[] libre = Armar(); static readonly int[] viene = new int[W * H], cola = new int[W * H];
+        static readonly bool[] libre = Armar(); [ThreadStatic] static int[] viene, cola;      // una por hilo: el simulador juega varias noches a la vez
         static bool[] Armar() { bool[] g = new bool[W * H]; for (int j = 0; j < H; j++) for (int i = 0; i < W; i++) g[j * W + i] = Cabe(Punto(j * W + i), Holgura); return g; }
         static V2 Punto(int k) { return new V2((k % W + 0.5f) * Paso - MedidasHub.MedioX, (k / W + 0.5f) * Paso - MedidasHub.MedioZ); }
         static int Celda(V2 p) { return Mate.Limitar((int)((p.Z + MedidasHub.MedioZ) / Paso), 0, H - 1) * W + Mate.Limitar((int)((p.X + MedidasHub.MedioX) / Paso), 0, W - 1); }
@@ -128,7 +128,7 @@ namespace Cande
         public static bool Buscar(V2 de, V2 a, List<V2> puntos)
         {
             puntos.Clear(); a = Cercano(a); if (Derecho(de, a)) { puntos.Add(a); return true; } int ini = CeldaLibre(de), fin = CeldaLibre(a); if (ini < 0 || fin < 0) return false;
-            for (int i = 0; i < viene.Length; i++) viene[i] = -1; int n = 0, m = 0; cola[n++] = fin; viene[fin] = fin;          // de atrás para adelante: el camino queda en orden
+            if (viene == null) { viene = new int[W * H]; cola = new int[W * H]; } for (int i = 0; i < viene.Length; i++) viene[i] = -1; int n = 0, m = 0; cola[n++] = fin; viene[fin] = fin;          // de atrás para adelante: el camino queda en orden
             while (m < n && viene[ini] < 0)
             {
                 int k = cola[m++], x = k % W, y = k / W; for (int d = 0; d < 8; d++)

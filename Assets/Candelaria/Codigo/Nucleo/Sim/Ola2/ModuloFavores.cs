@@ -167,7 +167,7 @@ namespace Cande
             {
                 case "item":
                 {
-                    int k = x.IndexOf('*'), c = 1; if (k > 0) { int.TryParse(x.Substring(k + 1), out c); x = x.Substring(0, k); } ItemOla2 o = ItemsOla2.Buscar(x); if (o != null && o.Usos > c) c = o.Usos;
+                    int k = x.IndexOf('*'), c = 1; if (k > 0) { int.TryParse(x.Substring(k + 1), out c); x = x.Substring(0, k); } ItemInfo o = CatalogoItems.Buscar(x); if (o != null && o.Usos > c) c = o.Usos;
                     if (!S.Dar(m, x, c)) { Objeto s = S.CrearObjeto(TipoObjeto.Item, AyudaOla2.Suelo(S, m.Pos.XZ + Mate.Dir(m.Rumbo) * 0.8f, m.Pos.Y + 1f) + new V3(0, 0.1f, 0), 120f, m.Id, x); s.Cantidad = c; s.Marcar(Marca.Brillo, true); } break;
                 }
                 case "lucas": if (!S.DarPlata(m, (int)v)) { Objeto s = S.CrearObjeto(TipoObjeto.Item, m.Pos + new V3(0.6f, 0.1f, 0), 180f, 0, Cosas.Lucas); s.Cantidad = (int)v; s.Marcar(Marca.Brillo, true); } break;

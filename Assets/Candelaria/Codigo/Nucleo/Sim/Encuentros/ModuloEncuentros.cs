@@ -18,8 +18,6 @@ namespace Cande
         public readonly List<Encuentro> Noche = new List<Encuentro>();
         public readonly List<Sesion> Sesiones = new List<Sesion>();
         readonly List<Partida> partidas = new List<Partida>(); readonly List<Auto> restos = new List<Auto>();
-        sealed class Practica { public JuegoMini J; public int Desde; }
-        readonly Dictionary<int, Practica> practicas = new Dictionary<int, Practica>();
         float sinNada; bool unJugador;
         /// <summary>Segundos desde que a alguien le pasó algo.</summary>
         public float SinNada { get { return sinNada; } }
@@ -29,19 +27,19 @@ namespace Cande
             S.AlMensaje += AlMensaje; S.AlAviso += AlAviso; S.AlGolpear += AlGolpear;
             S.AlHerir += (c, quien, dano, causa) => { if (quien == null) return; for (int i = Sesiones.Count - 1; i >= 0; i--) if (Sesiones[i].M == c) Interrumpir(Sesiones[i]); };
         }
-        public override void IniciarRun() { sinNada = 0f; CartaLugares.Semilla = S.Run.Semilla; CartaLugares.Hora = S.Run.Hora; RepartirNoche(); PartirSucesos(); PartirItems(); contarAfter = true; }
+        public override void IniciarRun() { sinNada = 0f; RepartirNoche(); PartirSucesos(); PartirItems(); contarAfter = true; }
         bool contarAfter;
         /// <summary>En el primer tick, cuando ya partieron todos los módulos: les cuenta a las paradas en qué casa es el after (aviso "after_en", txt = índice).</summary>
         void ContarAfter() { contarAfter = false; EncAfter a = Buscar("after") as EncAfter; if (a != null && a.Casa >= 0) S.Aviso("after_en", null, a.Casa.ToString()); }
         public override void TerminarRun()
         {
-            for (int i = Sesiones.Count - 1; i >= 0; i--) if (i < Sesiones.Count) Interrumpir(Sesiones[i]); foreach (KeyValuePair<int, Practica> p in practicas) FinPractica(p.Key, p.Value.J.Tipo, 0f); practicas.Clear();
+            for (int i = Sesiones.Count - 1; i >= 0; i--) if (i < Sesiones.Count) Interrumpir(Sesiones[i]);
             foreach (Encuentro e in Noche) if (e.Paso == Paso.ALaVista) e.Desarmar(); LimpiarSucesos(); Noche.Clear(); Sesiones.Clear(); partidas.Clear(); restos.Clear(); rejas.Clear(); encargos.Clear(); LimpiarItems();
         }
 
         public override void Tick(float dt)
         {
-            CartaLugares.Semilla = S.Run.Semilla; CartaLugares.Hora = S.Run.Hora; if (S.Tick % 30 == 1) unJugador = Jugadores() <= 1;
+            if (S.Tick % 30 == 1) unJugador = Jugadores() <= 1;
             if (contarAfter) ContarAfter(); AtajarEmpujones(); TickMinis(dt); TickEncargos(dt);
             for (int i = 0; i < Noche.Count; i++) Noche[i].Vivir(dt);
             sinNada += dt; if (Sesiones.Count > 0) sinNada = 0f; TickSucesos(dt); if (sinNada > 90f) Adelantar();
@@ -115,7 +113,7 @@ namespace Cande
         /// <summary>Casa a la que se le puede hacer una fiesta o tocar el timbre: su dueño no anda en el grupo, nadie va para allá y se llega caminando.</summary>
         internal bool CasaAjena(int i)
         {
-            CasaAmigo c = S.Mundo.Casas[i]; if (c.Lejos || c.Afuera || T.Casas.Contains(i) || i == S.Run.CasaDestino) return false; foreach (Monito m in S.Monitos) if (EsDe(c, m.Ficha.Id)) return false; return true;
+            CasaAmigo c = S.Mundo.Casas[i]; if (c.Lejos || c.Afuera || T.Casas.Contains(i) || i == S.Run.CasaDestino) return false; foreach (Monito m in S.Monitos) if (c.EsDe(m.Ficha.Id)) return false; return true;
         }
         /// <summary>Casa del último after (casa distinta cada noche); se acuerda entre runs.</summary>
         internal int UltimoAfter = -1;
@@ -128,7 +126,7 @@ namespace Cande
 
         void AlAviso(string clave, Entidad quien, string txt)
         {
-            Monito m = quien as Monito; if (clave == "practicar") { Practicar(m, txt); return; } if (S.Fase != Fase.Run || m == null) return;
+            Monito m = quien as Monito; if (S.Fase != Fase.Run || m == null) return;
             for (int i = 0; i < Noche.Count; i++) if (Noche[i].Paso == Paso.ALaVista) Noche[i].AlAviso(clave, m, txt);
             if (clave == "prueba_paco") control.PedidaPorPaco(m); else if (clave == "waja") AlWajear(m); else if (clave == "tomo") AlTomarAlgo(m);
         }

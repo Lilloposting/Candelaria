@@ -133,6 +133,7 @@ namespace Cande
             switch (clave)
             {
                 case "ruido": { float r; if (Numero(txt, out r) && r >= 18f) De(m).Ruidos++; break; }
+                case "abrele": { int i; if (int.TryParse(txt, out i)) foreach (Puerta p in puertas) if (p.I == i && rejas[i] != 2) Abrir(p, m); break; }          // la Vieja del Pepo le abre a los que traen al Pepo dormido
                 case "poder": De(m).Poderes++; break;
                 case "subio_uber": De(m).Ubers++; break;
                 case "durmio": De(m).Siestas++; break;

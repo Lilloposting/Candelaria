@@ -44,54 +44,6 @@ namespace Cande
         }
     }
 
-    /// <summary>
-    /// Full vanilla, compa. Vende un mod sin decir cual: sale bueno o sale malo (la labia ayuda). Tiene una caja de donuts en el asiento del copiloto:
-    /// si uno lo distrae comprando, otro se la puede llevar. Con pacos o jefas cerca cierra el maletero; cada tanto se cambia de lugar.
-    /// </summary>
-    public sealed class ConductaRive : ConductaFija
-    {
-        const string Instala = "instala"; Monito cliente; Auto auto; Interactuable venta; float baneado, estadia; bool donuts = true; const int precio = 3;
-        protected override void Iniciar()
-        {
-            base.Iniciar(); float r; V2 p = S.Mundo.PuntoAuto(Yo, out r); if (V2.Dist(p, Yo) > 9f || V2.Dist(p, Yo) < 1.5f) { p = Yo + Mate.Dir(N.Mov.Rumbo).Derecha * 2.2f; r = N.Mov.Rumbo; } auto = S.CrearAuto(TipoAuto.RiveMods, p, r);
-            V3 maletero = auto.Pos - (Mate.Dir(auto.Rumbo) * 2.6f).Con(0f); venta = OfrecerEn(maletero, "mod", 1.8f, 0.8f, m => baneado > 0f ? null : En(Ia.Espera) ? "Comprar un mod misterioso (3 lucas)" : null, m => { if (Nervioso()) { Di("Estoy esperando a un primo"); return; } if (!Cobra(m, precio)) return; cliente = m; Di("Instalando... noventa y nueve por ciento..."); Pasar(Instala); });
-            Interactuable i = S.Interactua("donuts", auto.Pos, 2.2f, 3f, m => donuts && baneado <= 0f && m != cliente ? "Sacarle la caja de donuts" : null, Robar); i.Sigue = auto.Id;
-        }
-        void Robar(Monito m)
-        {
-            if (!donuts) return; donuts = false; if (S.Azar.Prob(En(Instala) ? 0.75f : 0.2f)) { S.Dar(m, "donuts"); S.Toast(m, "¡La caja de donuts es de ustedes! A los pacos les encantan", 1); return; }
-            baneado = 120f; Di("¡Mis donuts! ¡Baneado, compa, baneado!"); S.Sonido("bocina", N.Pos, 1f, 60f); Pegar(m, N.Ficha.Dano, (m.Pos.XZ - Yo).Normal, 4f, 2f, 0.9f, "un portazo de Rive Mods");
-        }
-        bool Nervioso() { return G.HostilCerca(Yo, 18f, N) != null || G.Otra<ConductaPaco>(this, 30f) != null; }
-        protected override void Pensar()
-        {
-            if (baneado > 0f) baneado -= dt; estadia += dt;
-            if (En(Instala))
-            {
-                if (cliente == null || !cliente.EnPie || V3.Dist(cliente.Pos, venta.Pos) > 4f) { if (cliente != null) S.Toast(cliente, "Te alejaste: perdiste el mod y la plata", 2); cliente = null; Pasar(Ia.Espera); return; }
-                Mirar(cliente.Pos.XZ); if (N.TEstado > 3.5f) { Monito m = cliente; cliente = null; Pasar(Ia.Espera); Instalar(m); } return;
-            }
-            Atender(); if (estadia > 150f && Toca(30) && G.MasCerca(Yo, 45f) == null) { estadia = 0f; N.Casa = S.Mundo.PuntoCalle(S.Azar, Yo, 40f, 120f); S.Mandar(N, N.Casa); if (auto != null) { float r; V2 p = S.Mundo.PuntoAuto(N.Casa, out r); auto.Pos = p.Con(S.Mundo.Suelo(p.X, p.Z, 3f)); auto.Rumbo = r; venta.Pos = auto.Pos - (Mate.Dir(r) * 2.6f).Con(0f); } }
-        }
-        void Instalar(Monito m)
-        {
-            bool malo = S.Azar.Prob(Mate.Limitar(0.33f - 0.03f * m.Ficha.Labia, 0.05f, 0.7f)); S.Sonido(malo ? "vidrio" : "poder", m.Pos, 0.7f, 20f); S.Visual("magia", m.Pos, 1f, m.Id); string t;
-            switch (S.Azar.Entre(0, 7))
-            {
-                case 0: if (malo) { m.Poner("marcada", 8f); t = "Ojitos salió malo: ellas te ven a ti"; } else { for (int i = 0; i < S.Npcs.Count; i++) if (S.Npcs[i].Hostil && Dist(S.Npcs[i]) < 45f) S.Npcs[i].Poner("marcada", 12f); t = "Ojitos: las ves a través de los muros"; } break;
-                case 1: if (malo) { m.Poner("lento", 6f, 0.6f); t = "Pata de fibra salió mala: pata de palo"; } else { m.Poner("rapido", 8f, 1.5f); t = "Pata de fibra: ¡corre!"; } break;
-                case 2: if (malo) { m.Recarga += 20f; t = "RAM europea salió mala: +20 s de recarga"; } else { m.Recarga = 0f; t = "RAM europea: poder listo"; } break;
-                case 3: if (malo) { m.Curadera = Math.Min(100f, m.Curadera + 20f); t = "Parche raro: ves todo doble"; } else { m.Poner("pila_infinita", 10f); t = "God mode de pila por 10 s"; } break;
-                case 4: if (malo) { m.Poner("resbala", 8f); t = "Físicas rotas: resbalas en todo"; } else { m.Poner("escudo", 5f); t = "Cachitos de rena: escudo por 5 s"; } break;
-                case 5: Monito r = null; for (int i = 0; i < S.Monitos.Count; i++) if (Noqueado(S.Monitos[i])) { r = S.Monitos[i]; break; } if (r != null && !malo && S.Espabilar(r, m, "mod", 40f)) { S.Mandar(r, m.Pos.XZ + Mate.Dir(m.Rumbo) * 1.5f); t = "Late compa: volvió " + r.Ficha.Nombre; } else t = "Full vanilla: no hace nada. Nadie tiene plata para reembolso"; break;
-                default: S.Dar(m, "cargador"); t = "Full vanilla... pero te regaló un cargador"; break;
-            }
-            if (malo) { Di("Obviamente es fake, compa"); G.Ruido(Yo, 18f, N); } S.Toast(m, t, malo ? 2 : 1);
-        }
-        public override void AlGolpe(Monito m) { baneado = Math.Max(baneado, 20f); Di("Ey, el auto no, compa"); }
-        public override void AlSalir() { base.AlSalir(); if (auto != null) auto.Borrar = true; }
-    }
-
     /// <summary>La micro por una luca: una paradita en la farmacia y seguimos. Un tercio de las veces te quedas dormido y amaneces en el Huinganal.</summary>
     public sealed class ConductaMicrero : ConductaFija
     {

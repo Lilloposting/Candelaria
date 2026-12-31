@@ -11,21 +11,21 @@ namespace Cande
             switch (item)
             {
                 // comida y bebida
-                case "completo": Comer(m, 30f, -12f, 0f); return true;
-                case "hamburguesa": Comer(m, 40f, 0f, 0f); return true;
-                case "papas": Comer(m, 18f, 0f, 0f); a = Amigo(m, 4f); if (a != null) { Comer(a, 18f, 0f, 0f); S.Toast(a, m.Ficha.Nombre + " te convidó papas", 1); } return true;
-                case "pan_con_queso": Comer(m, 15f, 0f, 15f); return true;
-                case "turbo_tasty": Comer(m, 60f, 0f, 0f); m.Poner("lento", 5f, 0.8f); return true;
-                case "helado": Comer(m, 12f, 0f, 0f); return true;
+                case "completo": S.Comer(m, 30f, -12f, 0f); return true;
+                case "hamburguesa": S.Comer(m, 40f, 0f, 0f); return true;
+                case "papas": S.Comer(m, 18f, 0f, 0f); a = Amigo(m, 4f); if (a != null) { S.Comer(a, 18f, 0f, 0f); S.Toast(a, m.Ficha.Nombre + " te convidó papas", 1); } return true;
+                case "pan_con_queso": S.Comer(m, 15f, 0f, 15f); return true;
+                case "turbo_tasty": S.Comer(m, 60f, 0f, 0f); m.Poner("lento", 5f, 0.8f); return true;
+                case "helado": S.Comer(m, 12f, 0f, 0f); return true;
                 case "agua": case "agua_litro_medio": Tomar(m, 0f, -25f, 0f); return true;
-                case "bebida": Tomar(m, 0f, 0f, 40f); S.Despabilar(m, 8f); return true;
-                case "cafe": Tomar(m, 0f, -10f, 60f); S.Despabilar(m, 30f); return true;
+                case "bebida": Tomar(m, 0f, 0f, 40f); S.Despabilar(m, CatalogoItems.Buscar(item).Sueno); return true;
+                case "cafe": Tomar(m, 0f, -10f, 60f); S.Despabilar(m, CatalogoItems.Buscar(item).Sueno); return true;
                 case "piscola": S.Tomar(m, 25f, item); m.Poner("valiente", 20f); S.Visual("estrellas", m.Pos, 1f, m.Id); S.Toast(m, "Te crees la muerte (20 s)", 1); return true;
                 case "ron": S.Tomar(m, 32f, item); m.Poner("valiente", 12f); return true;
                 case "chela": S.Tomar(m, 12f, item); S.Curar(m, 10f); S.Sonido("eructo", m.Pos, 0.6f, 12f); return true;
                 case "six_pack": foreach (Monito o in S.Monitos) if (o.EnPie && V3.Dist(o.Pos, m.Pos) < 7f) { DarOBotar(o, "chela", 1); if (o != m) S.Toast(o, m.Ficha.Nombre + " repartió chelas", 1); } return true;
                 case "promo": S.Quitar(m, item); gasta = false; DarOBotar(m, "piscola", 2); DarOBotar(m, "bebida", 1); DarOBotar(m, "hielo", 1); return true;
-                case "monster": Tomar(m, 0f, 0f, 100f); S.Despabilar(m, 35f); m.Poner("pila_infinita", 8f); m.Poner("rapido", 8f, 1.12f); luego.Add(new Luego { T = 8f, Quien = m.Id, Que = "fundido" }); return true;
+                case "monster": Tomar(m, 0f, 0f, 100f); S.Despabilar(m, CatalogoItems.Buscar(item).Sueno); m.Poner("pila_infinita", 8f); m.Poner("rapido", 8f, 1.12f); luego.Add(new Luego { T = 8f, Quien = m.Id, Que = "fundido" }); return true;
 
                 // salud y aparatos
                 case "suero": Tomar(m, 25f, -40f, 0f); return true;
@@ -41,7 +41,7 @@ namespace Cande
                 case "bocina": Tocar(m); return true;
                 case "pano": Limpiar(m.Pos, 5f); foreach (Monito o in S.Monitos) if (o.EnPie && V3.Dist(o.Pos, m.Pos) < 5f) { o.Sacar("resbala"); o.Curar(-8f); } return true;
                 case "cono": if (m.Tiene("cono")) return Nada(m, ref gasta, "Ya andas con uno puesto"); m.Poner("cono", 900f, 1f); S.Sonido("golpe", m.Pos, 0.4f, 10f); return true;
-                case "petardo": case "hielo": case "celular_robado": case "parlante": case "donuts": case "piscina_cheddar": case "aceite_oliva": gasta = false; Lanzar(m, mano, 0.3f); return true;      // lo deja a sus pies
+                case "petardo": case "hielo": case "celular_robado": case "parlante": case "donuts": case "aceite_oliva": gasta = false; Lanzar(m, mano, 0.3f); return true;      // lo deja a sus pies
                 case "pelota_rugby": gasta = false; Lanzar(m, mano, 1f); return true;
 
                 // el item inicial de cada amigo
@@ -52,16 +52,16 @@ namespace Cande
                 case "link_reu": m.Poner("reu", 30f); m.Poner("marcada", 30f); foreach (Monito o in S.Monitos) if (o != m && o.EnPie) S.Telefono(o, "WhatsApp", m.Ficha.Nombre, "Link de la reu: estoy " + AyudaLugares.Hacia(o.Pos, m.Pos)); return true;
                 case "chelas_comunitarias": S.Tomar(m, 8f, item); m.DarPila(20f); a = Amigo(m, 3f); if (a != null) { S.Tomar(a, 8f, item); a.DarPila(20f); S.Quitar(m, item); if (m.TieneItem(item)) return true; gasta = false; } return true;
                 case "boleta": case "plumon": return Papeles(m, item, ref gasta);
-                case "snack_gringo": Comer(m, 15f, 0f, 0f); a = Amigo(m, 4f); if (a != null) Comer(a, 15f, 0f, 0f); return true;
-                case "barrita_proteina": Comer(m, m.Ficha.Id == "maluk" ? 10f : 15f, 0f, 25f); return true;
+                case "snack_gringo": S.Comer(m, 15f, 0f, 0f); a = Amigo(m, 4f); if (a != null) S.Comer(a, 15f, 0f, 0f); return true;
+                case "barrita_proteina": S.Comer(m, m.Ficha.Id == "maluk" ? 10f : 15f, 0f, 25f); return true;
                 case "pinganillo": case "audifonos": return Soplar(m, item, ref gasta);
-                case "mayo_casera": Comer(m, 20f, 0f, 0f); if (S.Azar.Prob(0.25f)) { m.Poner("lento", 4f, 0.7f); S.Decir(m, "hip"); S.Sonido("eructo", m.Pos); } return true;
+                case "mayo_casera": S.Comer(m, 20f, 0f, 0f); if (S.Azar.Prob(0.25f)) { m.Poner("lento", 4f, 0.7f); S.Decir(m, "hip"); S.Sonido("eructo", m.Pos); } return true;
                 case "piscola_hora_media": a = Amigo(m, 3f); if (a != null) { S.Tomar(m, 5f, item); S.Tomar(a, 5f, item); m.DarPila(20f); a.DarPila(20f); } else { S.Tomar(m, 14f, item); m.DarPila(40f); } return true;
                 case "servilleta_dato": S.Aviso("descuento", m); S.Toast(m, "La próxima compra sale a mitad de precio", 1); return true;
                 case "excusas": return Excusa(m, ref gasta);
                 case "live_location": foreach (Monito o in S.Monitos) if (o != m && o.Vivo && !o.Llego) { o.Poner("marcada", 12f); S.Toast(m, o.Ficha.Nombre + " está " + AyudaLugares.Hacia(m.Pos, o.Pos)); } return true;
                 case "guion_abejas": n = S.NpcCerca(m.Pos, 6f, Mala); if (n == null) return Nada(m, ref gasta, "Nadie quiere escuchar el guion"); Frenar(n, 4f); S.Visual("zzz", n.Pos, 4f, n.Id); S.Decir(m, "Según todas las leyes de la aviación..."); return true;
-                case "calamar_frito": a = MasHerido(m, 3f); if (a == null) return Nada(m, ref gasta, "Nadie tiene hambre"); Comer(a, 35f, 0f, 0f); return true;
+                case "calamar_frito": a = MasHerido(m, 3f); if (a == null) return Nada(m, ref gasta, "Nadie tiene hambre"); S.Comer(a, 35f, 0f, 0f); return true;
                 case "cables": a = Amigo(m, 3f); if (a == null || a.Recarga <= 0f) return Nada(m, ref gasta, "No hay a quién hacerle puente"); a.Recarga = Math.Max(0f, a.Recarga - 20f); S.Visual("chispas", a.Pos); S.Toast(a, m.Ficha.Nombre + " te hizo puente: −20 s", 1); return true;
                 case "notebook": { V2 d = Mate.Dir(m.Ent.Rumbo); m.Mov.Vel = (d * 15f).Con(9.5f); m.Mov.EnSuelo = false; m.Mov.Estado = Estado.Aire; m.Poner("escudo", 1f); S.Sonido("motor", m.Pos); S.Visual("vapor", m.Pos); Ruido(m, "20"); return true; }
             }
@@ -71,8 +71,6 @@ namespace Cande
         // ---------- piezas ----------
         /// <summary>No hizo nada: avisa por qué. Devuelve false, así la sala no lo gasta ni avisa que se usó.</summary>
         bool Nada(Monito m, ref bool gasta, string porQue) { gasta = false; S.Toast(m, porQue, 2); return false; }
-        /// <summary>Volado, la comida cura 60% más. Con la guata llena además se pasa un poco el sueño.</summary>
-        void Comer(Monito m, float vida, float curadera, float pila) { S.Despabilar(m, vida * 0.25f); S.Curar(m, m.Tiene("volado") ? vida * 1.6f : vida); m.Curar(curadera); m.DarPila(pila); S.Sonido("comer", m.Pos, 0.7f, 12f); }
         void Tomar(Monito m, float vida, float curadera, float pila) { S.Curar(m, vida); m.Curar(curadera); m.DarPila(pila); S.Sonido("tomar", m.Pos, 0.7f, 12f); }
         /// <summary>Lo que no cabe queda a sus pies.</summary>
         void DarOBotar(Monito m, string item, int cuantos) { if (!S.Dar(m, item, cuantos)) AlSuelo(item, m.Pos, m.Id, cuantos); }

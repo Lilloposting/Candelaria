@@ -10,7 +10,7 @@ namespace Cande
     public sealed class ConductaPaco : Conducta
     {
         const string Control = "control", Prueba = "prueba", Trae = "trae", Donut = "donut"; const float Zona = 12f, Largo = 5f, Margen = 0.8f;
-        ConductaPaco pareja; bool uno; float rapido, sinLinea, felices, barrido, base0; Monito probando; V2 ini, dirLinea; Auto auto;
+        ConductaPaco pareja; bool uno; float rapido, sinLinea, felices, barrido, base0; Monito probando; bool enPantalla; V2 ini, dirLinea; Auto auto;
         public override float Peso { get { return 3f; } }
         public override float ZonaSegura { get { return uno ? Zona : 0f; } }
         protected override bool LeGusta(Objeto o) { return o.Tipo == TipoObjeto.Donuts || o.Tipo == TipoObjeto.Item && o.Item == "donuts"; }
@@ -54,26 +54,35 @@ namespace Cande
             if (r == null) { rapido = Math.Max(0f, rapido - dt); return; }
             if (rapido <= 0f) { S.Sonido("silbato", N.Pos); S.Toast(r, "Piiip: camina, camina", 2); } rapido += dt * 3f; if (rapido > 0.9f) { rapido = 0f; N.Objetivo = r.Id; Di("¡Alto ahí, maratonista!"); Pasar(Ia.Persigue); }
         }
-        static bool Huele(Monito m) { return m.Tiene("volado") || m.TieneItem("mota"); }
+        static bool Huele(Monito m) { return !m.Tiene("aliento") && (m.Tiene("volado") || m.TieneItem("mota")); }
         /// <summary>Alguien sin pase entro al control con cara de curado, o huele raro.</summary>
         Monito Nuevo() { for (int i = 0; i < S.Monitos.Count; i++) { Monito m = S.Monitos[i]; if (Blanco(m) && !TienePase(m) && m.Mov.Estado == Estado.DePie && (m.Curadera > 35f && Dist(m) < 7.5f || Huele(m) && Dist(m) < 10f) && Ve(m, 10f, 4f)) return m; } return null; }
         void Probar(Monito m)
         {
-            if (En(Prueba)) return; probando = m; ini = m.Pos.XZ; dirLinea = (Yo - ini).Normal; if (dirLinea.Largo2 < 0.5f) dirLinea = Mate.Dir(m.Mov.Rumbo); sinLinea = 0f; Pasar(Prueba); N.Objetivo = m.Id;
+            if (En(Prueba)) return; probando = m; enPantalla = false;
+            // a las personas les abre la prueba en pantalla el módulo de encuentros; si no puede, se camina la raya en la calle
+            if (m.Jugador >= 0) { S.Aviso("prueba_paco", m); if (m.Mini == "derecho") { enPantalla = true; Pasar(Prueba); N.Objetivo = m.Id; S.Sonido("silbato", N.Pos, 0.7f); Di("Camine derechito, joven"); return; } }
+            ini = m.Pos.XZ; dirLinea = (Yo - ini).Normal; if (dirLinea.Largo2 < 0.5f) dirLinea = Mate.Dir(m.Mov.Rumbo); sinLinea = 0f; Pasar(Prueba); N.Objetivo = m.Id;
             S.Sonido("silbato", N.Pos, 0.7f); Di("Camine derechito hasta acá"); S.Toast(m, "Camina derecho hacia el paco, sin correr", 0);
             S.Emitir(new Evento { Tipo = TipoEvento.Efecto, Txt = "linea", Pos = (ini + dirLinea * Largo).Con(m.Pos.Y), N = 9f, A = m.Id, Para = -1, Radio = 40 });
         }
         void Linea()
         {
-            Monito m = probando; if (m == null || !m.EnPie) { probando = null; Pasar(Control); return; } V2 fin = ini + dirLinea * (Largo + 1.3f); LoVeo = true; if (IrA(fin, 3.4f, 0.4f)) Mirar(m.Pos.XZ);
+            Monito m = probando; if (m == null || !m.EnPie) { probando = null; Pasar(Control); return; } if (enPantalla) { LoVeo = true; Mirar(m.Pos.XZ); if (N.TEstado > 22f || m.Mini != "derecho" && N.TEstado > 1f) { probando = null; Pasar(Control); } return; } V2 fin = ini + dirLinea * (Largo + 1.3f); LoVeo = true; if (IrA(fin, 3.4f, 0.4f)) Mirar(m.Pos.XZ);
             if (m.Jugador < 0) { m.Poner("quieto", 0.2f); if (N.TEstado > 2f) { probando = null; Aprobar(m, S.Azar.Prob(0.6f)); } return; }      // a los amigos de la IA los despacha rapido
             V2 d = m.Pos.XZ - ini; float avance = V2.Punto(d, dirLinea), lado = Math.Abs(V2.Cruz(d, dirLinea)); if (d.Largo > 16f) { probando = null; if (pareja != null) { pareja.N.Objetivo = m.Id; pareja.Pasar(Ia.Persigue); } Di("¡Se arrancó!"); Pasar(Control); return; }
             if (lado > Margen || m.Mov.Vel.XZ.Largo > 5f) { sinLinea += dt; if (N.TFrase <= 0f) Di("¡La raya, la raya!"); }
             if (avance >= Largo - 0.3f) { probando = null; Aprobar(m, sinLinea < 0.8f); } else if (N.TEstado > 9f || sinLinea > 1.6f) { probando = null; Aprobar(m, false); }
         }
+        /// <summary>Aviso "prueba_lista": cómo salió la prueba en pantalla. 1 pasa, 0.5 pasa raspando, 0 parte, vacío = la interrumpieron.</summary>
+        public void Contestada(Monito m, string txt)
+        {
+            if (probando != m || !enPantalla) return; probando = null; enPantalla = false; if (txt == "") { Pasar(Control); return; }
+            if (txt == "0.5" && !(m.TieneItem("mota") && Huele(m))) { Pasar(Control); m.Poner("pase", 45f); Di("Sople de nuevo. Ya, pase"); S.Toast(m, "Pasaste raspando", 0); return; } Aprobar(m, txt != "0");
+        }
         void Aprobar(Monito m, bool bien)
         {
-            Pasar(Control); m.Poner("pase", 90f); if (m.TieneItem("mota")) { m.Sacar("pase"); Di("¿Y esto? Acompáñeme"); S.Aviso("pillado", m, "mota"); S.Preso(m); return; }
+            Pasar(Control); m.Poner("pase", 90f); if (m.TieneItem("mota") && Huele(m)) { m.Sacar("pase"); Di("¿Y esto? Acompáñeme"); S.Aviso("pillado", m, "mota"); S.Preso(m); return; }
             if (bien) { Di("Siga no más"); S.Toast(m, "Pasaste el control: 90 s de pase", 1); S.Sonido("reja_acierto", N.Pos, 0.6f); m.Curadera = Math.Max(0f, m.Curadera - 5f); } else { m.Sacar("pase"); Parte(m, "por caminar chueco"); }
         }
         void Parte(Monito m, string por)

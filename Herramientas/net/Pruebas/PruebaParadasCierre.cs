@@ -135,7 +135,7 @@ namespace Cande.Pruebas
                     Ver.Si(s.HasValue, id + " ganado sella"); bool dice = s.Value.Txt.Contains("lucas"); Ver.Si(dice == z.J[0].Plata > 0 && (!dice || s.Value.Txt.Contains(z.J[0].Plata + " lucas")), id + ": \"" + s.Value.Txt + "\" y tiene " + z.J[0].Plata);
                 }
             // en el after basta con que a uno le vaya bien, y los que miran también cobran
-            Mesa y = new Mesa(3, 7); y.P.Autopiloto = null; y.Contesta = false; MisionParada af = y.P.Mision("after"); for (int k = 0; k < 3; k++) Traer(y, k, af); y.Correr(0.3f); AprietaE(y, 0, "Meterse al after"); AprietaE(y, 0, "Jugar beerpong"); AprietaE(y, 1, "Tirarse a la pista"); y.Correr(12f); y.Mensaje(0, "beerpong", 5); y.Correr(0.2f); Ver.Si(af.Jugando, "espera al otro"); y.Mensaje(1, "baile", 90); y.Correr(0.2f); Ver.Si(af.Ultima == EstadoMision.Ganada, "uno perdió y otro ganó: " + af.Ultima); foreach (Monito m in y.J) Ver.Si(!y.P.LeFalta(m, "after"), "cobran los tres");
+            Mesa y = new Mesa(3, 7); y.P.Autopiloto = null; y.Contesta = false; MisionParada af = y.P.Mision("after"); for (int k = 0; k < 3; k++) Traer(y, k, af); y.Correr(0.3f); AprietaE(y, 0, "Meterse al after"); AprietaE(y, 0, "Jugar beerpong"); AprietaE(y, 1, "Tirarse a la pista"); y.Correr(24f); y.Mensaje(0, "beerpong", 5); y.Correr(0.2f); Ver.Si(af.Jugando, "espera al otro"); y.Mensaje(1, "baile", 90); y.Correr(0.2f); Ver.Si(af.Ultima == EstadoMision.Ganada, "uno perdió y otro ganó: " + af.Ultima); foreach (Monito m in y.J) Ver.Si(!y.P.LeFalta(m, "after"), "cobran los tres");
         }
         [Prueba] static void UnaParadaHechaNoSigueLlamando()
         {

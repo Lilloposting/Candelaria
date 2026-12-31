@@ -81,13 +81,13 @@ namespace Cande
         // ---------- pedir ----------
         void Pedir(Monito m)
         {
-            int n = piden.Count; StringBuilder d = new StringBuilder("6;0;"); List<string> otras = new List<string>(Pedidos.Values);
+            int n = piden.Count; List<Minis.Pregunta> ps = new List<Minis.Pregunta>(n); List<string> otras = new List<string>(Pedidos.Values);
             foreach (Monito o in piden)
             {
                 string bien = PedidoDe(o.Ficha.Id), a, b; do a = S.Azar.Uno(piden.Count > 2 && S.Azar.Prob(0.6f) ? DeLosQuePiden() : otras); while (a == bien); do b = S.Azar.Uno(otras); while (b == bien || b == a);
-                string[] r = { bien, a, b }; S.Azar.Barajar(r); d.Append("/¿Qué quería ").Append(o.Ficha.Nombre).Append("?;").Append(Array.IndexOf(r, bien) + 1).Append(';').Append(r[0]).Append(';').Append(r[1]).Append(';').Append(r[2]);
+                ps.Add(new Minis.Pregunta("¿Qué quería " + o.Ficha.Nombre + "?", "0", bien, a, b));
             }
-            pidiendo = P.Minis.Abrir(m, new PedidoMini { Tipo = "preguntas", Titulo = "El pedido del grupo", Instruccion = "Contesta con A, S o D", Dato = d.ToString(), Base = 0.30f }, (q, puntaje) =>
+            pidiendo = P.Minis.Abrir(m, new PedidoMini { Juego = Minis.Preguntas("El pedido del grupo", 6f, 0f, "", ps, S.Azar), Base = 0.30f }, (q, puntaje) =>
             {
                 pidiendo = false; if (!Jugando || paso != Paso.Pedir || puntaje < 0f) return; Aciertos = (int)Math.Round(puntaje / 100f * n);
                 if (puntaje < 34f && malas == 0) { malas++; Limpia = false; if (cajera != null) S.Decir(cajera.N, "No le entendí nada, joven. De nuevo"); return; }

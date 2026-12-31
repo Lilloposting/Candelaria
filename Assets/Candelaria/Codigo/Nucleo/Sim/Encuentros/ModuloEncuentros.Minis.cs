@@ -21,13 +21,12 @@ namespace Cande
         }
         internal int NuevaSemilla() { return S.Azar.Entre(1, 1 << 30); }
         /// <summary>Lo que sacaría un amigo de la máquina: nunca se le abre pantalla.</summary>
-        internal int PuntajeMaquina(Monito m) { return Mate.Limitar((int)(60f + 8f * (m.Ficha.Suerte - 3) - 0.35f * Math.Max(0f, m.Curadera - 50f) + S.Azar.Entre(-18f, 18f)), 0, 100); }
+        internal int PuntajeMaquina(Monito m) { return Minis.DeMaquina(m, S.Azar); }
 
         void AlMensaje(int slot, MensajeCliente x)
         {
             if (x.Tipo != "mini") return;
             for (int i = 0; i < Sesiones.Count; i++) { Sesion s = Sesiones[i]; if (s.Slot == slot && s.J.Tipo == x.Txt && !s.Contestada) { Contestar(s, Minis.Aceptar(s.J, x.A, s.T)); return; } }
-            Practica p; if (practicas.TryGetValue(slot, out p) && p.J.Tipo == x.Txt) { practicas.Remove(slot); FinPractica(slot, p.J.Tipo, Minis.Resultado(p.J, Minis.Aceptar(p.J, x.A, (S.Tick - p.Desde) * Reglas.Dt))); }
         }
         void Contestar(Sesion s, int puntaje)
         {
@@ -75,16 +74,6 @@ namespace Cande
             if (Sesiones.Count == 0) return;
             foreach (Monito o in S.Monitos) if (o.Apreto(Boton.Golpe) && o.EsperaGolpe <= Reglas.Dt && o.EnPie) for (int i = 0; i < Sesiones.Count; i++) if (Sesiones[i].M != o && V3.Dist(Sesiones[i].M.Pos, o.Pos) < 3f) Sesiones[i].M.Poner("escudo", Reglas.Dt * 2.5f);
         }
-
-        // ---------- la barra de la disco ----------
-        /// <summary>Aviso "practicar" (txt = tipo) desde el hub: sin apuesta ni premio. En el lobby no corre Tick, así que solo depende de los mensajes. No toca Monito.Mini.</summary>
-        void Practicar(Monito m, string tipo)
-        {
-            if (m == null || m.Jugador < 0) return; JuegoMini j = Minis.DePractica(tipo, new Azar(S.Tick + m.Jugador * 131)); if (j == null) return;
-            Practica antes; if (practicas.TryGetValue(m.Jugador, out antes)) FinPractica(m.Jugador, antes.J.Tipo, -1f);
-            practicas[m.Jugador] = new Practica { J = j, Desde = S.Tick }; S.Emitir(new Evento { Tipo = TipoEvento.Mini, A = 0, N = 0.3f, B = 1 + (S.Tick * 7919 + m.Jugador * 131 & 0xFFFFFF), Txt = j.Txt, Pos = m.Pos, Para = m.Jugador });
-        }
-        void FinPractica(int slot, string tipo, float n) { S.Emitir(new Evento { Tipo = TipoEvento.MiniFin, Txt = tipo, N = n, Para = slot }); }
 
         // ---------- los amigos de la máquina que miran ----------
         static readonly string[] FBarra = { "¡Dale mi perro!", "¡Máquina!" }, FMete = { "Yo apaño", "Córrete, déjame a mí" }, FApuesta = { "Pongo una luca", "Esto está pa arbitrar" }, FGraba = { "Esto va directo al grupo", "Vale, tremendo lo de este chaval" },

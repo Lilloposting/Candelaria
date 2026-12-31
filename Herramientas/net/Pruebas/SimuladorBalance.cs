@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -8,8 +7,7 @@ using System.Threading.Tasks;
 namespace Cande.Pruebas
 {
     /// <summary>
-    /// Juega noches completas solo con la máquina y cuenta en qué termina cada amigo, solo o en grupo de 4. Usa todas las reglas que haya en el Nucleo (FabricaSala, MapaPueblo y ModuloAmigos si ya están unidos);
-    /// si falta la IA de los amigos, los mueve un caminante sencillo que solo sirve para probar el simulador.
+    /// Juega noches completas solo con la máquina y cuenta en qué termina cada amigo, solo o en grupo de 4. Usa todas las reglas del juego (FabricaSala) en el pueblo de verdad.
     ///   CANDE_NOCHES=200 dotnet run --project Pruebas.csproj -v q -- balance        (200 noches solo por amigo, y las mismas en grupos de 4)
     /// Meta de FINALES.md: el porcentaje de finales buenos de cada amigo a menos de 8 puntos del promedio.
     /// </summary>
@@ -25,19 +23,8 @@ namespace Cande.Pruebas
         }
         public sealed class Informe { public readonly List<Resultado> Amigos = new List<Resultado>(); public float Promedio; public Resultado Peor; public float Diferencia; public string Titulo = "", Tabla = ""; }
 
-        static readonly Assembly Nucleo = typeof(Sala).Assembly;
-        public static bool ConIA { get { return Nucleo.GetType("Cande.ModuloAmigos") != null; } }
-        /// <summary>El pueblo de verdad si ya está unido; si no, uno plano con casa para cada amigo.</summary>
-        public static IMundo Mundo()
-        {
-            Type t = Nucleo.GetType("Cande.MapaPueblo"); string j = t != null ? EnHub.Archivo("Assets/Candelaria/Resources/Datos/mapa.json") : null; if (j != null) return (IMundo)t.GetMethod("Leer", new[] { typeof(string) }).Invoke(null, new object[] { j });
-            MundoPlano w = new MundoPlano(); w.Casas.Clear(); int n = 0; foreach (FichaJugable f in EnHub.Fichas().Jugables) { V2 p = Mate.Dir(n * 0.262f) * (130f + n % 5 * 12f); w.Casas.Add(new CasaAmigo { Indice = n, Id = "casa_" + f.Id, Apodo = f.Id, Pos = p, Entrada = p, Reja = p, Tam = new V2(12, 10), Lejos = n % 6 == 5 }); n++; } return w;
-        }
-        public static Sala Nueva(IMundo mundo, int semilla)
-        {
-            Type t = Nucleo.GetType("Cande.FabricaSala"); MethodInfo f = t != null ? t.GetMethod("Nueva", new[] { typeof(IMundo), typeof(Catalogo), typeof(int) }) : null; Sala s = f != null ? (Sala)f.Invoke(null, new object[] { mundo, EnHub.Fichas(), semilla }) : new Sala(mundo, EnHub.Fichas(), semilla);
-            if (!ConIA) s.Con(new Caminante()); if (s.Mod<ModuloFinales>() == null) s.Con(new ModuloFinales()); return s;
-        }
+        public static IMundo Mundo() { return Simulador.Mundo(); }
+        public static Sala Nueva(IMundo mundo, int semilla) { return FabricaSala.Nueva(mundo, EnHub.Fichas(), semilla); }
         /// <summary>Una noche de ese grupo, sin nadie más. Devuelve el final de cada uno, en el mismo orden ("" si se pasó de la hora).</summary>
         public static string[] Noche(IMundo mundo, string[] grupo, int semilla, out float minutos, out int[] puntos, Action<Sala> alTerminar = null)
         {
@@ -63,31 +50,11 @@ namespace Cande.Pruebas
         static string Escribir(Informe o)
         {
             StringBuilder b = new StringBuilder(); Dictionary<string, int> todos = new Dictionary<string, int>(); int t = 0, re = 0, ma = 0; double min = 0; List<Resultado> l = new List<Resultado>(o.Amigos); l.Sort((x, y) => y.Bueno.CompareTo(x.Bueno)); foreach (Resultado r in l) { t += r.Noches; re += r.Regulares; ma += r.Malos; min += r.Minutos; foreach (KeyValuePair<string, int> k in r.Finales) { int n; todos.TryGetValue(k.Key, out n); todos[k.Key] = n + k.Value; } }
-            b.AppendLine(o.Titulo + ": " + o.Promedio.ToString("0.0") + "% buenos, " + (100f * re / Math.Max(1, t)).ToString("0.0") + "% regulares, " + (100f * ma / Math.Max(1, t)).ToString("0.0") + "% malos, " + (min / Math.Max(1, t)).ToString("0.0") + " min por noche" + (ConIA ? "" : " (con el caminante de prueba, no con la IA)"));
+            b.AppendLine(o.Titulo + ": " + o.Promedio.ToString("0.0") + "% buenos, " + (100f * re / Math.Max(1, t)).ToString("0.0") + "% regulares, " + (100f * ma / Math.Max(1, t)).ToString("0.0") + "% malos, " + (min / Math.Max(1, t)).ToString("0.0") + " min por noche");
             foreach (Resultado r in l) b.AppendLine("  " + r.Ficha.PadRight(10) + r.Bueno.ToString("0.0").PadLeft(6) + "%  " + (r.Bueno - o.Promedio).ToString("+0.0;-0.0").PadLeft(6) + "  (±" + r.Margen.ToString("0") + ")  puntos " + (r.Puntos / (float)Math.Max(1, r.Noches)).ToString("0.00") + "  " + Mejores(r.Finales, r.Noches));
             b.AppendLine("  todos: " + Mejores(todos, t, 30)); return b.ToString();
         }
         static string Mejores(Dictionary<string, int> d, int total, int max = 5) { List<KeyValuePair<string, int>> l = new List<KeyValuePair<string, int>>(d); l.Sort((x, y) => y.Value.CompareTo(x.Value)); string s = ""; for (int i = 0; i < l.Count && i < max; i++) s += (i > 0 ? ", " : "") + l[i].Key + " " + (100f * l[i].Value / Math.Max(1, total)).ToString("0") + "%"; return s; }
-
-        /// <summary>IA mínima para cuando no está ModuloAmigos: hace un par de paradas y se va a su casa, o a la de un amigo si la suya queda lejos.</summary>
-        sealed class Caminante : Modulo
-        {
-            sealed class Idea { public readonly List<V2> Metas = new List<V2>(), Ruta = new List<V2>(); public readonly List<string> Que = new List<string>(); public int I, R; }
-            public override void Tick(float dt)
-            {
-                foreach (Monito m in S.Monitos)
-                {
-                    if (m.Jugador >= 0 || !m.EnPie) continue; Idea d = m.Mente as Idea; if (d == null) m.Mente = d = Pensar(m); if (d.I >= d.Metas.Count) { m.Ent = new Entrada(); continue; } V2 p = m.Mov.Pos.XZ, meta = d.Metas[d.I];
-                    if (V2.Dist(p, meta) < 3f) { string q = d.Que[d.I]; if (Cosas.Tipo(q) == "casa") { if (S.PuedeDormir(m)) S.Llegar(m, q); else S.Parada(m, "vuelta" + m.Paradas.Count); } else { S.Parada(m, q); S.Despabilar(m, 35f); if (S.Azar.Prob(0.04f)) S.Tumbar(m, null, "le buscaron pelea"); d.I++; } d.Ruta.Clear(); d.R = 0; continue; }
-                    if (d.R >= d.Ruta.Count) { d.R = 0; if (!S.Mundo.Ruta(p, meta, d.Ruta, ModoRuta.Calle)) { d.Ruta.Clear(); d.Ruta.Add(meta); } } V2 v = d.Ruta[Math.Min(d.R, d.Ruta.Count - 1)] - p; if (v.Largo < 1.5f) { d.R++; continue; } m.Ent = new Entrada { Seq = (ushort)S.Tick, Mover = v.Normal, Rumbo = Mate.Rumbo(v), Botones = m.Mov.Pila > 40f ? Boton.Correr : Boton.Nada };
-                }
-            }
-            Idea Pensar(Monito m)
-            {
-                Idea d = new Idea(); for (int i = 0, n = S.Azar.Entre(1, 4); i < n; i++) { Lugar l = S.Azar.Uno(S.Mundo.Lugares); if (l.Id == "candelaria" || d.Que.Contains(l.Id)) continue; d.Metas.Add(l.Entrada); d.Que.Add(l.Id); }
-                CasaAmigo c = S.Mundo.BuscarCasa(m.Ficha.Id); if (c == null || c.Lejos || c.Afuera) { CasaAmigo mejor = null; float md = 1e9f; foreach (CasaAmigo x in S.Mundo.Casas) if (!x.Lejos && !x.Afuera && V2.Dist(x.Reja, m.Mov.Pos.XZ) < md) { md = V2.Dist(x.Reja, m.Mov.Pos.XZ); mejor = x; } c = mejor; } if (c != null) { d.Metas.Add(c.Reja); d.Que.Add("casa:" + c.Apodo); } return d;
-            }
-        }
     }
 
     static class PruebaBalance
