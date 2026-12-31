@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Exporta las maquetas del amanecer para mirarlas en el navegador, sin Unity. Solo lleva lo puro: si la sala no compila, esto igual anda. Uso en Programa.cs. -->
+  <PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><AssemblyName>VerAmaneceres</AssemblyName><RootNamespace>Cande.Ver</RootNamespace><InvariantGlobalization>true</InvariantGlobalization></PropertyGroup>
+  <ItemGroup><Compile Include="Programa.cs" /><Compile Include="$(Codigo)Vista/Amaneceres/Puro/**/*.cs" /><Compile Include="$(Codigo)Nucleo/Comun/*.cs;$(Codigo)Nucleo/Datos/*.cs" /></ItemGroup>
+</Project>

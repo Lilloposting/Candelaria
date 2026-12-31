@@ -87,6 +87,8 @@ namespace Cande.Vista.Ola2
         public static Func<VisualElement> CapaDe;
         /// <summary>Los lugares de la interfaz donde se apilan los avisos sin taparse: "arriba", "medio", "derecha" y "abajo" (SistemaUI.Sitio).</summary>
         public static Func<string, VisualElement> SitioDe;
+        /// <summary>Hasta dónde bajan los avisos del medio de la pantalla (SistemaUI.FondoAvisos).</summary>
+        public static Func<float> FondoDe;
         /// <summary>Pone un aviso en su lugar de la interfaz. Sin interfaz queda en la capa, dentro de una caja con esa clase.</summary>
         public static void EnSitio(string cual, VisualElement capa, string caja, VisualElement v) { VisualElement l = SitioDe != null ? SitioDe(cual) : null; if (l == null) { capa.Add(caja == "" ? v : Caja(caja, v)); return; } v.AddToClassList("o2-sitio"); l.Add(Vestir(v)); }
         static UIDocument doc; static VisualElement propia; static int alto;

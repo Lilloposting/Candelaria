@@ -13,7 +13,7 @@ namespace Cande.Vista
         {
             SistemaUI ui = SistemaUI.Yo; if (ui != null)
             {
-                Kit.CapaDe = () => SistemaUI.Yo != null ? SistemaUI.Yo.CapaAjena : null; Kit.SitioDe = cual => SistemaUI.Yo != null ? SistemaUI.Yo.Sitio(cual) : null; Kit.Sonar = Ui.Sonar;
+                Kit.CapaDe = () => SistemaUI.Yo != null ? SistemaUI.Yo.CapaAjena : null; Kit.SitioDe = cual => SistemaUI.Yo != null ? SistemaUI.Yo.Sitio(cual) : null; Kit.FondoDe = () => SistemaUI.Yo != null ? SistemaUI.Yo.FondoAvisos : 0f; Kit.Sonar = Ui.Sonar;
                 Kit.CaraDe = (id, tam) => { FichaJugable f = J.Fichas.Jugable(id); if (f == null) f = ui.CaraNpc(J.Fichas.Npc(id)); return f == null ? null : Ui.Cara(() => f, tam, null, null, "", false); };
                 Kit.ItemDe = (clave, tam) => { string k = Iconos.Clave(clave); if (!Iconos.Existe(k)) return null; Lienzo l = new Lienzo((t, w, h) => Iconos.Dibujar(t, k, w * 0.5f, h * 0.5f, Mathf.Min(w, h))); l.style.width = tam; l.style.height = tam; return l; };
                 ui.Ocupa(() => SistemaPlan.Yo != null && SistemaPlan.Yo.Ocupa);

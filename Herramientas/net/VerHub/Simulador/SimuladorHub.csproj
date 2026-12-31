@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Corre las pantallas de la disco de verdad (Vista/Hub) contra un Unity de mentira y las saca como HTML. Lo compila y lo corre ../mirar.js. No va al juego.
+       CANDE_UI = proyecto que trae Herramientas/ui/Simulador (de ahí salen el Unity de mentira y el exportador). -->
+  <PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><AssemblyName>SimuladorHub</AssemblyName><RootNamespace>Simulador</RootNamespace><LangVersion>10.0</LangVersion><InvariantGlobalization>true</InvariantGlobalization><NoWarn>$(NoWarn);CS0649;CS0067;CS0414;CS0169;CS0108;CS0660;CS0661</NoWarn></PropertyGroup>
+  <ItemGroup><Compile Include="*.cs" /><Compile Include="$(CandeObj)/UnityHub.cs" /><Compile Include="$(CandeObj)/ExportadorHub.cs" /><Compile Include="$(Codigo)Vista/Base/Sistema.cs;$(Codigo)Vista/Base/Opciones.cs;$(Codigo)Vista/Base/Juego.cs" /><Compile Include="../../../ui/Simulador/Falsos.cs;../../../ui/Simulador/Estilos.cs" /><Compile Include="$(Codigo)Vista/Hub/**/*.cs" Exclude="$(Codigo)Vista/Hub/Escena/*.cs;$(Codigo)Vista/Hub/EnchufesHub.cs" /><Compile Include="$(Codigo)Nucleo/**/*.cs" /></ItemGroup>
+</Project>

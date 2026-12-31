@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Posa a los monitos de verdad adentro de la disco y los exporta para visor.html. No va al juego. CANDE_MONITOS = proyecto que trae Vista/Monitos/Puro (por defecto, este mismo). -->
+  <PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><AssemblyName>Cande.VerHubGente</AssemblyName><RootNamespace>Cande.Previa</RootNamespace><LangVersion>10.0</LangVersion><Optimize>true</Optimize><InvariantGlobalization>true</InvariantGlobalization><Mo Condition="'$(CANDE_MONITOS)' != ''">$(CANDE_MONITOS)/</Mo><Mo Condition="'$(Mo)' == ''">$(MSBuildThisFileDirectory)../../../../</Mo></PropertyGroup>
+  <ItemGroup><Compile Include="*.cs" /><Compile Include="$(Mo)Assets/Candelaria/Codigo/Vista/Monitos/Puro/**/*.cs" /><Compile Include="$(Codigo)Nucleo/**/*.cs" /></ItemGroup>
+</Project>

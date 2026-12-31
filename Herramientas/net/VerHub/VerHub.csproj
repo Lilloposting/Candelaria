@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Arma la disco sin Unity, revisa las mallas y el perfil, y exporta todo para mirarlo con visor.html / fotos.js. No va al juego. -->
+  <PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><AssemblyName>Cande.VerHub</AssemblyName><RootNamespace>Cande.Previa</RootNamespace><Optimize>true</Optimize></PropertyGroup>
+  <ItemGroup><Compile Include="*.cs" /><Compile Include="$(Codigo)Vista/Hub/Puro/**/*.cs" /><Compile Include="$(Codigo)Nucleo/Comun/*.cs" /><Compile Include="$(Codigo)Nucleo/Sim/Hub/MedidasHub.cs" /></ItemGroup>
+</Project>

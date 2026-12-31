@@ -62,6 +62,8 @@ namespace Cande.Vista
         /// "derecha": columna bajo la hora y los modificadores. "abajo": encima del aviso de la E.
         /// </summary>
         public VisualElement Sitio(string cual) { if (raiz == null) return null; switch (cual) { case "arriba": return Toasts.Antes; case "medio": return Toasts.Despues; case "derecha": return Hud.Derecha; case "abajo": return Hud.Sobre; default: return CapaAjena; } }
+        /// <summary>Hasta dónde bajan los avisos del medio, para que lo que flota sobre el mundo no quede debajo de ellos.</summary>
+        public float FondoAvisos { get { return raiz != null ? Toasts.Fondo : 0f; } }
         bool tapado;
         /// <summary>Una pantalla de la disco lo tapa todo: se esconden el HUD, los nombres y el chat.</summary>
         public void Tapar(bool si) { if (tapado == si || raiz == null) return; tapado = si; if (si) Chat.Dejar(); Destapar(); }

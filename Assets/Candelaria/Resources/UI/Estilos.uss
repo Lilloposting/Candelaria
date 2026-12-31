@@ -192,6 +192,7 @@
 /* ---------- toasts y chat ---------- */
 .toasts { position: absolute; left: 0; right: 0; top: 104px; align-items: center; }
 .toasts-l { align-items: center; }
+.toasts-m { flex-direction: row; align-items: center; justify-content: center; }
 .toasts-baja { top: 148px; }
 .toast { flex-direction: row; align-items: center; background-color: rgba(31, 28, 34, 0.978); border-radius: 13px; padding: 7px 17px 8px 12px; margin-bottom: 6px; border-left-width: 5px; max-width: 760px; }
 .toast-info { border-left-color: #fdb43a; }
@@ -327,7 +328,7 @@
 .ti-va { flex-direction: row; align-items: center; background-color: rgba(38, 66, 44, 0.964); border-radius: 14px; padding: 4px 16px 4px 10px; }
 .ti-v { font-size: 20px; color: #d8f5cc; margin-left: 8px; white-space: nowrap; }
 .ti-g { flex-direction: row; flex-wrap: wrap; margin: 0 -5px; }
-.ti-f { width: 50%; height: 88px; flex-direction: row; align-items: center; background-color: rgba(0, 0, 0, 0); padding: 5px; }
+.ti-f { width: 50%; min-height: 88px; flex-direction: row; align-items: center; background-color: rgba(0, 0, 0, 0); padding: 5px; }
 .ti-f:hover { background-color: rgba(253, 180, 58, 0.054); }
 .ti-f:focus { background-color: rgba(253, 180, 58, 0.054); }
 .ti-i { width: 72px; height: 72px; border-radius: 15px; background-color: #35303b; align-items: center; justify-content: center; flex-shrink: 0; }

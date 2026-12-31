@@ -48,7 +48,9 @@ namespace Cande.Vista
         readonly List<T1> vivos = new List<T1>(); VisualElement caja, lista; string ultimo = ""; float tUltimo = -9f;
         /// <summary>Lo de otros sistemas que va en la misma columna: antes y después de los avisos (SistemaUI.Sitio).</summary>
         internal VisualElement Antes, Despues;
-        protected override void Armar() { caja = Ui.Caja("toasts", Antes = Ui.Caja("toasts-l"), lista = Ui.Caja("toasts-l"), Despues = Ui.Caja("toasts-l")); Raiz.Add(caja); }
+        protected override void Armar() { caja = Ui.Caja("toasts", Antes = Ui.Caja("toasts-l"), lista = Ui.Caja("toasts-l"), Despues = Ui.Caja("toasts-m")); Raiz.Add(caja); }
+        /// <summary>Hasta dónde bajan ahora los avisos del medio.</summary>
+        internal float Fondo { get { return caja.layout.y + lista.layout.y + lista.layout.height; } }
         /// <param name="tono">0 info, 1 bueno, 2 malo.</param>
         public void Poner(string s, int tono)
         {
