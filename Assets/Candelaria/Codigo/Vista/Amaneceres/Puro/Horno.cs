@@ -29,19 +29,24 @@ namespace Cande.Amanecer
             float medio = (Eje(ca, e) + Eje(cb, e)) * 0.5f; int m = de; for (int i = de; i < de + n; i++) if (Eje(centros[orden[i]], e) < medio) { int s = orden[i]; orden[i] = orden[m]; orden[m++] = s; } if (m == de || m == de + n) { m = de + n / 2; Array.Sort(orden, de, n, Comparer<int>.Create((x, y) => Eje(centros[x], e).CompareTo(Eje(centros[y], e)))); }
             int h = nn; nn += 2; nodos[k].Izq = h; nodos[k].Cuantos = 0; Partir(h, de, m - de); Partir(h + 1, m, de + n - m);
         }
-        /// <summary>Hay algo en el camino antes de largo. sol: ignora lo que solo da sombra de contacto.</summary>
-        public bool Choca(V3 o, V3 d, float largo, bool sol)
+        /// <summary>Hay algo en el camino antes de largo. sol: ignora lo que solo da sombra de contacto. Va con números sueltos y sin copiar structs: en el Mono de Unity eso lo hace varias veces más rápido.</summary>
+        public bool Choca(V3 o, V3 d, float largo, bool sol) { return Choca(o.X, o.Y, o.Z, d.X, d.Y, d.Z, largo, sol, new int[64]); }
+        bool Choca(float ox, float oy, float oz, float dx, float dy, float dz, float largo, bool sol, int[] pila)
         {
-            if (tr.Length == 0) return false; V3 inv = new V3(1f / (Math.Abs(d.X) < 1e-7f ? 1e-7f : d.X), 1f / (Math.Abs(d.Y) < 1e-7f ? 1e-7f : d.Y), 1f / (Math.Abs(d.Z) < 1e-7f ? 1e-7f : d.Z));
-            Span<int> pila = stackalloc int[64]; int s = 0; pila[s++] = 0;
+            Tr[] tr = this.tr; Nodo[] nodos = this.nodos; if (tr.Length == 0) return false;
+            float ix = 1f / (dx < 1e-7f && dx > -1e-7f ? 1e-7f : dx), iy = 1f / (dy < 1e-7f && dy > -1e-7f ? 1e-7f : dy), iz = 1f / (dz < 1e-7f && dz > -1e-7f ? 1e-7f : dz); int s = 0; pila[s++] = 0;
             while (s > 0)
             {
-                Nodo n = nodos[pila[--s]]; float x0 = (n.Min.X - o.X) * inv.X, x1 = (n.Max.X - o.X) * inv.X, y0 = (n.Min.Y - o.Y) * inv.Y, y1 = (n.Max.Y - o.Y) * inv.Y, z0 = (n.Min.Z - o.Z) * inv.Z, z1 = (n.Max.Z - o.Z) * inv.Z;
-                float cerca = Math.Max(Math.Max(Math.Min(x0, x1), Math.Min(y0, y1)), Math.Min(z0, z1)), lejos = Math.Min(Math.Min(Math.Max(x0, x1), Math.Max(y0, y1)), Math.Max(z0, z1)); if (lejos < Math.Max(0f, cerca) || cerca > largo) continue;
-                if (n.Cuantos == 0) { if (s < 62) { pila[s++] = n.Izq; pila[s++] = n.Izq + 1; } continue; }
-                for (int i = n.Izq; i < n.Izq + n.Cuantos; i++)
+                ref Nodo n = ref nodos[pila[--s]]; float a0 = (n.Min.X - ox) * ix, a1 = (n.Max.X - ox) * ix, t, cerca, lejos; if (a0 > a1) { t = a0; a0 = a1; a1 = t; } cerca = a0; lejos = a1;
+                a0 = (n.Min.Y - oy) * iy; a1 = (n.Max.Y - oy) * iy; if (a0 > a1) { t = a0; a0 = a1; a1 = t; } if (a0 > cerca) cerca = a0; if (a1 < lejos) lejos = a1; if (lejos < cerca || lejos < 0f || cerca > largo) continue;
+                a0 = (n.Min.Z - oz) * iz; a1 = (n.Max.Z - oz) * iz; if (a0 > a1) { t = a0; a0 = a1; a1 = t; } if (a0 > cerca) cerca = a0; if (a1 < lejos) lejos = a1; if (lejos < cerca || lejos < 0f || cerca > largo) continue;
+                int izq = n.Izq, fin = izq + n.Cuantos; if (fin == izq) { if (s < 62) { pila[s++] = izq; pila[s++] = izq + 1; } continue; }
+                for (int i = izq; i < fin; i++)
                 {
-                    if (sol && tr[i].Tapa != TapaTodo) continue; V3 u = tr[i].U, v = tr[i].V, p = Barro.Cruz(d, v); float det = Barro.Punto(u, p); if (Math.Abs(det) < 1e-10f) continue; float id = 1f / det; V3 w = o - tr[i].A; float a = Barro.Punto(w, p) * id; if (a < 0f || a > 1f) continue; V3 q = Barro.Cruz(w, u); float b = Barro.Punto(d, q) * id; if (b < 0f || a + b > 1f) continue; float k = Barro.Punto(v, q) * id; if (k > 0f && k < largo) return true;
+                    ref Tr x = ref tr[i]; if (sol && x.Tapa != TapaTodo) continue; float ux = x.U.X, uy = x.U.Y, uz = x.U.Z, vx = x.V.X, vy = x.V.Y, vz = x.V.Z;
+                    float px = dy * vz - dz * vy, py = dz * vx - dx * vz, pz = dx * vy - dy * vx, det = ux * px + uy * py + uz * pz; if (det < 1e-10f && det > -1e-10f) continue; float id = 1f / det;
+                    float wx = ox - x.A.X, wy = oy - x.A.Y, wz = oz - x.A.Z, a = (wx * px + wy * py + wz * pz) * id; if (a < 0f || a > 1f) continue;
+                    float qx = wy * uz - wz * uy, qy = wz * ux - wx * uz, qz = wx * uy - wy * ux, b = (dx * qx + dy * qy + dz * qz) * id; if (b < 0f || a + b > 1f) continue; float k = (vx * qx + vy * qy + vz * qz) * id; if (k > 0f && k < largo) return true;
                 }
             }
             return false;
@@ -55,11 +60,12 @@ namespace Cande.Amanecer
             V3 su = Barro.Cruz(haciaSol, new V3(0.31f, 0.2f, 0.93f)).Normal, sv = Barro.Cruz(haciaSol, su); int tandas = Math.Max(1, b.Nv / 256 + 1);
             Parallel.For(0, tandas, k =>
             {
+                int[] pila = new int[64];
                 for (int i = k * 256; i < Math.Min(b.Nv, (k + 1) * 256); i++)
                 {
                     int mat = (int)(b.V[i].M & 255); if (mat == Mat.Cielo) continue; V3 n = m.Dir(b.Nor(i)).Normal, p = m.Punto(b.Pos(i)) + n * 0.006f; V3 x = Barro.Cruz(Math.Abs(n.Y) > 0.9f ? new V3(1, 0, 0) : new V3(0, 1, 0), n).Normal, z = Barro.Cruz(x, n);
-                    float libre = 0f; for (int r = 0; r < cupula.Length; r++) { V3 d = cupula[r]; if (!Choca(p, x * d.X + n * d.Y + z * d.Z, alcance, false)) libre += 1f; } float ao = libre / cupula.Length; ao = 0.12f + 0.88f * ao;
-                    float sol = 0f; if (Barro.Punto(n, haciaSol) > -0.05f) { if (!Choca(p, haciaSol, 12f, true)) sol += 0.4f; for (int r = 0; r < 4; r++) { float a = r * 1.571f + 0.6f; if (!Choca(p, haciaSol + su * (0.022f * Mate.Cos(a)) + sv * (0.022f * Mate.Sen(a)), 12f, true)) sol += 0.15f; } }
+                    float libre = 0f; for (int r = 0; r < cupula.Length; r++) { V3 d = cupula[r]; if (!Choca(p.X, p.Y, p.Z, x.X * d.X + n.X * d.Y + z.X * d.Z, x.Y * d.X + n.Y * d.Y + z.Y * d.Z, x.Z * d.X + n.Z * d.Y + z.Z * d.Z, alcance, false, pila)) libre += 1f; } float ao = libre / cupula.Length; ao = 0.12f + 0.88f * ao;
+                    float sol = 0f; if (Barro.Punto(n, haciaSol) > -0.05f) { if (!Choca(p.X, p.Y, p.Z, haciaSol.X, haciaSol.Y, haciaSol.Z, 12f, true, pila)) sol += 0.4f; for (int r = 0; r < 4; r++) { float a = r * 1.571f + 0.6f; V3 h = haciaSol + su * (0.022f * Mate.Cos(a)) + sv * (0.022f * Mate.Sen(a)); if (!Choca(p.X, p.Y, p.Z, h.X, h.Y, h.Z, 12f, true, pila)) sol += 0.15f; } }
                     b.V[i].N = b.V[i].N & 0xFFFFFFu | (uint)(byte)(sbyte)Mate.Limitar((int)(ao * 127f + 0.5f), 0, 127) << 24; b.V[i].M = b.V[i].M & 0xFFFF00FFu | (uint)Mate.Limitar((int)(sol * 255f + 0.5f), 0, 255) << 8;
                 }
             });

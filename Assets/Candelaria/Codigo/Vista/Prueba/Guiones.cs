@@ -11,7 +11,7 @@ namespace Cande.Vista
     /// <summary>Lo que hace el jugador automático. Lo que juega entra por teclas y botones; la sala se toca directo solo para preparar la situación (plata, una enemiga cerca, el sueño) y ahí dice "trampa".</summary>
     public sealed partial class Probador
     {
-        IEnumerator Guion(string g) { switch (g) { case "noche": return Noche(); case "red": return Red(); case "minis": return Minis(); case "poderes": return Poderes(); case "lugares": return Lugares(); case "gente": return Gente(); case "clima": return Clima(); case "autos": return Autos(); case "entero": return Entero(); case "tour": return Tour(); default: return null; } }
+        IEnumerator Guion(string g) { switch (g) { case "noche": return Noche(); case "red": return Red(); case "minis": return Minis(); case "poderes": return Poderes(); case "lugares": return Lugares(); case "gente": return Gente(); case "clima": return Clima(); case "autos": return Autos(); case "entero": return Entero(); case "tour": return Tour(); case "amaneceres": return Amaneceres(); default: return null; } }
 
         // ---------- del menú a la calle ----------
         IEnumerator EsperarMenu() { float t0 = Time.realtimeSinceStartup; while (J == null || SistemaCiudad.Yo == null || !SistemaCiudad.Yo.Lista) { if (Time.realtimeSinceStartup - t0 > 180f) { Mal("el pueblo no se armó en 3 minutos"); yield break; } yield return null; } Decir("pueblo listo en " + (Time.realtimeSinceStartup - t0).ToString("0.0") + " s"); if (ConTextura) yield return Foto("menu_primer_cuadro"); yield return Segundos(6f); }
@@ -152,6 +152,16 @@ namespace Cande.Vista
             P.Mensaje("listo", 1); yield return Hasta("la salida", () => P.Run.Fase == Fase.Intro, 12f); for (int i = 0; i < 5; i++) { yield return Segundos(2f); yield return Foto("salida_" + i); if (P.Run.Fase == Fase.Run) break; } yield return Hasta("la calle", () => P.Run.Fase == Fase.Run && Mia != null, 30f); yield return Segundos(1.5f); yield return Foto("afuera"); cuida = true; Tramo("salida");
             yield return Segundos(6f); yield return Foto("afuera_plan"); yield return Paso("caminar y correr", Caminar(), 60f); yield return Paso("celular", Celu(), 60f); Tramo("calle");
             yield return Paso("tour", Recorre(), 200f); Tramo("tour"); sinJefa = true; yield return Paso("a la casa", Casa(), 420f); sinJefa = cuida = false; Tramo("a la casa"); yield return Paso("amanecer", Fin(), 60f); yield return Segundos(6f); yield return Foto("amanecer_2"); yield return Segundos(6f); yield return Foto("amanecer_3"); Tramo("amanecer"); P.Mensaje("lobby"); yield return Hasta("de vuelta a la disco", () => P != null && P.Run.Fase == Fase.Lobby, 10f); yield return Segundos(2.5f); yield return Foto("lobby_otra_vez");
+        }
+        /// <summary>Cuánto se demora en preparar cada amanecer aquí adentro (segundos de verdad) y cómo se ve.</summary>
+        IEnumerator Amaneceres()
+        {
+            yield return EsperarMenu(); yield return Apretar("Jugar solo"); yield return Hasta("la sala", () => P != null && P.Conectada && P.Run.Fase == Fase.Lobby, 60f); yield return Segundos(1f); string[][] q = { new[] { "mi_casa", "pepo", "pepo" }, new[] { "copec", "", "tala" }, new[] { "preso", "", "lillo" }, new[] { "calle", "", "ian" }, new[] { "casabdo", "abdo", "abdo" }, new[] { "vieja", "", "prato" } };
+            foreach (string[] x in q)
+            {
+                SistemaAmanecer a = SistemaAmanecer.Yo; float t0 = Time.realtimeSinceStartup; bool fin = false; a.AlTerminar = () => fin = true; bool salio = false; a.Sonar = s => { salio = true; Decir("amanecer " + x[0] + " listo en " + (Time.realtimeSinceStartup - t0).ToString("0.00") + " s de verdad"); };
+                a.Mostrar(x[0], x[1], new[] { J.Fichas.Jugable(x[2]).Indice }); float g = Time.realtimeSinceStartup; while (!salio && !fin && Time.realtimeSinceStartup - g < 40f) yield return null; if (!salio) { Mal("no salió el amanecer " + x[0]); continue; } yield return Segundos(3f); yield return Foto("amanecer_" + x[0]); a.Cerrar(); yield return Segundos(0.5f);
+            }
         }
         IEnumerator Tour() { yield return Directo(Var("CANDE_FICHA", "lillo")); cuida = true; yield return Recorre(); }
         /// <summary>Trampa: aparece en la puerta de cada lugar grande, mira para adentro, entra y saca fotos.</summary>
