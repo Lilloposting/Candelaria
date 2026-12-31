@@ -15,6 +15,8 @@ namespace Cande.Vista
         public float Real; public int Casilla = -1; public float Vence = -1f; internal float Nota; public int Fase;
         /// <summary>Solo se ve su brillo (halo, cono, polillas): la luz sobre las cosas ya la pone otro, por ejemplo el mapa de luz de la ciudad. No ocupa casilla ni pinta poza.</summary>
         public bool SoloHalo;
+        /// <summary>1 normal; menos cuando el haz pega en algo muy cerca, para que un muro a un metro no quede blanco.</summary>
+        public float Encima = 1f;
         public bool Electrica { get { return Tipo <= TipoLuz.Semaforo; } }
     }
 

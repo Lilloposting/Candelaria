@@ -250,14 +250,14 @@ namespace Cande
         public bool Recoger(Monito m, Objeto o)
         {
             if (o.Borrar || o.Tipo != TipoObjeto.Item) return false; int h = Hueco(m, o.Item); if (Cosas.Tipo(o.Item) == Cosas.Lucas) { if (!DarPlata(m, o.Cantidad)) return false; o.Borrar = true; return true; }
-            if (h < 0) { Toast(m, "Tienes las manos llenas", 2); return false; } m.Items[h] = o.Item; m.Cantidad[h] = Math.Max(1, o.Cantidad); o.Borrar = true; Emitir(new Evento { Tipo = TipoEvento.Item, A = m.Id, Txt = o.Item, N = 1, Pos = o.Pos, Para = -1, Radio = 40 }); return true;
+            if (h < 0) { Toast(m, "Manos llenas: usa algo o bótalo con G", 2); return false; } m.Items[h] = o.Item; m.Cantidad[h] = Math.Max(1, o.Cantidad); o.Borrar = true; Emitir(new Evento { Tipo = TipoEvento.Item, A = m.Id, Txt = o.Item, N = 1, Pos = o.Pos, Para = -1, Radio = 40 }); return true;
         }
         /// <summary>Cambia lo de un bolsillo con lo de la mano derecha (o la izquierda si la derecha no cabe en el bolsillo).</summary>
         public bool Sacar(Monito m, int bolsillo)
         {
             if (bolsillo < 0 || bolsillo >= Reglas.Bolsillos || string.IsNullOrEmpty(m.Items[bolsillo])) return false;
             for (int h = Reglas.ManoDer; h >= Reglas.ManoIzq; h--) if (string.IsNullOrEmpty(m.Items[h]) || Cosas.Cabe(m.Items[h])) { string t = m.Items[h]; int n = m.Cantidad[h]; m.Items[h] = m.Items[bolsillo]; m.Cantidad[h] = m.Cantidad[bolsillo]; m.Items[bolsillo] = t; m.Cantidad[bolsillo] = n; return true; }
-            Toast(m, "Tienes las manos llenas", 2); return false;
+            Toast(m, "Manos llenas: usa algo o bótalo con G", 2); return false;
         }
         /// <summary>Guarda algo de una mano en un bolsillo libre.</summary>
         public bool Guardar(Monito m, int mano)

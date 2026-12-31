@@ -60,7 +60,7 @@ Shader "Candelaria/MonitoPelo"
                 half4 m = SAMPLE_TEXTURE2D(_Mechones, sampler_Mechones, i.uv.xy);
                 if (_Capa > 0.0) clip(min(i.color.a - 0.02, m.r - (_Capa * 0.94 + 0.02)));
                 float3 a = i.color.rgb * _Tinte.rgb * (1.0 - 0.35 * _Mojado);
-                a *= (_Capa > 0.0 ? lerp(0.60, 1.12, _Capa) : lerp(1.0, 0.80 + 0.35 * _Inflar, step(0.02, i.color.a))) * (0.90 + 0.20 * m.g) * (0.94 + 0.12 * m.b) * i.uv.w;
+                a *= (_Capa > 0.0 ? lerp(0.46, 1.22, _Capa) : lerp(1.0, 0.70 + 0.45 * _Inflar, step(0.02, i.color.a))) * (0.78 + 0.44 * m.g) * (0.94 + 0.12 * m.b) * i.uv.w;
                 float3 c = CandeIluminar(a, normalize(i.normalWS), i.positionWS, i.positionCS, 0.42, 0.45 * _Mojado, 0.9 * max(_Capa, _Inflar));
                 return CandeSalida(c, i.positionCS);
             }

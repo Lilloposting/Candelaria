@@ -107,11 +107,13 @@ namespace Cande.Vista
             if (e.EsMia && p.Yo != null) c.Curadera = p.Yo.Curadera; else if (monito && e.Extra > 0) c.Curadera = Mathf.Min(100f, e.Extra); x.Curadera = c.Curadera; c.Pos = e.Pos.U(); c.Rumbo = e.Rumbo;
             if (monito && x.Pose == Estado.Durmiendo && SuAuto(c.Pos) != null) { x.Pose = Estado.EnAuto; x.Dormido = true; } if (x.Pose == Estado.EnAuto) Sentar(c, ref x); else if (monito && !e.Es(Marca.Fantasma) && (x.Pose == Estado.Cargado || x.Pose == Estado.Durmiendo || x.Pose == Estado.Caido || x.Pose == Estado.Muerto)) Cargar(c, e, ref x); if (x.Pose == Estado.Durmiendo && x.Llevado == 0) x.EnBanca = HayBanca(p, c.Pos); if (e.Es(Marca.Cargando)) x.LadoCarga = c.LadoCarga; Mirar(p, c, e, ref x, dt, cam); c.Ent = x;
 
+            Estorbar(p, c, e, cam);
+
             // detalle segun cercania, puesto en la fila y calidad
             float d = c.Dist; int antes = c.Nivel; float h = 1.12f; int nivel = d < 13f * (antes == 0 ? h : 1f) ? 0 : d < 34f * (antes >= 0 && antes <= 1 ? h : 1f) ? 1 : 2; if (calidad <= 0 && nivel == 0 && d > 7f) nivel = 1; int capas = 0; bool propio = false;
             if (calidad == 1) { if (puesto < 5 && d < 9f) { capas = 9; propio = puesto < 3; } else if (puesto < 10 && d < 17f) capas = 5; } else if (calidad >= 2) { if (puesto < 7 && d < 11f) { capas = calidad > 2 ? 14 : 12; propio = puesto < 5; } else if (puesto < 16 && d < 22f) capas = 6; }
             if (capas > 0 && nivel == 2) capas = 0; if (nivel == 1 && capas > 7) capas = 7; bool rena = c.Molde.R.Escala > 1.25f; if (rena && d < 45f && nivel == 2) nivel = 1;
-            TallerMonitos.Aspecto a = e.Es(Marca.Fantasma) ? TallerMonitos.Aspecto.Fantasma : e.Es(Marca.Invisible) ? TallerMonitos.Aspecto.Invisible : e.Es(Marca.Mojado) ? TallerMonitos.Aspecto.Mojado : TallerMonitos.Aspecto.Normal; bool sombra = calidad >= 2 ? d < 45f : calidad == 1 ? d < 26f : d < 9f;
+            TallerMonitos.Aspecto a = e.Es(Marca.Fantasma) ? TallerMonitos.Aspecto.Fantasma : e.Es(Marca.Invisible) || c.Tapa ? TallerMonitos.Aspecto.Invisible : e.Es(Marca.Mojado) ? TallerMonitos.Aspecto.Mojado : TallerMonitos.Aspecto.Normal; bool sombra = calidad >= 2 ? d < 45f : calidad == 1 ? d < 26f : d < 9f;
             c.Detalle(nivel, capas, propio, a, sombra); bool lejos = d > 20f && !c.EnPantalla; c.Animar(dt, lejos ? 8 : nivel == 2 ? d > 60f ? 4 : 2 : 1); c.MoverPelo(dt);
 
             // lo que lleva en las manos: lo propio sale de EstadoPropio; lo de los demas, de los eventos Item
@@ -127,6 +129,15 @@ namespace Cande.Vista
                 else if (id == "la_ex" || id == "chofer_uber") luces.Pedir(c.Ojos() + c.Raiz.forward * 0.35f - Vector3.up * 0.25f, Quaternion.identity, new Color(0.65f, 0.85f, 1f), 2.6f, 0f, 1.6f, d, 0.5f); else if (id == "influencer") luces.Pedir(c.Cabeza() - c.Raiz.forward * 0.3f, Quaternion.identity, new Color(1f, 0.97f, 0.86f), 7f, 0f, 5f, d, 0.8f);
                 else if (id == "velero") luces.Pedir(c.Cabeza(), Quaternion.identity, new Color(1f, 0.60f, 0.24f), 6f, 0f, 2.6f + 0.5f * Mathf.Sin(reloj * 14f), d, 0.8f); else if (id == "meta_ai") luces.Pedir(c.Cabeza(), Quaternion.identity, new Color(0.35f, 0.5f, 1f), 5f, 0f, 2.4f, d, 0.6f);
             }
+        }
+
+        /// <summary>El que se para entre la camara y el monito propio no deja ver nada: metido en la camara no se dibuja, y al medio queda transparente.</summary>
+        void Estorbar(IPartida p, CuerpoVista c, EntidadVista e, Vector3 cam)
+        {
+            EntidadVista yo = p.Mia; if (e.EsMia || yo == null || c.Dist > 7f || SistemaCamara.Yo == null || !SistemaCamara.Yo.Siguiendo || e.Pose == Estado.EnAuto) { c.Encima = c.Tapa = false; return; }
+            float k = Mathf.Max(1f, c.Molde.R.Escala), alto = c.Molde.R.Alto + 0.35f, ancho = c.Molde.R.Cintura * c.Molde.R.Escala; Vector2 aca = new Vector2(c.Pos.x - cam.x, c.Pos.z - cam.z);
+            c.Encima = cam.y > c.Pos.y - 0.4f && cam.y < c.Pos.y + alto + 0.35f && aca.magnitude < ancho + (c.Encima ? 0.62f : 0.5f) * k;
+            Vector3 meta = yo.Pos.U() + Vector3.up * 1.2f, d = meta - cam; Vector2 l = new Vector2(d.x, d.z); float t = Vector2.Dot(aca, l) / Mathf.Max(0.01f, l.sqrMagnitude), y = cam.y + d.y * t; c.Tapa = !c.Encima && t > 0.02f && t < 0.82f && y > c.Pos.y - 0.1f && y < c.Pos.y + alto && (aca - l * t).magnitude < ancho + (c.Tapa ? 0.20f : 0.10f) * k;
         }
 
         /// <summary>La sala lleva a cada pasajero pegado a su puesto: 0,45 m a un lado del auto, 0,4 adelante o 0,6 atras (ModuloUber). -1 si esa posicion no es la de un puesto.</summary>

@@ -17,6 +17,8 @@ namespace Cande.Vista
             titulo = Ui.Texto("", "mi-t tt"); sub = Ui.Texto("", "mi-s"); pasos = new Lienzo(PintarPasos, "mi-p"); chapa = new Lienzo(Pintar, "mi-c"); juicio = Ui.Texto("", "mi-j tt"); boton = Ui.Texto("Aprieta justo en lo verde", "mi-b-t tt");
             caja = Ui.Movil(Ui.Caja("mini", titulo, sub, Ui.Caja("mi-m", chapa, juicio), pasos, Ui.Caja("fila mi-b", Ui.Tecla("E"), Ui.Tecla("Espacio", "tecla-l"), Ui.Tecla("Clic", "tecla-l"), boton), Ui.Texto(Textos.Tecla("pausa") + " la suelta", "mi-e"))); Raiz.Add(Ui.Panel("velo-r centro", caja));
         }
+        /// <summary>La aguja va por el medio de lo verde (lo usa el jugador automático).</summary>
+        internal bool EnVerde { get { return Abierta && g.Vivo && g.Pausa <= 0f && Mathf.Abs(Mate.DifAngulo(g.Aguja, g.Centro)) < g.Zona * 0.28f; } }
         public void Olvidar() { g.Vivo = false; tipo = ""; acabo = false; Cerrar(); }
         public override void AlEvento(in Evento e)
         {

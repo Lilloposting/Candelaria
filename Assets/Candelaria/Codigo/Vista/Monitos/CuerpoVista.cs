@@ -14,6 +14,8 @@ namespace Cande.Vista
         Mesh puesta; int capas = -1; TallerMonitos.Aspecto aspecto = (TallerMonitos.Aspecto)99; Material[] traje; int trajeCapas = -1; Vector3 inercia, velPelo; float espera; int saltos; readonly MarcasVista marcas; readonly MeshRenderer pie; readonly MeshRenderer[] mano = new MeshRenderer[2]; readonly MeshFilter[] manoF = new MeshFilter[2]; readonly string[] manoPuesta = { "", "" }, itemVisto = { "", "" }, claveVista = { "", "" };
         /// <summary>A quien mira y cuando vuelve a elegir.</summary>
         public int Mira; public float TMira;
+        /// <summary>Esta metido en la camara: no se dibuja. Tapa: esta entre la camara y el monito propio, se dibuja a medias.</summary>
+        public bool Encima, Tapa;
         /// <summary>De que lado lleva al amigo (ver EntradaAnim.LadoCarga). Se calcula al dibujar al cargado.</summary>
         public int LadoCarga;
 
@@ -28,7 +30,7 @@ namespace Cande.Vista
 
         public void Tomar(int id, MoldeCuerpo molde)
         {
-            Id = id; Molde = molde; Anim = null; Usado = true; Visible = true; Baile = Math.Abs(id); Curadera = 45f + 30f * G.Azar(id); ItemMano = ItemManoI = ""; TItem = 0f; puesta = null; smr.enabled = false; Nivel = -1; capas = -1; espera = 0f; Mira = 0; TMira = 0f; inercia = Vector3.zero; aspecto = (TallerMonitos.Aspecto)99; Go.name = molde.R.Id + " " + id; if (!Go.activeSelf) Go.SetActive(true);
+            Id = id; Molde = molde; Anim = null; Usado = true; Visible = true; Baile = Math.Abs(id); Curadera = 45f + 30f * G.Azar(id); ItemMano = ItemManoI = ""; TItem = 0f; puesta = null; smr.enabled = false; Nivel = -1; capas = -1; espera = 0f; Mira = 0; TMira = 0f; Encima = Tapa = false; inercia = Vector3.zero; aspecto = (TallerMonitos.Aspecto)99; Go.name = molde.R.Id + " " + id; if (!Go.activeSelf) Go.SetActive(true);
         }
         public void Soltar() { Usado = false; Id = 0; marcas.Apagar(); pie.enabled = false; mano[0].enabled = mano[1].enabled = false; Go.SetActive(false); }
         public void Capa(int capa) { foreach (Transform x in Go.GetComponentsInChildren<Transform>(true)) x.gameObject.layer = capa; }
@@ -42,7 +44,7 @@ namespace Cande.Vista
                 capas = clave; aspecto = a; if (propio) { if (traje == null || trajeCapas != n * 10 + (int)a) { if (traje != null) for (int i = 0; i < traje.Length; i++) UnityEngine.Object.Destroy(traje[i]); traje = t.NuevoJuego(a, n); trajeCapas = n * 10 + (int)a; } smr.sharedMaterials = traje; } else smr.sharedMaterials = t.Juego(a, n);
                 mano[0].sharedMaterial = mano[1].sharedMaterial = t.Juego(a, 0)[0];
             }
-            smr.shadowCastingMode = sombra && (a == TallerMonitos.Aspecto.Normal || a == TallerMonitos.Aspecto.Mojado) ? ShadowCastingMode.On : ShadowCastingMode.Off; smr.enabled = Visible; Nivel = nivel;
+            smr.shadowCastingMode = sombra && (a == TallerMonitos.Aspecto.Normal || a == TallerMonitos.Aspecto.Mojado) ? ShadowCastingMode.On : ShadowCastingMode.Off; smr.enabled = Visible && !Encima; Nivel = nivel;
         }
 
         /// <summary>Sombra de contacto. Solo con los pies (o la espalda) en el suelo.</summary>

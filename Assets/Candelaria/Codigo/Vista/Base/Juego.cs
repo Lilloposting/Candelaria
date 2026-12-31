@@ -92,7 +92,11 @@ namespace Cande.Vista
             if (Partida != null)
             {
                 PartidaLocal local = Partida as PartidaLocal; if (local != null) local.Pausa = EnPausa;        // en solitario la pausa detiene la noche; con invitados no
+#if UNITY_EDITOR || CANDE_PRUEBA
+                long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); Partida.Actualizar(dt, Entrada); Cronometro.Sumar("Partida", System.Diagnostics.Stopwatch.GetTimestamp() - t0);
+#else
                 Partida.Actualizar(dt, Entrada);
+#endif
                 if (Partida.Error != null && Partida.Error != "") { Aviso = Partida.Error; CerrarPartida(); }
                 else
                 {
@@ -107,6 +111,19 @@ namespace Cande.Vista
 
         readonly Dictionary<Sistema, int> fallas = new Dictionary<Sistema, int>();
         /// <summary>Si un sistema falla, los demás siguen y el error queda en la consola (máximo 5 veces por sistema).</summary>
-        void Proteger(Sistema s, Action a) { try { a(); } catch (Exception e) { int n; fallas.TryGetValue(s, out n); fallas[s] = n + 1; if (n < 5) Debug.LogException(e); } }
+        void Proteger(Sistema s, Action a)
+        {
+#if UNITY_EDITOR || CANDE_PRUEBA
+            long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
+            try { a(); } catch (Exception e) { int n; fallas.TryGetValue(s, out n); fallas[s] = n + 1; if (n < 5) Debug.LogException(e); }
+#if UNITY_EDITOR || CANDE_PRUEBA
+            Cronometro.Sumar(s.GetType().Name, System.Diagnostics.Stopwatch.GetTimestamp() - t0);
+#endif
+        }
+#if UNITY_EDITOR || CANDE_PRUEBA
+        /// <summary>Solo para el jugador automático: salas en memoria en vez de Unity Cloud.</summary>
+        internal void CambiarOnline(IOnline o) { Online = o; }
+#endif
     }
 }
