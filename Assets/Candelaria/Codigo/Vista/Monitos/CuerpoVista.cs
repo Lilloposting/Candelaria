@@ -9,7 +9,7 @@ namespace Cande.Vista
     internal sealed class CuerpoVista
     {
         public readonly GameObject Go; public readonly Transform Raiz; public readonly Transform[] Hueso = new Transform[H.Total]; readonly SkinnedMeshRenderer smr; readonly TallerMonitos t;
-        public MoldeCuerpo Molde; public Animador Anim; public int Id, Vista, Baile, Nivel = -1; public float Dist, Curadera = 55f; public bool Usado, Visible = true; public string ItemMano = "", ItemManoI = ""; public float TItem;
+        public MoldeCuerpo Molde; public Animador Anim; public int Id, Vista, Baile, Nivel = -1, Modelo = -1; public Clase Clase; public float Dist, Curadera = 55f; public bool Usado, Visible = true; public string ItemMano = "", ItemManoI = ""; public float TItem;
         public Vector3 Pos; public float Rumbo; public EntradaAnim Ent;
         Mesh puesta; int capas = -1; TallerMonitos.Aspecto aspecto = (TallerMonitos.Aspecto)99; Material[] traje; int trajeCapas = -1; Vector3 inercia, velPelo; float espera; int saltos; readonly MarcasVista marcas; readonly MeshRenderer pie; readonly MeshRenderer[] mano = new MeshRenderer[2]; readonly MeshFilter[] manoF = new MeshFilter[2]; readonly string[] manoPuesta = { "", "" }, itemVisto = { "", "" }, claveVista = { "", "" };
         /// <summary>A quien mira y cuando vuelve a elegir.</summary>
