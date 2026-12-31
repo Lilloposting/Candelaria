@@ -83,6 +83,7 @@ namespace Cande
         /// <summary>Número de conexión visto desde afuera para una conexión del transporte propio.</summary>
         public static int DePropio(int conexion) { return conexion * 2; }
         public void Actualizar() { a.Actualizar(); b.Actualizar(); }
+        public string Error { get { return b.Error; } }
         public bool Recibir(out int conexion, out AvisoRed aviso, out byte[] datos, out int largo)
         {
             if (a.Recibir(out conexion, out aviso, out datos, out largo)) { conexion *= 2; return true; }

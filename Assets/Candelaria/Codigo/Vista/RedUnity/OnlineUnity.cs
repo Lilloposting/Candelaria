@@ -52,17 +52,29 @@ namespace Cande.Vista
         }
         public async Task<ITransporteCliente> Entrar(string codigo)
         {
-            codigo = (codigo ?? "").Trim(); if (EsIp(codigo)) return await EntrarLan(codigo); if (codigo == "") throw new Exception("falta el código"); EnchufeRelevo x = new EnchufeRelevo();
+            codigo = (codigo ?? "").Trim().ToUpperInvariant(); if (EsIp(codigo)) return await EntrarLan(codigo); if (codigo == "") throw new Exception("falta el código"); if (!SirveCodigo(codigo)) throw new Exception("ese código no se entiende: son puras letras y números, sin espacios"); EnchufeRelevo x = new EnchufeRelevo();
             try
             {
                 await Preparar(); using (CancellationTokenSource fin = new CancellationTokenSource(TimeSpan.FromSeconds(Paciencia)))
                 {
-                    sesion = await Esperar(MultiplayerService.Instance.JoinSessionByCodeAsync(codigo.ToUpperInvariant(), new JoinSessionOptions().WithNetworkHandler(x), fin.Token), x);
+                    try { sesion = await Esperar(MultiplayerService.Instance.JoinSessionByCodeAsync(codigo, new JoinSessionOptions().WithNetworkHandler(x), fin.Token), x); }
+                    catch (SessionException e) when (e.Error == SessionError.SessionConflict) { sesion = await Volver(codigo, x, fin.Token); }      // se cayó sin despedirse: Unity todavía lo cuenta adentro
                     if (x.Invitado == null) throw new InvalidOperationException("la sala existe, pero su anfitrión no está conectado"); Codigo = codigo; return x.Invitado;
                 }
             }
             catch (Exception e) { x.Cerrar(); Salir(); throw new Exception(Explicar(e), e); }
         }
+        /// <summary>Recupera el puesto que Unity le guarda en esa sala. Si lo que quedó abierto era otra sala, la deja y entra de nuevo con el código.</summary>
+        static async Task<ISession> Volver(string codigo, EnchufeRelevo x, CancellationToken corte)
+        {
+            foreach (string id in await MultiplayerService.Instance.GetJoinedSessionIdsAsync())
+            {
+                ISession s = await Esperar(MultiplayerService.Instance.ReconnectToSessionAsync(id, new ReconnectSessionOptions().WithNetworkHandler(x), corte), x);
+                if (string.Equals(s.Code, codigo, StringComparison.OrdinalIgnoreCase)) return s; x.Cerrar(); await Dejar(s);
+            }
+            return await Esperar(MultiplayerService.Instance.JoinSessionByCodeAsync(codigo, new JoinSessionOptions().WithNetworkHandler(x), corte), x);
+        }
+        static bool SirveCodigo(string c) { if (c.Length < 4 || c.Length > 12) return false; foreach (char k in c) if (!(k >= 'A' && k <= 'Z' || k >= '0' && k <= '9')) return false; return true; }
         public void Salir() { Codigo = ""; ISession s = sesion; sesion = null; if (s != null) saliendo = Dejar(s); }
         static async Task Dejar(ISession s)
         {
@@ -99,7 +111,7 @@ namespace Cande.Vista
             Debug.LogWarning("Online: " + e); if (e is OperationCanceledException || e is TimeoutException) return "se demoró demasiado, prueba de nuevo";
             SessionException s = e as SessionException; string m = (e.Message ?? "").ToLowerInvariant();
             if (s != null && s.Error == SessionError.SessionNotFound || m.Contains("join code") || m.Contains("not found")) return "no hay ninguna sala con ese código"; if (m.Contains("full")) return "la sala está llena";
-            if (s != null && s.Error == SessionError.RateLimitExceeded) return "muchos intentos seguidos, espera unos segundos";
+            if (s != null && s.Error == SessionError.RateLimitExceeded) return "muchos intentos seguidos, espera unos segundos"; if (s != null && s.Error == SessionError.SessionConflict) return "Unity todavía te cuenta adentro de la sala: espera un minuto y prueba de nuevo";
             RequestFailedException r = e as RequestFailedException; if (r != null && (r.ErrorCode == CommonErrorCodes.TransportError || r.ErrorCode == CommonErrorCodes.Timeout)) return "no se pudo llegar a Unity, revisa internet"; return e.Message;
         }
     }

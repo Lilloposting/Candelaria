@@ -9,14 +9,14 @@ namespace Cande
     /// </summary>
     public sealed class ServidorPartida
     {
-        const float Silencio = 20f, EsperaSaludo = 8f, Suelta = 0.7f;      // segundos: darlo por perdido (cargar el pueblo puede tardar), saludar, y dejar de caminar solo
+        const float Silencio = 20f, EsperaSaludo = 20f, Suelta = 0.7f;      // segundos: darlo por perdido (cargar el pueblo puede tardar), saludar, y dejar de caminar solo
         const float MensajesPorSeg = 90f, OrdenesPorSeg = 12f;    // lo normal son 30 y casi 0
         const int FotosGuardadas = 32, MaxEventosPorTick = 64;
         const float Holgura = 10f;                                // metros extra antes de dejar de mandar algo que ya se veía
 
         sealed class Conexion
         {
-            public int Id, Slot = -1, Ack = -1, Marca, ColaMin = 99, ColaT, EventosTick; public long Identidad; public float Malos, Callado, Edad, TMarca, Cupo = 60f, CupoOrden = 20f, Echar = -1f; public bool Partio, Local;
+            public int Id, Slot = -1, Ack = -1, Marca, ColaMin = 99, ColaT, EventosTick, TickPing = -999; public long Identidad; public float Malos, Callado, Edad, TMarca, Cupo = 60f, CupoOrden = 20f, Echar = -1f; public bool Partio, Local;
             public ushort UltimaSeq; public readonly Album Fotos = new Album(FotosGuardadas); public Foto Ultima;
             public Escritor Propio = new Escritor(256), PropioAntes = new Escritor(256); public readonly Escritor Eventos = new Escritor(1500);
         }
@@ -25,10 +25,12 @@ namespace Cande
         public readonly Sala Sala; readonly ITransporteServidor red;
         /// <summary>Código para compartir; llega a todos en EstadoRun.</summary>
         public string Codigo = "";
+        /// <summary>Por qué se cortó la sala online; "" si anda bien. La partida del anfitrión sigue igual.</summary>
+        public string Problema { get; private set; } = "";
         /// <summary>Conexión del anfitrión en la misma máquina: recibe fotos en cada tick. -1 = ninguna.</summary>
         public int ConexionLocal = -1;
-        /// <summary>Si se pone, una falla de un módulo se avisa aquí y la partida sigue; si no, la excepción sale normal.</summary>
-        public Action<Exception> AlFallar;
+        /// <summary>El de la sala: si se pone, una falla de un módulo se avisa aquí y la partida sigue; si no, la excepción sale normal.</summary>
+        public Action<Exception> AlFallar { get { return Sala.AlFallar; } set { Sala.AlFallar = value; } }
         /// <summary>Jugadores conectados (sin contar bots).</summary>
         public int Conectados { get { int n = 0; foreach (Conexion c in conexiones) if (c.Slot >= 0) n++; return n; } }
 
@@ -54,6 +56,7 @@ namespace Cande
                 else if (aviso == AvisoRed.Desconecto) Soltar(c);
                 else try { Atender(c, datos, largo); } catch (Exception x) { c.Malos += 10; if (AlFallar != null) AlFallar(x); }
             }
+            if (Problema == "" && !string.IsNullOrEmpty(red.Error)) { Problema = red.Error; Codigo = ""; Sala.Toast(Sala.Anfitrion(), "Se cortó la sala online: tus invitados se cayeron. Puedes seguir, o crear otra desde el menú", 2); }
             dt = float.IsNaN(dt) ? 0f : Mate.Limitar(dt, 0f, 0.25f); Vigilar(dt);
             acumulado += dt; while (acumulado >= Reglas.Dt - 1e-5f) { acumulado -= Reglas.Dt; Paso(); }
             red.Actualizar();                                      // para que lo recién escrito salga en este mismo cuadro
@@ -71,7 +74,8 @@ namespace Cande
         {
             for (int i = conexiones.Count - 1; i >= 0; i--)
             {
-                Conexion c = conexiones[i]; c.Callado += dt; c.Edad += dt; c.TMarca += dt; c.Malos = Math.Max(0f, c.Malos - 4f * dt); c.Cupo = Math.Min(120f, c.Cupo + MensajesPorSeg * dt); c.CupoOrden = Math.Min(20f, c.CupoOrden + OrdenesPorSeg * dt);
+                Conexion c = conexiones[i]; c.Callado += dt; c.Edad += dt; c.TMarca += dt; if (c.Local) { c.Malos = 0f; c.Cupo = 120f; c.CupoOrden = 1000f; continue; }      // el dueño de casa no se echa a sí mismo
+                c.Malos = Math.Max(0f, c.Malos - 4f * dt); c.Cupo = Math.Min(120f, c.Cupo + MensajesPorSeg * dt); c.CupoOrden = Math.Min(20f, c.CupoOrden + OrdenesPorSeg * dt);
                 if (c.Echar >= 0f && (c.Echar -= dt) < 0f || c.Callado > Silencio || c.Slot < 0 && c.Edad > EsperaSaludo || c.Malos > 200f) { red.Echar(c.Id); Soltar(c); }
             }
         }
@@ -86,7 +90,7 @@ namespace Cande
                 case Msj.Entradas: LeerEntradas(c, l); break;
                 case Msj.Orden:
                     MensajeCliente m = new MensajeCliente { Tipo = l.Texto(), A = l.I32(), N = l.F32(), Txt = Protocolo.Limpio(l.Texto(), Protocolo.MaxTexto) };
-                    if (l.Error || m.Tipo.Length > 24 || c.CupoOrden < 1f) { c.Malos += 2; break; } c.CupoOrden -= 1f; Sala.Mensaje(c.Slot, m); break;
+                    if (l.Error || m.Tipo.Length > 24 || c.CupoOrden < 1f) { c.Malos += 2; break; } c.CupoOrden -= 1f; try { Sala.Mensaje(c.Slot, m); } catch (Exception x) when (AlFallar != null) { AlFallar(x); } break;      // la falla es de la sala, no de quien lo mandó
                 case Msj.Adios: Soltar(c); red.Echar(c.Id); break;
                 case Msj.Saludo: break;
                 default: c.Malos += 2; break;
@@ -99,18 +103,13 @@ namespace Cande
             int h = l.I32(); long ident = (uint)l.I32(); ident |= (long)l.I32() << 32; string nombre = Protocolo.Limpio(l.Texto(), 16), ficha = l.Texto(); if (l.Error) { c.Malos += 50; return; }
             if (h != huella) { Rechazar(c, "Tu juego trae otros personajes u otro mapa. Pónganse todos la misma versión."); return; }
             if (ident != 0) for (int i = conexiones.Count - 1; i >= 0; i--) if (conexiones[i] != c && conexiones[i].Identidad == ident) { Conexion vieja = conexiones[i]; red.Echar(vieja.Id); Soltar(vieja); }     // volvió antes de que se cayera la anterior
-            int slot = Sala.Entrar(nombre); if (slot < 0) { Rechazar(c, "La sala está llena."); return; }
-            c.Slot = slot; c.Identidad = ident; Asiento a = Sala.Asientos[slot]; if (Sala.Fase == Fase.Intro) Sala.TomarNpc(a);
-            Recuerdo r; if (ident != 0 && recuerdos.TryGetValue(ident, out r)) Recuperar(a, r); else if (Sala.Fichas.Jugable(ficha) != null) Sala.Mensaje(slot, new MensajeCliente { Tipo = "elegir", Txt = ficha });
+            Recuerdo r = null; if (ident != 0) recuerdos.TryGetValue(ident, out r); bool enMarcha = Sala.Fase == Fase.Run || Sala.Fase == Fase.Intro;
+            int slot = Sala.Entrar(nombre, false, true); if (slot < 0) { Rechazar(c, "La sala está llena."); return; } c.Slot = slot; c.Identidad = ident; Asiento a = Sala.Asientos[slot];
+            // el que se cayó y vuelve recupera a su amigo; si su noche ya había terminado, sigue de fantasma
+            Monito suyo = enMarcha && r != null && r.Numero == Sala.Run.Numero ? Sala.Buscar(r.MonitoId) as Monito : null; if (suyo != null) a.MonitoId = suyo.Id;
+            if (enMarcha) { if (!Sala.VolverDeFantasma(a, suyo)) Sala.TomarNpc(a); } else { string quiere = r != null ? r.Ficha : ficha; if (Sala.Fichas.Jugable(quiere) != null) Sala.Mensaje(slot, new MensajeCliente { Tipo = "elegir", Txt = quiere }); }
             e.Limpiar(); e.Byte((int)Msj.Bienvenida); e.Byte(slot); Enviar(c, e, true);
-            ArmarRun(); Enviar(c, run, true);
-        }
-        /// <summary>Volvió alguien que se había caído: le devuelve su amigo si nadie más lo tomó.</summary>
-        void Recuperar(Asiento a, Recuerdo r)
-        {
-            bool libre = Sala.Fichas.Jugable(r.Ficha) != null; foreach (Asiento o in Sala.Asientos) if (o != null && o != a && o.Ficha == r.Ficha) libre = false; if (libre) a.Ficha = r.Ficha;
-            Monito m = r.Numero == Sala.Run.Numero ? Sala.Buscar(r.MonitoId) as Monito : null; if (m == null || !m.Vivo || m.Llego || m.Jugador >= 0) return;
-            a.MonitoId = m.Id; Sala.TomarNpc(a);                   // TomarNpc elige al más cercano al monito anotado: o sea, a él mismo
+            ArmarRun(); Enviar(c, run, true); Repetir(c);
         }
         void Rechazar(Conexion c, string motivo) { e.Limpiar(); e.Byte((int)Msj.Rechazo); e.Texto(motivo); Enviar(c, e, true); c.Echar = 1.5f; }
         void Soltar(Conexion c)
@@ -123,7 +122,8 @@ namespace Cande
         {
             int ack = l.I32(), marca = l.U16(), ping = l.U16(), n = l.Byte(); ushort ultima = (ushort)l.U16(); if (l.Error || n < 1 || n > Protocolo.Redundancia) { c.Malos += 2; return; }
             if (ack > c.Ack && ack <= Sala.Tick) c.Ack = ack; if (Protocolo.Despues((ushort)marca, (ushort)c.Marca) || !c.Partio) { c.Marca = marca; c.TMarca = 0f; }
-            Sala.Asientos[c.Slot].Ping = Math.Min(999, ping / 10 * 10);
+            if (Math.Abs(ping - Sala.Asientos[c.Slot].Ping) >= 25 && Sala.Tick - c.TickPing > 60)      // va en EstadoRun: cada cambio lo reenvía entero a todos
+            { c.TickPing = Sala.Tick; Sala.Asientos[c.Slot].Ping = Math.Min(999, ping / 10 * 10); }
             for (int i = n - 1; i >= 0; i--)                       // van de la más vieja a la más nueva
             {
                 Entrada x = Protocolo.LeerEntrada(l, (ushort)(ultima - i)); if (l.Error) { c.Malos += 2; return; }
@@ -136,7 +136,7 @@ namespace Cande
         {
             if (Sala.Eventos.Count > leidos) { MandarRun(); Repartir(); }     // lo que salió entre ticks (chat, empezar): la sala lo borra al avanzar
             foreach (Conexion c in conexiones) if (c.Slot >= 0) CuidarEntradas(c);
-            try { Sala.Avanzar(); } catch (Exception x) { if (AlFallar == null) throw; AlFallar(x); }
+            try { Sala.Avanzar(); } catch (Exception x) when (AlFallar != null) { AlFallar(x); }
             leidos = 0; MandarRun(); Repartir(); bool juntas = false;
             foreach (Conexion c in conexiones)
             {
@@ -174,7 +174,7 @@ namespace Cande
             {
                 Evento v = l[leidos];
                 if (v.Tipo == TipoEvento.Reja && v.A >= 0 && v.A < rejas.Length) rejas[v.A] = (byte)Mate.Limitar((int)v.N, 0, 2);
-                if (v.Tipo == TipoEvento.Fase && (int)v.N <= (int)Fase.Intro) Array.Clear(rejas, 0, rejas.Length);
+                if (v.Tipo == TipoEvento.Fase && (int)v.N <= (int)Fase.Intro) Array.Clear(rejas, 0, rejas.Length); Recordar(v);
                 foreach (Conexion c in conexiones)
                 {
                     if (c.Slot < 0 || !LeToca(v, c.Slot)) continue; if (c.EventosTick >= MaxEventosPorTick && (v.Tipo == TipoEvento.Sonido || v.Tipo == TipoEvento.Efecto)) continue;
@@ -182,6 +182,20 @@ namespace Cande
                 }
             }
             foreach (Conexion c in conexiones) { MandarEventos(c); c.EventosTick = 0; }
+        }
+        struct Vigente { public Evento E; public int Hasta; }
+        readonly List<Vigente> vigentes = new List<Vigente>();
+        /// <summary>Lo que sigue pasando aunque su evento ya haya salido (la jefa suelta, los puntos del mapa, la votación): se le repite al que entra tarde.</summary>
+        void Recordar(in Evento v)
+        {
+            if (v.Tipo == TipoEvento.Fase) { if ((int)v.N == (int)Fase.Lobby || (int)v.N == (int)Fase.Final) vigentes.Clear(); return; } if (v.Para >= 0 || v.Tipo != TipoEvento.Jefa && v.Tipo != TipoEvento.Votos && (v.Tipo != TipoEvento.Punto || v.B > 1)) return;
+            for (int i = vigentes.Count - 1; i >= 0; i--) if (vigentes[i].E.Tipo == v.Tipo && (v.Tipo != TipoEvento.Punto || vigentes[i].E.A == v.A)) vigentes.RemoveAt(i);
+            if (v.Tipo == TipoEvento.Punto ? v.B == 1 : v.N > 0f) vigentes.Add(new Vigente { E = v, Hasta = v.Tipo == TipoEvento.Jefa ? int.MaxValue : Sala.Tick + (int)(v.N * Reglas.Hz) });
+        }
+        void Repetir(Conexion c)
+        {
+            if (vigentes.Count == 0) return; e.Limpiar(); e.Byte((int)Msj.Eventos); e.I32(Sala.Tick); int van = 0;
+            foreach (Vigente x in vigentes) { if (x.Hasta <= Sala.Tick) continue; Evento v = x.E; if (v.Tipo != TipoEvento.Jefa) v.N = (x.Hasta - Sala.Tick) * Reglas.Dt; Protocolo.Escribir(e, v); van++; } if (van > 0) Enviar(c, e, true);
         }
         void MandarEventos(Conexion c) { if (c.Eventos.Largo == 0) return; Enviar(c, c.Eventos, true); c.Eventos.Limpiar(); }
         bool LeToca(in Evento v, int slot)

@@ -13,13 +13,19 @@ namespace Cande
         public const int MaxDelCliente = 1024, MaxDeSala = 16000;           // bytes por paquete
         public const int MaxTexto = 160, Redundancia = 3;
 
-        /// <summary>Resume personajes y mapa: dos juegos con datos distintos no pueden jugar juntos (los modelos viajan como índice).</summary>
+        /// <summary>Resume personajes y mapa: dos juegos con datos distintos no pueden jugar juntos (los modelos viajan como índice y la predicción choca con los mismos muros).</summary>
         public static int Huella(Catalogo f, IMundo m)
         {
-            uint h = 2166136261u; foreach (FichaJugable x in f.Jugables) h = Sumar(h, x.Id); foreach (FichaNpc x in f.Npcs) h = Sumar(h, x.Id);
-            h = (h ^ (uint)m.Casas.Count) * 16777619u; h = (h ^ (uint)m.Lugares.Count) * 16777619u; return (int)((h ^ (uint)m.Puentes) * 16777619u);
+            uint h = Sumar(Sumar(2166136261u, f.Huella), m.Huella); foreach (FichaJugable x in f.Jugables) { h = Sumar(Sumar(h, x.Id), x.PoderId); h = Sumar(h, x.Velocidad * 100000 + x.Aguante * 10000 + x.Suerte * 1000 + x.Higado * 100 + x.Labia); h = Sumar(h, Diez(x.PoderRecarga)); }
+            foreach (FichaNpc x in f.Npcs) h = Sumar(Sumar(Sumar(h, x.Id), Diez(x.Vida)), Diez(x.Velocidad));
+            foreach (CasaAmigo c in m.Casas) h = Sumar(Sumar(Sumar(h, c.Apodo), c.Reja), c.Entrada); foreach (Lugar l in m.Lugares) h = Sumar(Sumar(Sumar(h, l.Id), l.Pos), l.Entrada); return (int)Sumar(h, m.Puentes);
         }
-        static uint Sumar(uint h, string s) { foreach (char c in s) h = (h ^ c) * 16777619u; return (h ^ '|') * 16777619u; }
+        static uint Sumar(uint h, int v) { return (h ^ (uint)v) * 16777619u; }
+        static uint Sumar(uint h, V2 p) { return Sumar(Sumar(h, Diez(p.X)), Diez(p.Z)); }
+        static int Diez(float v) { return (int)Math.Round(v * 10f); }
+        static uint Sumar(uint h, string s) { if (s != null) foreach (char c in s) h = (h ^ c) * 16777619u; return (h ^ '|') * 16777619u; }
+        /// <summary>Huella de un archivo de datos, sin importar si las líneas terminan a la Windows o a la Mac.</summary>
+        public static int DeTexto(string s) { uint h = 2166136261u; foreach (char c in s ?? "") if (c != '\r') h = (h ^ c) * 16777619u; return (int)h; }
 
         /// <summary>Saca controles y etiquetas de texto enriquecido y corta al máximo.</summary>
         public static string Limpio(string s, int max)
