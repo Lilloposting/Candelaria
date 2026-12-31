@@ -7,6 +7,8 @@ namespace Cande
     {
         public int Slot; public string Nombre = "", Ficha = "", Recuerdo = ""; public bool Listo, Conectado = true, EsBot; public int MonitoId, Ping;
         public readonly Queue<Entrada> Entradas = new Queue<Entrada>(); public ushort UltimaSeq; public Entrada Ultima;
+        /// <summary>Clics de las entradas que se botaron por ir atrasado: se suman a la siguiente, para no comerse ninguno.</summary>
+        public Boton Saltados;
     }
 
     /// <summary>Cómo es esta run.</summary>
@@ -62,6 +64,9 @@ namespace Cande
         /// <summary>true = esta vez le sale gratis. Si era de un uso, ya se gastó: preguntar solo cuando se va a cobrar.</summary>
         public bool Gratis(Monito m, string que) { return Cortesia != null && m != null && Cortesia(m, que); }
         public float DuracionIntro = 9f, DuracionFinal = 45f;
+        /// <summary>Si se pone, la falla de un módulo o de un monito se avisa aquí y el resto del tick sigue; si no, la excepción sale normal. Avisa las 3 primeras de cada uno y después una cada 1000.</summary>
+        public Action<Exception> AlFallar; readonly Dictionary<string, int> fallas = new Dictionary<string, int>();
+        void Falla(string de, Exception x) { int n; fallas.TryGetValue(de, out n); fallas[de] = n + 1; if (n < 3 || n % 1000 == 0) AlFallar(x); }
 
         public Sala(IMundo mundo, Catalogo fichas, int semilla)
         {
@@ -73,16 +78,17 @@ namespace Cande
         public T Mod<T>() where T : class { foreach (Modulo m in modulos) { T t = m as T; if (t != null) return t; } return null; }
 
         // ---------- jugadores ----------
-        public int Entrar(string nombre, bool bot = false)
+        /// <summary>sinCuerpo: no toma a ningún amigo aunque la noche ya haya partido; quien llama le da el suyo (VolverDeFantasma).</summary>
+        public int Entrar(string nombre, bool bot = false, bool sinCuerpo = false)
         {
             for (int i = 0; i < Asientos.Length; i++) if (Asientos[i] == null)
                 {
                     nombre = (nombre ?? "").Trim(); if (nombre.Length == 0) nombre = "Curado " + (i + 1); if (nombre.Length > 16) nombre = nombre.Substring(0, 16);
                     Asientos[i] = new Asiento { Slot = i, Nombre = nombre, EsBot = bot, Ficha = FichaLibre(null) };
-                    if (Fase == Fase.Run && !bot && !TomarNpc(Asientos[i])) EntrarDeFantasma(Asientos[i]);          // entró tarde: maneja a un amigo que iba solo; si no queda ninguno, mira de fantasma
+                    if (Fase == Fase.Run && !bot && !sinCuerpo && !TomarNpc(Asientos[i])) EntrarDeFantasma(Asientos[i]);          // entró tarde: maneja a un amigo que iba solo; si no queda ninguno, mira de fantasma
                     return i;
                 }
-            if (!bot) for (int i = Asientos.Length - 1; i >= 0; i--) if (Asientos[i].EsBot) { Salir(i); return Entrar(nombre); }   // un bot de relleno le deja el puesto
+            if (!bot) for (int i = Asientos.Length - 1; i >= 0; i--) if (Asientos[i].EsBot) { Salir(i); return Entrar(nombre, false, sinCuerpo); }   // un bot de relleno le deja el puesto
             return -1;
         }
         public void Salir(int slot)
@@ -101,7 +107,7 @@ namespace Cande
         public void Entrada(int slot, in Entrada e)
         {
             Asiento a = slot >= 0 && slot < Asientos.Length ? Asientos[slot] : null; if (a == null) return;
-            if (a.Entradas.Count > 12) a.Entradas.Dequeue();
+            if (a.Entradas.Count > 12) a.Saltados |= a.Entradas.Dequeue().Botones & Clics;
             a.Entradas.Enqueue(e);
         }
         public void Mensaje(int slot, MensajeCliente m)
@@ -147,11 +153,11 @@ namespace Cande
         void Cambiar(Fase f) { Fase = f; TFase = 0f; Emitir(new Evento { Tipo = TipoEvento.Fase, N = (int)f, Para = -1 }); }
         void LimpiarRun()
         {
-            foreach (Modulo m in modulos) m.TerminarRun();
+            foreach (Modulo m in modulos) try { m.TerminarRun(); } catch (Exception x) when (AlFallar != null) { Falla(m.GetType().Name, x); }
             Monitos.Clear(); Npcs.Clear(); Objetos.Clear(); Autos.Clear(); Interactuables.Clear(); porId.Clear(); sigId = 1; sigInter = 1;
             Run.Caidos.Clear(); Run.Premios.Clear(); Run.Vaca = 0; Run.Mods = Modificador.Nada; Run.Hora = Reglas.HoraInicio; Run.Titular = "";
             for (int i = 0; i < Mundo.Casas.Count; i++) Mundo.AbrirReja(i, false); for (int i = 0; i < Mundo.Puentes; i++) Mundo.CortarPuente(i, false);
-            foreach (Asiento a in Asientos) if (a != null) { a.MonitoId = 0; a.Listo = a.EsBot; a.Entradas.Clear(); }
+            foreach (Asiento a in Asientos) if (a != null) { a.MonitoId = 0; a.Listo = a.EsBot; a.Entradas.Clear(); a.Saltados = Boton.Nada; }
         }
         /// <summary>Arma una run nueva. semilla 0 = al azar.</summary>
         public void Empezar(int semilla)
@@ -159,7 +165,7 @@ namespace Cande
             if (Jugadores == 0) return;
             LimpiarRun(); Run.Numero++; Run.Semilla = semilla != 0 ? semilla : Azar.Entre(1, int.MaxValue); Azar = new Azar(Run.Semilla);
             CrearGrupo();
-            foreach (Modulo m in modulos) m.IniciarRun();
+            foreach (Modulo m in modulos) try { m.IniciarRun(); } catch (Exception x) when (AlFallar != null) { Falla(m.GetType().Name, x); }
             Cambiar(Fase.Intro);
         }
         static readonly string[] Causas = { "se quedó pegado en la fila del guardarropa", "pidió una más y no volvió", "le ganó el bartender al cachipún", "se fue siguiendo un olor a completo", "se quedó conversando con el guardia", "se durmió en el baño de la disco", "dijo \"voy y vuelvo\"", "se subió al uber equivocado", "se quedó buscando la chaqueta", "se cayó bailando y ahí quedó", "se puso a dar un discurso y lo dejaron", "apretó skip cutscene" };
@@ -189,14 +195,26 @@ namespace Cande
         }
         /// <summary>Lo saca del mundo (en la disco: se cambió de amigo o se fue).</summary>
         public void QuitarMonito(Monito m) { Soltar(m); porId.Remove(m.Id); Monitos.Remove(m); }
-        /// <summary>Un jugador sin cuerpo pasa a manejar a un amigo de la IA.</summary>
+        /// <summary>
+        /// Un jugador sin cuerpo pasa a manejar a un amigo de la IA. Si el que tenía anotado sigue libre, vuelve a ese y tal como iba; si no, el que esté mejor parado:
+        /// en pie, despierto y cerca de otro jugador. Ese parte con un respiro, para que su noche no dure nada.
+        /// </summary>
         public bool TomarNpc(Asiento a)
         {
-            Monito mejor = null; float md = 1e9f; Entidad mio = Buscar(a.MonitoId);
-            foreach (Monito m in Monitos) if (m.Jugador < 0 && m.Vivo && !m.Llego) { float d = mio != null ? V3.Dist(mio.Pos, m.Pos) : 0f; if (d < md) { md = d; mejor = m; } }
+            Monito mio = Buscar(a.MonitoId) as Monito, mejor = mio != null && Libre(mio) ? mio : null; bool suyo = mejor != null;
+            if (!suyo) { float mc = 1e9f; foreach (Monito m in Monitos) if (Libre(m)) { float c = m.Sueno + (m.EnPie ? 0f : 1000f) + (m.Cargando != 0 || m.Mini != "" ? 25f : 0f) + LejosDeJugadores(m) * 0.15f; if (c < mc) { mc = c; mejor = m; } } }
             if (mejor == null) return false;
-            Monito viejo = MonitoDe(a.Slot); if (viejo != null) viejo.Jugador = -1;
-            mejor.Jugador = a.Slot; mejor.Mente = null; a.MonitoId = mejor.Id; a.Entradas.Clear(); Toast(a.Slot, "Ahora manejas a " + mejor.Ficha.Nombre, 0); return true;
+            Monito viejo = MonitoDe(a.Slot); if (viejo != null) viejo.Jugador = -1; foreach (Asiento o in Asientos) if (o != null && o != a && o.Ficha == mejor.Ficha.Id) o.Ficha = a.Ficha;      // era de un bot: cambian de ficha, nunca dos iguales
+            mejor.Jugador = a.Slot; mejor.Mente = null; a.MonitoId = mejor.Id; a.Ficha = mejor.Ficha.Id; a.Entradas.Clear(); a.Saltados = Boton.Nada; if (!suyo) { mejor.Sueno = Math.Min(mejor.Sueno, Reglas.SuenoAlEntrar); mejor.Quieto = 0f; mejor.SinDano = Math.Max(mejor.SinDano, 3f); }
+            Toast(a.Slot, "Ahora manejas a " + mejor.Ficha.Nombre, 0); return true;
+        }
+        static bool Libre(Monito m) { return m.Jugador < 0 && m.Vivo && !m.Llego && !m.Fantasma; }
+        float LejosDeJugadores(Monito m) { float r = 200f; foreach (Monito o in Monitos) if (o.Jugador >= 0 && !o.Fantasma && o.EnPie) r = Math.Min(r, V3.Dist(o.Pos, m.Pos)); return r; }
+        /// <summary>Se había ido con la noche terminada y volvió: sigue de fantasma sobre su propio cuerpo, no le toca otro amigo.</summary>
+        public bool VolverDeFantasma(Asiento a, Monito cuerpo)
+        {
+            if (cuerpo == null || cuerpo.Fantasma || !cuerpo.Llego || cuerpo.SlotDueno >= 0 || cuerpo.Jugador >= 0 || MonitoDe(a.Slot) != null) return false;
+            cuerpo.Jugador = a.Slot; a.Ficha = cuerpo.Ficha.Id; HacerFantasma(a); return true;
         }
 
         // ---------- entidades ----------
@@ -435,7 +453,7 @@ namespace Cande
             Monito f = new Monito { Ficha = ficha, Jugador = a.Slot, SlotDueno = -1, Llego = true, Curadera = curadera, Bateria = 0f }; f.Mov.Estado = Estado.Muerto; f.Mov.Pila = Reglas.PilaMax; f.Poner(p + new V3(0, 1.4f, 0)); f.Marcar(Marca.Fantasma, true); Registrar(f); Monitos.Add(f); a.MonitoId = f.Id;
         }
         /// <summary>Entró tarde y ya no quedan amigos libres: da vueltas de fantasma al lado de alguien que siga en pie. Su noche no cuenta.</summary>
-        void EntrarDeFantasma(Asiento a)
+        public void EntrarDeFantasma(Asiento a)
         {
             FichaJugable f = Fichas.Jugable(a.Ficha); if (f == null || MonitoDe(a.Slot) != null) return; Monito cerca = null; foreach (Monito m in Monitos) if (!m.Fantasma && (cerca == null || m.EnPie && !cerca.EnPie)) cerca = m;
             Lugar c = Mundo.BuscarLugar("candelaria"); V2 p = c != null ? c.Entrada : new V2(0, 0); NuevoFantasma(a, f, 30f, cerca != null ? cerca.Pos : p.Con(Mundo.Suelo(p.X, p.Z, 2f))); Toast(a.Slot, "Llegaste tarde: ya no quedan amigos libres. Mira y molesta", 0);
@@ -458,10 +476,10 @@ namespace Cande
             }
             const float dt = Reglas.Dt; Run.Hora += Reglas.HorasPorSegundo * dt;
             for (int i = 0; i < Monitos.Count; i++) Monitos[i].Visible = 1f;
-            foreach (Modulo m in modulos) m.Tick(dt);
-            for (int i = 0; i < Monitos.Count; i++) TickMonito(Monitos[i], dt);
+            foreach (Modulo m in modulos) try { m.Tick(dt); } catch (Exception x) when (AlFallar != null) { Falla(m.GetType().Name, x); }
+            for (int i = 0; i < Monitos.Count; i++) try { TickMonito(Monitos[i], dt); } catch (Exception x) when (AlFallar != null) { Falla("monitos", x); }
             for (int i = 0; i < Npcs.Count; i++) TickEfectos(Npcs[i], dt);
-            foreach (Modulo m in modulos) m.Despues(dt);
+            foreach (Modulo m in modulos) try { m.Despues(dt); } catch (Exception x) when (AlFallar != null) { Falla(m.GetType().Name, x); }
             Barrer(dt);
             int total = 0; for (int i = 0; i < Monitos.Count; i++) total += Monitos[i].Plata; Run.Vaca = total;
             Fotografiar();
@@ -478,9 +496,9 @@ namespace Cande
         /// <summary>La disco: se camina, se baila, se toma y se empuja, pero no corre el sueño, la batería ni la noche, y no se pierde nada. Todo lo demás lo pone ModuloHub.</summary>
         void TickLobby()
         {
-            const float dt = Reglas.Dt; foreach (Modulo m in modulos) m.TickLobby(dt); if (Fase != Fase.Lobby) { Fotografiar(); return; }          // salieron en este tick
-            for (int i = 0; i < Monitos.Count; i++) TickEnDisco(Monitos[i], dt); for (int i = 0; i < Npcs.Count; i++) TickEfectos(Npcs[i], dt);
-            foreach (Modulo m in modulos) m.DespuesLobby(dt); Barrer(dt); Fotografiar();
+            const float dt = Reglas.Dt; foreach (Modulo m in modulos) try { m.TickLobby(dt); } catch (Exception x) when (AlFallar != null) { Falla(m.GetType().Name, x); } if (Fase != Fase.Lobby) { Fotografiar(); return; }          // salieron en este tick
+            for (int i = 0; i < Monitos.Count; i++) try { TickEnDisco(Monitos[i], dt); } catch (Exception x) when (AlFallar != null) { Falla("monitos", x); } for (int i = 0; i < Npcs.Count; i++) TickEfectos(Npcs[i], dt);
+            foreach (Modulo m in modulos) try { m.DespuesLobby(dt); } catch (Exception x) when (AlFallar != null) { Falla(m.GetType().Name, x); } Barrer(dt); Fotografiar();
         }
         void TickEnDisco(Monito m, float dt)
         {
@@ -499,13 +517,14 @@ namespace Cande
         }
         public void Terminar() { if (Fase != Fase.Run) return; if (AlAcabar != null) AlAcabar(); Cambiar(Fase.Final); }
         void Fotografiar() { foreach (Monito m in Monitos) m.SincPos(); foreach (Npc n in Npcs) n.SincPos(); }
+        const Boton Clics = Boton.Saltar | Boton.Usar | Boton.Golpe | Boton.Item | Boton.Botar | Boton.Poder | Boton.Lanzar | Boton.Linterna;
         void LeerEntradas()
         {
             foreach (Asiento a in Asientos)
             {
                 if (a == null) continue; Monito m = MonitoDe(a.Slot);
-                if (a.Entradas.Count > 6) while (a.Entradas.Count > 3) a.Entradas.Dequeue();        // iba atrasado: se pone al día
-                if (a.Entradas.Count > 0) { a.Ultima = a.Entradas.Dequeue(); a.UltimaSeq = a.Ultima.Seq; }
+                if (a.Entradas.Count > 6) while (a.Entradas.Count > 3) a.Saltados |= a.Entradas.Dequeue().Botones & Clics;        // iba atrasado: se pone al día, sin comerse los clics
+                if (a.Entradas.Count > 0) { a.Ultima = a.Entradas.Dequeue(); a.UltimaSeq = a.Ultima.Seq; a.Ultima.Botones |= a.Saltados; a.Saltados = Boton.Nada; }
                 if (m != null && (Fase == Fase.Run || Fase == Fase.Lobby)) { m.EntAntes = m.Ent; m.Ent = a.Ultima; m.Casilla = Mate.Limitar(a.Ultima.Casilla, 0, Reglas.Casillas - 1); }
             }
         }

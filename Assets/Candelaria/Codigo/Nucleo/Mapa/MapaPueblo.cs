@@ -12,7 +12,8 @@ namespace Cande
         readonly List<V3> bancas = new List<V3>(); readonly bool[] abierta, cortado; readonly Dictionary<int, short> celdaReja = new Dictionary<int, short>();
         readonly List<V2> muestra = new List<V2>(); readonly List<V2> cerroMin = new List<V2>(), cerroMax = new List<V2>(); readonly V2 min, max;
 
-        public static MapaPueblo Leer(string json) { return new MapaPueblo(MapaDatos.Leer(json)); }
+        public static MapaPueblo Leer(string json) { return new MapaPueblo(MapaDatos.Leer(json)) { Huella = Protocolo.DeTexto(json) }; }
+        public int Huella { get; private set; }
 
         public MapaPueblo(MapaDatos d)
         {

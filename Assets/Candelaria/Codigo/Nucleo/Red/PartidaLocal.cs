@@ -28,6 +28,8 @@ namespace Cande
 
         public bool Conectada { get { return yo.Conectada; } }
         public string Error { get { return yo.Error; } }
+        /// <summary>Con invitados: por qué se cortó la sala online; "" si anda bien. No termina la partida.</summary>
+        public string ProblemaSala { get { return Servidor.Problema; } }
         public bool SoyAnfitrion { get { return true; } }
         public int MiSlot { get { return yo.MiSlot; } }
         public float PingMs { get { return 0f; } }

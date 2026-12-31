@@ -35,6 +35,8 @@ namespace Cande
     {
         public readonly List<FichaJugable> Jugables = new List<FichaJugable>();
         public readonly List<FichaNpc> Npcs = new List<FichaNpc>();
+        /// <summary>Resumen del archivo de donde salió. 0 = armado a mano.</summary>
+        public int Huella { get; private set; }
         readonly Dictionary<string, FichaJugable> j = new Dictionary<string, FichaJugable>();
         readonly Dictionary<string, FichaNpc> n = new Dictionary<string, FichaNpc>();
         public FichaJugable Jugable(string id) { FichaJugable f; return id != null && j.TryGetValue(id, out f) ? f : null; }
@@ -44,7 +46,7 @@ namespace Cande
 
         public static Catalogo Leer(string json)
         {
-            Json d = Json.Leer(json); Catalogo c = new Catalogo();
+            Json d = Json.Leer(json); Catalogo c = new Catalogo { Huella = Protocolo.DeTexto(json) };
             foreach (Json x in d["jugables"].Lista)
                 c.Agregar(new FichaJugable
                 {

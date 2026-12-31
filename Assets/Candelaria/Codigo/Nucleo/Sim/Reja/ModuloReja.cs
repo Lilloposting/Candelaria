@@ -44,7 +44,8 @@ namespace Cande
             Sol(dt);
             for (int i = 0; i < puertas.Count; i++) TickPuerta(puertas[i], dt);
             TickFantasmas(dt);
-            for (int i = 0; i < Cuentas.Count; i++) { Cuenta c = Cuentas[i]; if (c.M.Jugador >= 0) c.Slot = c.M.Jugador; if (c.M.Cargando != 0) c.TCargando += dt; }
+            for (int i = 0; i < Cuentas.Count; i++) { Cuenta c = Cuentas[i]; int s = c.M.Jugador >= 0 ? c.M.Jugador : c.M.SlotDueno; if (s >= 0) c.Slot = s; else if (c.Slot >= 0 && S.Asientos[c.Slot] == null) c.Slot = -1;      // ese jugador se fue: sus premios no son de quien ocupe el puesto
+                if (c.M.Cargando != 0) c.TCargando += dt; }
             tLento += dt; if (tLento >= 0.25f) { tLento -= 0.25f; Lento(0.25f); }
         }
         /// <summary>Lo que no necesita revisarse 30 veces por segundo.</summary>

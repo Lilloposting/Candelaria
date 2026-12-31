@@ -74,7 +74,8 @@ namespace Cande.Vista
     public sealed class SalaUnity : ITransporteServidor
     {
         const int ConexionesMax = 16;
-        readonly CableRed cable; readonly List<PuntaRed> puntas = new List<PuntaRed>(); readonly BuzonRed buzon = new BuzonRed(); int sig = 1; bool avisado;
+        readonly CableRed cable; readonly List<PuntaRed> puntas = new List<PuntaRed>(); readonly BuzonRed buzon = new BuzonRed(); int sig = 1;
+        public string Error { get; private set; } = "";
         SalaUnity(CableRed c) { cable = c; }
 
         internal static SalaUnity PorRelevo(RelayServerData datos) { CableRed c = new CableRed(true, datos); return Escuchar(c, NetworkEndpoint.AnyIpv4) ? new SalaUnity(c) : throw new InvalidOperationException("no se pudo abrir la red"); }
@@ -89,7 +90,7 @@ namespace Cande.Vista
 
         public void Actualizar()
         {
-            if (!cable.Abierto) return; cable.Latir(); if (!avisado && cable.RelevoCaido) { avisado = true; Debug.LogWarning("Se cortó el relevo de Unity: los invitados se van a caer, la partida del anfitrión sigue."); }
+            if (!cable.Abierto) return; cable.Latir(); if (Error == "" && cable.RelevoCaido) { Error = "Se cortó el relevo de Unity"; Debug.LogWarning(Error + ": los invitados se van a caer, la partida del anfitrión sigue."); }
             NetworkConnection n; while ((n = cable.Driver.Accept()) != default(NetworkConnection)) { if (puntas.Count >= ConexionesMax) { cable.Driver.Disconnect(n); continue; } PuntaRed p = new PuntaRed { C = n, Id = sig++ }; puntas.Add(p); buzon.Avisar(p.Id, AvisoRed.Conecto); }
             for (int i = puntas.Count - 1; i >= 0; i--)
             {

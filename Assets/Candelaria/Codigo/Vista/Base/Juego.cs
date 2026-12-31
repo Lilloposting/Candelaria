@@ -92,21 +92,22 @@ namespace Cande.Vista
             if (Partida != null)
             {
                 PartidaLocal local = Partida as PartidaLocal; if (local != null) local.Pausa = EnPausa;        // en solitario la pausa detiene la noche; con invitados no
-                Partida.Actualizar(dt, Entrada);
-                if (Partida.Error != null && Partida.Error != "") { Aviso = Partida.Error; CerrarPartida(); }
+                try { Partida.Actualizar(dt, Entrada); } catch (Exception e) { Fallo(null, e); }
+                if (!string.IsNullOrEmpty(Partida.Error)) { Aviso = Partida.Error; CerrarPartida(); }
                 else
                 {
-                    Evento e; int n = 0; while (n++ < 400 && Partida.SacarEvento(out e)) { Evento ev = e; foreach (Sistema s in sistemas) Proteger(s, () => s.AlEvento(ev)); }
-                    if (Partida.Run != null && Partida.Run.Fase != fase) { fase = Partida.Run.Fase; Fase f = fase; foreach (Sistema s in sistemas) Proteger(s, () => s.FaseNueva(f)); }
+                    Evento e; int n = 0; while (Partida != null && n++ < 400 && Partida.SacarEvento(out e)) for (int i = 0; i < sistemas.Count; i++) try { sistemas[i].AlEvento(e); } catch (Exception x) { Fallo(sistemas[i], x); }
+                    if (Partida != null && Partida.Run != null && Partida.Run.Fase != fase) { fase = Partida.Run.Fase; for (int i = 0; i < sistemas.Count; i++) try { sistemas[i].FaseNueva(fase); } catch (Exception x) { Fallo(sistemas[i], x); } }
                 }
             }
-            foreach (Sistema s in sistemas) { Sistema x = s; Proteger(x, () => x.Cuadro(dt)); }
+            for (int i = 0; i < sistemas.Count; i++) try { sistemas[i].Cuadro(dt); } catch (Exception e) { Fallo(sistemas[i], e); }
         }
-        void LateUpdate() { float dt = Mathf.Min(Time.deltaTime, 0.1f); foreach (Sistema s in sistemas) { Sistema x = s; Proteger(x, () => x.CuadroTarde(dt)); } }
+        void LateUpdate() { float dt = Mathf.Min(Time.deltaTime, 0.1f); for (int i = 0; i < sistemas.Count; i++) try { sistemas[i].CuadroTarde(dt); } catch (Exception e) { Fallo(sistemas[i], e); } }
         void OnApplicationQuit() { CerrarPartida(); }
 
-        readonly Dictionary<Sistema, int> fallas = new Dictionary<Sistema, int>();
-        /// <summary>Si un sistema falla, los demás siguen y el error queda en la consola (máximo 5 veces por sistema).</summary>
-        void Proteger(Sistema s, Action a) { try { a(); } catch (Exception e) { int n; fallas.TryGetValue(s, out n); fallas[s] = n + 1; if (n < 5) Debug.LogException(e); } }
+        readonly Dictionary<string, int> fallas = new Dictionary<string, int>();
+        /// <summary>Si un sistema falla, los demás siguen y el error queda en la consola (máximo 5 veces por sistema). En lo que corre en cada cuadro el try va directo: envolverlo en una función crea basura.</summary>
+        void Fallo(Sistema s, Exception e) { string de = s != null ? s.GetType().Name : "partida"; int n; fallas.TryGetValue(de, out n); fallas[de] = n + 1; if (n < 5) Debug.LogException(e); }
+        void Proteger(Sistema s, Action a) { try { a(); } catch (Exception e) { Fallo(s, e); } }
     }
 }

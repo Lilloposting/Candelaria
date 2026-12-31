@@ -72,6 +72,8 @@ namespace Cande
         void Enviar(int conexion, byte[] datos, int largo, bool fiable);
         void Echar(int conexion);
         void Cerrar();
+        /// <summary>Se cortó del todo (por ejemplo, el relevo de Unity dio por muerta la sala): los invitados se cayeron y con ese código ya no entra nadie. "" = anda bien.</summary>
+        string Error { get { return ""; } }
     }
     public interface ITransporteCliente
     {

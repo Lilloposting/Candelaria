@@ -41,6 +41,7 @@ namespace Unity.Services.Multiplayer
     public abstract class BaseSessionOptions { public string Type { get; set; } }
     public class SessionOptions : BaseSessionOptions { public string Name { get; set; } public int MaxPlayers { get; set; } public bool IsLocked { get; set; } public bool IsPrivate { get; set; } public string Password { get; set; } }
     public class JoinSessionOptions : BaseSessionOptions { public string Password { get; set; } }
+    public class ReconnectSessionOptions { public string Type { get; set; } public ReconnectSessionOptions WithNetworkHandler(INetworkHandler networkHandler) { return this; } }
     public static partial class SessionOptionsExtensions
     {
         public static T WithRelayNetwork<T>(this T options, string region = null) where T : SessionOptions { return options; }
@@ -48,7 +49,7 @@ namespace Unity.Services.Multiplayer
     }
     public interface ISession { public string Id { get; } public string Code { get; } public bool IsHost { get; } public Task LeaveAsync(); public IHostSession AsHost(); }
     public interface IHostSession : ISession { public Task DeleteAsync(); }
-    public enum SessionError { None = 0, Unknown = 1, SessionNotFound = 6, RateLimitExceeded = 11 }
+    public enum SessionError { None = 0, Unknown = 1, SessionNotFound = 6, RateLimitExceeded = 11, SessionConflict = 45 }
     public class SessionException : Exception { public SessionError Error { get; } public SessionException(string message, SessionError error, Exception innerException) : base(message, innerException) { Error = error; } }
     public interface IMultiplayerService
     {
@@ -56,6 +57,9 @@ namespace Unity.Services.Multiplayer
         public Task<IHostSession> CreateSessionAsync(SessionOptions sessionOptions, CancellationToken cancellationToken);
         public Task<ISession> JoinSessionByCodeAsync(string sessionCode, JoinSessionOptions sessionOptions);
         public Task<ISession> JoinSessionByCodeAsync(string sessionCode, JoinSessionOptions sessionOptions, CancellationToken cancellationToken) { return JoinSessionByCodeAsync(sessionCode, sessionOptions); }
+        public Task<System.Collections.Generic.List<string>> GetJoinedSessionIdsAsync();
+        public Task<ISession> ReconnectToSessionAsync(string sessionId, ReconnectSessionOptions options);
+        public Task<ISession> ReconnectToSessionAsync(string sessionId, ReconnectSessionOptions options, CancellationToken cancellationToken) { return ReconnectToSessionAsync(sessionId, options); }
     }
     public static class MultiplayerService { public static IMultiplayerService Instance { get; set; } }
 }

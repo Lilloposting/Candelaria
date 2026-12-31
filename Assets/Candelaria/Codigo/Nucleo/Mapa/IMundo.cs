@@ -93,6 +93,8 @@ namespace Cande
         /// <summary>La red lo lee en el anfitrión para cortar los mismos puentes en cada invitado.</summary>
         bool PuenteCortado(int indice) { return false; }
         int Puentes { get; }
+        /// <summary>Resumen de los datos con que se armó: dos juegos con otro mapa no pueden jugar juntos. Quien envuelve a otro mundo pasa el de adentro; 0 = no se sabe.</summary>
+        int Huella { get { return 0; } }
     }
 
     /// <summary>Mundo vacío para probar módulos sin el mapa real: suelo plano de 400x400, una casa y un par de lugares.</summary>

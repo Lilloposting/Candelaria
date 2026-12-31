@@ -45,6 +45,7 @@ namespace Cande
             if (cerrada || error != "") return; dt = float.IsNaN(dt) ? 0f : Mate.Limitar(dt, 0f, 0.25f); reloj += dt; callado += dt;
             red.Actualizar(); if (!saludo && red.Conectado) Saludar();
             byte[] d; int largo; for (int n = 0; n < 2000 && red.Recibir(out d, out largo); n++) try { Atender(d, largo); } catch (Exception) { Fallas++; }      // un paquete malo no bota el juego
+            if (nueva != null) { Llegada(nueva); nueva = null; }      // si llegan varias juntas, solo la última dice algo de la red: las otras estaban esperando
             if (error == "" && !string.IsNullOrEmpty(red.Error)) error = red.Error;
             if (error == "" && callado > EsperaMax) error = bienvenido ? "Se perdió la conexión con la sala" : "La sala no respondió"; if (error != "") return;
             Adelantar(dt, entrada); red.Actualizar(); Dibujar(dt);
@@ -92,7 +93,7 @@ namespace Cande
         static bool DeAlguien(TipoEvento t) { return t == TipoEvento.Decir || t == TipoEvento.Jefa || t == TipoEvento.Poder || t == TipoEvento.Flop; }
 
         // ---------- fotos y reloj ----------
-        readonly List<Foto> fotos = new List<Foto>(FotosMax + 1); readonly Stack<Foto> libres = new Stack<Foto>(); float desfase, desvioLlegada = 0.02f, colchon = 0.12f, cada = 0.066f, ahora;
+        readonly List<Foto> fotos = new List<Foto>(FotosMax + 1); readonly Stack<Foto> libres = new Stack<Foto>(); Foto nueva; bool enHora; float desfase, desvioLlegada = 0.02f, colchon = 0.12f, cada = 0.066f, ahora;
         void LeerFoto(Lector l)
         {
             int tick = l.I32(), atras = l.Byte(); Foto antes = null; if (tick < 0) return;
@@ -103,20 +104,20 @@ namespace Cande
             if (id != 0) { Protocolo.Leer(l, out m, out p); vida = l.U16() / 10f; bateria = l.U16() / 10f; recarga = l.U16() / 10f; caido = l.U16() / 10f; sueno = l.U16() / 10f; progreso = l.Uno8(); enBrazos = l.Bool(); }
             if (!f.Leer(l, antes)) { libres.Push(f); return; }
             f.Tick = tick; bool ultima = i == fotos.Count; fotos.Insert(i, f); if (fotos.Count > FotosMax) { libres.Push(fotos[0]); fotos.RemoveAt(0); }
-            Llegada(f, ultima); if (!ultima) return;
+            if (!ultima) return; nueva = f;
             float ida = (ushort)((ushort)(int)(reloj * 1000f) - marca) - guardada; if (marca != 0 && ida >= 0f && ida < 5000f) PingMs = PingMs <= 0f ? ida : PingMs + (ida - PingMs) * 0.1f;
             Run.Hora = f.Hora; if (f.Fase == Run.Fase) Run.TFase = f.TFase;
             Yo.Vida = vida; Yo.Bateria = bateria; Yo.Recarga = recarga; Yo.TCaido = caido; Yo.Sueno = sueno; Yo.Progreso = progreso; Yo.Param = p; Yo.Curadera = p.Curadera; Yo.SeqConfirmada = seq;
             bool otro = Yo.MonitoId != id; Yo.MonitoId = id; pasivo = id == 0 || enBrazos || f.Fase != Fase.Run && f.Fase != Fase.Lobby || !SeMueve(m.Estado); Reconciliar(seq, m, otro);
         }
         /// <summary>Cuánto se adelanta o atrasa cada foto dice qué tan pareja está la red: de ahí sale el colchón.</summary>
-        void Llegada(Foto f, bool ultima)
+        void Llegada(Foto f)
         {
             float muestra = f.Tiempo - reloj; int n = fotos.Count;
-            if (n == 1 || Math.Abs(muestra - desfase) > 1f) { desfase = muestra; ahora = f.Tiempo - colchon; return; }
+            if (!enHora || Math.Abs(muestra - desfase) > 1f) { enHora = true; desfase = muestra; ahora = f.Tiempo - colchon; return; }
             float dif = muestra - desfase, lejos = Math.Abs(dif);
             if (dif > 0.15f) desfase = muestra; else desfase += dif * (lejos > 0.15f ? 0.2f : 0.05f);            // llegar antes de lo esperado no es casualidad: el reloj venía atrasado
-            desvioLlegada += (Math.Min(lejos, 0.15f) - desvioLlegada) * 0.05f; if (ultima && n > 1) cada += (Math.Min(0.2f, f.Tiempo - fotos[n - 2].Tiempo) - cada) * 0.05f;
+            desvioLlegada += (Math.Min(lejos, 0.15f) - desvioLlegada) * 0.05f; if (n > 1) cada += (Math.Min(0.2f, f.Tiempo - fotos[n - 2].Tiempo) - cada) * 0.05f;
         }
 
         // ---------- lo propio ----------
@@ -136,6 +137,7 @@ namespace Cande
         void Simular(ref EstadoMov m, in Entrada x)
         {
             if (m.Estado == Estado.Flop && m.T >= 0f && m.EnSuelo) { m.Estado = Estado.DePie; m.T = 0f; }      // igual que la sala: se para solo
+            if (m.Estado == Estado.Bailando && (x.Mover.Largo2 > 0.04f || (x.Botones & (Boton.Saltar | Boton.Golpe | Boton.Usar)) != 0 && m.T > 0.3f || m.T > 9f)) { m.Estado = Estado.DePie; m.T = 0f; }
             Movimiento.Paso(ref m, x, Yo.Param, Mundo);
         }
         void MandarEntradas()
