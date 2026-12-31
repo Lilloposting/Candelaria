@@ -26,13 +26,15 @@ namespace Cande
         void AlMensaje(int slot, MensajeCliente x)
         {
             if (x.Tipo != "mini") return;
-            for (int i = 0; i < Sesiones.Count; i++) { Sesion s = Sesiones[i]; if (s.Slot == slot && s.J.Tipo == x.Txt && !s.Contestada) { Contestar(s, Minis.Aceptar(s.J, x.A, s.T)); return; } }
+            for (int i = 0; i < Sesiones.Count; i++) { Sesion s = Sesiones[i]; if (s.Slot == slot && s.J.Tipo == x.Txt && !s.Contestada) { if (x.N < 0f) Arrancarse(s); else Contestar(s, Minis.Aceptar(s.J, x.A, s.T)); return; } }
         }
         void Contestar(Sesion s, int puntaje)
         {
             s.Contestada = true; s.Puntaje = puntaje; s.Resultado = Minis.Resultado(s.J.Tipo, puntaje); if (s.Junto != null) return;          // la partida se resuelve en el tick, cuando estén todos
             s.Resolviendo = true; s.M.Mini = ""; if (s.E != null) s.E.AlTerminarMini(s); Fin(s);
         }
+        /// <summary>Se arrancó (E mantenida, o el mensaje con N = -1). En grupo queda libre altiro y su 0 sigue contando en la partida.</summary>
+        void Arrancarse(Sesion s) { Contestar(s, 0); if (s.Junto != null) Fin(s); }
         internal void Interrumpir(Sesion s)
         {
             if (s.Cerrada || s.Resolviendo) return; s.Resolviendo = true; if (s.M.Mini == s.J.Tipo) s.M.Mini = ""; s.Resultado = -1f; if (s.Apuesta > 0) { S.DarPlata(s.M, s.Apuesta); s.Apuesta = 0; } if (s.Junto != null) s.Junto.Todas.Remove(s); else if (s.E != null) s.E.AlTerminarMini(s); Fin(s);
@@ -58,13 +60,13 @@ namespace Cande
                 if (m.Jugador != s.Slot || !m.EnPie || m.Mini != s.J.Tipo || e != Estado.DePie && e != Estado.Aire && e != Estado.Sentado && e != Estado.EnAuto || (S.Tick + i) % 6 == 0 && JefaEncima(m)) { Interrumpir(s); continue; }
                 if (s.Contestada) continue;
                 if (s.T > r.Max + Minis.Entrada + Minis.Salida + Minis.Gracia) { Contestar(s, 0); continue; }
-                if (!m.Ent.Tiene(Boton.Usar)) { s.SoltoE = true; s.TArranca = 0f; } else if (s.SoltoE && (s.TArranca += dt) >= Minis.Arranca) { Contestar(s, 0); continue; }
+                if (!m.Ent.Tiene(Boton.Usar)) { s.SoltoE = true; s.TArranca = 0f; } else if (s.SoltoE && (s.TArranca += dt) >= Minis.Arranca) { Arrancarse(s); continue; }
                 if (s.E != null) Mirones(s);
             }
             for (int i = partidas.Count - 1; i >= 0; i--)
             {
                 if (i >= partidas.Count) continue; Partida p = partidas[i]; if (p.Vivas < p.Todas.Count) continue;
-                partidas.RemoveAt(i); foreach (Sesion s in p.Todas) { s.Resolviendo = true; s.M.Mini = ""; } if (p.E != null) p.E.AlTerminarPartida(p); for (int k = 0; k < p.Todas.Count; k++) Fin(p.Todas[k]);
+                partidas.RemoveAt(i); foreach (Sesion s in p.Todas) { s.Resolviendo = true; if (!s.Cerrada) s.M.Mini = ""; } if (p.E != null) p.E.AlTerminarPartida(p); for (int k = 0; k < p.Todas.Count; k++) Fin(p.Todas[k]);
             }
         }
         internal bool JefaEncima(Monito m, float radio = 5f) { foreach (Npc n in S.Npcs) if (n.Ficha.Clase == "jefa" && !n.Borrar && V3.Dist(n.Pos, m.Pos) < radio) return true; return false; }

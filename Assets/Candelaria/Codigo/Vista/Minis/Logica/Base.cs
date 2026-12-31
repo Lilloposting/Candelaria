@@ -44,6 +44,8 @@ namespace Cande.Minijuegos
     {
         public const float Paso = 1f / 120f, Ancho = 1200f, Alto = 660f;
         public Regla R; public string Titulo = "", Instruccion = ""; public string[] Dato = new string[0]; public float N, T; public int Semilla, Puntaje; public bool Termino, Arranco;
+        /// <summary>La sala compara o promedia tu puntaje con el de otros: solo ella sabe quién ganó. Sale de los datos (ver Comparado) y también si el dato termina en ";junto".</summary>
+        public bool Junto;
         /// <summary>Cómo terminó, en dos palabras, para el timbre del final.</summary>
         public string Como = "";
         public readonly List<Nota> Notas = new List<Nota>();
@@ -58,6 +60,14 @@ namespace Cande.Minijuegos
         /// <summary>1 ganó, 0.5 a medias, 0 perdió.</summary>
         public virtual float Resultado { get { return Puntaje >= R.Gana ? 1f : Puntaje >= R.Medias ? 0.5f : 0f; } }
 
+        /// <summary>
+        /// Los que la sala resuelve entre varios: pista, scrum y bandeja siempre; el Uber de don Erminio (la lista del portero y el pedido del McDo son de uno solo); beerpong contra un amigo (aciertos -1); cornetes si el rival es un amigo.
+        /// esAmigo dice si ese id es una ficha jugable; sin él, los cornetes se toman como contra un personaje.
+        /// </summary>
+        public bool Comparado(Func<string, bool> esAmigo)
+        {
+            switch (Tipo) { case "baile": case "scrum": case "empanadas": return true; case "preguntas": return ((Preguntas)this).DeErminio; case "beerpong": return !((Beerpong)this).RivalSeVe; case "cornetes": return esAmigo != null && esAmigo(((Cornetes)this).Rival); default: return false; }
+        }
         /// <summary>null si ese tipo no es de aquí (por ejemplo "reja").</summary>
         public static MiniJuego Crear(string tipo, string titulo, string instruccion, string dato, float n, int semilla)
         {
@@ -67,7 +77,8 @@ namespace Cande.Minijuegos
                 case "baile": j = new Baile(); break; case "scrum": j = new Scrum(); break; case "fondo_blanco": j = new FondoBlanco(); break; case "mano": j = new Mano(); break;
                 case "derecho": j = new Derecho(); break; case "timbre": j = new Timbre(); break; case "preguntas": j = new Preguntas(); break; case "empanadas": j = new Empanadas(); break; default: return null;
             }
-            j.R = Regla.De(tipo); j.Titulo = titulo ?? ""; j.Instruccion = instruccion ?? ""; j.Dato = (dato ?? "").Split(';'); j.Crudo = dato ?? ""; j.N = Mate.Uno(n); j.Semilla = semilla; j.Az = new Azar(semilla); j.Partir(); return j;
+            dato = dato ?? ""; bool junto = dato.EndsWith(";junto", StringComparison.Ordinal); if (junto) dato = dato.Substring(0, dato.Length - 6);
+            j.R = Regla.De(tipo); j.Titulo = titulo ?? ""; j.Instruccion = instruccion ?? ""; j.Dato = dato.Split(';'); j.Crudo = dato; j.N = Mate.Uno(n); j.Semilla = semilla; j.Az = new Azar(semilla); j.Partir(); j.Junto = junto || j.Comparado(null); return j;
         }
         /// <summary>El texto entero del evento: "tipo|título|instrucción|dato".</summary>
         public static MiniJuego Leer(string txt, float n, int semilla) { string[] p = (txt ?? "").Split(new char[] { '|' }, 4); return Crear(p[0], p.Length > 1 ? p[1] : "", p.Length > 2 ? p[2] : "", p.Length > 3 ? p[3] : "", n, semilla); }
@@ -90,6 +101,8 @@ namespace Cande.Minijuegos
         }
         /// <summary>Ya terminó: solo avanzan los relojes que usa el dibujo.</summary>
         public virtual void Reposar(float dt) { }
+        /// <summary>La sala cerró antes de que terminara.</summary>
+        public void Cortar() { if (Termino) return; Termino = true; Puntaje = Mate.Limitar((int)Marcador, 0, 100); Como = "Se acabó el tiempo"; }
         /// <summary>Se arrancó: pierde con 0.</summary>
         public void Arrancar() { if (Termino) return; Termino = Arranco = true; Puntaje = 0; Como = "Te arrancaste"; }
     }

@@ -41,8 +41,6 @@ namespace Cande.Minijuegos
         float a = 1f, b, c, d = 1f, e, f, esc = 1f, giro; readonly float[] pila = new float[8 * 32]; int np; float[] px = new float[512], py = new float[512]; int n;
         /// <summary>Multiplica la transparencia de todo lo que sigue.</summary>
         public float Alfa = 1f; public float Pluma = 1.2f;
-        /// <summary>Doble visión de los cuerpos enteros: cuánto se corre la copia y qué tan fuerte se ve. La usa Muneco.Cuerpo.</summary>
-        public float EcoX, EcoAlfa;
         public Pincel() { k = Capas[0]; }
         public void Limpiar() { foreach (Capa q in Capas) q.Limpiar(); k = Capas[0]; a = d = esc = Alfa = 1f; b = c = e = f = giro = 0f; np = 0; }
         public void Nivel(int i) { k = Capas[i]; }
@@ -108,18 +106,6 @@ namespace Cande.Minijuegos
         }
         public void Elipse(float x, float y, float rx, float ry, Tono t, float g = 0f) { Elipse(x, y, rx, ry, t, t, g); }
         public void Circulo(float x, float y, float r, Tono t) { Elipse(x, y, r, r, t, t); }
-        /// <summary>Huevo: más ancho abajo si cola es positiva.</summary>
-        public void Huevo(float x, float y, float rx, float ry, float cola, Tono arriba, Tono abajo) { int m = Lados(Math.Max(rx, ry)); n = 0; for (int i = 0; i < m; i++) { float q = Mate.DosPI * i / m, v = Mate.Sen(q); P(x + Mate.Cos(q) * rx * (1f + cola * v), y + v * ry); } Relleno(arriba, abajo); }
-        /// <summary>Borde peludo: un huevo de puntas disparejas. Va debajo del relleno liso.</summary>
-        public void Pelusa(float x, float y, float rx, float ry, float cola, float largo, int puntas, int sem, Tono arriba, Tono abajo, float mece = 0f)
-        {
-            n = 0; uint h = (uint)sem * 2654435761u ^ 0x9E3779B9u; for (int i = 0; i < puntas; i++)
-            {
-                h ^= h << 13; h ^= h >> 17; h ^= h << 5; float z = (h & 1023) / 1023f, q = Mate.DosPI * i / puntas, w = Mate.DosPI / puntas, v = Mate.Sen(q), l = largo * (0.55f + 0.75f * z), q2 = q + w * (0.45f + mece + (z - 0.5f) * 0.5f), v2 = Mate.Sen(q2);
-                P(x + Mate.Cos(q) * rx * (1f + cola * v), y + v * ry); P(x + Mate.Cos(q2) * (rx + l) * (1f + cola * v2), y + v2 * (ry + l));
-            }
-            Relleno(arriba, abajo);
-        }
         public void Anillo(float x, float y, float r, float ancho, Tono t, float a0 = 0f, float a1 = Mate.DosPI)
         {
             float w = a1 - a0; if (Math.Abs(w) < 0.01f) return; bool todo = Math.Abs(w) >= Mate.DosPI - 0.01f; int m = Math.Max(3, (int)(Lados(r) * Math.Abs(w) / Mate.DosPI) + 2); n = 0; for (int i = 0; i < m; i++) { float q = a0 + w * i / (todo ? m : m - 1); P(x + Mate.Cos(q) * r, y + Mate.Sen(q) * r); } Trazo(ancho, t, todo);
@@ -132,8 +118,6 @@ namespace Cande.Minijuegos
         public void Borde(float x, float y, float w, float h, float r, float ancho, Tono t) { n = 0; int m = 8; for (int s = 0; s < 4; s++) { float ox = s == 0 || s == 3 ? x + r : x + w - r, oy = s < 2 ? y + r : y + h - r; for (int i = 0; i <= m; i++) { float q = Mate.PI * (1f + s * 0.5f) + Mate.PI * 0.5f * i / m; P(ox + Mate.Cos(q) * r, oy + Mate.Sen(q) * r); } } Trazo(ancho, t, true); }
         /// <summary>Rectángulo con un color arriba y otro abajo, sin orilla: para fondos.</summary>
         public void Fondo(float x, float y, float w, float h, Tono arriba, Tono abajo) { int i = V(x, y, arriba), j = V(x + w, y, arriba), l = V(x + w, y + h, abajo), m = V(x, y + h, abajo); Tri(i, j, l); Tri(i, l, m); }
-        /// <summary>Cuatro puntas sin orilla, para juntar pedazos sin que se note la unión. El primer color va en los dos primeros puntos.</summary>
-        public void Pedazo(float x0, float y0, float x1, float y1, float x2, float y2, float x3, float y3, Tono t0, Tono t1) { int i = V(x0, y0, t0), j = V(x1, y1, t0), l = V(x2, y2, t1), m = V(x3, y3, t1); Tri(i, j, l); Tri(i, l, m); }
         public void Cuatro(float x0, float y0, float x1, float y1, float x2, float y2, float x3, float y3, Tono arriba, Tono abajo) { n = 0; P(x0, y0); P(x1, y1); P(x2, y2); P(x3, y3); Relleno(arriba, abajo); }
         public void Cuatro(float x0, float y0, float x1, float y1, float x2, float y2, float x3, float y3, Tono t) { Cuatro(x0, y0, x1, y1, x2, y2, x3, y3, t, t); }
         public void Tres(float x0, float y0, float x1, float y1, float x2, float y2, Tono t) { n = 0; P(x0, y0); P(x1, y1); P(x2, y2); Relleno(t); }
@@ -143,8 +127,6 @@ namespace Cande.Minijuegos
         public void Curva(float x0, float y0, float cx, float cy, float x1, float y1, float ancho, Tono t) { Curva(x0, y0, cx, cy, x1, y1, ancho, ancho, t); }
         /// <summary>Luz redonda que se apaga hacia afuera.</summary>
         public void Halo(float x, float y, float rx, float ry, Tono t) { int m = 28, ce = V(x, y, t), b0 = k.Nv; for (int i = 0; i < m; i++) { float q = Mate.DosPI * i / m, u = Mate.Cos(q), v = Mate.Sen(q); V(x + u * rx * 0.5f, y + v * ry * 0.5f, t.Con(0.38f)); V(x + u * rx, y + v * ry, t.Con(0f)); } for (int i = 0; i < m; i++) { int p = b0 + i * 2, q = b0 + (i + 1) % m * 2; Tri(ce, p, q); Tri(p, p + 1, q + 1); Tri(p, q + 1, q); } }
-        /// <summary>Cono de luz: del punto ancho0 al ancho1.</summary>
-        public void Foco(float x0, float y0, float w0, float x1, float y1, float w1, Tono t) { int i = V(x0 - w0, y0, t), j = V(x0 + w0, y0, t), l = V(x1 + w1, y1, t.Con(0f)), m = V(x1 - w1, y1, t.Con(0f)); Tri(i, j, l); Tri(i, l, m); }
         public void Estrella(float x, float y, float r, int puntas, float adentro, float g, Tono t) { n = 0; for (int i = 0; i < puntas * 2; i++) { float q = g - Mate.PI * 0.5f + Mate.PI * i / puntas, l = i % 2 == 0 ? r : r * adentro; P(x + Mate.Cos(q) * l, y + Mate.Sen(q) * l); } Relleno(t); }
         public void Corazon(float x, float y, float r, Tono t) { n = 0; for (int i = 0; i < 24; i++) { float q = Mate.DosPI * i / 24f, s = Mate.Sen(q); P(x + r * s * s * s, y - r * (0.81f * Mate.Cos(q) - 0.31f * Mate.Cos(2f * q) - 0.125f * Mate.Cos(3f * q) - 0.06f * Mate.Cos(4f * q))); } Relleno(t); }
         /// <summary>Flecha gorda que apunta a: 0 izquierda, 1 abajo, 2 arriba, 3 derecha.</summary>
@@ -157,7 +139,5 @@ namespace Cande.Minijuegos
         public static float Mide(string s, float tam) { float w = 0f; if (s != null) foreach (char h in s) w += h == ' ' || h == '.' || h == ',' || h == 'i' || h == 'l' || h == '!' || h == '¡' || h == '\'' || h == ':' || h == 'j' || h == 'I' ? 0.31f : h == 'm' || h == 'w' || h == 'M' || h == 'W' || h == '%' ? 0.90f : char.IsUpper(h) ? 0.72f : 0.59f; return w * tam; }
         /// <summary>Parte un texto en renglones que quepan.</summary>
         public static List<string> Partir(string s, float tam, float ancho) { List<string> r = new List<string>(); string l = ""; foreach (string w in (s ?? "").Split(' ')) { string q = l == "" ? w : l + " " + w; if (l != "" && Mide(q, tam) > ancho) { r.Add(l); l = w; } else l = q; } if (l != "") r.Add(l); return r; }
-        /// <summary>Repite lo dibujado en este nivel corrido hacia un lado y transparente: doble visión.</summary>
-        public void Doble(float dx, float dy, float alfa) { int nv = k.Nv, ni = k.Ni; if (nv * 2 >= Tope) return; for (int i = 0; i < nv; i++) { if (k.Nv == k.X.Length) { int m = k.Nv * 2; Array.Resize(ref k.X, m); Array.Resize(ref k.Y, m); Array.Resize(ref k.C, m); } k.X[k.Nv] = k.X[i] + dx; k.Y[k.Nv] = k.Y[i] + dy; k.C[k.Nv++] = k.C[i].Con(alfa); } if (k.Ni + ni > k.I.Length) Array.Resize(ref k.I, (k.Ni + ni) * 2); for (int i = 0; i < ni; i++) k.I[k.Ni++] = (ushort)(k.I[i] + nv); }
     }
 }

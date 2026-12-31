@@ -3,21 +3,30 @@ using System.Collections.Generic;
 
 namespace Cande.Minijuegos
 {
+    /// <summary>Un lugar del lienzo de 1200 x 660.</summary>
+    public struct Sitio { public float X, Y; }
     /// <summary>Una tecla dibujada bajo el marco. Ahora = brilla y salta: es el momento de apretarla.</summary>
     public struct Tecla { public string T, Que; public bool Baja, Ahora; }
 
     /// <summary>
-    /// Un minijuego de principio a fin: 1 s de título, el juego, 0,8 s de resultado y la espera a que la sala cierre. Junta la lógica (MiniJuego), el dibujo (Escena), las chispas y el sacudón.
-    /// No conoce Unity: SistemaMinis le pasa teclas, sube los triángulos y manda el mensaje.
+    /// Un minijuego de principio a fin: 1 s de título, el juego, 0,8 s de resultado y la espera a que la sala cierre. Junta la lógica (MiniJuego), las barras y textos (Escena), las chispas y el sacudón.
+    /// No conoce Unity: SistemaMinis le pasa teclas, sube los triángulos y manda el mensaje. El lugar y los personajes son 3D y van detrás (Escenario/).
     /// </summary>
     public sealed class Obra
     {
         public enum Acto : byte { Entrada, Juego, Salida, Espera, Despedida, Cerrada }
-        public const float DuraEntrada = 1f, DuraSalida = 0.8f, SoltarE = 1.2f, EsperaMaxima = 5f;
+        public const float DuraEntrada = 1f, DuraSalida = 0.8f, SoltarE = 1.2f, EsperaMaxima = 5f, EsperaJuntos = 45f;
         public readonly MiniJuego J; public readonly Escena E; public Acto Q; public float TQ, Reloj, Curadera, Arranque;
         /// <summary>Movimiento del marco entero, para el sacudón y el rebote.</summary>
         public float CorreX, CorreY, Zoom = 0.8f, Gira, Velo; public bool Interrumpido, Practica; public int Lucas; public float ResultadoSala = -9f;
-        /// <summary>puntaje 0..100, resultado 1 / 0.5 / 0. Se llama una sola vez.</summary>
+        /// <summary>Dónde quedó en pantalla cada cosa del escenario 3D ("rival", "yo", "boca"...). Lo llena el Tablado; sin escenario valen los de siempre.</summary>
+        public readonly Dictionary<string, Sitio> Sitios = new Dictionary<string, Sitio>();
+        public Sitio Donde(string que, float x, float y) { Sitio s; return Sitios.TryGetValue(que, out s) && s.X > -200f && s.X < 1400f && s.Y > -200f && s.Y < 860f ? s : new Sitio { X = x, Y = y }; }
+        /// <summary>La sala compara o promedia con otros: la pantalla no canta ganador hasta que llegue MiniFin.</summary>
+        public bool Junto;
+        /// <summary>La sala todavía te tiene adentro (EstadoPropio.Mini). Mientras sea así, la pantalla no se cierra: afuera no te podrías mover.</summary>
+        public bool Retenido;
+        /// <summary>puntaje 0..100, resultado 1 / 0.5 / 0, o -1 si se arrancó (como la reja). Se llama una sola vez.</summary>
         public Action<int, float> AlTerminar; public Action<string> Sonar; float sacude, golpe, late, tictac = 9f; int leidas; bool mando;
         public readonly Traje Yo; readonly Func<string, Traje> trajes; readonly List<Tecla> teclas = new List<Tecla>();
 
@@ -26,11 +35,8 @@ namespace Cande.Minijuegos
         struct Grito { public string S; public float X, Y, T, Vida, Tam; public Tono C; }
         readonly List<Chispa> chispas = new List<Chispa>(); readonly List<Grito> gritos = new List<Grito>(); uint az = 12345u;
 
-        public Obra(MiniJuego j, Func<string, Traje> trajes, string yo) { J = j; this.trajes = trajes; Yo = De(yo); E = Escena.De(j.Tipo); E.Abrir(this); }
+        public Obra(MiniJuego j, Func<string, Traje> trajes, string yo) { J = j; this.trajes = trajes; Yo = De(yo); E = Escena.De(j.Tipo); Junto = j.Junto; E.Abrir(this); }
         public Traje De(string id) { if (id == null) id = ""; Traje t = trajes != null ? trajes(id) : null; return t ?? Traje.Repuesto(id); }
-        readonly Dictionary<string, Traje> sombras = new Dictionary<string, Traje>();
-        /// <summary>El mismo personaje a contraluz, para el público del fondo.</summary>
-        public Traje EnSombra(string id, float k) { Traje t; if (sombras.TryGetValue(id, out t)) return t; t = De(id); if (k > 0f) t = new Traje { Id = t.Id, Pelaje = t.Pelaje.Sombra(k), Segundo = t.Segundo.Sombra(k), Pelo = t.Pelo.Sombra(k), Cabeza = t.Cabeza, Ropa = t.Ropa, Lentes = t.Lentes }; sombras[id] = t; return t; }
         public float Al() { az ^= az << 13; az ^= az >> 17; az ^= az << 5; return (az & 0xFFFF) / 65535f; }
         public float Al(float a, float b) { return a + (b - a) * Al(); }
         public void Suena(string k) { if (Sonar != null) Sonar(k); }
@@ -55,14 +61,22 @@ namespace Cande.Minijuegos
         // ---------- lo que pasa afuera ----------
         public void Empujon() { if (Q == Acto.Juego && !J.Termino) J.Empujon(); golpe = 0.6f; sacude = Math.Max(sacude, 1f); Gritar("¡Te empujaron!", 600f, 120f, Pal.Crema, 40f); Suena("golpe"); }
         /// <summary>Esc o E mantenida: se pierde con 0.</summary>
-        public void Arrancar() { if (Q > Acto.Juego) return; J.Arrancar(); Mandar(); Ir(Acto.Espera); }
+        public void Arrancar() { if (Q > Acto.Juego) return; J.Arrancar(); Mandar(); suelto = 0f; Ir(Acto.Espera); }
+        /// <summary>Lo que se le puede decir al jugador antes de que conteste la sala.</summary>
+        public bool Sabe { get { return !Junto || J.Arranco; } }
+        /// <summary>Ya mandó su puntaje y la sala lo sigue teniendo: falta que terminen los otros.</summary>
+        public bool Esperando { get { return Q == Acto.Espera && (Retenido || Junto) && TQ > 0.5f; } }
         /// <summary>La sala dice que se acabó. n: 1, 0.5, 0 o -1 (interrumpido).</summary>
         public void Cerrar(float n, int lucas)
         {
-            if (Q >= Acto.Despedida) return; Interrumpido = n < 0f; ResultadoSala = n; Lucas = lucas; mando = true; if (!J.Termino) J.Arrancar(); Ir(Acto.Despedida); if (Interrumpido) return; Suena(n >= 0.75f ? "mini_gano" : n > 0.25f ? "mini_medias" : "mini_perdio"); if (n >= 0.75f) Tirar(Tipo.Confeti, 600f, 300f, 36, 620f, Pal.Ambar, 13f);
+            if (Q >= Acto.Despedida) return; bool antes = Q >= Acto.Salida && Sabe; mando = true; if (!J.Termino) J.Cortar(); Interrumpido = n < 0f; if (Practica && !Interrumpido) n = J.Resultado; ResultadoSala = n; Lucas = lucas; Ir(Acto.Despedida); if (Interrumpido) return;
+            // el cartel sale aquí si todavía no se había dicho nada, o si la sala opinó otra cosa
+            Cantar = !J.Arranco && (!antes || n != J.Resultado); Suena(n >= 0.75f ? "mini_gano" : n > 0.25f ? "mini_medias" : "mini_perdio"); if (n >= 0.75f) { Tirar(Tipo.Confeti, 600f, 300f, 36, 620f, Pal.Ambar, 13f); if (Cantar) { Tirar(Tipo.Confeti, 340f, 260f, 20, 760f, Pal.Ambar, 13f); Tirar(Tipo.Confeti, 860f, 260f, 20, 760f, Pal.Ambar, 13f); } }
         }
+        /// <summary>En la despedida se muestra el resultado que mandó la sala.</summary>
+        public bool Cantar; float suelto; float DuraDespedida { get { return Cantar ? 1.5f : Lucas != 0 ? 1.1f : 0.35f; } }
         void Ir(Acto a) { Q = a; TQ = 0f; }
-        void Mandar() { if (mando) return; mando = true; if (AlTerminar != null) AlTerminar(J.Puntaje, J.Resultado); }
+        void Mandar() { if (mando) return; mando = true; if (AlTerminar != null) AlTerminar(J.Puntaje, J.Arranco ? -1f : J.Resultado); }
 
         public void Cuadro(in Mando m, bool e, float dt)
         {
@@ -73,24 +87,23 @@ namespace Cande.Minijuegos
                 case Acto.Entrada: if (TQ >= DuraEntrada) { Ir(Acto.Juego); Gritar("¡YA!", 600f, 330f, Pal.Miel, 120f, 0.5f); Suena("mini_ya"); } break;
                 case Acto.Juego:
                     J.Avanzar(m, dt); float q = J.Queda; if (q >= 0f && q < 5f && J.Dura > 7f) { float s = (float)Math.Ceiling(q); if (s != tictac) { tictac = s; late = 1f; Suena("mini_tic"); } }
-                    if (J.Termino) { Ir(Acto.Salida); float r = J.Resultado; Suena(r == 1f ? "mini_bien" : r > 0f ? "mini_medias" : "mini_mal"); if (r == 1f) { Tirar(Tipo.Confeti, 340f, 260f, 26, 760f, Pal.Ambar, 13f); Tirar(Tipo.Confeti, 860f, 260f, 26, 760f, Pal.Ambar, 13f); } else if (r == 0f) sacude = Math.Max(sacude, 0.8f); }
+                    if (J.Termino) { Ir(Acto.Salida); float r = J.Resultado; Suena(!Sabe ? "mini_toque" : r == 1f ? "mini_bien" : r > 0f ? "mini_medias" : "mini_mal"); if (!Sabe) sacude = Math.Max(sacude, 0.3f); else if (r == 1f) { Tirar(Tipo.Confeti, 340f, 260f, 26, 760f, Pal.Ambar, 13f); Tirar(Tipo.Confeti, 860f, 260f, 26, 760f, Pal.Ambar, 13f); } else if (r == 0f) sacude = Math.Max(sacude, 0.8f); }
                     break;
-                case Acto.Salida: if (TQ >= DuraSalida) { Mandar(); Ir(Acto.Espera); } break;
-                case Acto.Espera: if (TQ > EsperaMaxima) Ir(Acto.Despedida); break;
-                case Acto.Despedida: if (TQ > (Lucas != 0 ? 1.1f : 0.35f)) Ir(Acto.Cerrada); break;
+                case Acto.Salida: if (TQ >= DuraSalida) { Mandar(); suelto = 0f; Ir(Acto.Espera); } break;
+                case Acto.Espera: suelto = Retenido ? 0f : suelto + dt; if (suelto > EsperaMaxima || TQ > EsperaJuntos) Ir(Acto.Despedida); break;
+                case Acto.Despedida: if (TQ > DuraDespedida) Ir(Acto.Cerrada); break;
             }
             if (J.Termino && Q != Acto.Juego) J.Reposar(dt); for (; leidas < J.Notas.Count; leidas++) E.AlNota(J.Notas[leidas]); E.Cuadro(ver, dt);
             for (int i = chispas.Count - 1; i >= 0; i--) { Chispa c = chispas[i]; c.T += dt; if (c.T >= c.Vida) { chispas.RemoveAt(i); continue; } c.VY += c.G * dt; c.X += c.VX * dt; c.Y += c.VY * dt; c.VX *= 1f - 1.4f * dt; c.Giro += c.VG * dt; chispas[i] = c; }
             for (int i = gritos.Count - 1; i >= 0; i--) { Grito g = gritos[i]; g.T += dt; if (g.T >= g.Vida) gritos.RemoveAt(i); else gritos[i] = g; }
-            float en = Mate.Uno(Reloj * 4.2f), re = 1f + 0.35f * Mate.Sen(en * Mate.PI) * (1f - en) * 1.6f, sale = Q == Acto.Despedida ? Mate.Uno((TQ - (Lucas != 0 ? 0.8f : 0.05f)) * 3.6f) : Q == Acto.Cerrada ? 1f : 0f; Zoom = Mate.Mezcla(0.55f, 1f, Mate.Suave(en)) * re * (1f - 0.35f * sale); Velo = Mate.Uno(Reloj * 5f) * (1f - sale);
+            float en = Mate.Uno(Reloj * 4.2f), re = 1f + 0.35f * Mate.Sen(en * Mate.PI) * (1f - en) * 1.6f, sale = Q == Acto.Despedida ? Mate.Uno((TQ - DuraDespedida + 0.3f) * 3.6f) : Q == Acto.Cerrada ? 1f : 0f; Zoom = Mate.Mezcla(0.55f, 1f, Mate.Suave(en)) * re * (1f - 0.35f * sale); Velo = Mate.Uno(Reloj * 5f) * (1f - sale);
             float s2 = sacude * sacude * 20f + (golpe > 0f ? 16f * golpe : 0f); CorreX = Mate.Sen(Reloj * 73f) * s2 + (golpe > 0f ? 70f * Mate.Sen(golpe / 0.6f * Mate.PI) : 0f); CorreY = Mate.Cos(Reloj * 61f) * s2 * 0.7f; Gira = Mate.Sen(Reloj * 47f) * s2 * 0.0011f + (golpe > 0f ? 0.06f * Mate.Sen(golpe / 0.6f * Mate.PI) : 0f);
         }
 
         // ---------- dibujo ----------
         public void Dibujar(Pincel p)
         {
-            p.Limpiar(); p.Meter(); float cu = Mate.Uno((Curadera - 60f) / 40f); if (cu > 0f) { p.Mover(600f, 330f); p.Girar(0.028f * cu * Mate.Sen(Reloj * 0.9f)); p.Escalar(1f + 0.045f * cu); p.Mover(-600f + 16f * cu * Mate.Sen(Reloj * 1.3f), -330f + 9f * cu * Mate.Cos(Reloj * 1.1f)); }
-            p.EcoX = (10f + 12f * cu) * Mate.Sen(Reloj * 0.8f + 1f); p.EcoAlfa = 0.42f * cu; E.Pintar(p); p.Nivel(0); p.Sacar();
+            p.Limpiar(); E.Pintar(p); p.Nivel(0);
             p.Nivel(1); p.Borde(0f, 6f, 1200f, 660f, 34f, 20f, Pal.Negro.Con(0.45f)); p.Borde(0f, 0f, 1200f, 660f, 34f, 18f, Pal.Crema); p.Borde(0f, 0f, 1200f, 660f, 34f, 4f, Pal.Ambar);
             if (E.ConTermometro) Termometro(p); if (J.Queda >= 0f && Q <= Acto.Salida) RelojDe(p); Titulo(p); Teclas(p);
             p.Nivel(2); Chispas(p); if (Q == Acto.Entrada) Entrada(p); else if (Q == Acto.Salida || Q == Acto.Espera) Timbre_(p); else if (Q == Acto.Despedida) Despedida(p);
@@ -105,7 +118,7 @@ namespace Cande.Minijuegos
             float x = -92f, y0 = 70f, y1 = 590f, h = y1 - y0, g = J.R.Gana / 100f, m = J.R.Medias / 100f, v = marca = Mate.Amort(marca, J.Termino ? J.Puntaje : J.Marcador, 9f, 1f / 60f), yv = y1 - h * v / 100f;
             p.Caja(x - 25f, y0 - 9f, 50f, h + 24f, 25f, Pal.Negro.Con(0.5f)); p.Caja(x - 25f, y0 - 14f, 50f, h + 28f, 25f, Pal.Crema); p.Caja(x - 17f, y0 - 6f, 34f, h + 12f, 17f, Pal.Verde.Luz(0.1f), Pal.Verde); p.Caja(x - 17f, y1 - h * g, 34f, h * g + 6f, g < 0.04f ? 17f : 4f, Pal.Miel, Pal.Ambar); p.Caja(x - 17f, y1 - h * m, 34f, h * m - 11f, 4f, Pal.Rojo.Luz(0.05f), Pal.Rojo.Sombra(0.15f)); p.Caja(x - 17f, y1 - 34f, 34f, 40f, 17f, Pal.Rojo.Sombra(0.15f));
             p.Linea(x - 17f, y1 - h * g, x + 17f, y1 - h * g, 5f, Pal.Crema); p.Linea(x - 17f, y1 - h * m, x + 17f, y1 - h * m, 5f, Pal.Crema); p.Texto("GANAS", x, y0 - 40f, 22f, v >= J.R.Gana ? Pal.Verde.Luz(0.3f) : Pal.Crema, 0, 1f, Pal.Negro); p.Texto("PIERDES", x, y1 + 40f, 22f, v < J.R.Medias ? Pal.Rojo.Luz(0.3f) : Pal.Crema, 0, 1f, Pal.Negro);
-            float vf = J.Termino ? J.Puntaje : v; bool gana = vf >= J.R.Gana, medias = vf >= J.R.Medias; Cara c = Cara.Curada(Reloj, 3); c.Boca = gana ? Boca.Feliz : medias ? Boca.Recta : Boca.Ondulada; c.Ceja = gana ? 0f : medias ? 0.4f : 1f; c.Ojo = gana ? 0.7f : 0.5f; p.Circulo(x, yv + 3f, 41f, Pal.Negro.Con(0.4f)); p.Circulo(x, yv, 40f, gana ? Pal.Verde : medias ? Pal.Miel : Pal.Rojo); p.Circulo(x, yv, 34f, Pal.Ciruela); Muneco.Cabeza(p, Yo, x, yv + 1f, 30f, c);
+            float vf = J.Termino ? J.Puntaje : v; bool gana = vf >= J.R.Gana, medias = vf >= J.R.Medias; p.Circulo(x, yv + 3f, 41f, Pal.Negro.Con(0.4f)); p.Circulo(x, yv, 40f, gana ? Pal.Verde : medias ? Pal.Miel : Pal.Rojo); p.Circulo(x, yv, 34f, Pal.Ciruela); Muneco.Carita(p, Yo, x, yv + 1f, 30f, gana ? 1 : medias ? 0 : -1, Reloj);
         }
         float marca = 50f;
         void RelojDe(Pincel p)
@@ -140,24 +153,32 @@ namespace Cande.Minijuegos
             float v = TQ / DuraEntrada, a = v > 0.86f ? (1f - v) / 0.14f : 1f, z = 1f + 0.6f * (1f - Mate.Uno(v * 5f)); p.Alfa = a; p.Caja(0f, 0f, 1200f, 660f, 34f, Pal.Negro.Con(0.62f)); string s = J.Titulo.ToUpperInvariant(); float w = Pincel.Mide(s, 92f); p.Meter(); p.Mover(600f, 262f); p.Girar(-0.03f); p.Texto(s, 0f, 0f, 92f, Pal.Miel, 0, z * Math.Min(1f, 1080f / Math.Max(1f, w)), Pal.Negro); p.Sacar();
             float li = Pincel.Mide(J.Instruccion, 44f), nr = (float)Math.Ceiling(li / 1020f); List<string> l = Pincel.Partir(J.Instruccion, 44f, nr > 1f ? Math.Min(1040f, li / nr * 1.16f) : 1100f); for (int i = 0; i < l.Count; i++) p.Texto(l[i], 600f, 376f + i * 56f, 44f, Pal.Crema, 0, 1f, Pal.Negro); p.Alfa = 1f;
         }
+        /// <summary>El cartel del final. Antes de que conteste la sala solo dice lo que es seguro.</summary>
         void Timbre_(Pincel p)
         {
-            float r = J.Resultado, t = Q == Acto.Espera ? 9f : TQ, z = t < 0.14f ? 2.2f - 1.35f * t / 0.14f : 0.85f + 0.15f * Mate.Uno((t - 0.14f) * 8f); bool sin = J.Resultado == 0.5f && !E.ConTermometro && J.R.Gana > 100 && !E.Decide; string s = J.Arranco ? "¡PIES PARA QUÉ!" : sin ? "¡BUENA MANO!" : r == 1f ? "¡GANASTE!" : r > 0f ? "A MEDIAS" : "PERDISTE"; Tono c = sin ? Pal.Miel : r == 1f ? Pal.Verde : r > 0f ? Pal.Ambar : Pal.Rojo; float w = Pincel.Mide(s, 92f) + 110f;
-            p.Alfa = 0.45f * Mate.Uno(t * 6f); p.Caja(0f, 0f, 1200f, 660f, 34f, Pal.Negro); p.Alfa = 1f; p.Meter(); p.Mover(600f, 300f); p.Girar(-0.07f); p.Escalar(z); p.Caja(-w * 0.5f, -78f + 10f, w, 200f, 30f, Pal.Negro.Con(0.5f)); p.Caja(-w * 0.5f, -78f, w, 200f, 30f, Pal.Crema); p.Borde(-w * 0.5f + 13f, -65f, w - 26f, 174f, 21f, 8f, c.Sombra(0.12f)); p.Texto(s, 0f, 2f, 92f, c.Sombra(0.28f)); string sub = J.Como; p.Texto(sub, 0f, 72f, 36f, Pal.Tinta, 0, Math.Min(1f, (w - 70f) / Math.Max(1f, Pincel.Mide(sub, 36f)))); p.Sacar();
+            float r = J.Resultado, t = Q == Acto.Espera ? 9f : TQ; bool es = Esperando; string s = J.Arranco ? "¡PIES PARA QUÉ!" : !Sabe ? "¡LISTO!" : Palabra(r); Cartel(p, s, es && !J.Arranco ? "Hiciste " + J.Puntaje + ". " + J.Como : J.Como, J.Arranco || !Sabe ? Pal.Ambar : Color(r), t, es ? 262f : 300f); if (!es) return;
+            int n = (int)(Reloj * 2.5f) % 4; p.Caja(330f, 432f + 6f, 540f, 74f, 37f, Pal.Negro.Con(0.5f)); p.Caja(330f, 432f, 540f, 74f, 37f, Pal.Noche.Luz(0.06f)); p.Texto("Esperando a los demás" + "...".Substring(0, Math.Min(3, n)), 372f, 469f, 36f, Pal.Crema, -1); p.Anillo(832f, 469f, 15f, 6f, Pal.Ambar, Reloj * 5f, Reloj * 5f + 4.4f);
+        }
+        static string Palabra(float r) { return r >= 0.75f ? "¡GANASTE!" : r > 0.25f ? "A MEDIAS" : "PERDISTE"; }
+        static Tono Color(float r) { return r >= 0.75f ? Pal.Verde : r > 0.25f ? Pal.Ambar : Pal.Rojo; }
+        static void Cartel(Pincel p, string s, string sub, Tono c, float t, float y)
+        {
+            float z = t < 0.14f ? 2.2f - 1.35f * t / 0.14f : 0.85f + 0.15f * Mate.Uno((t - 0.14f) * 8f), w = Pincel.Mide(s, 92f) + 110f; p.Alfa = 0.45f * Mate.Uno(t * 6f); p.Caja(0f, 0f, 1200f, 660f, 34f, Pal.Negro); p.Alfa = 1f; p.Meter(); p.Mover(600f, y); p.Girar(-0.07f); p.Escalar(z);
+            p.Caja(-w * 0.5f, -78f + 10f, w, 200f, 30f, Pal.Negro.Con(0.5f)); p.Caja(-w * 0.5f, -78f, w, 200f, 30f, Pal.Crema); p.Borde(-w * 0.5f + 13f, -65f, w - 26f, 174f, 21f, 8f, c.Sombra(0.12f)); p.Texto(s, 0f, 2f, 92f, c.Sombra(0.28f)); p.Texto(sub, 0f, 72f, 36f, Pal.Tinta, 0, Math.Min(1f, (w - 70f) / Math.Max(1f, Pincel.Mide(sub, 36f)))); p.Sacar();
         }
         void Despedida(Pincel p)
         {
-            if (Interrumpido) { p.Alfa = 1f - Mate.Uno(TQ * 3f); p.Texto("¡Se cortó!", 600f, 300f, 80f, Pal.Crema, 0, 1f, Pal.Negro); p.Alfa = 1f; return; } if (Lucas == 0) return; bool mas = Lucas > 0; float z = TQ < 0.15f ? TQ / 0.15f * 1.2f : 1.2f - 0.2f * Mate.Uno((TQ - 0.15f) * 8f); string s = (mas ? "+" : "−") + Math.Abs(Lucas) + (Math.Abs(Lucas) == 1 ? " luca" : " lucas"); p.Meter(); p.Mover(600f, 300f - 20f * TQ); p.Escalar(z); float w = Pincel.Mide(s, 84f) + 90f; p.Caja(-w * 0.5f, -66f + 8f, w, 132f, 40f, Pal.Negro.Con(0.5f)); p.Caja(-w * 0.5f, -66f, w, 132f, 40f, mas ? Pal.Verde.Luz(0.1f) : Pal.Rojo.Luz(0.05f), mas ? Pal.Verde.Sombra(0.2f) : Pal.Rojo.Sombra(0.2f)); p.Texto(s, 0f, 2f, 84f, Pal.Crema, 0, 1f, Pal.Negro); p.Sacar();
+            if (Interrumpido) { p.Alfa = 1f - Mate.Uno(TQ * 3f); p.Texto("¡Se cortó!", 600f, 300f, 80f, Pal.Crema, 0, 1f, Pal.Negro); p.Alfa = 1f; return; } string s = Lucas == 0 ? "" : (Lucas > 0 ? "+" : "−") + Math.Abs(Lucas) + (Math.Abs(Lucas) == 1 ? " luca" : " lucas");
+            if (Cantar) { Cartel(p, Palabra(ResultadoSala), s != "" ? s : J.Como, Color(ResultadoSala), TQ, 300f); return; } if (Lucas == 0) return;
+            bool mas = Lucas > 0; float z = TQ < 0.15f ? TQ / 0.15f * 1.2f : 1.2f - 0.2f * Mate.Uno((TQ - 0.15f) * 8f), w = Pincel.Mide(s, 84f) + 90f; p.Meter(); p.Mover(600f, 300f - 20f * TQ); p.Escalar(z); p.Caja(-w * 0.5f, -66f + 8f, w, 132f, 40f, Pal.Negro.Con(0.5f)); p.Caja(-w * 0.5f, -66f, w, 132f, 40f, mas ? Pal.Verde.Luz(0.1f) : Pal.Rojo.Luz(0.05f), mas ? Pal.Verde.Sombra(0.2f) : Pal.Rojo.Sombra(0.2f)); p.Texto(s, 0f, 2f, 84f, Pal.Crema, 0, 1f, Pal.Negro); p.Sacar();
         }
     }
 
-    /// <summary>El dibujo de un minijuego. Lee la lógica, nunca la cambia.</summary>
+    /// <summary>Lo que va dibujado encima del escenario 3D: barras, teclas, iconos, textos y gritos. Lee la lógica, nunca la cambia.</summary>
     public abstract class Escena
     {
         protected Obra O; protected float T { get { return O.Reloj; } } protected Traje Yo { get { return O.Yo; } } protected Mando M;
         public virtual bool ConTermometro { get { return true; } }
-        /// <summary>false si solo la sala sabe quién ganó (se comparan los puntajes de dos jugadores).</summary>
-        public virtual bool Decide { get { return true; } }
         public static Escena De(string tipo)
         {
             switch (tipo)
@@ -175,25 +196,10 @@ namespace Cande.Minijuegos
         public virtual void AlNota(in Nota n) { }
         protected static Tecla K(string t, string que, bool baja, bool ahora = false) { return new Tecla { T = t, Que = que, Baja = baja, Ahora = ahora }; }
 
-        // ---------- pedazos de decorado que se repiten ----------
-        protected void Cielo(Pincel p, float hasta, Tono arriba, Tono abajo) { p.Fondo(-60f, -60f, 1320f, hasta + 60f, arriba, abajo); for (int i = 0; i < 26; i++) { float x = i * 197 % 1200, y = i * 83 % (int)Math.Max(40f, hasta * 0.62f), b = 0.35f + 0.35f * Mate.Sen(T * 1.3f + i * 2.1f); p.Circulo(x, y, 1.6f + i % 3 * 0.7f, Pal.Miel.Con(b)); } }
-        /// <summary>Cerros de La Dehesa con casas prendidas.</summary>
-        protected void Cerros(Pincel p, float y, Tono c)
-        {
-            for (int k = 0; k < 2; k++) { Tono t = k == 0 ? c.Luz(0.07f) : c; for (int i = 0; i < 9; i++) { float x0 = -80f + i * 160f, h = 60f + 46f * Mate.Sen(i * 1.9f + k * 2f) + (k == 0 ? 50f : 0f); p.Cuatro(x0 - 110f, y + 6f, x0 - 20f, y - h, x0 + 50f, y - h * 0.86f, x0 + 190f, y + 6f, t); } }
-            for (int i = 0; i < 16; i++) { float x = 30f + i * 173 % 1160, h = 12f + i * 37 % 34; p.Caja(x, y - h, 7f, 8f, 1f, i % 4 == 0 ? Pal.Turquesa.Con(0.6f) : Pal.Ambar.Con(0.75f)); }
-        }
-        protected void Farol(Pincel p, float x, float y, float alto, bool prendido) { p.Linea(x, y, x, y - alto, 9f, Pal.Noche.Luz(0.12f)); p.Curva(x, y - alto, x + 4f, y - alto - 26f, x + 42f, y - alto - 24f, 8f, Pal.Noche.Luz(0.12f)); p.Elipse(x + 48f, y - alto - 18f, 20f, 9f, Pal.Noche.Luz(0.2f)); if (prendido) { p.Foco(x + 48f, y - alto - 14f, 14f, x + 48f, y + 10f, 150f, Pal.Miel.Con(0.34f)); p.Halo(x + 48f, y - alto - 12f, 90f, 70f, Pal.Miel.Con(0.8f)); p.Elipse(x + 48f, y - alto - 12f, 15f, 6f, Pal.Crema); } }
         /// <summary>Globo de historieta con la cola hacia (cx, cy).</summary>
         protected void Globo(Pincel p, string s, float x, float y, float tam, float ancho, float cx, float cy, bool grita = false)
         {
             List<string> l = Pincel.Partir(s, tam, ancho); float w = 0f; foreach (string q in l) w = Math.Max(w, Pincel.Mide(q, tam)); w += 46f; float h = l.Count * tam * 1.18f + 28f; p.Tres(x - 16f + (cx - x) * 0.12f, y, x + 16f + (cx - x) * 0.12f, y, cx, cy, Pal.Negro.Con(0.3f)); p.Caja(x - w * 0.5f, y - h * 0.5f + 6f, w, h, 24f, Pal.Negro.Con(0.3f)); p.Tres(x - 17f + (cx - x) * 0.12f, y, x + 17f + (cx - x) * 0.12f, y, cx, cy - 4f, grita ? Pal.Miel : Pal.Crema); p.Caja(x - w * 0.5f, y - h * 0.5f, w, h, 24f, grita ? Pal.Miel : Pal.Crema); for (int i = 0; i < l.Count; i++) p.Texto(l[i], x, y + (i - (l.Count - 1) * 0.5f) * tam * 1.18f, tam, Pal.Tinta);
-        }
-        protected void Sombra(Pincel p, float x, float y, float rx, float ry) { p.Halo(x, y, rx, ry, Pal.Negro.Con(0.6f)); }
-        /// <summary>Público: cabezas asomadas que saltan.</summary>
-        protected void Publico(Pincel p, string[] ids, float x0, float x1, float y, float r, float salto, float oscuro)
-        {
-            for (int i = 0; i < ids.Length; i++) { float u = ids.Length == 1 ? 0.5f : i / (ids.Length - 1f), x = Mate.Mezcla(x0, x1, u), b = Math.Abs(Mate.Sen(T * 4.2f + i * 1.7f)) * salto; Traje t = O.EnSombra(ids[i], oscuro); Cara c = Cara.Curada(T, i); c.Boca = i % 2 == 0 ? Boca.Abierta : Boca.Feliz; c.Abre = 0.5f + 0.5f * Mate.Sen(T * 7f + i); c.Rubor = 0f; p.Elipse(x, y + r * 1.75f - b * 0.4f, r * 0.82f, r * 1.1f, t.Pelaje, t.Pelaje.Sombra(0.4f)); if (i % 2 == 0) p.Curva(x - r * 0.6f, y + r * 1.3f, x - r * 1.5f, y + r * 0.4f, x - r * 1.1f, y - r * 0.9f - b, r * 0.42f, r * 0.34f, t.Pelaje.Sombra(0.15f)); Muneco.Cabeza(p, t, x, y - b, r, c); }
         }
     }
 }
