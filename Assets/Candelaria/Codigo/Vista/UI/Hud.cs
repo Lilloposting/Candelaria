@@ -31,6 +31,8 @@ namespace Cande.Vista
         sealed class Amigo { public VisualElement Raiz; public Label Nombre, Sub; public Lienzo Cara, Vida; public Recuerdo R; public float V = -1f; public int Est = -1; public string Txt, Donde = ""; }
 
         Lienzo tambaleo, brujula, cara, bateria, poder, aro, flechas, peste, mira; Label txtDestino, txtHora, txtLucas, txtBat, txtPoder, txtRecarga, txtAviso, txtPeste, txtPesteSub, txtNombre, txtItem, txtCopete, txtParadas, txtOjo, txtGuia; VisualElement cajaArriba, cajaHora, cajaParadas, fila, cajaAviso, cajaPeste, cajaMods, cajaAmigos, cajaLucas, cajaItem, abajo;
+        /// <summary>Donde se apila lo de otros sistemas: bajo la hora y encima del aviso de la E (SistemaUI.Sitio).</summary>
+        internal VisualElement Derecha, Sobre;
         Medidor vida, pila, copete, sueno; /// <summary>Adentro de la disco, antes de salir: sin hora, casa ni sueño.</summary>
         public bool Previa;
         readonly VisualElement[] casillas = new VisualElement[Reglas.Casillas]; readonly Lienzo[] dibItem = new Lienzo[Reglas.Casillas]; readonly Label[] cant = new Label[Reglas.Casillas]; readonly string[] items = new string[Reglas.Casillas], iconos = new string[Reglas.Casillas]; readonly float[] saltos = new float[Reglas.Casillas];
@@ -43,7 +45,7 @@ namespace Cande.Vista
             // arriba al centro: brújula y destino
             brujula = new Lienzo(PintarBrujula, "brujula"); txtDestino = Ui.Texto("", "destino tt"); Raiz.Add(cajaArriba = Ui.Caja("arriba", brujula, txtDestino, txtGuia = Ui.Texto("", "guia"))); Ui.Ver(txtGuia, false);
             // arriba a la derecha: hora y modificadores
-            txtHora = Ui.Texto("4:07", "hora tt"); cajaMods = Ui.Caja("mods"); Raiz.Add(cajaHora = Ui.Caja("arriba-der", Ui.Caja("placa fila", Ui.Icono("luna", 22f, "", Tinta.Hex("#ffd98a")), txtHora), cajaParadas = Ui.Caja("placa fila mod", Ui.Icono("pin", 20f, "", Tinta.Hex("#ffd98a")), txtParadas = Ui.Texto("", "mod-t")), cajaMods));
+            txtHora = Ui.Texto("4:07", "hora tt"); cajaMods = Ui.Caja("mods"); Raiz.Add(cajaHora = Ui.Caja("arriba-der", Ui.Caja("placa fila", Ui.Icono("luna", 22f, "", Tinta.Hex("#ffd98a")), txtHora), cajaParadas = Ui.Caja("placa fila mod", Ui.Icono("pin", 20f, "", Tinta.Hex("#ffd98a")), txtParadas = Ui.Texto("", "mod-t")), cajaMods, Derecha = Ui.Caja("lado")));
             // arriba a la izquierda: los amigos
             cajaAmigos = Ui.Caja("amigos"); Raiz.Add(cajaAmigos);
 
@@ -64,7 +66,7 @@ namespace Cande.Vista
 
             // aviso de E
             aro = new Lienzo((t, w, h) => { float c = w * 0.5f, r = w * 0.5f - 5f; t.Circulo(c, c, r, new Tinta(24, 22, 28, 235)); t.Anillo(c, c, r, 4f, new Tinta(255, 255, 255, 40)); if (progreso > 0.004f) t.Arco(c, c, r, 6f, -90f, -90f + 360f * Mathf.Clamp01(progreso), CPila); }, "todo");
-            txtAviso = Ui.Texto("", "aviso-t tt"); cajaAviso = Ui.Caja("aviso", Ui.Caja("aviso-e", aro, Ui.Texto(Textos.Tecla("usar"), "aviso-k tt")), txtAviso); Raiz.Add(Ui.Caja("aviso-caja", cajaAviso)); Ui.Ver(cajaAviso, false);
+            txtAviso = Ui.Texto("", "aviso-t tt"); cajaAviso = Ui.Caja("aviso", Ui.Caja("aviso-e", aro, Ui.Texto(Textos.Tecla("usar"), "aviso-k tt")), txtAviso); Raiz.Add(Ui.Caja("aviso-caja", cajaAviso)); Raiz.Add(Sobre = Ui.Caja("sobre-aviso")); Ui.Ver(cajaAviso, false);
         }
 
         protected override void AlAbrir() { paradas = -1; guiando = false; Ui.Ver(txtGuia, false); Ui.Ver(cajaArriba, !Previa); Ui.Ver(cajaHora, !Previa); Ui.Ver(sueno.Raiz, !Previa); Ui.Ver(cajaAmigos, !Previa); lucas = -1; batVista = -1; minuto = -1; mods = (Modificador)0xFFFF; casilla = -1; aviso = ""; pestePuesta = ""; golpeVista = 0f; for (int i = 0; i < items.Length; i++) items[i] = null; foreach (Amigo a in amigos) a.Raiz.RemoveFromHierarchy(); amigos.Clear(); Ui.Ver(cajaAviso, false); Ui.Ver(cajaPeste, false); }
@@ -117,7 +119,7 @@ namespace Cande.Vista
         float relleno = 1f, curado, pesado, vidaBaja; bool pintoCurado;
         static readonly string[] nums = { "0", "×1", "×2", "×3", "×4", "×5", "×6", "×7", "×8", "×9" }; static readonly string[] cifras = new string[100]; static string Cifra(int n) { return n < 0 ? "0" : n >= 100 ? n.ToString() : cifras[n] ?? (cifras[n] = n.ToString()); }
         static string Numeros(int n) { return n < nums.Length ? nums[n] : "×" + n; }
-        void MostrarItem() { string it = casilla >= 0 && casilla < items.Length ? items[casilla] : ""; if (string.IsNullOrEmpty(it)) { tItem = 0f; Ui.Alfa(cajaItem, 0f); return; } FichaItem f = U.Item(it); txtItem.text = f.Descripcion != "" ? f.Nombre + " · " + f.Descripcion : f.Nombre; tItem = 3.2f; }
+        void MostrarItem() { string it = casilla >= 0 && casilla < items.Length ? items[casilla] : ""; if (string.IsNullOrEmpty(it)) { tItem = 0f; Ui.Alfa(cajaItem, 0f); return; } FichaItem f = U.Item(it); txtItem.text = f.Efecto != "" ? f.Nombre + " · " + f.Efecto : f.Nombre; tItem = 3.2f; }
 
         public override void AlEvento(in Evento e)
         {
@@ -158,7 +160,7 @@ namespace Cande.Vista
         /// <summary>La primera vez que se juega con un amigo se explica qué es el aro.</summary>
         void Mini(float dt)
         {
-            if (tMini > 0f) { tMini = Mathf.Max(0f, tMini - dt * 1.8f); aroMini.Repintar(); } FichaJugable f = U.MiFicha; if (miniCarga < 0f || f == null || f.Id == miniDicho || Previa) return; miniDicho = f.Id; string[] m = U.MiniPoderDe != null ? U.MiniPoderDe(f.Id) : null; if (m != null && m.Length > 0) U.Toasts.Poner("Mini poder: " + m[0] + ". El aro de tu cara muestra cuándo está listo", 0);
+            if (tMini > 0f) { tMini = Mathf.Max(0f, tMini - dt * 1.8f); aroMini.Repintar(); } FichaJugable f = U.MiFicha; if (miniCarga < 0f || f == null || f.Id == miniDicho || Previa) return; miniDicho = f.Id; string[] m = SistemaUI.MiniPoder(f.Id); if (m != null) U.Toasts.Poner("Mini poder: " + m[0] + ". El aro de tu cara muestra cuándo está listo", 0);
         }
         void PintarPoder(Trazos t, float w, float h)
         {

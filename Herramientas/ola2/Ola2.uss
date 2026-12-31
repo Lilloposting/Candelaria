@@ -26,7 +26,9 @@
 .o2-sa-ca { font-size: 33px; color: #fdb43a; text-shadow: 0 3px 3px rgba(0, 0, 0, 0.9); margin-top: 2px; white-space: nowrap; }
 .o2-sa-co { font-size: 20px; color: #f3e6c6; text-shadow: 0 2px 3px rgba(0, 0, 0, 0.95); margin-top: 6px; }
 .o2-sa-m { position: absolute; left: 0; right: 0; bottom: 22px; flex-direction: row; justify-content: center; }
-.o2-sa-mo { font-size: 18px; color: #3a1f0c; background-color: #fdb43a; border-radius: 9px; padding: 4px 15px 5px 15px; margin: 0 6px; }
+.o2-sa-mo { background-color: #fdb43a; border-radius: 9px; padding: 3px 15px 5px 15px; margin: 0 6px; align-items: center; }
+.o2-sa-mn { font-size: 18px; color: #3a1f0c; }
+.o2-sa-md { font-size: 14px; color: #5a3514; margin-top: -2px; }
 .o2-sa-s { position: absolute; right: 44px; bottom: 26px; flex-direction: row; align-items: center; }
 .o2-sa-st { font-size: 18px; color: #fdf3d6; margin-right: 12px; }
 .o2-sa-ya { opacity: 0.6; }
@@ -78,6 +80,8 @@
 .o2-vo-p { font-size: 14px; color: #d8cdb6; -unity-text-align: upper-center; white-space: nowrap; }
 .o2-vo-d { font-size: 14px; color: #9d93a6; margin-top: 1px; white-space: nowrap; }
 .o2-vo-ca { flex-direction: row; height: 32px; margin-top: 3px; justify-content: center; }
+/* puesto en un lugar de la interfaz (SistemaUI.Sitio): se apila con los demas avisos */
+.o2-sitio { margin-bottom: 8px; }
 .o2-ti-caja { position: absolute; left: 0; right: 0; top: 96px; align-items: center; }
 .o2-ti { background-color: rgba(27, 23, 32, 0.94); border-radius: 18px; padding: 7px 20px 9px 20px; align-items: center; border-bottom-width: 4px; border-bottom-color: #fdb43a; }
 .o2-ti-fin { background-color: #fdb43a; }
@@ -87,7 +91,8 @@
 .o2-ti-g { background-color: #6a4d1c; }
 .o2-ti-n { font-size: 16px; margin-right: 6px; }
 .o2-ti-k { font-size: 15px; color: #cfc4ac; margin-top: 4px; }
-.o2-pr { position: absolute; right: 24px; top: 372px; flex-direction: row; align-items: center; background-color: rgba(27, 23, 32, 0.95); border-radius: 18px; padding: 9px 18px 11px 10px; border-left-width: 5px; border-left-color: #6fb4ff; }
+.o2-pr-caja { position: absolute; right: 24px; top: 372px; }
+.o2-pr { flex-direction: row; align-items: center; background-color: rgba(27, 23, 32, 0.95); border-radius: 18px; padding: 9px 18px 11px 10px; border-left-width: 5px; border-left-color: #6fb4ff; }
 .o2-pr-c { margin-right: 11px; }
 .o2-pr-t { font-size: 20px; margin-bottom: 5px; white-space: nowrap; }
 .o2-pr-k { font-size: 16px; margin-right: 16px; }

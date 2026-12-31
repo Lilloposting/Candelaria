@@ -11,12 +11,13 @@ namespace Cande.Vista
     /// <summary>
     /// Todos los minijuegos menos la reja. La sala abre con el evento Mini ("tipo|título|instrucción|dato"), aquí se juega y se contesta con el mensaje "mini" (A = puntaje, N = resultado, Txt = tipo). Se cierra con MiniFin.
     /// La lógica está en Logica/, el dibujo en Dibujo/ (ninguno conoce Unity); esto solo lee teclas, sube triángulos y habla con la partida.
-    /// Quien integra conecta: Sonar al audio, SistemaUI.MiniAjeno = SistemaMinis.Dibuja y SistemaUI.OtroOcupa = () => minis.Jugando.
+    /// Quien integra conecta: Sonar al audio y SistemaUI.Ocupa(() => SistemaMinis.Yo.Jugando).
     /// </summary>
     public sealed class SistemaMinis : Sistema
     {
         /// <summary>Clave de sonido, para que el audio la conecte. Las claves están en Claves.</summary>
         public static event Action<string> Sonar;
+        public static SistemaMinis Yo { get; private set; }
         /// <summary>Todo lo que puede salir por Sonar. Las primeras ya existen en CONTRATO.md; desde "mini_abre" son nuevas.</summary>
         public static readonly string[] Claves = { "golpe", "paso", "tropiezo", "risa", "agua", "tomar", "eructo", "comer", "vidrio", "magia", "silbato", "chancleta", "mensaje", "victoria", "campana", "timbre", "barra", "aguja", "pelota",
             "mini_abre", "mini_ya", "mini_cierra", "mini_aviso", "mini_toque", "mini_bien", "mini_mal", "mini_tic", "mini_medias", "mini_gano", "mini_perdio", "pulso", "medio", "latido", "bostezo", "palmada" };
@@ -30,7 +31,8 @@ namespace Cande.Vista
         const float Ancho = MiniJuego.Ancho, Alto = MiniJuego.Alto; readonly Pincel pincel = new Pincel(); Obra obra; bool eLibre, teniaOcupado;
         GameObject objeto; UIDocument doc; VisualElement velo, mueble; readonly LaminaMini[] laminas = new LaminaMini[3];
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Limpiar() { Sonar = null; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Limpiar() { Sonar = null; Yo = null; }
+        protected override void Crear() { Yo = this; }
 
         // ---------- panel ----------
         /// <summary>Arma el panel la primera vez que hay partida, para que el primer minijuego no pegue un tirón.</summary>

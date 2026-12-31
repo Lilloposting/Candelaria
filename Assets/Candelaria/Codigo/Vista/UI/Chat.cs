@@ -9,7 +9,7 @@ namespace Cande.Vista
     {
         sealed class Linea { public VisualElement Raiz; public Label Quien, Txt; public float Edad = 99f; }
         const int Max = 8; readonly List<Linea> lineas = new List<Linea>(); VisualElement lista, caja; Campo campo; bool escribe; int cuadro;
-        /// <summary>Todo lo hablado en la sala; también lo muestran el lobby y el celular.</summary>
+        /// <summary>Una línea del chat. El celular la muestra también en el grupo.</summary>
         public struct Dicho { public int Slot; public string Quien, Txt; public Tinta C; }
         public readonly List<Dicho> Historia = new List<Dicho>(); public event System.Action<Dicho> AlDecir;
         public bool Escribiendo { get { return escribe; } }
@@ -45,18 +45,20 @@ namespace Cande.Vista
     public sealed class Toasts : Pantalla
     {
         sealed class T1 { public VisualElement Raiz; public float Edad, Dura; }
-        readonly List<T1> vivos = new List<T1>(); VisualElement caja; string ultimo = ""; float tUltimo = -9f;
-        protected override void Armar() { caja = Ui.Caja("toasts"); Raiz.Add(caja); }
+        readonly List<T1> vivos = new List<T1>(); VisualElement caja, lista; string ultimo = ""; float tUltimo = -9f;
+        /// <summary>Lo de otros sistemas que va en la misma columna: antes y después de los avisos (SistemaUI.Sitio).</summary>
+        internal VisualElement Antes, Despues;
+        protected override void Armar() { caja = Ui.Caja("toasts", Antes = Ui.Caja("toasts-l"), lista = Ui.Caja("toasts-l"), Despues = Ui.Caja("toasts-l")); Raiz.Add(caja); }
         /// <param name="tono">0 info, 1 bueno, 2 malo.</param>
         public void Poner(string s, int tono)
         {
             if (string.IsNullOrEmpty(s) || s == ultimo && U.Tiempo - tUltimo < 1.2f) return; ultimo = s; tUltimo = U.Tiempo; while (vivos.Count >= 4) { vivos[0].Raiz.RemoveFromHierarchy(); vivos.RemoveAt(0); }
-            VisualElement v = Ui.Caja("toast " + (tono == 1 ? "toast-bien" : tono == 2 ? "toast-mal" : "toast-info"), Ui.Icono(tono == 1 ? "listo" : tono == 2 ? "peligro" : "chat", 20f, "", tono == 1 ? new Tinta(126, 208, 127) : tono == 2 ? new Tinta(255, 138, 112) : new Tinta(253, 180, 58)), Ui.Texto(s, "toast-t")); caja.Add(v); vivos.Add(new T1 { Raiz = v, Dura = 2.6f + s.Length * 0.035f }); Ui.Sonar(tono == 1 ? "acierto" : tono == 2 ? "fallo" : "mensaje");
+            VisualElement v = Ui.Caja("toast " + (tono == 1 ? "toast-bien" : tono == 2 ? "toast-mal" : "toast-info"), Ui.Icono(tono == 1 ? "listo" : tono == 2 ? "peligro" : "chat", 20f, "", tono == 1 ? new Tinta(126, 208, 127) : tono == 2 ? new Tinta(255, 138, 112) : new Tinta(253, 180, 58)), Ui.Texto(s, "toast-t")); lista.Add(v); vivos.Add(new T1 { Raiz = v, Dura = 2.6f + s.Length * 0.035f }); Ui.Sonar(tono == 1 ? "acierto" : tono == 2 ? "fallo" : "mensaje");
         }
         public override void AlEvento(in Evento e) { if (e.Tipo == TipoEvento.Toast) Poner(e.Txt, (int)e.N); }
         public override void Cuadro(float dt)
         {
-            if (vivos.Count > 0) Ui.Clase(caja, "toasts-baja", U.Hud.Guiando); for (int i = vivos.Count - 1; i >= 0; i--) { T1 t = vivos[i]; t.Edad += dt; float q = t.Dura - t.Edad; if (q <= 0f) { t.Raiz.RemoveFromHierarchy(); vivos.RemoveAt(i); continue; } Ui.Alfa(t.Raiz, Mathf.Clamp01(Mathf.Min(t.Edad * 7f, q * 4f))); Ui.Mover(t.Raiz, 0f, -14f * Mathf.Clamp01(1f - t.Edad * 7f)); }
+            Ui.Clase(caja, "toasts-baja", U.Hud.Guiando); for (int i = vivos.Count - 1; i >= 0; i--) { T1 t = vivos[i]; t.Edad += dt; float q = t.Dura - t.Edad; if (q <= 0f) { t.Raiz.RemoveFromHierarchy(); vivos.RemoveAt(i); continue; } Ui.Alfa(t.Raiz, Mathf.Clamp01(Mathf.Min(t.Edad * 7f, q * 4f))); Ui.Mover(t.Raiz, 0f, -14f * Mathf.Clamp01(1f - t.Edad * 7f)); }
             if (U.P != null && J.Aviso != "") { Poner(J.Aviso, 0); J.Aviso = ""; }
         }
     }

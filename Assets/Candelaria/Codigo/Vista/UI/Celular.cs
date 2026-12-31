@@ -6,14 +6,14 @@ using UnityEngine.UIElements;
 
 namespace Cande.Vista
 {
-    /// <summary>El celular: mapa, Uber, WhatsApp, Instagram, Tinder y las fichas del grupo. Hay que llevarlo encima (en un bolsillo o en la mano). Gasta batería (lo cuenta la sala con el mensaje "telefono").</summary>
+    /// <summary>El celular: mapa, Uber, WhatsApp y las fichas del grupo; Instagram, Tinder, Llamar y el casino los agrega SistemaCelularExtra. Hay que llevarlo encima (en un bolsillo o en la mano). Gasta batería (lo cuenta la sala con el mensaje "telefono").</summary>
     public sealed class Celular : Pantalla
     {
         sealed class Mensaje { public string Quien, Txt, Hora; public bool Mio; }
         sealed class Conversa { public string App, Titulo; public readonly List<Mensaje> M = new List<Mensaje>(); public int Nuevos; }
         /// <summary>Una app del celular. AgregarApp enchufa las de otros sistemas o reemplaza una de estas por su Id.</summary>
         public sealed class App { public string Id = "", Nombre = "", Icono = "poder"; public VisualElement Vista; public Action AlAbrir; public Action<float> Cuadro; internal Boton Tab; internal Label Globo; }
-        const string Grupo = "Vuelta de Cande"; readonly List<App> apps = new List<App>(); const int Mapa = 0, Uber = 1, Wa = 2, Insta = 3, Tinder = 4, Fichas = 5;
+        const string Grupo = "Vuelta de Cande"; readonly List<App> apps = new List<App>(); const int Mapa = 0, Uber = 1, Wa = 2, Fichas = 3;
         /// <summary>Agrega una app a la barra (o cambia la que tenga ese id). La vista ocupa toda la pantalla del celular; cuadro se llama solo mientras se ve.</summary>
         public App AgregarApp(string id, string nombre, string icono, VisualElement vista, Action alAbrir = null, Action<float> cuadro = null)
         {
@@ -29,14 +29,14 @@ namespace Cande.Vista
         {
             cuerpo = Ui.Caja("cel-c"); txtHora = Ui.Texto("", "cel-h tt"); txtBat = Ui.Texto("", "cel-h cel-bat"); txtTitulo = Ui.Texto("", "cel-ti tt"); barra = Ui.Caja("cel-b");
             AgregarApp("mapa", "Mapa", "mapa", ArmarMapa(), () => centro = false, CuadroMapa); AgregarApp("uber", "Uber", "auto", ArmarUber(), LlenarUber, CuadroUber); AgregarApp("whatsapp", "WhatsApp", "chat", ArmarWhatsapp(), () => VerChat(abierto == null && chats.Count == 1 ? chats[0] : abierto), CuadroWhatsapp);
-            AgregarApp("instagram", "Instagram", "camara", ArmarInstagram(), LlenarInstagram); AgregarApp("tinder", "Tinder", "fuego", ArmarTinder(), () => Carta(0f), CuadroTinder); AgregarApp("amigos", "El grupo", "persona", ArmarAmigos(), () => VerFicha(ficha));
+            AgregarApp("amigos", "El grupo", "persona", ArmarAmigos(), () => VerFicha(ficha));
             sinBat = Ui.Panel("cel-sin", icoSin = Ui.Icono(() => sinCelular ? "telefono" : "bateria", 90f, "", () => new Tinta(242, 97, 76)), txtSin = Ui.Texto("", "cel-ti tt"), txtSin2 = Ui.Texto("", "cel-s cel-sc")); cuerpo.Add(sinBat); Ui.Ver(sinBat, false);
             marco = Ui.Panel("cel", Ui.Caja("cel-top", txtHora, txtTitulo, txtBat), cuerpo, barra); Raiz.Add(marco); ArmarNotis();
         }
 
         // ---------- abrir, cerrar, cambiar ----------
         public void Vaciar() { chats.Clear(); abierto = null; plano = null; if (textura != null) { UnityEngine.Object.Destroy(textura); textura = null; } mapaImg.image = null; app = 0; NocheNueva(); }
-        public void NocheNueva() { chats.Clear(); abierto = null; elegido = null; pedido = 0f; mazo = 0; instaLlena = false; estadoUber.text = "Caben cuatro, ni uno más"; foreach (Nota n in notas) n.Queda = 0f; Globitos(); centro = false; }
+        public void NocheNueva() { chats.Clear(); abierto = null; elegido = null; pedido = 0f; estadoUber.text = "Caben cuatro, ni uno más"; foreach (Nota n in notas) n.Queda = 0f; Globitos(); centro = false; }
         public void Tecla(string cual) { int k = apps.FindIndex(a => a.Id == cual); if (Abierta && app == k) { Cerrar(); return; } app = Mathf.Max(0, k); if (Abierta) Ir(app); else Abrir(); }
         /// <summary>El mapa ocupa casi toda la pantalla.</summary>
         internal bool EnMapa { get { return Abierta && app == Mapa; } }
@@ -169,38 +169,6 @@ namespace Cande.Vista
 
         static string IconoApp(string ap, string ti) { return ap == "uber" ? "auto" : ap == "reparto" ? "caja" : ap == "tinder" ? "fuego" : ap == "instagram" ? "camara" : ti == Grupo ? "persona" : "chat"; }
 
-        // ---------- instagram ----------
-        static readonly string[] pies = { "sin filtro (mentira)", "último que llega paga", "domingo de flojera", "¿quién apaña?", "la noche es joven, yo no", "aquí, siendo un aporte", "no me busquen", "0 planes, 100 actitud", "me dijeron que sonriera", "foto de hace 3 años" };
-        ScrollView rolloInsta; bool instaLlena;
-        VisualElement ArmarInstagram() { rolloInsta = Ui.Rollo("crece in-ro"); return Ui.Caja("cel-v", rolloInsta); }
-        /// <summary>Minas del pueblo mezcladas con los del grupo. Cada corazón es el mensaje like(1).</summary>
-        void LlenarInstagram()
-        {
-            if (instaLlena || J.Fichas == null) return; instaLlena = true; rolloInsta.Clear(); List<FichaNpc> m = Minas(); int s = U.Run != null ? Mathf.Abs(U.Run.Semilla) : 7, k = 0;
-            for (int i = 0; i < 14; i++) { bool mina = m.Count > 0 && i % 3 != 2; FichaJugable f; string id, nombre, pie; if (mina) { FichaNpc n = m[(s + k++) % m.Count]; f = U.CaraNpc(n); id = n.Id; nombre = n.Nombre; } else { FichaJugable a = J.Fichas.Jugables[(s / 3 + i * 5) % J.Fichas.Jugables.Count]; f = a; id = a.Id; nombre = a.Nombre; } pie = pies[(s + i * 3) % pies.Length]; rolloInsta.Add(Foto(f, id, nombre, pie, 11 + (s + i * 37) % 420, i)); } U.Titulos(rolloInsta);
-        }
-        VisualElement Foto(FichaJugable f, string id, string nombre, string pie, int likes, int i)
-        {
-            Tinta p = Tinta.Hex(f.ColorPelaje), q = Tinta.Hex(f.ColorSecundario); Lienzo foto = new Lienzo((t, w, h) => { if (Retrato.Tarjeta(t, f, w, h, 0f, i % 4 == 2 ? new Tinta(255, 226, 190) : new Tinta(255, 255, 255))) return; t.Degradado(0f, 0f, w, h, i % 2 == 0 ? q.Oscuro(0.2f) : p.Oscuro(0.45f), i % 2 == 0 ? p.Oscuro(0.5f) : q.Oscuro(0.45f)); t.Halo(w * (0.2f + i % 4 * 0.2f), h * 0.25f, 120f, 80f, new Tinta(255, 240, 200, 70)); Retrato.Dibujar(t, f, w * (0.42f + i % 3 * 0.08f), h * 0.6f, h * 0.36f, 0f, i % 4 == 0 ? Retrato.Gesto.Feliz : Retrato.Gesto.Normal); }, "ig-f");
-            bool ya = false; Lienzo cora = Ui.Icono(() => "corazon", 28f, "", () => ya ? new Tinta(242, 72, 92) : new Tinta(253, 243, 214, 120)); Label n = Ui.Texto(likes + " likes", "ig-n"); Boton b = new Boton("", null, "ig-b"); b.clicked += () => { if (ya) return; ya = true; likes++; n.text = likes + " likes"; cora.Repintar(); U.Mandar("like", 1, 0f, id); }; b.Add(cora); return Ui.Caja("ig", Ui.Texto(nombre, "ig-q tt"), foto, Ui.Caja("fila ig-p", b, n), Ui.Texto(pie, "ig-t"));
-        }
-        List<FichaNpc> Minas() { List<FichaNpc> r = new List<FichaNpc>(); if (J.Fichas != null) foreach (FichaNpc n in J.Fichas.Npcs) if (n.Clase == "mina") r.Add(n); return r; }
-
-        // ---------- tinder ----------
-        VisualElement carta; Label cartaN, cartaT, cartaF; Lienzo cartaL; FichaNpc enCarta; int mazo; float vuela, dir;
-        VisualElement ArmarTinder()
-        {
-            cartaN = Ui.Texto("", "td-n tt"); cartaT = Ui.Texto("", "td-t"); cartaF = Ui.Texto("", "td-f"); cartaL = new Lienzo((t, w, h) => { if (enCarta == null) return; Tinta p = Tinta.Hex(enCarta.ColorPelaje), q = Tinta.Hex(enCarta.ColorSecundario); if (!Retrato.Tarjeta(t, U.CaraNpc(enCarta), w, h, 0f, new Tinta(255, 255, 255))) { t.Degradado(0f, 0f, w, h, q.Oscuro(0.15f), p.Oscuro(0.55f)); t.Halo(w * 0.3f, h * 0.22f, 170f, 110f, new Tinta(255, 240, 210, 80)); Retrato.Dibujar(t, U.CaraNpc(enCarta), w * 0.5f, h * 0.44f, w * 0.34f, U.Tiempo); } t.Degradado(0f, h * 0.62f, w, h * 0.38f, new Tinta(10, 8, 14, 0), new Tinta(10, 8, 14, 235)); if (dir != 0f) Iconos.Dibujar(t, dir > 0f ? "corazon" : "equis", w * 0.5f, h * 0.3f, 130f, dir > 0f ? new Tinta(126, 230, 140) : new Tinta(242, 97, 76)); }, "todo");
-            carta = Ui.Movil(Ui.Caja("td", cartaL, Ui.Caja("td-x", cartaN, cartaT, cartaF))); Boton no = new Boton("", () => Pasar(false), "td-b td-no"), si = new Boton("", () => Pasar(true), "td-b td-si"); no.Add(Ui.Icono("equis", 34f, "", new Tinta(242, 97, 76))); si.Add(Ui.Icono("corazon", 36f, "", new Tinta(126, 230, 140))); return Ui.Caja("cel-v", Ui.Caja("td-c", carta), Ui.Caja("fila td-bs", no, si));
-        }
-        void Carta(float d) { List<FichaNpc> m = Minas(); dir = 0f; vuela = 0f; Ui.Ver(carta, m.Count > 0); if (m.Count == 0) return; int s = U.Run != null ? Mathf.Abs(U.Run.Semilla) : 3; enCarta = m[(s + mazo * 3 + mazo / m.Count) % m.Count]; cartaN.text = enCarta.Nombre; cartaT.text = enCarta.Titulo; cartaF.text = enCarta.Frases.Count > 0 ? "“" + enCarta.Frases[(s + mazo) % enCarta.Frases.Count] + "”" : ""; cartaL.Repintar(); Ui.Mover(carta, 0f, 0f); carta.style.rotate = new Rotate(new Angle(0f)); Ui.Alfa(carta, 1f); }
-        void Pasar(bool si) { if (enCarta == null || dir != 0f) return; dir = si ? 1f : -1f; vuela = 0f; cartaL.Repintar(); U.Mandar("swipe", si ? 1 : 0, 0f, enCarta.Id); }
-        void CuadroTinder(float dt)
-        {
-            if (!Campo.Escribiendo && dir == 0f) { if (SistemaUI.Bajo(Key.A)) Pasar(false); else if (SistemaUI.Bajo(Key.D)) Pasar(true); } if (dir == 0f) { if (Time.frameCount % 3 == 0) cartaL.Repintar(); return; }
-            vuela += dt; float k = Mathf.Clamp01((vuela - 0.18f) * 3.2f); Ui.Mover(carta, dir * k * k * 460f, k * 30f); carta.style.rotate = new Rotate(new Angle(dir * (4f + k * 18f))); Ui.Alfa(carta, 1f - k * 0.7f); if (k >= 1f) { mazo++; Carta(0f); }
-        }
-
         // ---------- fichas ----------
         VisualElement cajaLista, cajaFicha; FichaJugable ficha; ScrollView rolloGrupo, rolloFicha;
         VisualElement ArmarAmigos() { rolloGrupo = Ui.Rollo("crece"); cajaLista = Ui.Caja("cel-v", rolloGrupo); rolloFicha = Ui.Rollo("crece"); Boton b = new Boton("", () => VerFicha(null), "wa-b"); b.Add(Ui.Icono("volver", 24f)); cajaFicha = Ui.Caja("cel-v", Ui.Caja("fila wa-h", b, Ui.Texto("Ficha", "wa-t tt")), rolloFicha); return Ui.Caja("cel-v", cajaLista, cajaFicha); }
@@ -208,7 +176,7 @@ namespace Cande.Vista
         {
             ficha = f; Ui.Ver(cajaLista, f == null); Ui.Ver(cajaFicha, f != null);
             if (f == null) { rolloGrupo.Clear(); foreach (Recuerdo r in U.Orden) { Recuerdo q = r; if (q.Ficha == null) continue; Boton b = new Boton("", () => VerFicha(q.Ficha), "wa-f"); b.Add(Ui.Cara(() => q.Ficha, 54f, () => q.Llego || !q.Vivo || q.Pose == Estado.Durmiendo ? Retrato.Gesto.Dormido : q.Pose == Estado.Caido ? Retrato.Gesto.Botado : Retrato.Gesto.Normal, null, "", false)); b.Add(Ui.Caja("crece wa-n", Ui.Texto(q.Ficha.Nombre, "wa-n1 tt"), Ui.Texto(Como(q), "wa-n2"))); rolloGrupo.Add(b); } U.Titulos(rolloGrupo); return; }
-            rolloFicha.Clear(); rolloFicha.Add(Ui.Caja("ficha-c", Ui.Caja("ficha-r", Ui.Cara(() => f, 150f)), Ui.Texto(f.Nombre, "ficha-n tt"), Ui.Texto(f.Titulo, "ficha-ti"))); Dato("Vive en", U.Vive(f)); Dato(f.PoderNombre, f.PoderDescripcion); string[] mp = U.MiniPoderDe != null ? U.MiniPoderDe(f.Id) : null; if (mp != null && mp.Length > 1) Dato(mp[0], mp[1]); Dato("Debilidad", f.Debilidad); Dato("Si a alguien se le cae el helado", f.Helado); if (f.Socio != "") Dato("Socio", Nombre(f.Socio)); if (f.Rivalidad != "") Dato("Pica con", Nombre(f.Rivalidad)); U.Titulos(rolloFicha);
+            rolloFicha.Clear(); rolloFicha.Add(Ui.Caja("ficha-c", Ui.Caja("ficha-r", Ui.Cara(() => f, 150f)), Ui.Texto(f.Nombre, "ficha-n tt"), Ui.Texto(f.Titulo, "ficha-ti"))); Dato("Vive en", U.Vive(f)); Dato(f.PoderNombre, f.PoderDescripcion); string[] mp = SistemaUI.MiniPoder(f.Id); if (mp != null) Dato(mp[0], mp[1]); Dato("Debilidad", f.Debilidad); Dato("Si a alguien se le cae el helado", f.Helado); if (f.Socio != "") Dato("Socio", Nombre(f.Socio)); if (f.Rivalidad != "") Dato("Pica con", Nombre(f.Rivalidad)); U.Titulos(rolloFicha);
         }
         string Como(Recuerdo q) { int c; string i; return q.Llego || !q.Vivo ? U.Amanecio(q.Donde == "" && !q.Vivo ? "noqueado" : q.Donde, q.Ficha, out c, out i) : q.Slot >= 0 ? U.NombreSlot(q.Slot) : "va solo"; }
         string Nombre(string id) { FichaJugable f = J.Fichas.Jugable(id); return f != null ? f.Nombre : Textos.Primera(id); }

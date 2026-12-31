@@ -109,7 +109,7 @@
 .pr-cara { width: 40px; height: 46px; margin-left: 5px; align-items: center; }
 .pr-punto { width: 14px; height: 14px; margin-top: -8px; }
 .pr-no { opacity: 0.5; }
-.pr-cuenta { font-size: 120px; color: #ffe9b8; text-shadow: 0 8px 0 #7a2c4a; margin-top: 18px; -unity-text-align: upper-center; }
+.pr-cuenta { font-size: 120px; color: #ffe9b8; text-shadow: 0 8px 0 #7a2c4a; margin-top: 150px; -unity-text-align: upper-center; }
 .pr-der { position: absolute; right: 20px; top: 14px; align-items: flex-end; }
 .pr-mus { background-color: rgba(28, 23, 34, 0.976); border-radius: 14px; padding: 7px 16px 8px 10px; }
 .pr-mus-t { font-size: 17px; margin-left: 9px; white-space: nowrap; }

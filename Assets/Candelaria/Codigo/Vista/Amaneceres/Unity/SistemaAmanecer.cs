@@ -16,14 +16,14 @@ namespace Cande.Vista
     public sealed class SistemaAmanecer : Sistema
     {
         public static SistemaAmanecer Yo { get; private set; }
-        /// <summary>Hay una escena en pantalla o por entrar. Quien integra: SistemaUI.OtroOcupa = () => SistemaAmanecer.Yo.Mostrando.</summary>
+        /// <summary>Hay una escena en pantalla o por entrar. Conexiones lo pasa a SistemaUI.Ocupa y a SistemaCamara.Ceder.</summary>
         public bool Mostrando { get { return ahora != null || cola.Count > 0; } }
         /// <summary>false: solo aparece cuando alguien llama a Mostrar.</summary>
         public bool Automatico = true;
         /// <summary>Segundos: mi escena, cada una de la noche del grupo y lo que se espera desde que me duermo hasta que aparece.</summary>
-        public float Dura = 9.5f, DuraGrupo = 7f, Espera = 2.6f;
+        public float Dura = 9.5f, DuraGrupo = 5f, Espera = 2.6f;
         /// <summary>Máximo de escenas seguidas en Fase.Final (primero los lugares con más gente; el mío siempre va y es el último).</summary>
-        public int Tope = 4;
+        public int Tope = 3;
         /// <summary>Para el audio: recibe "amanecer" al empezar cada escena.</summary>
         public Action<string> Sonar;
         /// <summary>Terminó la última escena de la fila (o la saltaron).</summary>

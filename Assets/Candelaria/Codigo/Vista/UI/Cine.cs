@@ -3,7 +3,7 @@ using UnityEngine.UIElements;
 
 namespace Cande.Vista
 {
-    /// <summary>Fundidos y escenas cortas a pantalla completa: noche, skip, intro y final. Siempre está abierta; cuando no hay nada, no dibuja.</summary>
+    /// <summary>Fundidos y escenas cortas a pantalla completa: la noche donde alguien y el skip. Siempre está abierta; cuando no hay nada, no dibuja.</summary>
     public sealed class Cine : Pantalla
     {
         VisualElement negro, caja; Label grande, chico, vhs; Lienzo dibujo; float t, dura, alfa, meta, hora0; string clave = ""; bool activo;
@@ -67,12 +67,12 @@ namespace Cande.Vista
         /// <summary>0 en el suelo o dormido, 1 terminó mi noche, 2 fantasma, 3 nada. Con 0 y 1 hay letras grandes al medio.</summary>
         internal int Modo { get { return Abierta && modo >= 0 ? modo : 3; } }
         public void Vaciar() { miDonde = ""; tMuerto = 0f; Ui.Ver(ganado, false); modo = -1; Cerrar(); }
-        /// <summary>Terminó mi noche (Muerto o Dormido con N = 2) o conseguí un final (Final: "id|título|recuerdo|estrellas").</summary>
+        /// <summary>Terminó mi noche (Muerto o Dormido con N = 2) o me tocó un final por ahora (Final con N = 0: "id|título|recuerdo|estrellas"). Los definitivos (N = 1) llegan con la noche terminada y los muestra el resumen de la disco.</summary>
         public override void AlEvento(in Evento e)
         {
             if (e.Tipo == TipoEvento.Final)
             {
-                if (U.P == null || e.Para >= 0 && e.Para != U.P.MiSlot || e.Para < 0) return; string[] p = Textos.Partes(e.Txt, 4); int es; int.TryParse(p[3], out es); ganado1.text = p[1] + (es > 0 ? "  " + new string('★', Mathf.Min(es, 3)) : ""); string[] rec = p[2] != "" && U.RecuerdoDe != null ? U.RecuerdoDe(p[2]) : null; ganado2.text = p[2] == "" ? "" : "Te llevas: " + (rec != null && rec.Length > 0 ? rec[0] + (rec.Length > 1 ? ". " + rec[1] : "") : Textos.Primera(p[2].Replace('_', ' '))); Ui.Ver(ganado, true); if (tMuerto > 0f) tMuerto = 5.5f; else if (modo == 2) U.Toasts.Poner("Final: " + ganado1.text + ". " + ganado2.text, 1); return;
+                if (U.P == null || e.Para < 0 || e.Para != U.P.MiSlot || e.N >= 0.5f) return; string[] p = Textos.Partes(e.Txt, 4); int es; int.TryParse(p[3], out es); ganado1.text = p[1] + (es > 0 ? "  " + new string('★', Mathf.Min(es, 3)) : ""); FichaRecuerdo rec = Recuerdos.Buscar(p[2]); ganado2.text = rec == null ? "" : "Te llevas: " + rec.Nombre + ". " + rec.Que; Ui.Ver(ganado, true); if (tMuerto > 0f) tMuerto = 5.5f; else if (modo == 2) U.Toasts.Poner("Final: " + ganado1.text + ". " + ganado2.text, 1); return;
             }
             if (e.A == 0 || e.A != miId) return; if (e.Tipo == TipoEvento.Muerto) { tFin.text = "Te noquearon"; causa.text = Textos.CausaMia(e.Txt); icoFin = "calavera"; calidad = 0; miDonde = "noqueado"; tMuerto = 4f; dibFin.Repintar(); modo = -1; }
             else if (e.Tipo == TipoEvento.Dormido && e.N > 1.5f && miDonde != "noqueado") { miDonde = e.Txt ?? ""; string a = U.Amanecio(miDonde, U.MiFicha, out calidad, out icoFin); tFin.text = calidad == 2 ? "Buenas noches" : miDonde == "preso" ? "En cana" : "Hasta aquí llegaste"; causa.text = Textos.Primera(a.Replace("amaneció ", "vas a amanecer ").Replace("su casa", "tu casa")); tMuerto = 4f; dibFin.Repintar(); modo = -1; Ui.Sonar(calidad == 2 ? "gano" : "fallo"); }

@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Cande.Vista
 {
     /// <summary>
-    /// Lo que hay detrás del menú (y del lobby, si no se juega adentro de la disco): la vereda de Candelaria en 3D, con una cámara lenta y cuatro amigos bailando.
+    /// Lo que hay detrás del menú: la vereda de Candelaria en 3D, con una cámara lenta y cuatro amigos bailando.
     /// Va después de SistemaUI, SistemaMonitos y la cámara de juego: mientras Activa sea true, la cámara es de aquí. Sin Disco o sin Avance no hace nada.
     /// </summary>
     public sealed class SistemaPortada : Sistema
@@ -24,7 +24,7 @@ namespace Cande.Vista
 
         readonly List<Modelo3D> gente = new List<Modelo3D>(); int semilla; float t, tBaile, campo;
         protected override void Crear() { Yo = this; semilla = Environment.TickCount & 0xFFFF; }
-        bool Toca { get { if (J.Partida == null) return true; EstadoRun r = J.Partida.Run; return r != null && r.Fase == Fase.Lobby && (SistemaUI.Yo == null || !SistemaUI.Yo.HubJugable); } }
+        bool Toca { get { return J.Partida == null; } }
 
         public override void Cuadro(float dt)
         {

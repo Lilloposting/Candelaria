@@ -16,9 +16,6 @@ namespace Cande.Vista
         readonly Stack<CuerpoVista> libresC = new Stack<CuerpoVista>(); readonly Stack<AutoVista> libresA = new Stack<AutoVista>(); readonly Stack<ObjetoVista> libresO = new Stack<ObjetoVista>(); readonly List<CuerpoVista> lista = new List<CuerpoVista>(64); readonly List<int> sobran = new List<int>(64); readonly List<Muestra> muestras = new List<Muestra>();
         int hechosC, hechosA, hechosO;
 
-        /// <summary>Enchufe para la tabla de items de la sala: recibe Objeto.Extra y entrega el id (por ejemplo x => { ItemInfo i = CatalogoItems.DeVariante((byte)x); return i != null ? i.Id : null; }). Sin enchufe se usa la copia de Utiles.Items.</summary>
-        public static Func<int, string> ItemDeVariante;
-
         /// <summary>true: este sistema pone ademas las luces reales de focos de auto y linternas. En false (lo normal) las pone la atmosfera y aqui solo va el haz que se ve.</summary>
         public static bool LucesDeAutoYLinterna;
 

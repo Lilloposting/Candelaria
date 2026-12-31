@@ -21,7 +21,7 @@ namespace Cande.Vista
         void Vaciar() { if (globos != null) globos.Vaciar(); aros.Clear(); avance.Clear(); saltan.Clear(); tTarjeta = 0f; if (tarjeta != null) Kit.Ver(tarjeta, false); }
         void Armar()
         {
-            capa = Kit.Capa("Favores"); globos = new Flotantes(capa); txtQuien = Kit.Texto("", "o2-fa-q tt"); premios = Kit.Caja("o2-fila o2-fa-ps"); tarjeta = Kit.Caja("o2-fa-t", Kit.Texto("Favor cumplido", "o2-fa-h"), txtQuien, premios); capa.Add(Kit.Caja("o2-fa-caja", tarjeta)); Kit.Ver(tarjeta, false); Kit.Titulos(capa);
+            capa = Kit.Capa("Favores"); globos = new Flotantes(capa); txtQuien = Kit.Texto("", "o2-fa-q tt"); premios = Kit.Caja("o2-fila o2-fa-ps"); tarjeta = Kit.Caja("o2-fa-t", Kit.Texto("Favor cumplido", "o2-fa-h"), txtQuien, premios); Kit.EnSitio("medio", capa, "o2-fa-caja", tarjeta); Kit.Ver(tarjeta, false); Kit.Titulos(capa);
         }
         public override void AlEvento(in Evento e)
         {

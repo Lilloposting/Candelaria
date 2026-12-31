@@ -27,7 +27,7 @@ namespace Cande.Vista
         public override void Cuadro(float dt)
         {
             float meta = U.Hay3D ? 0f : 1f; if (tapado != meta) { tapado = Mathf.MoveTowards(tapado, meta, dt * 1.4f); Tapar(); } SistemaPortada po = SistemaPortada.Yo; float av = po != null && po.Avance != null ? po.Avance() : 1f; int p = av < 1f ? Mathf.Min(99, (int)(av * 100f)) : -1; if (p != pct) { pct = p; cargando.text = p < 0 ? "" : "Armando el pueblo… " + p + "%"; }
-            if (!pidioFotos) { tFotos += dt; if (tFotos > (po != null && po.Avance != null ? 60f : 2f) || U.Hay3D) { pidioFotos = true; U.Fotos.Precargar(); } }        // las caras del lobby se sacan mientras el jugador mira el menú
+            if (!pidioFotos) { tFotos += dt; if (tFotos > (po != null && po.Avance != null ? 60f : 2f) || U.Hay3D) { pidioFotos = true; U.Fotos.Precargar(); } }        // las caras para elegir se sacan mientras el jugador mira el menú
             bool c = J.Conectando; if (c != conectando) { conectando = c; solo.SetEnabled(!c); crear.SetEnabled(!c); entrar.SetEnabled(!c); ir.SetEnabled(!c); } string a = J.Aviso ?? ""; Ui.Ver(cajaAviso, a != ""); Ui.Poner(aviso, a); if (Campo.Escribiendo && pideCodigo && SistemaUI.Entrar && codigo.value != "") Entrar();
         }
     }
@@ -35,16 +35,16 @@ namespace Cande.Vista
     /// <summary>Pausa, opciones y ayuda. También se abre desde el menú principal.</summary>
     public sealed class Pausa : Pantalla
     {
-        VisualElement menu, opciones, ayuda; bool suelta; Label calidad, sigue; Boton volverLobby;
+        VisualElement menu, opciones, ayuda; bool suelta; Label calidad, sigue; int vez;
         public override bool Ocupa { get { return true; } }
         static readonly string[] calidades = { "Baja", "Media", "Alta", "Ultra" };
         protected override void Armar()
         {
-            volverLobby = new Boton("Volver al lobby", () => { U.Mandar("lobby"); Cerrar(); }, "b-g"); menu = Ui.Panel("panel pausa", Ui.Texto("PAUSA", "pa-t tt"), sigue = Ui.Texto("", "pa-s"), new Boton("Seguir", Cerrar, "b-g b-ambar"), volverLobby, new Boton("Opciones", () => Ver(1), "b-g"), new Boton("Cómo se juega", () => Ver(2), "b-g"), new Boton("Salir al menú", () => { Cerrar(); J.CerrarPartida(); }, "b-g b-rojo"));
+            menu = Ui.Panel("panel pausa", Ui.Texto("PAUSA", "pa-t tt"), sigue = Ui.Texto("", "pa-s"), new Boton("Seguir", Cerrar, "b-g b-ambar"), new Boton("Opciones", () => Ver(1), "b-g"), new Boton("Cómo se juega", () => Ver(2), "b-g"), new Boton("Salir al menú", () => { Cerrar(); J.CerrarPartida(); }, "b-g b-rojo"));
             Opciones o = J.Opciones; VisualElement v = Ui.Caja("op-l"); Barra(v, "Volumen", 0f, 1f, 0.05f, o.Volumen, n => o.Volumen = n, Por); Barra(v, "Música", 0f, 1f, 0.05f, o.VolumenMusica, n => o.VolumenMusica = n, Por); Barra(v, "Sensibilidad del mouse", 0.2f, 3f, 0.05f, o.Sensibilidad, n => o.Sensibilidad = n, x => x.ToString("0.00")); Barra(v, "Qué tan curado se ve", 0f, 1f, 0.05f, o.Curadera, n => o.Curadera = n, Por); Barra(v, "Campo de visión", 45f, 90f, 1f, o.Fov, n => o.Fov = n, x => x.ToString("0") + "°");
             calidad = Ui.Texto(calidades[Mathf.Clamp(o.Calidad, 0, 3)], "op-v op-cal tt"); v.Add(Ui.Caja("fila op-f", Ui.Texto("Gráficas", "op-n"), new Boton("<", () => Calidad(-1), "op-b"), calidad, new Boton(">", () => Calidad(1), "op-b"))); Marca(v, "Invertir el eje vertical", () => o.InvertirY, x => o.InvertirY = x); Marca(v, "Pantalla completa", () => o.PantallaCompleta, x => o.PantallaCompleta = x);
             opciones = Ui.Panel("panel opciones", Ui.Texto("OPCIONES", "pa-t tt"), v, new Boton("Listo", Atras, "b-g b-ambar")); VisualElement g = Ui.Caja("ay-g"); string[] c = Textos.ComoSeJuega; for (int i = 0; i + 2 < c.Length; i += 3) g.Add(Ui.Caja("ay-c", Ui.Icono(c[i], 46f, "", new Tinta(253, 180, 58)), Ui.Caja("crece ay-x", Ui.Texto(c[i + 1], "ay-t tt"), Ui.Texto(Textos.ConTeclas(c[i + 2]), "ay-s"))));
-            VisualElement k = Ui.Caja("ay-k"); foreach (string[] x in new[] { new[] { "mover", "Moverse" }, new[] { "correr", "Correr" }, new[] { "saltar", "Saltar y trepar" }, new[] { "agachar", "Agacharse" }, new[] { "usar", "Usar" }, new[] { "golpe", "Empujar" }, new[] { "item", "Usar item" }, new[] { "botar", "Botar item" }, new[] { "poder", "Tu poder" }, new[] { "linterna", "Linterna" }, new[] { "casillas", "Elegir item" }, new[] { "celular", "Celular" }, new[] { "mapa", "Mapa" }, new[] { "marcar", "Marcar lo que miras" }, new[] { "chat", "Chat" }, new[] { "frases", "Frases" }, new[] { "bailes", "Bailar" }, new[] { "guardar", "Guardar en el bolsillo" }, new[] { "plata", "Pasar una luca" }, new[] { "pausa", "Pausa" } }) k.Add(Ui.Caja("fila ay-kf", Ui.Tecla(Textos.Tecla(x[0]), "tecla-l"), Ui.Texto(x[1], "ay-kt")));
+            VisualElement k = Ui.Caja("ay-k"); foreach (string[] x in new[] { new[] { "mover", "Moverse" }, new[] { "correr", "Correr" }, new[] { "saltar", "Saltar y trepar" }, new[] { "agachar", "Agacharse" }, new[] { "usar", "Usar" }, new[] { "golpe", "Empujar" }, new[] { "item", "Usar item" }, new[] { "botar", "Botar item" }, new[] { "poder", "Tu poder" }, new[] { "linterna", "Linterna" }, new[] { "casillas", "Elegir item" }, new[] { "celular", "Celular" }, new[] { "mapa", "Mapa" }, new[] { "marcar", "Marcar lo que miras" }, new[] { "chat", "Chat" }, new[] { "frases", "Frases" }, new[] { "bailes", "Bailar" }, new[] { "guardar", "Guardar en el bolsillo" }, new[] { "plata", "Pasar una luca" }, new[] { "listo", "Listo para salir (en la disco)" }, new[] { "pausa", "Pausa" } }) k.Add(Ui.Caja("fila ay-kf", Ui.Tecla(Textos.Tecla(x[0]), "tecla-l"), Ui.Texto(x[1], "ay-kt")));
             ayuda = Ui.Panel("panel ayuda", Ui.Texto("CÓMO SE JUEGA", "pa-t tt"), g, k, new Boton("Ya, caché", Atras, "b-g b-ambar")); Raiz.Add(Ui.Panel("velo centro", menu, opciones, ayuda));
         }
         static string Por(float x) { return Mathf.RoundToInt(x * 100f) + "%"; }
@@ -56,7 +56,7 @@ namespace Cande.Vista
         public void SoloOpciones() { suelta = true; Abrir(); Ver(1); }
         public void SoloAyuda() { suelta = true; Abrir(); Ver(2); }
         public void Atras() { if (Ui.SeVe(menu) || suelta) Cerrar(); else Ver(0); }
-        protected override void AlAbrir() { if (!suelta) { Ver(0); sigue.text = U.P is PartidaLocal && string.IsNullOrEmpty(U.Run != null ? U.Run.Codigo : "") ? "La noche te espera" : "El resto sigue caminando"; Ui.Ver(volverLobby, U.P != null && U.P.SoyAnfitrion && U.Run != null && U.Run.Fase == Fase.Final); } Ui.Sonar("abrir"); }
+        protected override void AlAbrir() { if (!suelta) { Ver(0); sigue.text = U.P is PartidaLocal && string.IsNullOrEmpty(U.Run != null ? U.Run.Codigo : "") ? "La noche te espera" : "El resto sigue caminando"; sigue.text += "\nDato: " + Textos.Consejos[vez++ % Textos.Consejos.Length]; } Ui.Sonar("abrir"); }
         protected override void AlCerrar() { suelta = false; if (cambio) { cambio = false; U.Opcion(); } U.SoltarFoco(); Ui.Sonar("cerrar"); }
         public override void Cuadro(float dt) { if (!cambio) { tCambio = 0f; return; } tCambio += dt; if (tCambio > 0.25f) { cambio = false; tCambio = 0f; U.Opcion(); } }
     }

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Cande.Vista
 {
     /// <summary>
-    /// Los cables entre sistemas que no se conocen: luces de la ciudad con el ambiente, items de la sala con los monitos, sonidos de los minijuegos y lo que mueve a la cámara. Los de la interfaz están en EnchufesUI.
+    /// Los cables entre sistemas que no se conocen: luces de la ciudad y de las paradas con el ambiente, sonidos de los minijuegos y del amanecer, y quién mueve la cámara. Los de la interfaz están en EnchufesUI, los de la disco en EnchufesHub y los de la ola 2 en EnchufesOla2.
     /// No tiene reglas ni dibuja nada: si un sistema no está, se borra su línea.
     /// </summary>
     public sealed class Conexiones : Sistema
@@ -12,15 +12,21 @@ namespace Cande.Vista
         protected override void Crear()
         {
             SistemaAtmosfera.Faroles = Faroles;
-            SistemaMonitos.ItemDeVariante = x => { ItemInfo i = CatalogoItems.DeVariante((byte)x); return i != null ? i.Id : null; };
             SistemaMinis.Sonar += SonidoMini;
             // cámara: mareo y campo del ambiente, remezones de los efectos, altura de cada cuerpo y la portada, que se la queda en el menú
             SistemaCamara.Vaiven = () => SistemaAtmosfera.Vaiven; SistemaCamara.CampoExtra = () => SistemaAtmosfera.CampoExtra; SistemaCamara.Temblor = () => SistemaEfectos.Temblor;
             SistemaCamara.Cabeza = id => SistemaMonitos.Yo != null && SistemaMonitos.Yo.SeVe(id) ? SistemaMonitos.Yo.Cabeza(id) : (Vector3?)null;
-            SistemaCamara.Disco = () => SistemaPortada.Yo != null && SistemaPortada.Yo.Disco != null ? SistemaPortada.Yo.Disco() : null; SistemaCamara.Ceder(() => SistemaPortada.Yo != null && SistemaPortada.Yo.Activa);
-            // botones del mando que abren pantallas ("marcar" es de SistemaPlan, ola 2)
-            SistemaEntrada.Pedir = que => { if (SistemaUI.Yo != null) SistemaUI.Yo.Pedir(que); };
+            SistemaCamara.Disco = () => SistemaPortada.Yo != null && SistemaPortada.Yo.Disco != null ? SistemaPortada.Yo.Disco() : null;
+            SistemaCamara.Ceder(() => SistemaPortada.Yo != null && SistemaPortada.Yo.Activa); SistemaCamara.Ceder(() => SistemaSalida.Yo != null && SistemaSalida.Yo.Activa); SistemaCamara.Ceder(() => SistemaHub.Yo != null && SistemaHub.Yo.CamaraMia); SistemaCamara.Ceder(Amanece);
+            // el amanecer tapa todo: Esc lo salta y no abre la pausa
+            if (SistemaUI.Yo != null) SistemaUI.Yo.Ocupa(Amanece); if (SistemaAmanecer.Yo != null) SistemaAmanecer.Yo.Sonar = k => SistemaAudio.Tocar(k);
+            // los letreros de las paradas alumbran la vereda
+            SistemaInteriores.AgregarLuz = (p, c, alcance, fuerza) => SistemaAtmosfera.AgregarLuz(TipoLuz.Letrero, p, c, alcance, fuerza); SistemaInteriores.QuitarLuz = SistemaAtmosfera.QuitarLuz;
+            // botones del mando que abren pantallas o marcan lo que se mira
+            SistemaEntrada.Pedir = que => { if (que == "marcar") { if (SistemaPlan.Yo != null && J.Partida != null && J.Partida.Run != null && J.Partida.Run.Fase == Fase.Run) SistemaPlan.Yo.MarcarMirada(); } else if (SistemaUI.Yo != null) SistemaUI.Yo.Pedir(que); };
         }
+
+        static bool Amanece() { return SistemaAmanecer.Yo != null && SistemaAmanecer.Yo.Mostrando; }
 
         /// <summary>
         /// La ciudad ya pinta la luz de sus faroles en el suelo: el ambiente solo les pone el halo. Se le pregunta hasta que estén armados.

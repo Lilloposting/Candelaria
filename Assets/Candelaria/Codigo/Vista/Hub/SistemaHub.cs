@@ -20,7 +20,7 @@ namespace Cande.Vista
     /// <summary>
     /// El lobby jugable: la disco en 3D, la pantalla de elegir, LISTO, las conversaciones, casilleros, muro, VIP, secretos y el resumen de la noche.
     /// Va después de la interfaz, los monitos, la atmósfera y la cámara de juego en Arranque.Sistemas: mientras CamaraMia sea true, la cámara es de aquí, y adentro pisa la luz ambiente.
-    /// No decide nada: lee la partida, escucha los eventos Hub y Final y manda mensajes. Todo lo que conecta el integrador es opcional.
+    /// No decide nada: lee la partida, escucha los eventos Hub y Final y manda mensajes. Lo que viene de otros sistemas lo conecta EnchufesHub.
     /// </summary>
     public sealed class SistemaHub : Sistema
     {
@@ -121,7 +121,7 @@ namespace Cande.Vista
             if (lobby) { if (!presentado) Presentar(p, r); Lobby(p, dt); } else if (p != null && r != null && (fase == Fase.Run || fase == Fase.Intro && r.TFase > 1f)) { if ((tGente -= dt) <= 0f) { tGente = 0.5f; Anotar(p, r); } } else if (final_) Final(p, r, dt);
             bool ver = lobby || resumen.Abierta; escenario.Ver(ver, origen); if (ver) { escenario.Codigo(r.Codigo); escenario.Corona(Perfil.Yo.D.Salidas.Count >= 24); if (fotosAl && escenario.Listo) { fotosAl = false; escenario.Fotos(Perfil.Yo.D.Tiene); } escenario.Cuadro(dt, p.Entidades, centro); }
             if (previa.Abierta) KitHub.Ver(previa.Raiz, !(elegir.Abierta || muro.Abierta || casilleros.Abierta || vip.Abierta)); Munecos(dt, lobby && elegir.Abierta); Teclas(); if (cierra > 0f && (cierra -= dt) <= 0f) charla.Cerrar(); for (int i = 0; i < todas.Count; i++) if (todas[i].Abierta) todas[i].Cuadro(dt);
-            Tapar(elegir.Abierta || resumen.Abierta || muro.Abierta || casilleros.Abierta || vip.Abierta); bool o = Ocupa; if (o) { J.Ocupado = true; ocupe = true; } else if (ocupe) { ocupe = false; J.Ocupado = false; }          // si está la interfaz, ella lo vuelve a calcular con OtroOcupa
+            Tapar(Ocupa); bool o = Ocupa; if (o) { J.Ocupado = true; ocupe = true; } else if (ocupe) { ocupe = false; J.Ocupado = false; }          // la interfaz lo vuelve a calcular con SistemaUI.Ocupa
             if (tNegro > 0f) { tNegro -= dt; KitHub.Alfa(negro, tNegro > 0.35f ? (tNegro > 1.35f ? (1.5f - tNegro) / 0.15f : 1f) : tNegro / 0.35f); if (tNegro <= 0f) KitHub.Ver(negro, false); } if (tAviso > 0f && (tAviso -= dt) <= 0f) KitHub.Ver(cajaAviso, false);
         }
         void Lobby(IPartida p, float dt)

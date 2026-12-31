@@ -5,7 +5,16 @@ using System.Text;
 namespace Cande.Vista
 {
     /// <summary>Un item tal como lo muestra la interfaz.</summary>
-    public struct FichaItem { public string Id, Nombre, Descripcion, Icono; public int Precio; }
+    public struct FichaItem
+    {
+        public string Id, Nombre, Efecto, Talla, Icono; public int Precio, Sueno;
+        /// <summary>Lo que dice el catálogo de la sala; si no lo conoce, el nombre sale del id.</summary>
+        public static FichaItem De(ItemInfo i, string id)
+        {
+            string k = Iconos.Clave(i != null ? i.Id : id); if (!Iconos.Existe(k)) k = Iconos.DeForma(i != null ? i.Icono : ""); if (i == null) return new FichaItem { Id = id ?? "", Nombre = Textos.Primera((id ?? "").Trim().Replace('_', ' ')), Efecto = "", Talla = "", Icono = k };
+            return new FichaItem { Id = id ?? i.Id, Nombre = i.Nombre, Efecto = i.Efecto, Talla = i.Descripcion, Icono = k, Precio = i.Precio, Sueno = i.Sueno };
+        }
+    }
 
     /// <summary>Todo lo que se escribe en pantalla y cómo se da formato. C# puro.</summary>
     public static class Textos
@@ -20,7 +29,6 @@ namespace Cande.Vista
         }
         /// <summary>Corta en una palabra entera si se pasa del largo.</summary>
         public static string Corto(string s, int max) { if (string.IsNullOrEmpty(s) || s.Length <= max) return s ?? ""; int k = s.LastIndexOf(' ', max - 1); while (k > 0 && k > max - 14) { int a = s.LastIndexOf(' ', k - 1); if (k - a > 4 || a < 0) break; k = a; } return s.Substring(0, k > 6 ? k : max - 1).TrimEnd(',', ' ') + "…"; }
-        public static string Mayus(string s) { return string.IsNullOrEmpty(s) ? "" : s.ToUpperInvariant(); }
         public static string Primera(string s) { return string.IsNullOrEmpty(s) ? "" : char.ToUpperInvariant(s[0]) + s.Substring(1); }
         public static string Hora(float h) { int m = (int)(h * 60f + 0.0001f), hh = m / 60 % 24, mm = m % 60; return hh + (mm < 10 ? ":0" : ":") + mm; }
         public static string Lucas(int n) { return n == 1 ? "1 luca" : n + " lucas"; }
@@ -31,43 +39,6 @@ namespace Cande.Vista
             string[] r = new string[n]; for (int i = 0; i < n; i++) r[i] = ""; if (s == null) return r; int a = 0;
             for (int i = 0; i < n; i++) { int b = i == n - 1 ? -1 : s.IndexOf('|', a); if (b < 0) { r[i] = s.Substring(a).Trim(); break; } r[i] = s.Substring(a, b - a).Trim(); a = b + 1; }
             return r;
-        }
-
-        // ---------- items ----------
-        static readonly string[] items = {
-            "completo", "Completo", "−8 de sueño, +30 de vida y baja un poco la curadera", "2", "hamburguesa", "Hamburguesa", "−10 de sueño, +40 de vida", "3", "papas", "Papas", "+18 de vida para ti y el de al lado", "1", "agua", "Agua", "−25 de curadera", "1",
-            "bebida", "Bebida", "−8 de sueño, +40 de pila", "1", "cafe", "Café", "−30 de sueño, +60 de pila, −10 de curadera", "1", "piscola", "Piscola", "Valentía por 20 s, pero +25 de curadera", "2", "chela", "Chela", "+10 de vida, +12 de curadera", "1",
-            "monster", "Energética", "−35 de sueño y corres sin cansarte 8 s. Después, fundido", "2", "helado", "Helado", "+12 de vida. No corras con él", "1", "pan_queso", "Pan con queso", "+15 de vida y +15 de pila", "1", "cargador", "Cargador", "+45 de batería", "2",
-            "curita", "Curita", "+25 de vida", "1", "antibiotico", "Antibiótico", "Cura la peste, sin parlante", "3", "llaves", "Llaves", "Las de tu casa. No las pierdas", "0", "billetera", "Billetera", "Sin ella no puedes pagar", "0", "linterna", "Linterna buena", "No gasta batería y encandila", "3",
-            "bocina", "Bocina", "Espanta a las que estén cerca", "2", "petardo", "Petardo", "Ruido y susto", "1", "hielo", "Bolsa de hielo", "Deja el piso resbaloso", "1", "pano", "Paño de cocina", "Limpia charcos y despeja un poco", "1",
-            "cono", "Cono", "De casco: aguanta un golpe", "2", "celular", "Celular", "Uber, mapa y WhatsApp. Cuida la batería", "0", "celular_robado", "Celular robado", "Déjalo sonando: todas van para allá", "2", "parlante", "Parlante", "Atrae a todas y las pone a bailar", "4", "donuts", "Caja de donuts", "Los pacos no pueden con esto", "2",
-            "cura_peste", "Tratamiento", "Cura la peste. Lo anuncian por parlante", "3", "lucas", "Lucas", "Plata suelta, sin billetera", "1", "mota", "Mota", "Quedas volado: te ven menos, comes más, andas lento", "3" };
-        // cuánto sueño quita cada cosa: los números de ModuloItems (la comida, un cuarto de la vida que da)
-        static readonly string[] quitan = { "monster", "35", "cafe", "30", "turbo_tasty", "15", "hamburguesa", "10", "calamar_frito", "9", "completo", "8", "bebida", "8" };
-        /// <summary>Puntos de sueño que quita; 0 si es poco o nada.</summary>
-        public static int QuitaSueno(string id) { string s = id == null ? "" : id.Trim(); for (int v = 0; v < 2; v++) { for (int i = 0; i < quitan.Length; i += 2) if (quitan[i] == s) return int.Parse(quitan[i + 1]); s = Iconos.Clave(s); } return 0; }
-        /// <summary>El sueño termina la noche: si la descripción que llega de otra tabla no lo dice, se agrega adelante.</summary>
-        public static string ConSueno(string id, string desc)
-        {
-            int n = QuitaSueno(id); if (n == 0 || Plano(desc).Contains("sueno")) return desc ?? ""; string s = "−" + n + " de sueño"; if (string.IsNullOrEmpty(desc)) return s; return s + (desc[0] == '+' || desc[0] == '−' ? ", " : ". ") + desc;
-        }
-        /// <summary>Lo que cobra la caja: al entonado le hacen descuento por simpático (misma cuenta que CatalogoItems.PrecioPara).</summary>
-        public static int Precio(int precio, float curadera) { return precio <= 0 ? 0 : Math.Max(1, (int)Math.Round(precio * Copete.Descuento(curadera))); }
-        /// <summary>Ficha del item con la tabla propia; sirve para cualquier texto aunque no esté en la tabla.</summary>
-        public static FichaItem Item(string id)
-        {
-            FichaItem f = new FichaItem { Id = id ?? "", Descripcion = "", Precio = 2 }; string k = Iconos.Clave(id); f.Icono = k; string limpio = id == null ? "" : id.Trim();
-            for (int i = 0; i < items.Length; i += 4) if (items[i] == limpio || items[i] == k) { f.Nombre = items[i + 1]; f.Descripcion = items[i + 2]; f.Precio = int.Parse(items[i + 3]); if (items[i] == limpio) break; }
-            if (string.IsNullOrEmpty(f.Nombre) || limpio.IndexOf(' ') > 0) f.Nombre = Primera(limpio.Replace('_', ' ')); return f;
-        }
-        /// <summary>Carta de respaldo si el integrador no conecta SistemaUI.CartaDe.</summary>
-        public static void Carta(string id, Lugar l, List<FichaItem> r)
-        {
-            string q = Plano(id + " " + (l != null ? l.Tipo + " " + l.Nombre + " " + l.Funcion : "")); string c;
-            if (q.Contains("heladero")) c = "helado agua"; else if (q.Contains("tia completo")) c = "completo papas bebida cafe"; else if (q.Contains("rive")) c = "celular parlante petardo monster cono donuts"; else if (q.Contains("farmacia")) c = "cura_peste antibiotico curita agua";
-            else if (q.Contains("copec") || q.Contains("shell") || q.Contains("petro") || q.Contains("bencin") || q.Contains("pronto")) c = "completo cafe bebida agua pan_queso monster cargador hielo donuts linterna"; else if (q.Contains("mcdo") || q.Contains("burger") || q.Contains("wendy") || q.Contains("kfc") || q.Contains("streat")) c = "hamburguesa papas bebida cafe helado agua";
-            else if (q.Contains("bar") || q.Contains("disco") || q.Contains("candelaria") || q.Contains("liquid") || q.Contains("botiller")) c = "piscola chela agua hielo papas"; else if (q.Contains("jumbo") || q.Contains("lider") || q.Contains("mall") || q.Contains("super") || q.Contains("portal") || q.Contains("vivo") || q.Contains("zoco")) c = "agua chela monster helado donuts pano petardo bocina cargador"; else c = "completo papas bebida agua helado";
-            foreach (string s in c.Split(' ')) r.Add(Item(s));
         }
 
         // ---------- noche ----------
@@ -95,12 +66,10 @@ namespace Cande.Vista
         public static string CausaMia(string c) { if (string.IsNullOrEmpty(c)) return "Buenas noches"; for (int i = 0; i < mias.Length; i += 2) if (c.StartsWith(mias[i], StringComparison.OrdinalIgnoreCase)) return mias[i + 1] + c.Substring(mias[i].Length); return Primera(c); }
 
         public static readonly string[] Bailes = { "Perreo suave", "El paso del pingüino", "Cumbia de matrimonio", "Gusano", "Robot curado", "Cueca con vaso", "Molinillo", "Baile del celular" };
-        public static readonly string[] Atributos = { "Velocidad", "Aguante", "Suerte", "Hígado", "Labia" };
-        public static int Atributo(FichaJugable f, int i) { return i == 0 ? f.Velocidad : i == 1 ? f.Aguante : i == 2 ? f.Suerte : i == 3 ? f.Higado : f.Labia; }
 
         /// <summary>Tecla de cada acción, para los textos. SistemaEntrada manda: si cambia una, se cambia aquí.</summary>
         public static readonly Dictionary<string, string> Teclas = new Dictionary<string, string> {
-            { "mover", "WASD" }, { "correr", "Shift" }, { "saltar", "Espacio" }, { "agachar", "Ctrl" }, { "usar", "E" }, { "golpe", "Clic" }, { "item", "Clic der." }, { "botar", "G" }, { "lanzar", "R" }, { "poder", "Q" }, { "linterna", "F" }, { "casillas", "1 2 3 4" }, { "celular", "Tab" }, { "mapa", "M" }, { "chat", "Enter" }, { "frases", "C" }, { "bailes", "B" }, { "marcar", "V" }, { "voy", "Y" }, { "paso", "N" }, { "pausa", "Esc" }, { "guardar", "H" }, { "plata", "P" } };
+            { "mover", "WASD" }, { "correr", "Shift" }, { "saltar", "Espacio" }, { "agachar", "Ctrl" }, { "usar", "E" }, { "golpe", "Clic" }, { "item", "Clic der." }, { "botar", "G" }, { "lanzar", "R" }, { "poder", "Q" }, { "linterna", "F" }, { "casillas", "1 2 3 4" }, { "celular", "Tab" }, { "mapa", "M" }, { "chat", "Enter" }, { "frases", "C" }, { "bailes", "B" }, { "marcar", "V" }, { "voy", "Y" }, { "paso", "N" }, { "pausa", "Esc" }, { "guardar", "H" }, { "plata", "P" }, { "listo", "L" } };
         public static string Tecla(string accion) { string s; return Teclas.TryGetValue(accion, out s) ? s : accion; }
         /// <summary>Pares icono, título, texto.</summary>
         public static readonly string[] ComoSeJuega = {

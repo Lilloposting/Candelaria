@@ -43,8 +43,8 @@ namespace Cande.Vista
         void Armar()
         {
             GameObject g = new GameObject("Efectos ola 2"); UnityEngine.Object.DontDestroyOnLoad(g); padre = g.transform; agua = new Gotera("Gotas", padre, false, 1.15f); fuego = new Gotera("Llamas", padre, true, 2.4f); aro = new AroPiso(padre); oscuro = new Velo(padre, false); tibio = new Velo(padre, true);
-            capa = Kit.Capa("Efectos"); lente = new Dibujo(PintarLente, "o2-todo"); capa.Add(lente); carteles = new Flotantes(capa); txtRegla = Kit.Texto("", "o2-re-n tt"); txtReglaT = Kit.Texto("", "o2-re-t tt"); regla = Kit.Caja("o2-re", Kit.Icono("ficha", 34f), txtRegla, txtReglaT); capa.Add(Kit.Caja("o2-re-caja", regla));
-            sueno = Kit.Caja("o2-do", Kit.Texto("Suenan ocho alarmas", "o2-do-t tt"), Kit.Tecla("E"), Kit.Texto("cinco minutitos más", "o2-do-k")); capa.Add(Kit.Caja("o2-do-caja", sueno)); Kit.Titulos(capa); Kit.Ver(regla, false); Kit.Ver(sueno, false); Kit.Ver(lente, false);
+            capa = Kit.Capa("Efectos"); lente = new Dibujo(PintarLente, "o2-todo"); capa.Add(lente); carteles = new Flotantes(capa); txtRegla = Kit.Texto("", "o2-re-n tt"); txtReglaT = Kit.Texto("", "o2-re-t tt"); regla = Kit.Caja("o2-re", Kit.Icono("ficha", 34f), txtRegla, txtReglaT); Kit.EnSitio("arriba", capa, "o2-re-caja", regla);
+            sueno = Kit.Caja("o2-do", Kit.Texto("Suenan ocho alarmas", "o2-do-t tt"), Kit.Tecla("E"), Kit.Texto("cinco minutitos más", "o2-do-k")); Kit.EnSitio("abajo", capa, "o2-do-caja", sueno); Kit.Titulos(capa); Kit.Ver(regla, false); Kit.Ver(sueno, false); Kit.Ver(lente, false);
         }
 
         // ---------- lo que avisa la sala ----------

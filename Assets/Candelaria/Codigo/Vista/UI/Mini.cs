@@ -5,40 +5,40 @@ using UnityEngine.UIElements;
 namespace Cande.Vista
 {
     /// <summary>
-    /// Minijuego de la reja: una chapa por ronda, aguja que gira y zona verde. Cualquier otro Mini que nadie dibuje (MiniAjeno) usa la misma aguja con su propio título.
-    /// reja: manda mini(A = aciertos de este intento, N = 0.5 acierto, 1 ganó, 0 falló, -1 la soltó). Otros: A = puntaje 0..100, N = 1 o 0.
+    /// Minijuego de la reja: una chapa por ronda, aguja que gira y zona verde. Los demás son de SistemaMinis.
+    /// Manda mini(A = aciertos de este intento, N = 0.5 acierto, 1 ganó, 0 falló, -1 la soltó, Txt = "reja").
     /// </summary>
     public sealed class Mini : Pantalla
     {
-        readonly JuegoAguja g = new JuegoAguja(); Lienzo chapa, pasos; Label titulo, sub, juicio, boton; VisualElement caja; string tipo = ""; float sacude, brillo, tAbre, tFin, tJuicio, giroChapa; bool acabo, gano, esReja; int id;
+        readonly JuegoAguja g = new JuegoAguja(); Lienzo chapa, pasos; Label titulo, sub, juicio, boton; VisualElement caja; float sacude, brillo, tAbre, tFin, tJuicio, giroChapa; bool acabo, gano;
         public override bool Ocupa { get { return true; } }
         protected override void Armar()
         {
             titulo = Ui.Texto("", "mi-t tt"); sub = Ui.Texto("", "mi-s"); pasos = new Lienzo(PintarPasos, "mi-p"); chapa = new Lienzo(Pintar, "mi-c"); juicio = Ui.Texto("", "mi-j tt"); boton = Ui.Texto("Aprieta justo en lo verde", "mi-b-t tt");
             caja = Ui.Movil(Ui.Caja("mini", titulo, sub, Ui.Caja("mi-m", chapa, juicio), pasos, Ui.Caja("fila mi-b", Ui.Tecla("E"), Ui.Tecla("Espacio", "tecla-l"), Ui.Tecla("Clic", "tecla-l"), boton), Ui.Texto(Textos.Tecla("pausa") + " la suelta", "mi-e"))); Raiz.Add(Ui.Panel("velo-r centro", caja));
         }
-        public void Olvidar() { g.Vivo = false; tipo = ""; acabo = false; Cerrar(); }
+        public void Olvidar() { g.Vivo = false; acabo = false; Cerrar(); }
         public override void AlEvento(in Evento e)
         {
             if (e.Tipo == TipoEvento.Mini)
             {
-                string[] p = Textos.Partes(e.Txt, 4); if (p[0] != "reja" && U.MiniAjeno != null && U.MiniAjeno(p[0])) return; bool sigue = Abierta && tipo == p[0] && !acabo; tipo = p[0]; esReja = tipo == "reja"; id = e.A; g.Abrir(tipo, esReja ? e.B : e.B << 3, e.N); if (sigue) { pasos.Repintar(); return; }
-                titulo.text = p[1] != "" ? p[1] : esReja ? "LA CHAPA DE LA REJA" : Textos.Mayus(tipo); sub.text = p[2] != "" ? p[2] : esReja ? e.N >= 0.5f ? "Sin llaves: hay que forzarla. Son cinco" : "Clava la aguja tres veces" : "Apúntale a lo verde"; acabo = false; tAbre = 0f; brillo = sacude = 0f; tJuicio = 0f; juicio.text = ""; giroChapa = 0f; U.Chat.Dejar(); U.Celular.Cerrar(); U.Tienda.Cerrar(); U.Rueda.Cerrar(); Abrir(); chapa.Repintar(); pasos.Repintar(); Ui.Sonar("abrir");
+                if (e.Txt != MiniReja.Tipo) return; bool sigue = Abierta && !acabo; g.Abrir(e.B, e.N); if (sigue) { pasos.Repintar(); return; }
+                titulo.text = "LA CHAPA DE LA REJA"; sub.text = e.N >= 0.5f ? "Sin llaves: hay que forzarla. Son cinco" : "Clava la aguja tres veces"; acabo = false; tAbre = 0f; brillo = sacude = 0f; tJuicio = 0f; juicio.text = ""; giroChapa = 0f; U.Chat.Dejar(); U.Celular.Cerrar(); U.Tienda.Cerrar(); U.Rueda.Cerrar(); Abrir(); chapa.Repintar(); pasos.Repintar(); Ui.Sonar("abrir");
             }
-            else if (e.Tipo == TipoEvento.MiniFin && Abierta && Textos.Partes(e.Txt, 2)[0] == tipo) Acabar(e.N >= 0.75f);
+            else if (e.Tipo == TipoEvento.MiniFin && Abierta && e.Txt == MiniReja.Tipo) Acabar(e.N >= 0.75f);
         }
-        void Acabar(bool bien) { if (acabo) return; acabo = true; gano = bien; g.Vivo = false; tFin = bien ? 0.95f : 0.6f; if (bien) Juicio("¡ABIERTA!", true); else if (sacude <= 0f) Juicio("Se soltó", false); if (!esReja && bien) juicio.text = "¡LO LOGRASTE!"; }
+        void Acabar(bool bien) { if (acabo) return; acabo = true; gano = bien; g.Vivo = false; tFin = bien ? 0.95f : 0.6f; if (bien) Juicio("¡ABIERTA!", true); else if (sacude <= 0f) Juicio("Se soltó", false); }
         void Juicio(string s, bool bien) { juicio.text = s; tJuicio = 0.55f; Ui.Clase(juicio, "mi-mal", !bien); }
-        public void SoltarSolo() { if (!Abierta) return; if (!acabo) U.Mandar("mini", g.Aciertos, esReja ? -1f : 0f, tipo); Cerrar(); }
+        public void SoltarSolo() { if (!Abierta) return; if (!acabo) U.Mandar("mini", g.Aciertos, -1f, MiniReja.Tipo); Cerrar(); }
         protected override void AlCerrar() { g.Vivo = false; }
         void Apretar()
         {
             if (acabo) return; float dif = Mathf.Abs(Mate.DifAngulo(g.Aguja, g.Centro)) / Mathf.Max(0.01f, g.Zona * 0.5f);
             switch (g.Apretar())
             {
-                case JuegoAguja.Que.Acierto: brillo = 1f; Juicio(dif < 0.35f ? "¡JUSTO!" : "¡BIEN!", true); Ui.Sonar("acierto"); if (esReja) U.Mandar("mini", g.Aciertos, 0.5f, tipo); break;
-                case JuegoAguja.Que.Gano: brillo = 1f; Juicio("¡CEDIÓ!", true); Ui.Sonar("gano"); U.Mandar("mini", esReja ? g.Aciertos : 100, 1f, tipo); tFin = 1.6f; if (!esReja) Acabar(true); break;
-                case JuegoAguja.Que.Fallo: sacude = 1f; Juicio(dif < 1.5f ? "¡CASI!" : "¡PIFIASTE!", false); Ui.Sonar("fallo"); U.Mandar("mini", esReja ? g.Aciertos : g.Hechas * 100 / Mathf.Max(1, g.Hechas + g.Faltan), 0f, tipo); Acabar(false); break;
+                case JuegoAguja.Que.Acierto: brillo = 1f; Juicio(dif < 0.35f ? "¡JUSTO!" : "¡BIEN!", true); Ui.Sonar("acierto"); U.Mandar("mini", g.Aciertos, 0.5f, MiniReja.Tipo); break;
+                case JuegoAguja.Que.Gano: brillo = 1f; Juicio("¡CEDIÓ!", true); Ui.Sonar("gano"); U.Mandar("mini", g.Aciertos, 1f, MiniReja.Tipo); tFin = 1.6f; break;
+                case JuegoAguja.Que.Fallo: sacude = 1f; Juicio(dif < 1.5f ? "¡CASI!" : "¡PIFIASTE!", false); Ui.Sonar("fallo"); U.Mandar("mini", g.Aciertos, 0f, MiniReja.Tipo); Acabar(false); break;
                 default: return;
             }
             pasos.Repintar();
@@ -49,7 +49,7 @@ namespace Cande.Vista
             float s = sacude * sacude * 16f; Ui.Mover(caja, Mathf.Sin(U.Tiempo * 71f) * s, Mathf.Cos(U.Tiempo * 83f) * s * 0.6f); Ui.Escala(caja, Mathf.SmoothStep(0.8f, 1f, Mathf.Clamp01(tAbre * 6f)) * (1f + brillo * 0.03f)); chapa.Repintar();
             if (acabo) { tFin -= dt; if (tFin <= 0f) Cerrar(); return; }
             if (!g.Vivo) { tFin -= dt; if (tFin <= 0f) Cerrar(); return; }        // ganó aquí y la sala no contestó
-            if (tAbre > 0.6f && esReja && U.Mio != null && U.Mio.Mini == "" && tAbre > 1.5f) { Cerrar(); return; }        // la sala ya lo cerró
+            if (U.Mio != null && U.Mio.Mini == "" && tAbre > 1.5f) { Cerrar(); return; }        // la sala ya lo cerró
             if (tAbre > 0.25f && (SistemaUI.Bajo(Key.E) || SistemaUI.Bajo(Key.Space) || SistemaUI.Clic)) Apretar();
         }
 
