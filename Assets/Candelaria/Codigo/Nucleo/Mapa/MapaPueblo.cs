@@ -79,7 +79,9 @@ namespace Cande
                     case "macetero": Obra(o.Pos, new V2(1.7f, 0.75f), o.Rot, 0f, 0.75f, Trepa); break;
                     case "caja_luz": Obra(o.Pos, new V2(0.8f, 0.4f), o.Rot, 0f, 1.3f, Trepa); break;
                     case "quiosco": Obra(o.Pos, new V2(2.4f, 1.6f), o.Rot, 0f, 2.35f, Duro); break;
-                    case "paradero": Obra(MapaDatos.Junto(o.Pos, o.Rot, 0f, -0.72f), new V2(4f, 0.12f), o.Rot, 0f, 2.4f, Duro | Rasgo.Transparente); break;
+                    case "paradero": Obra(MapaDatos.Junto(o.Pos, o.Rot, 0f, -0.72f), new V2(4f, 0.12f), o.Rot, 0f, 2.4f, Duro | Rasgo.Transparente); Obra(MapaDatos.Junto(o.Pos, o.Rot, 1.95f, -0.1f), new V2(0.12f, 1.0f), o.Rot, 0f, 2.2f, Duro | Rasgo.Transparente); break;
+                    case "cajas": Obra(o.Pos, new V2(1.1f, 0.8f), o.Rot, 0f, 0.85f, Trepa); break;
+                    case "cartel": for (int s = -1; s <= 1; s += 2) Poner(Solido.Redondo(MapaDatos.Junto(o.Pos, o.Rot, s * 2.2f, 0f), 0.16f, -1f, 5.6f, Rasgo.Transparente | Rasgo.Rodear)); break;
                 }
             for (int i = 0; i < d.Casas.Count; i++) { CasaAmigo c = d.Casas[i]; if (!c.Afuera) Llave(Solido.Caja(MapaDatos.Junto(c.Reja, c.RumboReja, 0f, -0.15f), c.RumboReja, 1.7f, 0.08f, -3f, 2.2f, Trepa | Rasgo.Transparente, i)); }
             for (int i = 0; i < d.Puentes.Count; i++)

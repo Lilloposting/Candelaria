@@ -36,7 +36,7 @@ namespace Cande.Pruebas
         {
             float[] sueno = new float[2]; for (int k = 0; k < 2; k++)
             {
-                Sala s = Noche(1, 11, false, "vicho"); Monito m = s.MonitoDe(0); m.Sueno = 10f; s.DarPlata(m, 9); s.Mensaje(0, new MensajeCliente { Tipo = "uber", Txt = "" }); bool subio = false; int hablo = 0;
+                Sala s = Noche(1, 11, false, "vicho"); s.Mod<ModuloUber>().CancelaProb = 0f; Monito m = s.MonitoDe(0); m.Sueno = 10f; s.DarPlata(m, 9); s.Mensaje(0, new MensajeCliente { Tipo = "uber", Txt = "" }); bool subio = false; int hablo = 0;
                 Armar.Correr(s, 130f, () => { Interactuable u = Punto(s, "uber"); if (u != null && !subio && u.Texto(m) != null) { if (V3.Dist(m.Pos, u.Pos) > 3f) s.Mandar(m, u.Pos.XZ + new V2(1.5f, 1.5f)); s.Entrada(0, new Entrada { Botones = s.Tick % 60 < 50 ? Boton.Usar : Boton.Nada }); } else if (!m.Llego) s.Entrada(0, new Entrada { Mover = subio ? new V2(0, 0) : Mate.Dir(s.TFase) }); if (m.Mov.Estado == Estado.EnAuto) { subio = true; if (k == 0 && ++hablo % 240 == 0) s.Mensaje(0, new MensajeCliente { Tipo = "chat", Txt = "qué interesante" }); sueno[k] = m.Sueno; } });
                 Ver.Si(subio, "se subió"); if (k == 0) Ver.Si(sueno[0] < 60f, "el que conversa no se duerme: " + sueno[0]);
             }
@@ -104,6 +104,14 @@ namespace Cande.Pruebas
         {
             Sala s = Noche(2, 4, false, "lillo", "abdo"); Monito l = s.MonitoDe(0), a = s.MonitoDe(1); s.Mandar(l, new V2(0, 0)); s.Cabecear(a); Armar.Correr(s, 16f, () => { l.Quieto = 0f; s.Entrada(0, new Entrada()); }); Ver.Si(a.Llego && s.MonitoDe(1).Fantasma, "se durmió del todo");
             s.Mandar(l, a.Pos.XZ + new V2(60f, 0)); l.Recarga = 0f; Apretar(s, 0, 0.1f, Boton.Poder); Armar.Correr(s, l.Ficha.PoderDuracion + 1f, () => { l.Quieto = 0f; s.Entrada(0, new Entrada()); }); Ver.Si(a.EnPie && !a.Llego && s.MonitoDe(1) == a && V3.Dist(a.Pos, l.Pos) < 4f, "vuelve a su cuerpo al lado de Lillo");
+        }
+        [Prueba] static void ElFantasmaEntraALosLocalesYSale()
+        {
+            Sala s = Noche(2, 5); Monito a = s.MonitoDe(0); s.Matar(a, null, "x"); Monito f = s.MonitoDe(0); Ver.Si(f.Fantasma, "anda de fantasma"); MundoConInteriores w = (MundoConInteriores)s.Mundo; LocalInterior l = w.Local("mcdonalds") ?? w.Locales[0];
+            f.Mov.Pos = new V3(l.Centro.X, s.Mundo.Suelo(l.Centro.X, l.Centro.Z, 0.5f) + 1.4f, l.Centro.Z); s.Entrada(0, new Entrada()); for (int i = 0; i < 4; i++) s.Avanzar(); Ver.Si(w.En(f.Mov.Pos) == l, "volando a la altura de la gente sobre el local, queda adentro: " + f.Mov.Pos);
+            for (int i = 0; i < 30; i++) s.Avanzar(); Ver.Si(w.En(f.Mov.Pos) == l, "y adentro se queda (no lo echa nadie)");
+            s.Entrada(0, new Entrada { Botones = Boton.Saltar }); for (int i = 0; i < 90 && w.En(f.Mov.Pos) != null; i++) s.Avanzar(); Ver.Si(w.En(f.Mov.Pos) == null && f.Mov.Pos.Y > -5f, "subiendo sale por el techo a la calle: " + f.Mov.Pos);
+            Monito b = s.MonitoDe(1); s.Mandar(b, new V2(0, 0)); b.Poner(w.CaminableEn(l.AMundo(new V3(0, 0, 0)))); s.Entrada(0, new Entrada()); s.Avanzar(); s.Mensaje(0, new MensajeCliente { Tipo = "fantasma", Txt = "siguiente" }); s.Avanzar(); s.Avanzar(); Ver.Si(w.En(f.Mov.Pos) == l, "seguir a un amigo que está adentro lo mete al local: " + f.Mov.Pos);
         }
         [Prueba] static void AlQueSeVaDeFantasmaSeLeBorraElFantasma()
         {

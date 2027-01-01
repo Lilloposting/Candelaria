@@ -21,7 +21,7 @@ vida: 90
 velocidad: 3.6
 vision: 16
 dano: 0
-efecto: "Si aceptas el after hay fundido a negro y despiertas afuera de la farmacia con la vida llena, sin curadera, el poder cargado y 65% de probabilidad de venir con una peste"
+efecto: "Te invita a su after, pero es una quest (La última y nos vamos): papas y hielo, acompañarla a su casa sin que la ex le arruine la noche, lucirse con sus amigas en el baile o el beerpong y recién ahí quedarse a dormir donde ella"
 efecto_duracion: 720
 probabilidad: 0.35
 da:
@@ -68,6 +68,14 @@ No obliga a nadie: pregunta, y si le dices que no, no hay drama. Si le dices que
 - Atrás suyo camina siempre un taxi con la luz apagada a 5 m, sin chofer visible. Nadie habla del taxi.
 
 ## Qué hace
+Ya no la pone el director en la calle: la ofrece `ModuloQuests` (ver `Docs/QUESTS.md`), una sola quest a la vez, después de los 3 minutos y lejos de la disco. Aparece al lado del que anda a pie y dice "¿Y si seguimos en mi casa? Pero faltan papas".
+1. **Faltan papas**: hielo y papas (o chelas), dos cosas. Te da +50 de vida y pila.
+2. **Acompáñala**: camina hasta su casa (120 a 200 m) solo si alguien va al lado. En el camino aparece la ex de alguien y después su ex, el funado del COBS: un empujón los espanta. Tiene tres corazones: si la arruinan, la dejan sola o le pegan, pierde uno; sin corazones se va sola en el taxi.
+3. **El after**: parlante, sillón, mesa de beerpong, cumbia y confeti en la vereda, con dos amigas bailando. Hay que lucirse en el baile o en el beerpong.
+4. **¿Te quedái?**: el que se lució se queda a dormir donde ella (fundido a negro, final *¿Dónde dormiste?*). Los demás pueden quedarse en el after.
+
+La tabla de abajo es la versión vieja (cuando se la topaba el director): queda como referencia de sus frases y del fundido.
+
 | Estado | Entra cuando | Qué hace | Velocidad | Sale cuando |
 |---|---|---|---|---|
 | Se está yendo | parte su hora | se despide de gente que no está | 2.0 | jugador a 16 m con menos de 60 de vida o solo a más de 12 m de los demás |

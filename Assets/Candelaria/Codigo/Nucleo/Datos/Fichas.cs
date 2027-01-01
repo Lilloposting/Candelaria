@@ -29,6 +29,8 @@ namespace Cande
         public float VozTono = 1f, Vida = 60f, Velocidad = 4f, Vision = 16f, Dano = 10f, EfectoDuracion = 5f, Probabilidad = 0.5f;
         public List<string> Frases = new List<string>(), FrasesAtaque = new List<string>(), FrasesDerrota = new List<string>();
         public bool Hostil { get { return Clase == "enemiga" || Clase == "jefa"; } }
+        /// <summary>Gente de relleno que camina por la calle (fichas peaton_*): la maneja ModuloPeatones y no cuenta para el tope del director.</summary>
+        public bool Relleno { get { return Id.StartsWith("peaton_", StringComparison.Ordinal); } }
     }
 
     public sealed class Catalogo

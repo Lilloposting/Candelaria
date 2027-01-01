@@ -6,7 +6,7 @@ apodos:
   - Talita
   - Jita
 tipo: jugable
-titulo: El que no se corre
+titulo: 44 mensajes seguidos sin respuesta
 casa_calle: Quebrada Honda
 color_pelaje: "#C08A1C"
 color_secundario: "#2B211B"
@@ -27,33 +27,34 @@ poder_duracion: 6
 poder_recarga: 40
 item_inicial: Guion completo de la película de las abejas
 item_efecto: Lo lee en voz alta y la enemiga más cercana, hasta 6 m, se queda dormida 4 segundos. Un solo uso.
-debilidad: Nadie le responde nunca. Lo que marca en el mapa se borra en la mitad del tiempo.
-helado: Dice una wea que nadie entiende y, cuando nadie está mirando, se come el del piso
+debilidad: Nadie le responde nunca, ni en el juego. Lo que marca en el mapa se borra en la mitad del tiempo.
+helado: Dice una wea que nadie entiende, espera a que nadie esté mirando y se come el del piso. Después pregunta si alguien se lo iba a comer.
 frases:
   - Ei kbros
   - Ei cabros les tengo increibles noticias
   - Deja preguntar
   - Yo ya compre
   - Algn apaña?
-  - Qns bancan?
   - Toy llegan2
   - Ubers qls
   - Toy tirado en los dominicos
-  - Son 10.000, no 110. 10.000!!
-  - Yo nunca nunca
   - 44 mensajes sin q me respondan
-  - Algn vio mi poleron rojo?
+  - por si algn se suma
+  - banco en 15
+  - Son 10.000, no 110. 10.000!!
   - Barry
-  - Csm cm nos demoramos tanto
+  - According to all known laws of aviation...
+  - "@Prato @Prato @Prato @Prato @Prato"
   - Dnd tan todos?
 frases_poder:
-  - "No."
+  - No.
   - Tala correte? No
   - De aca no me mueve ndie
 frases_botado:
   - Vivi... casi
   - Algn me puede venir a buscar pls
   - Llevo cm 1 hora en el piso
+  - mensaje 45 sin respuesta
 frases_rescate:
   - Ei parate, ya compre las entradas
   - Dle dle arriba, falta poco
@@ -68,14 +69,14 @@ rivalidad: risv
 socio: prato
 ---
 
-# Tala — El que no se corre
+# Tala — 44 mensajes seguidos sin respuesta
 
 ## Quién es
-Todo parte con un "ei kbros": una entrada que le sobra, un padel que le falta uno, una encuesta, una noticia increíble.
+Todo parte con un "ei kbros": una entrada que le sobra, un padel que le falta uno, una encuesta, una noticia increíble. Nadie contesta.
+Tiene el récord del grupo: 44 mensajes seguidos sin respuesta. Lo celebró como medalla y después mencionó a Prato cientos de veces en un solo mensaje, por si acaso.
 Escribe sin vocales y habla como audio en x2, así que la mitad del grupo asiente sin haber entendido.
 Es el que saca casa, el que guarda las reglas de todos los juegos de tomar y el que "ya compró" cuando el resto recién pregunta el precio.
-Carreó Cálculo 3 y no hay que olvidarlo.
-Una vez llegó tarde porque estaba en un bosque. No se ha aclarado cuál.
+Carreó Cálculo 3 y no hay que olvidarlo. Él no te va a dejar.
 
 ## Cómo se ve el monito
 Pelaje color miel tostada con franjas de abeja café oscuro en la espalda, redondito y firme. Audífonos gigantes al cuello, un mazo de cartas en la mano y los ojos curados pero muy seguros de lo que dicen.

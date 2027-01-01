@@ -35,11 +35,11 @@ namespace Cande
         /// <summary>Lo que dice cada uno (de su ficha). El que no esté dice su ficha tal cual.</summary>
         static readonly Dictionary<string, string> Dichos = new Dictionary<string, string>
         {
-            { "pablo", "Jajaja. Al mío le falta orégano" }, { "tfer", "Toma, te doy el mío" }, { "tuto", "Ya, quedamos iguales. Ánimo mi perro" }, { "vicho", "Devolví el mío, por si se cae también" }, { "ian", "Me dieron un año de helados gratis" },
-            { "pepo", "Permiso, voy a wajear" }, { "kevin", "I got you, te traigo uno de USA" }, { "pascal", "No puede ser, el mío también" }, { "risv", "Me compro otro. Mbappé se va al Madrid" }, { "tala", "¿Alguien se va a comer ese?" },
-            { "prato", "Te apuesto q a mí no se me cae" }, { "abdo", "Espera, estoy viendo el bitcoin" }, { "beals", "game of throbes" }, { "lillo", "Nadie se mueva, traje el paño" }, { "palacios", "Repite la caída, es pal tiktok" },
-            { "maluk", "Cómetelo igual, necesitas las proteínas" }, { "pedro", "nice (se muteó)" }, { "ilabaca", "JAJA y el sabor era malo. Voy por un Wendy's" }, { "jadre", "Sonríe, va de icono del grupo" }, { "camilo", "pero cara la entrada" },
-            { "cleme", "Ohhhh ctm. Siéntate un rato" }, { "facuse", "Un tuf en la nuca y se te pasa" }, { "valde", "¿Algn tiene un helado que preste?" }, { "oriol", "¡Gol del suelo, chavales! Un minuto de silencio" }
+            { "pablo", "Jajaja que perra. Al mío le faltaba orégano igual" }, { "tfer", "Toma el mío. Silencio, no digas nada" }, { "tuto", "Ya, quedamos iguales. Ánimo mi perro" }, { "vicho", "Devolví el mío, por si se cae también. Apaño" }, { "ian", "Me regalaron un año de helados. Y me eximí" },
+            { "pepo", "Permiso, voy a wajear. Llego en 5" }, { "kevin", "Womp womp. I got you, te traigo uno de USA" }, { "pascal", "No puede ser, el mío también. Te mando audio" }, { "risv", "Me compro otro. Pa mí. Mbappé se va al Madrid" }, { "tala", "¿Alguien se va a comer ese? Nadie mire" },
+            { "prato", "Te apuesto un pisco q a mí no se me cae" }, { "abdo", "Espera, cacho el bitcoin y te digo" }, { "beals", "game of throbes. Respect" }, { "lillo", "Nadie se mueva, traje el paño" }, { "palacios", "Hazlo de nuevo que no grabé. No me rio más" },
+            { "maluk", "Cómetelo igual, necesitas las proteínas" }, { "pedro", "nice (se muteó)" }, { "ilabaca", "Jajjajaja según yo se te iba a caer igual" }, { "jadre", "Sonríe, va de ícono del grupo" }, { "camilo", "Pero cara la entrada. Voy por uno más barato" },
+            { "cleme", "Ohhhh ctm jajsjsjsj. Siéntate un rato" }, { "facuse", "Un tuf en la nuca y se te pasa" }, { "valde", "¿Algn tiene un helado que preste? Lo devuelvo" }, { "oriol", "¡Gol del suelo, chavales! Un minuto de silencio" }
         };
         void Reaccionar(Reaccion r)
         {

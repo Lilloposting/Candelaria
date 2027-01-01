@@ -25,8 +25,8 @@ poder_duracion: 12
 poder_recarga: 45
 item_inicial: Papas mayo
 item_efecto: Devuelve 35 de vida comiéndolas 3 s sin moverse. Si las come en la reposera alcanzan para él y un amigo más.
-debilidad: Se queda raja. Si pasa 15 s quieto fuera de peligro se duerme, y alguien tiene que despertarlo o esperar a que lo despierte una enemiga.
-helado: Suelta un ohhhh ctm, se ríe diez segundos seguidos y te cede la reposera para que pases la pena sentado.
+debilidad: Se queda raja donde caiga, y después dice que estaba descansando. Si pasa 15 s quieto fuera de peligro se duerme, y alguien tiene que despertarlo o esperar a que lo despierte una enemiga.
+helado: Suelta un ohhhh ctm, se ríe diez segundos seguidos como tetera y te cede la reposera para que pases la pena sentado.
 frases:
   - Jajsjsjsj
   - Ohhhh ctm
@@ -34,14 +34,15 @@ frases:
   - sisi, con la media caña noma
   - que metan línea de 8
   - hazte unas papas mayo crospe
-  - coincido
+  - la reposera es mía, caballeros
   - hace la pega
   - calmate risb!!!
   - piola
   - igual termina temprano
   - a mí una vez nos dejaron botados a las 4 am
   - caballeros, ¿hay pre?
-  - ta rico
+  - por último un baño
+  - Grande Liu
   - felicitaciones wn
 frases_poder:
   - siéntense, si falta caleta
@@ -72,7 +73,7 @@ socio: ilabaca
 ## Quién es
 Lo agregaron al grupo a la 1:13 de la mañana. Esa misma noche alguien lo encontró tirado en una reposera. No hace falta otra presentación.
 Es el más educado del chat: saluda con "caballeros", felicita al que se titula y da las gracias por el tiempo. Después le mandan un video y se ríe "jajsjsjsj" como tetera.
-Nunca anda apurado. Si el mundo se cae a pedazos, él opina que igual termina temprano.
+Nunca anda apurado. Si el mundo se cae a pedazos, él opina que igual termina temprano. Si Chile hace un gol, pide línea de 8.
 
 ## Cómo se ve el monito
 Celeste clarito con la guata crema, largo y blando, inclinado para atrás en un ángulo que no se entiende.

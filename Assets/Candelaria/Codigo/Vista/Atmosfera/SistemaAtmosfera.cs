@@ -61,11 +61,15 @@ namespace Cande.Vista
         // ---------- partes ----------
         sealed class Movil { public FuenteLuz F; public int Visto; } static int limpieza;
         static readonly int GNeblina = Shader.PropertyToID("_CandeNeblina"), GNoche = Shader.PropertyToID("_CandeNoche"), GPueblo = Shader.PropertyToID("_CandeLuzPueblo"), GMojado = Shader.PropertyToID("_CandeMojado"), GAmbiente = Shader.PropertyToID("_CandeAmbiente"), GCorre = Shader.PropertyToID("_Corre"), GSuave = Shader.PropertyToID("_CandeSuave"),
-            SCenit = Shader.PropertyToID("_Cenit"), SMedio = Shader.PropertyToID("_Medio"), SHor = Shader.PropertyToID("_Horizonte"), SLado = Shader.PropertyToID("_LadoSol"), SBruma = Shader.PropertyToID("_Bruma"), SNubeL = Shader.PropertyToID("_NubeLuz"), SNubeS = Shader.PropertyToID("_NubeSombra"), SLejos = Shader.PropertyToID("_CerroLejos"), SCerca = Shader.PropertyToID("_CerroCerca"), SSol = Shader.PropertyToID("_SolDir"), SLuna = Shader.PropertyToID("_LunaDir"), SSolC = Shader.PropertyToID("_SolColor"), SAjuste = Shader.PropertyToID("_Ajuste"), SExtra = Shader.PropertyToID("_Extra");
+            SCenit = Shader.PropertyToID("_Cenit"), SMedio = Shader.PropertyToID("_Medio"), SHor = Shader.PropertyToID("_Horizonte"), SLado = Shader.PropertyToID("_LadoSol"), SBruma = Shader.PropertyToID("_Bruma"), SNubeL = Shader.PropertyToID("_NubeLuz"), SNubeS = Shader.PropertyToID("_NubeSombra"), SLejos = Shader.PropertyToID("_CerroLejos"), SCerca = Shader.PropertyToID("_CerroCerca"), SSol = Shader.PropertyToID("_SolDir"), SLuna = Shader.PropertyToID("_LunaDir"), SSolC = Shader.PropertyToID("_SolColor"), SAjuste = Shader.PropertyToID("_Ajuste"), SExtra = Shader.PropertyToID("_Extra"),
+            SVia = Shader.PropertyToID("_Via"), SViaCentro = Shader.PropertyToID("_ViaCentro"), SFugaz = Shader.PropertyToID("_Fugaz"), SFugazFin = Shader.PropertyToID("_FugazFin"), SCroma = Shader.PropertyToID("_Croma"), SLente1 = Shader.PropertyToID("_Lente1"), SLente2 = Shader.PropertyToID("_Lente2");
+        static readonly float[] urp = new float[8];
         Transform raiz; Light astro; Material cielo; Light[] luces; readonly Dictionary<int, Movil> moviles = new Dictionary<int, Movil>(); readonly List<int> fuera = new List<int>(), propias = new List<int>(); readonly Dictionary<int, int> temas = new Dictionary<int, int>();
         CapaHalos halos; MallaViva mallaHalos, mallaLluvia; Lluvia lluvia; Material doble; GameObject lamina; Volume volumen; UniversalAdditionalCameraData datosCam; RuidoSinte az = new RuidoSinte(91);
         Bloom bloom; ColorAdjustments ajuste; Vignette vineta; LensDistortion lente; ChromaticAberration croma; Tonemapping tono;
-        float hora = 4.12f, tiempo, tCielo, corte, llueve, niebla, mojado, relampago, tRelampago = 14f, tPulso, curado, golpe, caido, dormido, poder, ciego, tFuentes, tFaroles; int pulsos, cuadro, calidad = -1, visto = -1, fijas; bool faroles; Luminosidad lum; Clima clima;
+        float hora = 4.12f, tiempo, tCielo, corte, llueve, niebla, mojado, relampago, tRelampago = 14f, tPulso, curado, golpe, caido, dormido, poder, ciego, tFuentes, tFaroles; int pulsos, cuadro, calidad = -1, visto = -1, fijas; bool faroles, suave; Luminosidad lum; Clima clima;
+        // segundos de noche para las fugaces: siguen a la hora de la sala, pero corren lisos entre una foto de la red y la otra
+        float reloj; Fugaz fugaz;
 
         protected override void Crear()
         {
@@ -100,9 +104,11 @@ namespace Cande.Vista
         void Calidad()
         {
             int c = Mathf.Clamp(J.Opciones.Calidad, 0, 3); if (datosCam == null && J.Camara != null) { J.Camara.allowHDR = true; J.Camara.clearFlags = cielo != null ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor; datosCam = J.Camara.GetUniversalAdditionalCameraData(); if (datosCam != null) { datosCam.renderPostProcessing = true; datosCam.dithering = true; datosCam.volumeLayerMask = datosCam.volumeLayerMask | 1; } calidad = -1; }
-            if (c == calidad) return; calidad = c; Luces.Cupo = c == 0 ? 8 : c == 1 ? 16 : 24; Luces.Lejos = c == 0 ? 40f : c == 1 ? 60f : 80f; bool suave = c >= 1 && datosCam != null; if (datosCam != null) datosCam.requiresDepthOption = suave ? CameraOverrideOption.On : CameraOverrideOption.UsePipelineSettings; Shader.SetGlobalFloat(GSuave, suave ? 1f : 0f); if (datosCam != null) { datosCam.antialiasing = c >= 2 ? AntialiasingMode.SubpixelMorphologicalAntiAliasing : AntialiasingMode.FastApproximateAntialiasing; datosCam.antialiasingQuality = c >= 3 ? AntialiasingQuality.High : AntialiasingQuality.Medium; }
+            if (c == calidad) return; calidad = c; Luces.Cupo = c == 0 ? 8 : c == 1 ? 16 : 24; Luces.Lejos = c == 0 ? 40f : c == 1 ? 60f : 80f; suave = c >= 1 && datosCam != null; Profundidad(); Shader.SetGlobalFloat(GSuave, suave ? 1f : 0f); if (datosCam != null) { datosCam.antialiasing = c >= 2 ? AntialiasingMode.SubpixelMorphologicalAntiAliasing : AntialiasingMode.FastApproximateAntialiasing; datosCam.antialiasingQuality = c >= 3 ? AntialiasingQuality.High : AntialiasingQuality.Medium; }
         }
 
+        /// <summary>La profundidad la piden las partículas suaves y la doble visión (para no doblar el cielo).</summary>
+        void Profundidad() { if (datosCam != null) datosCam.requiresDepthOption = suave || (lamina != null && lamina.activeSelf) ? CameraOverrideOption.On : CameraOverrideOption.UsePipelineSettings; }
         bool Mods(Modificador m) { return J.Partida != null && J.Partida.Run != null && (J.Partida.Run.Mods & m) != 0; }
 
         public override void PartidaNueva(IPartida p) { hora = p.Run != null && p.Run.Hora > 0.1f ? p.Run.Hora : Reglas.HoraInicio; tFuentes = 1.2f; fijas = -1; curado = golpe = caido = dormido = poder = ciego = 0f; tCielo = 0f; }
@@ -127,9 +133,15 @@ namespace Cande.Vista
             // reloj: sigue a la sala; al final deja amanecer, porque se lo ganaron
             float meta = run != null && run.Fase != Fase.Lobby ? run.Hora : 4.12f; if (run != null && run.Fase == Fase.Final) meta = Mathf.Max(meta, 6.9f); float paso = run != null && run.Fase == Fase.Final ? dt * 0.35f : dt * 0.2f; hora = Mathf.Abs(meta - hora) > 1f && !(run != null && run.Fase == Fase.Final) ? meta : Mathf.MoveTowards(hora, meta, paso);
             corte = Mathf.MoveTowards(corte, Mods(Modificador.CorteDeLuz) ? 1f : 0f, dt * 0.7f); llueve = Mathf.MoveTowards(llueve, Mods(Modificador.Lluvia) ? 1f : 0f, dt * 0.5f); niebla = Mathf.MoveTowards(niebla, Mods(Modificador.Niebla) ? 1f : 0f, dt * 0.4f); mojado = Mathf.MoveTowards(mojado, llueve, dt * 0.15f);
-            Relampagos(dt); tCielo -= dt; if (tCielo <= 0f || relampago > 0.01f) { tCielo = 0.1f; Pintar(); } else Extra();
+            Relampagos(dt); Fugaces(dt, run); tCielo -= dt; if (tCielo <= 0f || relampago > 0.01f) { tCielo = 0.1f; Pintar(); } else Extra();
         }
 
+        /// <summary>Estrellas fugaces: salen de la hora de la sala y su semilla, así todos ven la misma. En el menú corren con el reloj propio.</summary>
+        void Fugaces(float dt, EstadoRun run)
+        {
+            bool enRun = run != null && run.Fase == Fase.Run; float meta = enRun ? (run.Hora - Reglas.HoraInicio) / Reglas.HorasPorSegundo : tiempo; reloj += dt; reloj = Mathf.Abs(meta - reloj) > 3f ? meta : reloj + (meta - reloj) * (1f - Mathf.Exp(-2f * dt));
+            fugaz = Interior ? new Fugaz() : CieloNocturno.En(reloj, enRun ? run.Semilla : 0, clima.Estrellas);
+        }
         void Relampagos(float dt)
         {
             if (llueve < 0.8f) { relampago = 0f; tRelampago = 9f; return; } tRelampago -= dt; tPulso -= dt; relampago = Mathf.MoveTowards(relampago, 0f, dt * 5.5f);
@@ -147,9 +159,14 @@ namespace Cande.Vista
             Shader.SetGlobalVector(GNeblina, Interior ? new Vector4(0f, 0f, 0f, 0.0008f) : RecursosAmbiente.Lin(clima.Bruma, clima.Densidad)); Shader.SetGlobalFloat(GNoche, lum.Noche); Shader.SetGlobalFloat(GPueblo, LuzPueblo); Shader.SetGlobalFloat(GMojado, mojado); Shader.SetGlobalVector(GAmbiente, RecursosAmbiente.Lin(RecursosAmbiente.T(LuzAmbiente)));
             if (cielo == null) { if (J.Camara != null) J.Camara.backgroundColor = RecursosAmbiente.C(TinteAire.Mezcla(lum.Medio, clima.Bruma, clima.Tapado)); return; }
             cielo.SetVector(SCenit, RecursosAmbiente.Lin(lum.Cenit)); cielo.SetVector(SMedio, RecursosAmbiente.Lin(lum.Medio)); cielo.SetVector(SHor, RecursosAmbiente.Lin(lum.Horizonte)); cielo.SetVector(SLado, RecursosAmbiente.Lin(lum.LadoSol)); cielo.SetVector(SBruma, RecursosAmbiente.Lin(clima.Bruma)); cielo.SetVector(SNubeL, RecursosAmbiente.Lin(lum.NubeLuz)); cielo.SetVector(SNubeS, RecursosAmbiente.Lin(lum.NubeSombra)); cielo.SetVector(SLejos, RecursosAmbiente.Lin(lum.CerroLejos)); cielo.SetVector(SCerca, RecursosAmbiente.Lin(lum.CerroCerca));
-            V3 s = clima.Sol, l = clima.Luna; cielo.SetVector(SSol, new Vector4(s.X, s.Y, s.Z, 0f)); cielo.SetVector(SLuna, new Vector4(l.X, l.Y, l.Z, clima.FuerzaLuna)); cielo.SetVector(SSolC, RecursosAmbiente.Lin(lum.Luz, clima.FuerzaSol)); cielo.SetVector(SAjuste, new Vector4(clima.Estrellas, clima.Resplandor, clima.Nubes, lum.Nieve)); Extra();
+            V3 s = clima.Sol, l = clima.Luna; cielo.SetVector(SSol, new Vector4(s.X, s.Y, s.Z, 0f)); cielo.SetVector(SLuna, new Vector4(l.X, l.Y, l.Z, clima.FuerzaLuna)); cielo.SetVector(SSolC, RecursosAmbiente.Lin(lum.Luz, clima.FuerzaSol)); cielo.SetVector(SAjuste, new Vector4(clima.Estrellas, clima.Resplandor, clima.Nubes, lum.Nieve));
+            V3 vp = CieloNocturno.ViaPolo, vc = CieloNocturno.ViaCentro; cielo.SetVector(SVia, new Vector4(vp.X, vp.Y, vp.Z, clima.Via)); cielo.SetVector(SViaCentro, new Vector4(vc.X, vc.Y, vc.Z, 0f)); Extra();
         }
-        void Extra() { if (cielo != null) cielo.SetVector(SExtra, new Vector4(tiempo, relampago, clima.LuzPueblo, clima.Tapado)); }
+        void Extra()
+        {
+            if (cielo == null) return; cielo.SetVector(SExtra, new Vector4(tiempo, relampago, clima.LuzPueblo, clima.Tapado));
+            cielo.SetVector(SFugaz, new Vector4(fugaz.Desde.X, fugaz.Desde.Y, fugaz.Desde.Z, fugaz.Avance)); cielo.SetVector(SFugazFin, new Vector4(fugaz.Hasta.X, fugaz.Hasta.Y, fugaz.Hasta.Z, fugaz.Brillo));
+        }
 
         public override void CuadroTarde(float dt)
         {
@@ -234,6 +251,8 @@ namespace Cande.Vista
             float op = Mathf.Clamp(J.Opciones.Curadera, 0f, 1.5f); Mareo m = Mareo.En(curado, op, tiempo); NivelMareo = m.Nivel; Vaiven = new Vector3(m.Cabeceo, m.Guinada, m.Alabeo); CampoExtra = m.Campo; float pulso = golpe * Mathf.Clamp01(op * 1.2f);
             lente.intensity.value = m.Lente - 0.10f * pulso; lente.center.value = new Vector2(m.Nivel > 0f ? m.CentroX : 0.5f, m.Nivel > 0f ? m.CentroY : 0.5f); lente.scale.value = m.Escala + 0.02f * pulso; bool conLente = Mathf.Abs(lente.intensity.value) > 0.004f; if (lente.active != conLente) lente.active = conLente;
             croma.intensity.value = Mathf.Clamp01(m.Croma + 0.5f * pulso + 0.3f * poder * op); bool conCroma = croma.intensity.value > 0.01f; if (croma.active != conCroma) croma.active = conCroma;
+            // el cielo corre sus estrellas al revés de la aberración de URP (intensidad por 0.05), pasada por la misma lente
+            if (cielo != null) { cielo.SetVector(SCroma, new Vector4(conCroma ? croma.intensity.value * 0.05f : 0f, calidad >= 2 ? 2f : calidad == 1 ? 1f : 0f, 0f, 0f)); Mareo.ParaUrp(conLente, lente.intensity.value, lente.center.value.x, lente.center.value.y, lente.xMultiplier.value, lente.yMultiplier.value, lente.scale.value, urp); cielo.SetVector(SLente1, new Vector4(urp[0], urp[1], urp[2], urp[3])); cielo.SetVector(SLente2, new Vector4(urp[4], urp[5], urp[6], urp[7])); }
             float vida = enRun && y.VidaMax > 0f ? y.Vida / y.VidaMax : 1f, peligro = Mathf.Clamp01((0.35f - vida) / 0.35f) * (0.75f + 0.25f * Mathf.Sin(tiempo * 5.5f)); if (!enRun) peligro = 0f; float rojo = Mathf.Clamp01(golpe * 0.9f + peligro * 0.7f);
             vineta.color.value = Color.Lerp(Color.black, new Color(0.42f, 0.02f, 0.03f), rojo); vineta.intensity.value = Mathf.Clamp01(lum.Vineta + m.Vineta + 0.16f * rojo + 0.16f * caido + 0.22f * dormido);
             ajuste.postExposure.value = lum.Exposicion - 1.4f * dormido + 0.18f * poder + 0.10f * corte * lum.Noche; ajuste.contrast.value = lum.Contraste; ajuste.saturation.value = Mathf.Clamp(lum.Saturacion + 10f * m.Nivel - 62f * caido - 14f * llueve * (1f - lum.Noche), -100f, 100f); ajuste.hueShift.value = m.Matiz; bloom.intensity.value = lum.Resplandece * (1f + 0.55f * m.Nivel + 0.35f * niebla) + 0.35f * poder;
@@ -241,7 +260,7 @@ namespace Cande.Vista
             if (ciego > 0f) { ciego = enRun ? Mathf.MoveTowards(ciego, 0f, dt) : 0f; float k = Mathf.Clamp01(ciego / 1.1f); ajuste.postExposure.value += 3.4f * k * k; ajuste.saturation.value = Mathf.Max(-100f, ajuste.saturation.value - 70f * k); bloom.intensity.value += 1.2f * k; }
             if (lamina != null)
             {
-                bool ve = m.DobleAlfa > 0.015f && J.Camara != null; if (lamina.activeSelf != ve) { lamina.SetActive(ve); if (datosCam != null) datosCam.requiresColorOption = ve ? CameraOverrideOption.On : CameraOverrideOption.UsePipelineSettings; }
+                bool ve = m.DobleAlfa > 0.015f && J.Camara != null; if (lamina.activeSelf != ve) { lamina.SetActive(ve); if (datosCam != null) datosCam.requiresColorOption = ve ? CameraOverrideOption.On : CameraOverrideOption.UsePipelineSettings; Profundidad(); }
                 if (ve) doble.SetVector(GCorre, new Vector4(m.DobleX, m.DobleY, m.DobleAlfa, tiempo * 1.3f));
             }
         }

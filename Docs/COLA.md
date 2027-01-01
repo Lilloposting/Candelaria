@@ -1,8 +1,8 @@
 # Cola de mejoras
 
-Lo que se pide desde el 30-12 en la noche queda aquí y **no se programa hasta que el dueño haya probado el juego por primera vez**.
+**Estado (1 de enero):** los 7 puntos de abajo ya están programados y van en la versión 1.2 (y también la quest larga de la mina del after). Lo que se pida de ahora en adelante se anota al final, en "Pendiente".
 
-1. **Wajear cuando quieras.** Con más de 90 de copete aparece un botón para wajear a propósito (baja la curadera sin caerse, deja el charco, se puede usar contra enemigas). Pero si te ve alguien del pueblo (una mina, la del McDo, el de la Copec, el de Líquidos), queda la escoba: ese ya no te vende ni te pesca y empieza a llamar a los pacos de a poco. Mientras más gente te ve, más rápido llegan. Hacerlo escondido (canal, callejón, detrás de un auto) no trae problemas.
+1. **Wajear cuando quieras.** Con más de 90 de copete aparece un botón para wajear a propósito (baja la curadera sin caerse, deja el charco, se puede usar contra enemigas). Pero si te ve alguien del pueblo (una mina, la del McDo, el de la Copec, el de Líquidos), queda la escoba: ese ya no te vende ni te pesca y empieza a llamar a los pacos de a poco. Mientras más gente te ve, más rápido llegan. Hacerlo escondido (canal, callejón, detrás de un auto) no trae problemas. **Hecho** (`ModuloWaja`; ver CONTRATO, "Wajear a propósito").
 2. **Quests largas.** Cadenas de 4 a 6 pasos que cruzan el pueblo y cambian la noche, con varios amigos metidos. Cada paso sirve por sí solo, así que se puede dejar a medias. La primera:
    - **La Tulita de Tala** (así se llama la quest, por Tala; parte haciendo mano en la plaza). Guiño: si Tala viene en el grupo, reclama todo el rato que nadie le preguntó por el nombre.
      1. El de la mano pide un favor. Si se lo haces, vende a mitad de precio.
@@ -20,4 +20,7 @@ Lo que se pide desde el 30-12 en la noche queda aquí y **no se programa hasta q
    - más arbustos, árboles, basureros, bolsas, cajas, conos, autos estacionados, bancas de paradero, letreros;
    - más tiendas abiertas a las 4 AM aunque no haga sentido (peluquería, ferretería, tienda de colchones, óptica, sushi), con luz, gente adentro y vitrina;
    - **cielo lleno de estrellas** (hoy salen pocas y como rayitas), con vía láctea y alguna fugaz.
-7. **Gente caminando.** Muchos NPC al azar por las veredas, sin conversación ni misión: caminan, esperan micro, fuman, hablan por teléfono, van curados. Lo único que se les puede hacer es **robarles**: minijuego de achuntarle al verde con un slider. Si sale bien, **100 pesos y nada más que eso** (la talla es que no vale la pena; con 10 robos juntas una luca). Si sale mal, gritan, te corretean un rato y queda anotado para los pacos.
+7. **Gente caminando.** *(Hecho en la rama `cola/peatones`: `ModuloPeatones`, ver "Gente que camina" en CONTRATO.md.)* Muchos NPC al azar por las veredas, sin conversación ni misión: caminan, esperan micro, fuman, hablan por teléfono, van curados. Lo único que se les puede hacer es **robarles**: minijuego de achuntarle al verde con un slider. Si sale bien, **100 pesos y nada más que eso** (la talla es que no vale la pena; con 10 robos juntas una luca). Si sale mal, gritan, te corretean un rato y queda anotado para los pacos.
+
+## Pendiente
+- (nada todavía)

@@ -284,7 +284,8 @@ namespace Cande.Pruebas
         [Prueba] static void CadaUnoEnSuLugar()
         {
             Sala s = Nueva(1, 4, null, Todo(Modificador.Nada)); ModuloDirector d = s.Mod<ModuloDirector>(); V2 p; float r; Ver.Si(d.Ubicar("Pronto Copec", true, out p, out r) && V2.Dist(p, new V2(60, 28)) < 4f, "Pronto " + p); Ver.Si(d.Ubicar("callejón detrás de Candelaria", false, out p, out r) && V2.Dist(p, new V2(0, 10)) < 16f, "Candelaria " + p); Ver.Si(d.Ubicar("esquina de la casa del Lillo", false, out p, out r) && V2.Dist(p, new V2(0, 136)) < 18f, "casa " + p);
-            Ver.Si(!d.Ubicar("Marte", false, out p, out r), "lo que no existe, no"); bool caja = false, guardia = false; foreach (Npc n in s.Npcs) { caja |= n.Ficha.Id == "farmaceutica" && V2.Dist(n.Pos.XZ, new V2(-50, 27)) < 5f; guardia |= n.Ficha.Id == "guardia_candelaria"; } Ver.Si(caja && guardia, "la farmaceutica y el guardia estan puestos");
+            Ver.Si(!d.Ubicar("Marte", false, out p, out r), "lo que no existe, no");
+            for (int k = 1; k <= 8; k++) { s = Nueva(1, k, null, Todo(Modificador.Nada)); bool caja = false, guardia = false; foreach (Npc n in s.Npcs) { caja |= n.Ficha.Id == "farmaceutica" && V2.Dist(n.Pos.XZ, new V2(-50, 27)) < 5f; guardia |= n.Ficha.Id == "guardia_candelaria"; } Ver.Si(caja && guardia, "la farmaceutica y el guardia estan puestos todas las noches, semilla " + k + ": " + string.Join(",", s.Npcs.ConvertAll(n => n.Ficha.Id + n.Pos))); }
         }
         [Prueba] static void LlamarALaJefa()
         {
@@ -303,8 +304,8 @@ namespace Cande.Pruebas
         [Prueba] static void NocheCompletaConTodosAdentro()
         {
             Sala s = Nueva(8, 9, new MundoMuros().Muro(-30, 40, -8, 44).Muro(8, 70, 40, 74), Todo(Modificador.NocheDeMinas | Modificador.Quiltros | Modificador.PartidoCDA | Modificador.Lluvia)); Azar az = new Azar(3); Entrada[] e = new Entrada[8]; int max = 0; Vaca(s, 60);
-            Armar.Correr(s, 300f, () => { if (s.Tick % 30 == 0) for (int i = 0; i < 8; i++) { Monito m = s.MonitoDe(i); if (m == null) continue; if (m.Mov.Estado == Estado.Caido) s.Revivir(m, null, 60f); e[i] = new Entrada { Mover = (new V2(az.Entre(-60f, 60f), Math.Min(130f, s.TFase * 0.6f)) - m.Pos.XZ).Normal, Rumbo = az.Entre(-3f, 3f), Botones = (az.Prob(0.4f) ? Boton.Correr : 0) | (az.Prob(0.4f) ? Boton.Usar : 0) | (az.Prob(0.3f) ? Boton.Golpe : 0) }; } for (int i = 0; i < 8; i++) s.Entrada(i, e[i]); if (s.TFase > 150f && s.Tick % 300 == 0) s.Aviso("llamar_jefa", s.Monitos[0], "0"); max = Math.Max(max, s.Npcs.Count); Ver.Si(s.Npcs.Count <= 26, "tope 26: " + s.Npcs.Count); });
-            Ver.Si(max >= 12, "hay harta gente: " + max);
+            Armar.Correr(s, 300f, () => { if (s.Tick % 30 == 0) for (int i = 0; i < 8; i++) { Monito m = s.MonitoDe(i); if (m == null) continue; if (m.Mov.Estado == Estado.Caido) s.Revivir(m, null, 60f); e[i] = new Entrada { Mover = (new V2(az.Entre(-60f, 60f), Math.Min(130f, s.TFase * 0.6f)) - m.Pos.XZ).Normal, Rumbo = az.Entre(-3f, 3f), Botones = (az.Prob(0.4f) ? Boton.Correr : 0) | (az.Prob(0.4f) ? Boton.Usar : 0) | (az.Prob(0.3f) ? Boton.Golpe : 0) }; } for (int i = 0; i < 8; i++) s.Entrada(i, e[i]); if (s.TFase > 150f && s.Tick % 300 == 0) s.Aviso("llamar_jefa", s.Monitos[0], "0"); max = Math.Max(max, s.Npcs.Count); Ver.Si(s.Npcs.Count <= ModuloDirector.MaxNpcs, "tope " + ModuloDirector.MaxNpcs + ": " + s.Npcs.Count); });
+            Ver.Si(max >= ModuloDirector.MaxNpcs - 3, "hay harta gente: " + max);          // el director suelta gente hasta MaxNpcs - 3 y deja el resto para los puestos fijos
         }
         [Prueba] static void VeintiseisNpcsBaratos()
         {

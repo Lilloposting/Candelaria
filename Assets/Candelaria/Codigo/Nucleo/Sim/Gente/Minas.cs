@@ -10,10 +10,10 @@ namespace Cande
         public override void AlGolpe(Monito m) { N.Sacar("encantada"); empujones++; Di(empujones > 2 ? "Ya, chao. Qué ordinario." : "¡Oye, córtala!"); if (empujones > 2) { Soltar(); Irse(); } }
         /// <summary>Antes de irse devuelve lo que tenga.</summary>
         protected virtual void Soltar() { }
-        /// <summary>El vivo mas cerca a la vista que pase el filtro del que hereda.</summary>
+        /// <summary>El vivo mas cerca a la vista que pase el filtro del que hereda. Al que la vio wajear no lo pesca.</summary>
         protected virtual bool Sirve(Monito m) { return true; }
         protected Monito Elegir(float radio)
-        { Monito r = null; float md = radio; for (int i = 0; i < S.Monitos.Count; i++) { Monito m = S.Monitos[i]; if (!Blanco(m) || m.Tiene("invisible") || !Sirve(m)) continue; float d = Dist(m); if (d < md && S.Mundo.Ve(N.Mov.Pos + new V3(0, 1.5f, 0), m.Pos + new V3(0, 1.2f, 0))) { md = d; r = m; } } return r; }
+        { Monito r = null; float md = radio; for (int i = 0; i < S.Monitos.Count; i++) { Monito m = S.Monitos[i]; if (!Blanco(m) || m.Tiene("invisible") || !Sirve(m) || S.NoAtiende(m, N)) continue; float d = Dist(m); if (d < md && S.Mundo.Ve(N.Mov.Pos + new V3(0, 1.5f, 0), m.Pos + new V3(0, 1.2f, 0))) { md = d; r = m; } } return r; }
         /// <summary>Distancia al amigo mas cercano.</summary>
         protected float Solo(Monito m) { float r = 99f; for (int i = 0; i < S.Monitos.Count; i++) { Monito o = S.Monitos[i]; if (o != m && o.EnPie) r = Math.Min(r, V2.Dist(o.Pos.XZ, m.Pos.XZ)); } return r; }
         protected void UnaVez(Hecho que, Monito m) { G.Anotar(que, m.Id); }

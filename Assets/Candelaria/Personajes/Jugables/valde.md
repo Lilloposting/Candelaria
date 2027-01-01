@@ -5,7 +5,7 @@ apodos:
   - Casa Valde
   - Avalde
 tipo: jugable
-titulo: El dueño de la parrilla
+titulo: Asado gratis hoy, internet caído siempre
 casa_calle: Camino del Corral
 color_pelaje: "#1B3F8B"
 color_secundario: "#D9A441"
@@ -26,25 +26,25 @@ poder_duracion: 3
 poder_recarga: 50
 item_inicial: Cables para hacer puente
 item_efecto: "Un uso. Se los conecta a un amigo a menos de 3 metros y le descuenta 20 segundos a la recarga de su poder."
-debilidad: "Internet satelital. Cada 60 segundos se queda 6 sin mapa ni marcadores, y con lluvia son 12."
-helado: "Pregunta en voz alta si algn tiene un helado que le preste. Mientras espera respuesta te invita a un asado y se le olvida el tema."
+debilidad: "Internet satelital: se le va con cualquier cosa que caiga del cielo. Cada 60 segundos se queda 6 sin mapa ni marcadores, y con lluvia son 12."
+helado: Pregunta en voz alta si algn tiene un helado que le preste, promete devolverlo y, mientras espera respuesta, te invita a un asado y se le olvida el tema.
 frases:
   - ¿Algn tiene una escalera?
   - Asadito hoy señores?
   - Algn quiere un asado gratis? Hoy
   - Yo puedo poner casa
   - No estoy en mi casa
-  - Cagué, se cayó starlink
+  - siapbe
+  - nadie mas banca?
   - Manden fuerzas
-  - Siapbe
-  - Genio
-  - Disc?
   - Bank
   - Nuevo lomotoro, y lo hicieron triple
   - Vaquita pa comprar una retro
   - Se me cayó el internet de nuevo
   - Una más y les digo el final
   - Algn va pa los trapos y le quepo en el uber?
+  - Asado a las 8:30, hasta que Ian wajee
+  - Les devuelvo la hielera, lo juro
 frases_poder:
   - Ese impreza no se muere nunca
   - Ahí va el zorreado
@@ -60,20 +60,20 @@ frases_rescate:
 frases_reja:
   - Algn abre pls?
   - Toquen el timbre con confianza
-  - "A mi casa pueden llegar desde las 8:30"
+  - A mi casa pueden llegar desde las 8:30
 npc_prioridad: comer
 npc_rareza: 0.45
 rivalidad: vicho
 socio: ian
 ---
 
-# Valde — El dueño de la parrilla
+# Valde — Asado gratis hoy, internet caído siempre
 
 ## Quién es
-SE BUSCA: escalera, horno eléctrico, impresora, hieleras, pasta térmica, palos de golf, maleta mediana y toperoles talla 10. Contactar a Valde. Los devuelve.
+SE BUSCA: escalera, horno eléctrico, impresora, hieleras, pasta térmica, palos de golf, maleta mediana y toperoles talla 10. Contactar a Valde. Los devuelve. Algún día.
 SE OFRECE: casa, parrilla, leña y un asado gratis para hoy mismo. También contactar a Valde.
-Si el grupo está muerto un martes, él pregunta qué se hace. Si nadie contesta, pone la casa. Si la casa está ocupada, avisa cortito: “No estoy en mi casa”.
-Internet le llega del espacio y se le va con cualquier cosa que caiga del cielo.
+Si el grupo está muerto un martes, él pregunta qué se hace. Si nadie contesta, pone la casa. Si la casa está ocupada, avisa cortito: "No estoy en mi casa".
+Internet le llega del espacio y se le va con cualquier cosa que caiga del cielo: lluvia, nieve, una hoja.
 
 ## Cómo se ve el monito
 Azul Impreza con manos y guata doradas. Delantal con manchas de asado que ya son parte del diseño.
@@ -93,10 +93,10 @@ Si en el camino hay un lomo de toro, el auto salta y se come 5 metros de línea.
 - Si pasa por un lomo de toro se detiene 2 segundos a mirarlo feo.
 
 ## Historias
-- **El enlace estelar (marzo a mayo de 2024).** Anunció en marzo que se venía enlace estelar en casa Valde. En mayo reportó: “Cagué se cayó starlink”. Beals preguntó, con toda lógica, si se había caído el satélite.
+- **El enlace estelar (marzo a mayo de 2024).** Anunció en marzo que se venía internet satelital en casa Valde. En mayo reportó: "Cagué se cayó". Beals preguntó, con toda lógica, si se había caído el satélite.
 - **La nevazón (agosto de 2025).** La antena no se la pudo con la nieve y pidió al grupo que mandara fuerzas para derretirla. Jadre le recomendó ponerle un paraguas.
-- **La retroexcavadora (junio de 2025).** Se enteró de que venían más lomos de toro y propuso una vaquita para comprar una retro: si los ponen de día, ellos los sacan de noche. En septiembre apareció uno triple en la Copec del Rodeo. Lo tomó como algo personal.
-- **El spoiler (diciembre de 2026).** Se dio vuelta el juego más esperado antes que todos y descubrió el verdadero poder. Le escribía al que quisiera: “Una más y les digo el final”. Lillo se salió del grupo por seguridad.
+- **La retroexcavadora (junio de 2025).** Se enteró de que venían más lomos de toro y propuso una vaquita para comprar una retro: si los ponen de día, ellos los sacan de noche. En septiembre apareció uno triple frente a la bencinera del Rodeo. Lo tomó como algo personal.
+- **El spoiler (diciembre de 2026).** Se dio vuelta el juego más esperado antes que todos y descubrió el verdadero poder. Le escribía al que quisiera: "Una más y les digo el final". Lillo se salió del grupo por seguridad.
 
 ## Combos
 - **Ian:** el queso las junta y el Impreza pasa. Funciona tan bien que parece ensayado.

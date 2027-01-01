@@ -6,7 +6,7 @@ namespace Cande.Puro
     public static partial class Utiles
     {
         /// <summary>Numeros de TipoObjeto que agrega el modulo encuentros. Van a mano para compilar con o sin el.</summary>
-        public const int OMesa = 15, OCarrito = 16, OUtileria = 17, Utilerias = 18;
+        public const int OMesa = 15, OCarrito = 16, OUtileria = 17, Utilerias = 21;
 
         /// <summary>Items nuevos. false si la clave no es de aqui.</summary>
         static bool Nuevos(Malla m, string k)
@@ -64,6 +64,35 @@ namespace Cande.Puro
             m.Liza(C(0xD7263D), 0, 0f, 0.4f); m.Tubo(8, new V3(-0.28f, 0.98f, -0.52f), new V3(0.28f, 0.98f, -0.52f), 0.020f, 0.020f); m.Liza(new Tinte(1f, 1f, 1f), 0).En(0f, 0.64f, 0.405f).Girada(-14f, 0f, 0f); m.Celda = Atlas.Diez; m.Cartel(0.24f, 0.24f);
         }
 
+        /// <summary>La pantalla de radiografías con ruedas de la clínica (ModuloClinica). Apagada muestra unas costillas cualquiera; prendida, los dos cocos de Abdo.</summary>
+        static void Negatoscopio(Malla m, bool cocos)
+        {
+            Tinte metal = C(0xC9CDD2), negro = C(0x1D1E24), marco = C(0xEEF1F3);
+            m.Liza(metal, 0, 0f, 0.8f); for (int s = -1; s <= 1; s += 2) { m.En(0.50f * s, 0.075f, 0f); m.Bloque(0.07f, 0.04f, 0.60f); } m.En(0f, 0.075f, 0f); m.Bloque(1.06f, 0.04f, 0.07f);
+            m.Liza(negro, 0, 0f, 0.3f); for (int i = 0; i < 4; i++) { m.En(((i & 1) * 2 - 1) * 0.50f, 0.038f, ((i >> 1) * 2 - 1) * 0.27f); m.Bola(3, 0.038f); }
+            m.Liza(metal, 0, 0f, 0.8f); for (int s = -1; s <= 1; s += 2) m.Tubo(6, new V3(0.50f * s, 0.09f, 0f), new V3(0.50f * s, 1.95f, 0f), 0.022f, 0.020f);
+            m.Liza(marco, 0, 0f, 0.4f).En(0f, 1.45f, 0f); m.Caja(3, 1.22f, 0.92f, 0.08f, 14f); m.Liza(C(0xD7263D), 0, 0.6f).En(0.52f, 1.86f, 0.045f); m.Bola(3, 0.020f, 0.020f, 0.010f);
+            m.Liza(cocos ? C(0x1B3B6E) : C(0x22395C), 0, cocos ? 0.55f : 0.25f, 0.2f).En(0f, 1.45f, 0.042f); m.Bloque(1.10f, 0.80f, 0.006f);
+            if (!cocos)
+            {   // las costillas de cualquiera
+                m.Liza(C(0xA9D4F2), 0, 0.45f).En(0f, 1.44f, 0.047f); m.Bloque(0.045f, 0.62f, 0.004f); for (int i = 0; i < 5; i++) for (int s = -1; s <= 1; s += 2) { m.En(0.15f * s, 1.68f - i * 0.11f, 0.047f).Girada(0f, 0f, -14f * s); m.Bloque(0.25f, 0.024f, 0.004f); }
+                return;
+            }
+            for (int s = -1; s <= 1; s += 2)
+            {   // los medios cocos: dos bolas blancas que casi no caben en la pantalla, peludas, con sus tres ojitos
+                float x = 0.265f * s; m.Liza(C(0x9CCBEF), 0, 0.9f).En(x, 1.43f, 0.046f); m.Bola(5, 0.250f, 0.270f, 0.010f); m.Liza(C(0xF6FCFF), 0, 1f).En(x, 1.43f, 0.050f); m.Bola(5, 0.228f, 0.248f, 0.014f);
+                m.Liza(C(0x7FB2DE), 0, 0.7f); for (int i = 0; i < 16; i++) { float a = i * 2.39996f + s, r = 0.05f + 0.16f * (float)Math.Sqrt((i + 0.5f) / 16f); m.En(x + Mate.Sen(a) * r, 1.43f + Mate.Cos(a) * r * 1.06f, 0.065f).Girada(0f, 0f, a * 57.3f + 90f); m.Bloque(0.045f, 0.009f, 0.003f); }
+                m.Liza(C(0x15284A), 0, 0.2f); for (int i = 0; i < 3; i++) { float a = i * 2.094f; m.En(x + Mate.Sen(a) * 0.06f, 1.55f + Mate.Cos(a) * 0.05f, 0.068f); m.Bola(3, 0.032f, 0.032f, 0.006f); }
+            }
+        }
+        /// <summary>Coco gigante, café y peludo, con los tres ojitos de los cocos.</summary>
+        static void Coco(Malla m, float r)
+        {
+            m.Liza(C(0x6B4527), 0, 0f, 0.25f).En(0f, r, 0f); m.Bola(6, r, r * 0.95f, r);
+            m.Liza(C(0x8F6238), 0, 0f, 0.05f); for (int i = 0; i < 34; i++) { float y = 1f - (i + 0.5f) / 34f * 2f, q = (float)Math.Sqrt(Math.Max(0f, 1f - y * y)), a = i * 2.39996f; m.En(Mate.Sen(a) * q * r * 1.01f, r + y * r * 0.96f, Mate.Cos(a) * q * r * 1.01f).Girada(i * 37f, a * 57.3f, i * 23f); m.Bola(2, 0.060f * r / 0.4f, 0.010f, 0.022f * r / 0.4f); }
+            m.Liza(C(0x2A1A10), 0, 0f, 0.4f); float[] ox = { -0.14f, 0.14f, 0f }, oy = { 0.50f, 0.50f, 0.28f }; for (int i = 0; i < 3; i++) { float z = (float)Math.Sqrt(Math.Max(0f, 1f - ox[i] * ox[i] - oy[i] * oy[i] / 0.9f)); m.En(ox[i] * r, r + oy[i] * r, z * r * 0.99f); m.Bola(3, r * 0.085f, r * 0.085f, r * 0.05f); }
+        }
+
         /// <summary>Extra de TipoObjeto.Utileria, en el orden de ENCUENTROS.md.</summary>
         static void DeEncuentro(Malla m, int k)
         {
@@ -78,6 +107,8 @@ namespace Cande.Puro
                 case 5: m.Liza(metal, 0, 0f, 0.9f).En(0f, 0.012f, 0f); m.Torno(18, 0.001f, 0f, 0.20f, 0f, 0.225f, 0.022f, 0.205f, 0.022f, 0.19f, 0.008f, 0.001f, 0.008f); for (int i = 0; i < 5; i++) { float a = i * 1.257f; V3 p = new V3(Mate.Sen(a) * 0.12f, 0.02f, Mate.Cos(a) * 0.12f); m.Liza(C(0xDCEFF2), 0, 0.05f, 0.9f).En(p); m.Torno(9, 0.022f, 0f, 0.030f, 0.075f); m.Liza(i % 2 == 0 ? C(0x6A2E12) : C(0xF2C14E), 0, 0f, 0.7f).En(p); m.Torno(9, 0.0225f, 0.008f, 0.0275f, 0.052f, 0.001f, 0.053f); } break;
                 case 6: for (int s = -1; s <= 1; s += 2) { m.Liza(metal, 0, 0f, 0.7f); m.Tubo(8, new V3(1.75f * s, 0f, 0f), new V3(1.75f * s, 2.70f, 0f), 0.045f, 0.040f); m.Liza(negro, 0).En(1.75f * s, 0.03f, 0f); m.Caja(3, 0.46f, 0.06f, 0.46f, 9f); } for (int i = 0; i < 14; i++) for (int j = 0; j < 2; j++) { m.Liza((i + j) % 2 == 0 ? negro : blanco, 0).En(-1.625f + i * 0.25f, 2.28f + j * 0.25f, 0f); m.Bloque(0.25f, 0.25f, 0.03f); } break;
                 case 7: Cono(m, 0.72f); break;
+                case 18: case 19: Negatoscopio(m, k == 19); break;
+                case 20: Coco(m, 0.40f); break;
                 case 8: m.Liza(C(0xEDF3F6), 0, 0f, 0.4f).En(0f, 0.44f, 0f); m.Caja(3, 1.40f, 0.88f, 0.70f, 10f); m.Liza(C(0x9FDDF2), 0, 0.25f, 0.9f).En(0f, 0.89f, 0f).Girada(5f, 0f, 0f); m.Bloque(1.30f, 0.03f, 0.60f); m.Liza(C(0x2A6FBF), 0).En(0f, 0.48f, 0.353f); m.Bloque(1.10f, 0.30f, 0.006f); m.Liza(blanco, 0, 0.2f); for (int i = 0; i < 3; i++) { m.En(0f, 0.48f, 0.358f).Girada(0f, 0f, i * 60f); m.Bloque(0.24f, 0.026f, 0.006f); } break;
                 case 9: for (int s = -1; s <= 1; s += 2) { m.Liza(C(0x6B4527), 0); m.Tubo(6, new V3(0.36f * s, 0f, -0.05f), new V3(0.36f * s, 1.28f, 0f), 0.026f, 0.024f); } m.Liza(C(0x8C6538), 0).En(0f, 1.02f, 0.022f); m.Caja(3, 0.98f, 0.54f, 0.035f, 14f); m.Liza(uno, 0, 0.25f).En(0f, 1.02f, 0.042f); m.Celda = Atlas.Buscada; m.Cartel(0.90f, 0.45f); break;
                 case 10: m.Base(new V3(0f, 0.04f, 0f), Q4.Id, 2.4f); m.Liza(C(0xD7263D), 0, 0.15f, 0.5f).En(0f, 0.012f, 0f); m.Caja(3, 0.030f, 0.014f, 0.070f, 5f); m.Liza(metal, 0, 0f, 1f).En(0f, 0.012f, 0.045f); m.Bloque(0.022f, 0.008f, 0.024f); break;

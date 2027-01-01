@@ -69,7 +69,7 @@ namespace Cande
         {
             if (m.Fantasma) return; if (m.Donde == "") m.Donde = Ubicar(S.Mundo, m.Pos); else if (m.Donde == "noqueado" && Ahogado(S.Mundo, m)) m.Donde = "mapocho";
             FichaFinal f = Finales.De(m.Donde, m.Ficha.Id, S.Mundo); bool afuera = f.Id == "calle" || f.Id == "banca" || f.Id == "copec" || f.Id == "mcdo"; if (afuera && S.Run.Hora >= Reglas.HoraSol) f = Finales.Buscar("cana_mortal");
-            m.Final = f.Id; Avisar(m, f, 0f); if (afuera) TalVezElWajeado(m);
+            m.Final = f.Id; Avisar(m, f, 0f); if (ConTresConos(m, f)) Avisar(m, Finales.Buscar("conos"), 0f); if (afuera) TalVezElWajeado(m);
         }
         /// <summary>Una de cada diez noches ya estaba ahí cuando te quedaste dormido. Nadie entiende cómo llegó.</summary>
         void TalVezElWajeado(Monito m)
@@ -97,7 +97,7 @@ namespace Cande
                 if (k >= JuntosFinal || k >= 2 && k >= S.Run.Total) Avisar(m, Finales.Buscar("todos_juntos"), 1f); if (c.Monjes >= Monjes) Avisar(m, Finales.Buscar("monje"), 1f);
                 if (f.Bueno)
                 {
-                    if (m.Wajas >= WajasFinal) Avisar(m, Finales.Buscar("una_chela"), 1f); if (m.Botadas == 0) Avisar(m, Finales.Buscar("intocable"), 1f); if (c.Jefa) Avisar(m, Finales.Buscar("jefa"), 1f); if (m.Paradas.Count >= ParadasTour) Avisar(m, Finales.Buscar("tour"), 1f);
+                    if (m.Wajas >= WajasFinal) Avisar(m, Finales.Buscar("una_chela"), 1f); if (ConTresConos(m, f)) Avisar(m, Finales.Buscar("conos"), 1f); if (m.Botadas == 0) Avisar(m, Finales.Buscar("intocable"), 1f); if (c.Jefa) Avisar(m, Finales.Buscar("jefa"), 1f); if (m.Paradas.Count >= ParadasTour) Avisar(m, Finales.Buscar("tour"), 1f);
                     int s = Slot(m); if (s >= 0) { if (buenos[s] == null || dequien[s] != S.Asientos[s]) { buenos[s] = new HashSet<string>(); dequien[s] = S.Asientos[s]; } bool nuevo = buenos[s].Add(m.Ficha.Id); if (nuevo && buenos[s].Count >= S.Fichas.Jugables.Count) Avisar(m, Finales.Buscar("completo"), 1f); }
                 }
                 Avisar(m, f, 1f);          // el principal al último: es el que queda en pantalla
@@ -105,6 +105,8 @@ namespace Cande
             n.Titular = enCama == 0 ? "Nadie durmió en una cama" : enCama == personas ? personas > 1 ? "Todos en cama" : "Durmió en cama" : enCama + " de " + personas + " durmieron en cama"; if (S.Run.Titular == "") S.Run.Titular = n.Titular;
             S.Emitir(new Evento { Tipo = TipoEvento.Final, Txt = "noche|" + n.Titular + "||" + n.Estrellas, A = n.Puntos, B = personas, N = 1f, Para = -1 });
         }
+        /// <summary>Desvío por obras: se acostó en una casa con tres conos encima (ModuloConos.Lleva).</summary>
+        static bool ConTresConos(Monito m, FichaFinal f) { return f != null && f.Bueno && Cosas.Tipo(m.Donde) == "casa" && ModuloConos.Lleva(m) >= ModuloConos.ParaElFinal; }
         /// <summary>Id de la casa de un Donde "casa:x", para comparar aunque uno diga el apodo y otro el id. "" si no es una casa.</summary>
         string Casa(string donde) { if (Cosas.Tipo(donde) != "casa") return ""; string x = Cosas.De(donde); CasaAmigo c = S.Mundo.BuscarCasa(x); return c != null ? c.Id : x; }
     }

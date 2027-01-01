@@ -7,7 +7,7 @@ apodos:
   - Bablo
   - Pavlo
 tipo: jugable
-titulo: Magnate del aceite de oliva
+titulo: "Magnate del aceite: buy high, sell low"
 casa_calle: Camino El Peumo
 color_pelaje: "#A9B44A"
 color_secundario: "#5B3A29"
@@ -28,25 +28,25 @@ poder_duracion: 14
 poder_recarga: 30
 item_inicial: Mayo casera con aceite de oliva
 item_efecto: Cura 20 al que se la coma. Él mismo dice que con ese aceite no se hace, así que una de cada cuatro veces queda media cagada y deja 4 segundos con hipo.
-debilidad: Llega tarde. Parte la partida 6 segundos después que el resto, porque le quedaban 15 minutos de un capítulo.
-helado: Se ríe mientras condimenta el suyo con aceite de oliva, ajo, pimienta, sal y orégano.
+debilidad: Llega tarde con planilla en mano. Parte la partida 6 segundos después que el resto, porque le quedaban 15 minutos de un capítulo.
+helado: Se ríe de ti mientras condimenta el suyo con aceite de oliva, ajo, pimienta, sal y orégano. Después te pasa la cuenta del orégano.
 frases:
   - siabe
   - Buy high sell low po wn
   - RUEGO ESCUCHAR ASAP
   - la media cagada
-  - que locura wn
+  - que perra
   - o pero wn
+  - niceee
+  - ey cabros
+  - eco wn
+  - jóvenes
   - Toy en el gym
   - Me quedan 15
-  - wea buena
-  - suboptimal
+  - goddd
   - si o si
-  - ruego anotarse en la lista
-  - ey cabros quien puso hielo
-  - no yapo
-  - mishh
-  - Fact
+  - Puedo. Mentira no puedo
+  - ruego anotarse en la planilla
 frases_poder:
   - extra virgen csm
   - arbitraje de aceite
@@ -55,7 +55,7 @@ frases_poder:
 frases_botado:
   - que perra la caída
   - media caída wn
-  - Mentira no puedo
+  - esta caída va en la planilla
 frases_rescate:
   - arriba, una repetición más
   - te levanto pero queda anotado
@@ -64,16 +64,18 @@ frases_reja:
   - son 4 lucas con 37 por cabeza
   - nice, quien falta por pagar
   - llegué tarde pero llegué
+  - la reja se paga aparte
 npc_prioridad: comer
 npc_rareza: 0.35
 rivalidad: abdo
 socio: prato
 ---
-# Pablo — Magnate del aceite de oliva
+# Pablo — Magnate del aceite: buy high, sell low
 
 ## Quién es
-Si hubo asado, hay planilla. Pablo cobra al peso exacto, separa lo que comió cada uno y todavía queda tiempo para que te explique por qué estás comiendo mal.
+Si hubo asado, hay planilla. Pablo cobra al peso exacto, separa lo que comió cada uno y todavía le queda tiempo para explicarte por qué estás comiendo mal.
 Dice que apaña a las nueve y media, y a las nueve y media le quedan quince minutos de una serie. Es que siabe.
+Lleva dos años en el negocio de comprar aceite caro y venderlo barato. Lo llama estrategia.
 Te molesta por no estudiar y después te molesta porque no puedes salir por estudiar. Las dos veces tiene razón y eso es lo peor.
 
 ## Cómo se ve el monito
@@ -95,7 +97,7 @@ Con el gorro puesto es un Pablo y sin gorro es otro. Los ojos curados le quedan 
 - Si el grupo se aleja más de 35 m, corre a alcanzarlo. Para eso tiene piernas.
 
 ## Historias
-- **El negocio del aceite (2024 a 2026).** Durante casi dos años vivió el mito de comprar aceite de oliva en la Copec y venderlo más caro. Beals declaró que él terminó perdiendo plata. La estrategia oficial quedó en "Buy high sell low".
+- **El negocio del aceite (2024 a 2026).** Durante casi dos años vivió el mito de comprar aceite de oliva en la bencinera y venderlo más caro. Beals declaró que terminó perdiendo plata. La estrategia oficial quedó en "Buy high sell low".
 - **La vaquita infinita (diciembre de 2026).** Pasó la cuenta de un asado peso por peso, carne por carne. Llegó un punto en que había que pagarle de nuevo a Pablo para no pagarle a Risv.
 - **Operación pelo verde (octubre de 2024).** Buscó pintura verde por todo Santiago el mismo 31. Abdo y Tfer lo felicitaron en mayúsculas por su idea "terrible inteligente".
 - **Dos Pablos (marzo de 2023).** El celular de Palacios lo guardó como dos personas distintas, una con barba y otra sin. Risv confirmó que sí son dos.

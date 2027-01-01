@@ -6,7 +6,7 @@ apodos:
   - Turbo
   - Bichente
 tipo: jugable
-titulo: El que apaña con todo
+titulo: Apaña con todo, no cacha a qué hora
 casa_calle: Chicureo
 color_pelaje: "#C8324B"
 color_secundario: "#F5F0E6"
@@ -27,8 +27,8 @@ poder_duracion: 4
 poder_recarga: 35
 item_inicial: Notebook a punto de despegar
 item_efecto: "Un uso. Abre un juego, el ventilador se vuelve loco y lo empuja 12 metros hacia adelante, por encima de autos y panderetas. Suena tan fuerte que lo escuchan todas a 20 metros. No pasa la reja de la casa: rebota y cae afuera."
-debilidad: "Nunca cacha a qué hora es la cosa: el reloj de su pantalla está corrido hasta 2 minutos. Y cualquier guardia lo detiene 3 segundos, porque anda informal."
-helado: "Va a la caja y devuelve el suyo, para que no se le caiga también. Le piden la boleta."
+debilidad: "Nunca cacha a qué hora es la cosa ni si había que ir formal: el reloj de su pantalla está corrido hasta 2 minutos. Y cualquier guardia lo detiene 3 segundos, porque anda informal."
+helado: Va a la caja y devuelve el suyo, para que no se le caiga también. Le piden la boleta. No la tiene. Apaña igual.
 frases:
   - Ya, voy
   - ¿Quién apaña?
@@ -36,16 +36,16 @@ frases:
   - Avisen y me conecto
   - ¿A qué hora era esta wea?
   - La cagué a tope
-  - Yo toy más listo que me avishread
   - Toy en la formación
-  - Manda foto
   - Cállate
+  - no toy
+  - toy en la pega
+  - alguien wz?
   - Si está Valde no voy nicagando
   - Alguien necesita ida?
   - No puedo tener tanta mala cuea
-  - Qué manera de reírme wn
   - Hoy llego a dormir a mi casa
-  - Eco
+  - ¿era formal?
 frases_poder:
   - YO APAÑO
   - No se metan con Turbo
@@ -68,13 +68,13 @@ rivalidad: valde
 socio: palacios
 ---
 
-# Vicho — El que apaña con todo
+# Vicho — Apaña con todo, no cacha a qué hora
 
 ## Quién es
 ¿Asado? Yo apaño. ¿Clubes? Yo apaño. ¿Un juego que salió hace diez minutos? Avisen y me conecto.
-Vicho dice que sí antes de que termine la pregunta. Los detalles, como la hora, el lugar o si había que ir formal, los averigua en el camino.
+Vicho dice que sí antes de que termine la pregunta. Los detalles, como la hora, el lugar o si había que ir formal, los averigua en el camino, y normalmente mal.
 Vive lejos, así que cada salida es una negociación: ofrece llevar gente desde La Dehesa y a cambio pide un sillón.
-Cuando promete “voy a llegar a dormir a mi casa”, el grupo lo anota como chiste.
+Cuando promete "hoy llego a dormir a mi casa", el grupo lo anota como chiste. Nunca ha fallado el chiste.
 
 ## Cómo se ve el monito
 Rojo, liviano, con la guata color crema y las orejas para atrás como si ya fuera corriendo.

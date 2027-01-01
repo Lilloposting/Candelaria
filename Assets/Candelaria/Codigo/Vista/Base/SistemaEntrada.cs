@@ -9,7 +9,7 @@ namespace Cande.Vista
 {
     /// <summary>
     /// Teclado, mouse y mando → J.Entrada. Va al FINAL de Arranque.Sistemas(): así ya sabe si alguna pantalla puso J.Ocupado en este mismo cuadro.
-    /// Aquí solo está lo que mueve al monito. Las teclas que abren pantallas las atiende su dueño: T/Enter, Tab, M, B, C, H, P y Esc son de SistemaUI; V, Y y N, de SistemaPlan.
+    /// Aquí solo está lo que mueve al monito. Las teclas que abren pantallas las atiende su dueño: T/Enter, Tab, M, B, C, H, P, X y Esc son de SistemaUI; V, Y y N, de SistemaPlan.
     /// El mando no tiene dueño en esas pantallas, así que sus botones salen por Pedir.
     /// </summary>
     public sealed class SistemaEntrada : Sistema

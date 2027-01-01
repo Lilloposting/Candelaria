@@ -6,7 +6,7 @@ namespace Cande
     // Globos de texto, reacciones y bots para rellenar el lobby.
     public sealed partial class ModuloAmigos
     {
-        const float EntreGlobos = 2.6f; float tHabla;
+        const float EntreGlobos = 5.5f; float tHabla;          // entre todos los amigos, un globo cada tanto: si no, la salida es puro texto
         static readonly string[] VoyVoy = { "Voy voy", "Aguanta, voy", "Tranqui, te levanto", "Quédate ahí" };
         static readonly string[] Arranca = { "Corran wn", "Ahí viene, ahí viene", "Arranquen", "No no no no", "Chuta" };
         static readonly string[] YaFue = { "Ya, me aburrí, paso igual", "A la una, a las dos...", "Corramos no más", "No le tengo miedo. Un poco sí" };
@@ -18,11 +18,11 @@ namespace Cande
         static readonly string[] DondeUnAmigo = { "Hoy duermo donde {a}", "{a}, ¿me das asilo?", "Todos donde {a}" }, PidoUber = { "Pedí Uber", "Ya viene el Uber, creo", "Dice que llega en 5" }, Toma = { "Toma, pal Uber", "Pongo lo que falta" }, Caballito = { "A la una, a las dos... arriba {a}", "Agárralo de las patas, vamos con {a}", "A {a} no lo dejamos aquí" };
         static readonly string[] Reclamo = { "Oe", "Ya po, para", "¿Y eso por qué?", "Te la voy a cobrar" };
 
-        /// <summary>Un globo, con turnos: uno a la vez entre todos y cada cual con su pausa. urgente se salta la pausa propia.</summary>
+        /// <summary>Un globo, con turnos: uno a la vez entre todos y cada cual con su pausa. urgente se salta la pausa propia. Recién salidos de la disco (Reglas.SalidaCalma) la charla suelta va a un tercio.</summary>
         bool Di(Monito m, Mente b, string frase, bool urgente)
         {
             if (string.IsNullOrEmpty(frase) || tHabla > (urgente ? EntreGlobos - 0.9f : 0f) || !urgente && b.TCallado > 0f) return false;
-            tHabla = EntreGlobos; b.TCallado = b.C.HablaCada * S.Azar.Entre(0.8f, 1.6f); b.Ultima2 = b.Ultima1; b.Ultima1 = frase; S.Decir(m, frase); return true;
+            tHabla = !urgente && S.TFase < Reglas.SalidaCalma ? EntreGlobos * 3f : EntreGlobos; b.TCallado = b.C.HablaCada * S.Azar.Entre(0.8f, 1.6f); b.Ultima2 = b.Ultima1; b.Ultima1 = frase; S.Decir(m, frase); return true;
         }
         string Frase(Monito m, Mente b) { return UnaDe(m.Ficha.Frases, b); }
         /// <summary>Una al azar que no sea de las dos últimas que dijo.</summary>

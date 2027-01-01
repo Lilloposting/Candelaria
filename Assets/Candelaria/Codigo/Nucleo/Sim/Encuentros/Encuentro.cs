@@ -200,7 +200,7 @@ namespace Cande
     }
 
     /// <summary>Objeto.Extra de TipoObjeto.Utileria: qué mueble o cosa del encuentro es.</summary>
-    public enum Utileria : byte { Puerta = 0, Parlante = 1, Tarima = 2, Cordon = 3, Sillon = 4, Bandeja = 5, Meta = 6, Cono = 7, Congelador = 8, Letrero = 9, Pendrive = 10, Tarro = 11, Lata = 12, Torta = 13, Prestado = 14, Hielo = 15, Banca = 16, Scooter = 17 }
+    public enum Utileria : byte { Puerta = 0, Parlante = 1, Tarima = 2, Cordon = 3, Sillon = 4, Bandeja = 5, Meta = 6, Cono = 7, Congelador = 8, Letrero = 9, Pendrive = 10, Tarro = 11, Lata = 12, Torta = 13, Prestado = 14, Hielo = 15, Banca = 16, Scooter = 17, Radiografia = 18, Cocos = 19, Coco = 20 }      // 18 a 20: la clínica de ModuloClinica
 
     /// <summary>Junta de gente antes de partir: 4 s para que otros se sumen con E.</summary>
     public sealed class Junta

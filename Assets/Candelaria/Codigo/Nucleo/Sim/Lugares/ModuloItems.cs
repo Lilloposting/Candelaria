@@ -26,7 +26,8 @@ namespace Cande
         {
             foreach (Monito m in S.Monitos) { ItemInfo i = CatalogoItems.Inicial(m.Ficha.Id); if (i != null && string.IsNullOrEmpty(m.Items[Reglas.ManoDer])) { m.Items[Reglas.ManoDer] = i.Id; m.Cantidad[Reglas.ManoDer] = i.Usos; } }      // cada uno sale con lo suyo en la mano libre
             IList<Lugar> l = S.Mundo.Lugares; if (l.Count == 0) return;
-            for (int i = 0; i < 14; i++) { V2 p = S.Mundo.Caminable(S.Mundo.PuntoCalle(S.Azar, S.Azar.Uno(l).Entrada, 8f, 40f)); S.CrearObjeto(TipoObjeto.Item, p.Con(S.Mundo.Suelo(p.X, p.Z, 2f) + 0.1f), -1f, 0, S.Azar.Uno(Botin)); }
+            Lugar c = S.Mundo.BuscarLugar("candelaria");          // nada botado en la misma salida de la disco: lo de la puerta se encuentra caminando
+            for (int i = 0; i < 14; i++) { V2 p = new V2(0, 0); for (int k = 0; k < 6 && (k == 0 || c != null && V2.Dist(p, c.Entrada) < Reglas.SalidaCosas); k++) p = S.Mundo.Caminable(S.Mundo.PuntoCalle(S.Azar, S.Azar.Uno(l).Entrada, 8f, 40f)); if (c != null && V2.Dist(p, c.Entrada) < Reglas.SalidaCosas) continue; S.CrearObjeto(TipoObjeto.Item, p.Con(S.Mundo.Suelo(p.X, p.Z, 2f) + 0.1f), -1f, 0, S.Azar.Uno(Botin)); }
         }
 
         // ---------- cada tick ----------
@@ -62,7 +63,7 @@ namespace Cande
         }
         void Pasable(Monito a)
         {
-            Interactuable x = S.Interactua("pasar", a.Pos, 1.5f, 0f, m => m != a && m.Disponible() && m.Cargando == 0 && a.Disponible() && m.ItemActual != "" && a.Cabe(m.ItemActual) ? TextoPasar(m, a) : null, m => Pasar(m, a)); x.Sigue = a.Id; x.Prioridad = -1;
+            Interactuable x = S.Interactua("pasar", a.Pos, 1.5f, 0f, m => m != a && S.TFase >= Reglas.SalidaCalma && m.Disponible() && m.Cargando == 0 && a.Disponible() && m.ItemActual != "" && a.Cabe(m.ItemActual) ? TextoPasar(m, a) : null, m => Pasar(m, a)); x.Sigue = a.Id; x.Prioridad = -1;
         }
         string Nombre(string cosa) { string n = CatalogoItems.Nombre(cosa, S.Fichas); return n.Length > 0 ? char.ToLowerInvariant(n[0]) + n.Substring(1) : n; }
         string TextoPasar(Monito m, Monito a) { int k = CatalogoItems.Variante(m.ItemActual) << 16 | a.Id; string t; if (!textos.TryGetValue(k, out t)) textos[k] = t = "Pasarle " + CatalogoItems.Nombre(Cosas.Tipo(m.ItemActual)).ToLowerInvariant() + " a " + a.Ficha.Nombre; return t; }

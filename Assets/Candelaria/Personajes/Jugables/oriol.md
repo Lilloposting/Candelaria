@@ -6,7 +6,7 @@ apodos:
   - Ori
   - Orial
 tipo: jugable
-titulo: Corresponsal de última hora
+titulo: El corresponsal al que siempre vacilan
 casa_calle: Las Hualtatas
 color_pelaje: "#E4572E"
 color_secundario: "#FFD166"
@@ -27,8 +27,8 @@ poder_duracion: 1.5
 poder_recarga: 25
 item_inicial: Pinganillo
 item_efecto: "Un uso. Abre conexión en vivo: por 12 s todos los amigos ven en el mapa a las enemigas que Oriol tiene a la vista. Una de cada cinco marcas es falsa, porque lo están vacilando."
-debilidad: Se cree todo. Los engaños (indicaciones falsas, phishing, promesas de la Promotora) le duran 50% más, y su grito también le avisa a las enemigas que estaban a menos de 25 m.
-helado: Narra la caída en directo como gol del rival en el 90, pide un minuto de silencio y pregunta si aquí el heladero cierra a las 21.
+debilidad: Se cree todo, y lo transmite en vivo. Los engaños (indicaciones falsas, phishing, promesas de la Promotora) le duran 50% más, y su grito también le avisa a las enemigas que estaban a menos de 25 m.
+helado: Narra la caída en directo como gol del rival en el 90, pide un minuto de silencio, monta una encuesta y pregunta si aquí el heladero cierra a las 21.
 frases:
   - chavales, ¿qué hacemos hoy?
   - qué cojones
@@ -37,14 +37,14 @@ frases:
   - "ÚLTIMA HORA: se ha caído Risv"
   - me lo dicen por el pinganillo
   - monto una encuesta para ver quórum
+  - ¡uala!
   - me han jodido vivo
   - no os echaba de menos, quería ponerme moreno
-  - ¿hasta qué hora se compra alcohol aquí?
   - ostia que heavy
   - yo sumo, me la suda dónde
   - noche histórica, no sé ni cómo me llamo
-  - quick maths
-  - hagamos algo, joder, llevo todo el día encerrado
+  - ostia, aquí venden copete a toda hora
+  - bueno, pero salgamos de fiesta
   - Pascal, no mandes audios
 frases_poder:
   - ¡ANIMAOS, COÑO!
@@ -70,13 +70,13 @@ rivalidad: palacios
 socio: risv
 ---
 
-# Oriol — Corresponsal de última hora
+# Oriol — El corresponsal al que siempre vacilan
 
 ## Quién es
 El español del grupo. Se fue, volvió en 2024, prometió volver otra vez y cumplió en 2026, aunque le cancelaran el vuelo.
-No sabe estar en una fiesta sin transmitirla: relata, titula, pronostica y pide conexión en vivo.
+No sabe estar en una fiesta sin transmitirla: relata, titula, pronostica y pide conexión en vivo. Tala tiene el diagnóstico: "está uriundo".
+Si le dices que la fiesta es en un lugar que no existe, él monta la encuesta para ir. Cuando cacha que lo vacilaron, propone salir igual.
 Dice que no nos echa de menos, que solo viene a ponerse moreno. En la despedida mandó el mensaje más tierno del chat.
-Si le dices que la fiesta es en un lugar que no existe, él monta la encuesta para ir.
 
 ## Cómo se ve el monito
 Naranjo, alto, con el pecho para afuera y dos patas gigantes que suenan como aletas cuando corre.

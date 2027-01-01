@@ -20,11 +20,11 @@ namespace Cande
         readonly List<Regador> regadores = new List<Regador>(); readonly List<Objeto> charcos = new List<Objeto>();
         void LimpiarRegador() { regadores.Clear(); charcos.Clear(); }
 
-        /// <summary>Uno siempre, en el primer tercio del camino; a veces otro más adelante.</summary>
+        /// <summary>Uno siempre, lejos de la disco para que la salida respire.</summary>
         void PonerRegador()
         {
             if (S.Fichas.Npc("el_regador") == null || S.Monitos.Count == 0) return; List<V2> r = new List<V2>(); V2 de = AyudaOla2.Camino(S, r);
-            NacerRegador(AyudaOla2.EnRuta(S, de, r, S.Azar.Entre(55f, 110f))); if (S.Azar.Prob(0.35f)) NacerRegador(AyudaOla2.EnRuta(S, de, r, S.Azar.Entre(220f, 340f)));
+            NacerRegador(AyudaOla2.EnRuta(S, de, r, S.Azar.Entre(120f, 200f)));
         }
         void NacerRegador(V2 p) { Npc n = S.CrearNpc("el_regador", p, S.Azar.Entre(0f, Mate.DosPI)); if (n != null) Adoptar(n); }
         void Adoptar(Npc n) { Regador r = new Regador { N = n, Meta = n.Mov.Pos.XZ, Antes = n.Mov.Pos.XZ }; n.Mente = r; n.Dueno = -1; n.Hostil = false; regadores.Add(r); }

@@ -25,29 +25,33 @@ namespace Cande
         {
             F("mi_casa", "Me fui a mi casa", TipoFinal.Bueno, "crocs", "Tu cama. La tuya. Con tus llaves."),
             F("mi_casa_lejos", "Llegué en Uber", TipoFinal.Bueno, "cinco_estrellas", "Si vives donde el diablo perdió el poncho, alguien tiene que manejar.", true),
-            F("casabdo", "Todos donde Abdo", TipoFinal.Bueno, "almohada", "Hay gente durmiendo hasta en la tina."),
+            F("casabdo", "Todos donde Abdo", TipoFinal.Bueno, "almohada", "Cordialmente invitados. Hay gente hasta en la tina."),
             F("playa_de_aro", "Todos en Playa de Aro", TipoFinal.Bueno, "pano_lillo", "Los zapatos en la entrada, porfa.", true),
             F("mayonesa", "La casa de la mayonesa", TipoFinal.Bueno, "mayonesa", "No abras el refri. Ábrelo.", true),
-            F("donde_pepo", "Donde el Pepo", TipoFinal.Bueno, "torta_vasca", "Va a decir que no puede. Anda igual."),
+            F("donde_pepo", "Donde el Pepo", TipoFinal.Bueno, "torta_vasca", "En la encuesta va a votar Pepo. Anda igual."),
             F("donde_un_amigo", "Pijamada", TipoFinal.Bueno, "toalla", "La casa de cualquier otro también tiene sillón."),
-            F("todos_juntos", "No quedó nadie afuera", TipoFinal.Bueno, "llave_repuesto", "Cuatro o más, un solo techo."),
-            F("donde_una_mina", "¿Dónde dormiste?", TipoFinal.Bueno, "cepillo", "Contesta el celular. Contesta bien."),
-            F("after", "Nos quedamos en el after", TipoFinal.Regular, "parlante", "Una más y nos vamos, dijeron."),
+            F("todos_juntos", "No quedó nadie afuera", TipoFinal.Bueno, "llave_repuesto", "Cuatro o más, un solo techo. Por una vez no falta 1."),
+            F("donde_una_mina", "¿Dónde dormiste?", TipoFinal.Bueno, "cepillo", "Contesta el celular. Contesta bien. No mandes audio."),
+            F("after", "Nos quedamos en el after", TipoFinal.Regular, "parlante", "Una más y nos vamos, dijeron. Pascal sigue ahí."),
             F("copec", "Amanecí en la Copec", TipoFinal.Malo, "completo_frio", "Hay luz, hay completos, hay una vereda tibia."),
             F("mcdo", "Cierren con él adentro", TipoFinal.Malo, "juguete", "La mesa del fondo es más cómoda de lo que parece."),
-            F("banca", "Skip cutscene", TipoFinal.Malo, "banquita", "Cinco minutos sentado, dijo."),
+            F("banca", "Skip cutscene", TipoFinal.Malo, "banquita", "Cinco minutos sentado, dijo. Apretó skip cutscene."),
             F("calle", "En la vía pública", TipoFinal.Malo, "cono", "Cualquier parte es cama si uno se lo propone."),
             F("vieja", "Con desayuno y todo", TipoFinal.Malo, "sifilis", "Con mucho sueño, toca la puerta de la Tía Pocha."),
             F("preso", "En cana", TipoFinal.Malo, "donuts", "La caja tenía cámara."),
             F("noqueado", "Buenas noches", TipoFinal.Malo, "bistec", "No le digas eso a uno del COBS."),
             F("mapocho", "Se lo llevó el Mapocho", TipoFinal.Malo, "alitas", "El puente está a la derecha. A la derecha."),
             F("cana_mortal", "Caña mortal", TipoFinal.Malo, "lentes", "Los pajaritos ya están cantando."),
+            F("mirando_el_cielo", "Mirando el cielo", TipoFinal.Regular, "foto_ovni", "Hay una plaza donde el cielo se pone verde. Pregúntale a Tala por qué."),
+            F("desayuno_con_reto", "Desayuno con reto", TipoFinal.Bueno, "chancla_vieja", "Una señora en bata busca al Pepo. Camina, no corras, y llévale el pan."),
+            F("auto_del_mods", "Dormí en el auto del Mods", TipoFinal.Regular, "pendrive", "Hay un auto con neón que no prende. Empújalo y no preguntes."),
             F("una_chela", "1 chela 1 km", TipoFinal.Especial, "bolsa", "Tres veces por el camino y llegar igual."),
             F("intocable", "Ni un rasguño", TipoFinal.Especial, "zapatillas", "Que nadie te bote. Nadie. Tampoco Pascal."),
             F("monje", "El viejo se va a enterar", TipoFinal.Especial, "llavero", "Su viejo tiene tres hijos iguales."),
             F("jefa", "La jefa se fue llorando", TipoFinal.Especial, "taco", "También se cae si le pegan entre todos."),
             F("tour", "Tour completo", TipoFinal.Especial, "tarjeta", "Ocho paradas y a la cama."),
             F("completo", "Los 24", TipoFinal.Especial, "corona", "Una noche buena con cada uno."),
+            F("conos", "Desvío por obras", TipoFinal.Especial, "chaleco", "Uno de casco y uno en cada mano. Así, hasta la cama."),
         };
         static readonly Dictionary<string, FichaFinal> porId = Indexar();
         static Dictionary<string, FichaFinal> Indexar() { Dictionary<string, FichaFinal> d = new Dictionary<string, FichaFinal>(); for (int i = 0; i < Todos.Length; i++) { Todos[i].Indice = i; d[Todos[i].Id] = Todos[i]; } return d; }
@@ -70,6 +74,9 @@ namespace Cande
                     if (Es(w, c, ficha)) return Buscar(c.Lejos || c.Afuera ? "mi_casa_lejos" : "mi_casa");
                     return Buscar(Es(w, c, "abdo") ? "casabdo" : Es(w, c, "lillo") ? "playa_de_aro" : Es(w, c, "tala") ? "mayonesa" : Es(w, c, "pepo") ? "donde_pepo" : "donde_un_amigo");
                 case "mina": return Buscar("donde_una_mina");
+                case "cielo": return Buscar("mirando_el_cielo");
+                case "desayuno": return Buscar("desayuno_con_reto");
+                case "auto_mods": return Buscar("auto_del_mods");
                 case "after": case "vieja": case "preso": case "noqueado": case "mapocho": case "banca": return Buscar(t);
                 case "lugar":
                     Lugar l = w.BuscarLugar(x); string q = l != null ? l.Tipo : x;
@@ -111,12 +118,16 @@ namespace Cande
             R("bistec", "Bistec para el ojo", "La primera vez que caes te paras solo", 1),
             R("alitas", "Alitas", "El río no te hace daño"),
             R("lentes", "Lentes de sol", "El amanecer te da sueño normal"),
+            R("foto_ovni", "Foto borrosa del ovni", "Se la muestras a las de al lado y se quedan mirando el cielo 5 segundos", 1, true),
+            R("chancla_vieja", "La chancla de la Vieja", "La tiras y vuelve sola: la enemiga más cercana queda viendo estrellas", 2, true),
+            R("pendrive", "Pendrive sin etiqueta", "Un mod al azar: casi siempre bueno, a veces fake", 1, true),
             R("bolsa", "Bolsa de mareo", "La primera waja no te bota", 1),
             R("zapatillas", "Zapatillas nuevas", "6% más rápido hasta que te botan"),
             R("llavero", "Llavero del monje", "Partes con 2 lucas"),
             R("taco", "Taco de la jefa", "Tus tres primeros empujones pegan doble", 3),
             R("tarjeta", "Tarjeta de cliente frecuente", "Un item gratis por tienda, una vez cada una"),
             R("corona", "Corona de Candelaria", "Solo se ve linda"),
+            R("chaleco", "Chaleco reflectante", "Pareces de la obra: nadie te persigue por un cono"),
         };
         static readonly Dictionary<string, FichaRecuerdo> porId = Indexar();
         static Dictionary<string, FichaRecuerdo> Indexar()

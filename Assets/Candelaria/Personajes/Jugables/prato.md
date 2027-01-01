@@ -8,7 +8,7 @@ apodos:
   - El Puma
   - Kuchungus
 tipo: jugable
-titulo: Confirmado que no logra
+titulo: El más nombrado y el que más falta
 casa_calle: Av. La Dehesa, al lado del Portal
 color_pelaje: "#EDE8DC"
 color_secundario: "#8C5A3C"
@@ -29,25 +29,25 @@ poder_duracion: 3
 poder_recarga: 22
 item_inicial: Pelota de rugby
 item_efecto: La tira hasta 15 metros y las enemigas cercanas al bote miran para allá 4 segundos. Se puede recoger y volver a usar.
-debilidad: Le cuesta llegar. A menos de 40 metros de la reja le baja el aguante un 25%, porque algo le salió.
-helado: Hace el péndulo con su helado y te dice que apuesta a que a él no se le cae.
+debilidad: Asegurado que no logra. A menos de 40 metros de la reja le baja el aguante un 25%, porque algo le salió.
+helado: Hace el péndulo con su helado, te apuesta un pisco a que a él no se le cae y mira para otro lado cuando se le cae.
 frases:
   - dd?
   - csmm
-  - a q hra?
-  - altoke
+  - solid
+  - no malo
+  - prendiendo
+  - se hace algo hd?
+  - urf?
   - Aramsito?
-  - te apuesto q a mi no se me cae
+  - callao larva
   - somos 3
-  - No llego ni a palos
-  - vemoss
-  - oe llegai?
-  - la dura?
+  - almuerzo y apaño
   - Tengo traino
-  - Callao larva
   - hay otro mas cerca?
+  - te apuesto q a mi no se me cae
+  - dejen de taggearme ctm
   - el q pasa mas rapido gana un pisco
-  - solidd
 frases_poder:
   - me lo bailo
   - ABRAN CANCHA CSMM
@@ -65,16 +65,18 @@ frases_reja:
   - llegue primero, me deben un pisco
   - agradecido
   - Yo no logro alfinal
+  - confirmado, no logro
 npc_prioridad: huir
 npc_rareza: 0.7
 rivalidad: lillo
 socio: tuto
 ---
-# Prato — Confirmado que no logra
+# Prato — El más nombrado y el que más falta
 
 ## Quién es
 Pregunta dónde, a qué hora, quiénes van, si hay estacionamiento y si no habrá otro más cerca. Con toda esa información en la mano, avisa que no logra.
-Es el más etiquetado en la historia del grupo: 800 veces. De esas, 240 son un solo mensaje de Tala, pero el récord vale igual.
+Es la persona más mencionada en la historia del grupo: 5.360 veces. Jadre aclaró que 3.700 fueron de una sentada, cortesía de Tala, pero el récord vale igual.
+El resumen del chat lo dejó claro: el único que lo nombra para algo bueno es Tuto. El resto lo nombra para preguntar si viene.
 Eso sí: el día que aparece, aparece corriendo, apuesta un pisco antes de saludar y lo más probable es que lo gane.
 
 ## Cómo se ve el monito
@@ -97,7 +99,7 @@ Si la enemiga cae sobre otra, caen las dos y él lo cuenta como try.
 ## Historias
 - **El lomo de toro (noviembre de 2022).** El grupo estaba comparando en serio los lomos de toro del barrio. Prato resumió la discusión ofreciendo un pisco al que lo pasara más rápido.
 - **El almuerzo (diciembre de 2026).** Mesa lista para diez. Preguntó a cuál iban, si era el que quedaba al lado del metro y si tenía estacionamiento. A las 12:46, con Lillo ya sentado, informó que al final no lograba.
-- **El tackle que no fue (diciembre de 2026).** Kevin había recordado que era una tocata y que ahí no se taclea. Lillo confesó que el jueves anterior estuvo a un frame de taclear a Prato. La respuesta fue que igual se lo bailaba.
+- **La predicción (agosto de 2026).** Tala anunció el asado del día siguiente: van a ir los mismos de siempre y va a faltar Prato. Nadie lo corrigió. Él tampoco.
 - **Reu a las 12:99 (mayo de 2025).** Avisó que tenía una reunión muy seria con Tfer en el Discord. Era para jugar.
 
 ## Combos

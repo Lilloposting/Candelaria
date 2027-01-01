@@ -5,7 +5,7 @@ apodos:
   - Tomy
   - Penae
 tipo: jugable
-titulo: Campeón invicto de cachipún de barra
+titulo: Invicto en cachipún, vende hasta el auto
 casa_calle: por confirmar
 color_pelaje: "#E9CFA3"
 color_secundario: "#8A4B2A"
@@ -26,24 +26,24 @@ poder_duracion: 8
 poder_recarga: 30
 item_inicial: "Calamar frito, cupo para uno"
 item_efecto: Cura 35 a un solo amigo. El resto mira.
-debilidad: No le cree a nadie. Los avisos y marcas de sus amigos le aparecen 3 segundos tarde.
-helado: Te da el suyo sin decir nada y sigue caminando como si no hubiera hecho algo bonito
+debilidad: "No le cree a nadie: todo es mentira hasta que lo ve en el mapa. Los avisos y marcas de sus amigos le aparecen 3 segundos tarde."
+helado: Te da el suyo sin decir nada, se hace un puchito con las manos y sigue caminando como si no hubiera hecho algo bonito.
 frases:
   - Mentira
-  - Voy o qué
-  - Demosle
-  - Hmm
-  - Genio
   - Silencio
-  - Ofi-Fact
+  - Un abrazo
+  - ¿Cuánto sale?
+  - Voy o qué
   - Hmm, conversable
   - ¿Resumen ejecutivo?
+  - Ofi-Fact
+  - brígido wn
   - No más aceite hasta el miércoles
-  - Ya hmno
   - ¿Bajoneaste solo?
   - Para la sorpresa de nadie
-  - Conversable
   - Vendo linterna, poco uso
+  - Te vendo el auto en 43. Conversable
+  - Esa es la mentira de la década
   - Yo te cobro por separado
 frases_poder:
   - Cachipún, gano yo
@@ -68,13 +68,13 @@ rivalidad: ian
 socio: palacios
 ---
 
-# Tfer — Campeón invicto de cachipún de barra
+# Tfer — Invicto en cachipún, vende hasta el auto
 
 ## Quién es
 Pone tildes y signos de pregunta completos, y los usa para decirte que lo que acabas de contar es mentira.
-Pregunta "voy o qué" y espera instrucciones que nunca llegan. Contesta "genio", "silencio" u "ofi-fact" y con eso cierra el tema.
-Vende de todo: el auto, la entrada que le sobró, el dato de los pipeños. El precio siempre es conversable.
-Fríe calamares por temporada, con calendario de aceite.
+Pregunta "voy o qué" y espera instrucciones que nunca llegan. Contesta "silencio", "un abrazo" u "ofi-fact" y con eso cierra el tema.
+Vende de todo: el auto en 43, la entrada que le sobró, la linterna, el dato de los pipeños. El precio siempre es conversable.
+Fríe calamares por temporada, con calendario de aceite y cupo para uno.
 
 ## Cómo se ve el monito
 Pelaje color masa de calamar con las puntas doradas, como pasado por fritura. Alto, calmado, cara de que no te cree.

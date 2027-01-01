@@ -6,7 +6,7 @@ apodos:
   - Liu
   - Lillou
 tipo: jugable
-titulo: Al que siempre le falta uno
+titulo: Falta 1 pal lol (desde 2022)
 casa_calle: Playa de Aro
 color_pelaje: "#E58A3C"
 color_secundario: "#3E7F63"
@@ -27,24 +27,24 @@ poder_duracion: 3
 poder_recarga: 120
 item_inicial: Paño de cocina
 item_efecto: Limpia charcos, aceite y manchas en 5 m, y le quita el mareo a todos los que estén ahí
-debilidad: Si llueve no lo dejan salir de la casa. Con lluvia se mueve 20% más lento y reclama.
-helado: Trae sus cosas de cocina y se pone a limpiar. El piso queda más limpio que nunca y ya nadie se resbala ahí.
+debilidad: Si llueve no lo dejan salir de la casa, y lo dice con orgullo. Con lluvia se mueve 20% más lento y reclama.
+helado: Trae sus cosas de cocina, pide que nadie se mueva y se pone a limpiar. El piso queda más limpio que su casa y ya nadie se resbala ahí.
 frases:
   - Falta 1 pal lol
+  - lol?
+  - league?
+  - Lolcito?
+  - nos faltan 2 pal league
   - Chelitas hoy?
   - Con amigos como estos...
-  - League?
-  - Lolcito?
-  - Y nos copeteamos?
   - Tengo flora intestinal
   - Si llueve no me dejan salir de la casa
   - Me ducho y voy
+  - puede ser en mi casa
   - Manito de carrete o lol por favor
-  - Nada de cagonear por caña
   - Tráiganme un completo
   - Somos 5?
-  - Banco igual
-  - Algo así me dijeron
+  - hice un juego entero pa que no me falte 1
   - JAHAHAHAHA
 frases_poder:
   - ¡Falta 1!
@@ -59,7 +59,7 @@ frases_rescate:
   - Arriba, vente al macdo
   - Párate que quedan chelas
 frases_reja:
-  - "Cierro la reja 9:89"
+  - Cierro la reja 9:89
   - Los zapatos en la entrada pls
   - Entren ahora, así se van temprano
 npc_prioridad: rescatar
@@ -68,11 +68,11 @@ rivalidad: pepo
 socio: pascal
 ---
 
-# Lillo — Al que siempre le falta uno
+# Lillo — Falta 1 pal lol (desde 2022)
 
 ## Quién es
-El dueño del juego, de la reja y de la pregunta más repetida del chat: "falta 1 pal lol".
-Lleva años contando gente. Si son cuatro, falta uno. Si son cinco, chelitas.
+El dueño del juego, de la reja y de la pregunta más repetida del chat: "lol?", "league?", "falta 1 pal lol". Hizo un juego entero para que nunca más le falte uno.
+Lleva años contando gente. Si son cuatro, falta uno. Si son cinco, chelitas. Si son seis, sobra uno y igual falta.
 Se ríe con hache, y Risv dice que la risa se escucha desde su casa.
 Te invita, te pide un completo de pasada, te hace dejar los zapatos en la entrada y te avisa a qué hora cierra.
 Cuando nadie le contesta suspira "con amigos como estos..." y a los diez minutos vuelve a preguntar.

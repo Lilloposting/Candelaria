@@ -68,7 +68,7 @@ namespace Cande.Vista
     /// <summary>La hora más el clima, ya resuelto en los números finales que se le pasan a la escena. Colores en sRGB.</summary>
     public struct Clima
     {
-        public Luminosidad L; public TinteAire Bruma, Arriba, Medio, Abajo, ColorLuz; public V3 DeDonde, Sol, Luna; public float Densidad, FuerzaLuz, Sombra, Tapado, LuzPueblo, Reflejo, FuerzaLuna, FuerzaSol, Estrellas, Resplandor, Nubes, Relampago;
+        public Luminosidad L; public TinteAire Bruma, Arriba, Medio, Abajo, ColorLuz; public V3 DeDonde, Sol, Luna; public float Densidad, FuerzaLuz, Sombra, Tapado, LuzPueblo, Reflejo, FuerzaLuna, FuerzaSol, Estrellas, Resplandor, Nubes, Relampago, Via;
         static float M(float a, float b, float t) { return a + (b - a) * t; }
         static TinteAire Mas(TinteAire a, TinteAire b, float k) { return new TinteAire(a.R + b.R * k, a.G + b.G * k, a.B + b.B * k); }
         /// <summary>llueve, niebla, corte y relampago van de 0 a 1.</summary>
@@ -78,7 +78,44 @@ namespace Cande.Vista
             c.Bruma = Mas(TinteAire.Mezcla(l.Neblina, TinteAire.Mezcla(l.Horizonte, l.AmbArriba, 0.45f + 0.4f * niebla), Mate.Uno(niebla * 0.9f + llueve * 0.2f)), rayo, relampago * 0.35f);
             float amb = 1f - 0.14f * llueve + 0.10f * corte * l.Noche; c.Arriba = Mas(l.AmbArriba * amb, rayo, relampago); c.Medio = Mas(l.AmbMedio * amb, rayo, relampago * 0.7f); c.Abajo = Mas(l.AmbAbajo * amb, rayo, relampago * 0.3f); c.Reflejo = M(0.55f, 0.06f, l.Noche);
             c.Densidad = l.Densidad * (1f + llueve * 1.1f) + niebla * M(0.017f, 0.034f, l.Noche); float quien; c.DeDonde = CicloCielo.DeDonde(hora, out quien); c.ColorLuz = TinteAire.Mezcla(l.Luz, new TinteAire(0.75f, 0.82f, 1f), relampago); c.FuerzaLuz = l.FuerzaLuz * quien * Math.Max(0.12f, sinSol) + relampago * 1.1f; c.Sombra = M(0.95f, 0.8f, l.Noche) * (1f - 0.4f * niebla);
-            c.Sol = CicloCielo.Sol(hora); c.Luna = CicloCielo.Luna(hora); c.FuerzaLuna = l.FuerzaLuna * (1f - 0.75f * llueve); c.FuerzaSol = l.FuerzaSol * Math.Max(0.05f, sinSol); c.Estrellas = l.Estrellas * (1f - 0.92f * llueve) * (1f - 0.9f * niebla) * (1f + 0.5f * corte); c.Resplandor = l.Resplandor * (1f - 0.6f * corte); c.Nubes = M(l.Nubes, 0.95f, llueve); return c;
+            c.Sol = CicloCielo.Sol(hora); c.Luna = CicloCielo.Luna(hora); c.FuerzaLuna = l.FuerzaLuna * (1f - 0.75f * llueve); c.FuerzaSol = l.FuerzaSol * Math.Max(0.05f, sinSol); c.Estrellas = l.Estrellas * (1f - 0.92f * llueve) * (1f - 0.9f * niebla) * (1f + 0.5f * corte); c.Resplandor = l.Resplandor * (1f - 0.6f * corte); c.Nubes = M(l.Nubes, 0.95f, llueve);
+            // la vía láctea es lo primero que se pierde: con un poco de luz, niebla o lluvia ya no está; con el corte de luz se ve mejor que nunca
+            float e = Mate.Uno(l.Estrellas); c.Via = e * e * (1f - 0.97f * llueve) * (1f - 0.95f * niebla) * (1f + 0.7f * corte); return c;
+        }
+    }
+
+    /// <summary>Una estrella fugaz: cruza de Desde a Hasta mientras Avance va de 0 a 1. Brillo 0 = no hay ninguna.</summary>
+    public struct Fugaz { public V3 Desde, Hasta; public float Avance, Brillo, Dura; public bool Grande; }
+
+    /// <summary>
+    /// La vía láctea y las estrellas fugaces. Las fugaces salen solo de los segundos de noche y la semilla de la sala: todos los clientes ven la misma al mismo tiempo sin mandar nada por la red.
+    /// Nunca en el primer minuto de la noche ni con el cielo claro, la niebla o la lluvia. C# puro.
+    /// </summary>
+    public static class CieloNocturno
+    {
+        /// <summary>Polo de la vía láctea (la banda queda a 90 grados: cruza el cielo al sur, de este a oeste) y su centro, la parte gorda y tibia: bajita al sureste, encima de la cordillera.</summary>
+        public static readonly V3 ViaPolo, ViaCentro;
+        /// <summary>Cada cuántos segundos hay chance de una, desde cuándo y qué chance.</summary>
+        public const float Ventana = 34f, Primera = 65f, Chance = 0.72f;
+        static CieloNocturno()
+        {
+            ViaPolo = Hacia(20f, 50f); V3 arriba = new V3(0f, 1f, 0f), cruce = new V3(ViaPolo.Z, 0f, -ViaPolo.X).Normal, cima = (arriba - ViaPolo * ViaPolo.Y).Normal; float a = 22f * Mate.PI / 180f; ViaCentro = (cruce * Mate.Cos(a) + cima * Mate.Sen(a)).Normal;
+        }
+        /// <summary>Dirección con rumbo (0 norte, 90 este) y altura sobre el horizonte, en grados.</summary>
+        public static V3 Hacia(float rumbo, float alto) { float r = rumbo * Mate.PI / 180f, h = alto * Mate.PI / 180f; return new V3(Mate.Sen(r) * Mate.Cos(h), Mate.Sen(h), Mate.Cos(r) * Mate.Cos(h)); }
+        static float Azar(int k, int semilla, int i) { uint h = (uint)k * 73856093u ^ (uint)semilla * 19349663u ^ (uint)(i + 1) * 83492791u; h ^= h >> 13; h *= 0x5bd1e995u; h ^= h >> 15; h *= 0x27d4eb2du; h ^= h >> 16; return (h & 0xFFFFFF) / 16777216f; }
+        /// <summary>Altura en grados de una dirección.</summary>
+        public static float Altura(V3 d) { return (float)Math.Asin(Mate.Limitar(d.Y, -1f, 1f)) * 180f / Mate.PI; }
+        /// <summary>La fugaz que hay a los segundos de noche que van (o Brillo 0). visible es Clima.Estrellas: con el cielo claro, niebla o lluvia no sale ninguna.</summary>
+        public static Fugaz En(float segundos, int semilla, float visible)
+        {
+            Fugaz f = new Fugaz(); if (segundos < Primera || visible < 0.3f) return f; int k = (int)(segundos / Ventana); if (Azar(k, semilla, 0) > Chance) return f;
+            bool grande = Azar(k, semilla, 1) < 0.12f; float dura = (0.55f + 0.5f * Azar(k, semilla, 2)) * (grande ? 1.7f : 1f), parte = k * Ventana + 4f + Azar(k, semilla, 3) * (Ventana - dura - 8f);   // entre una y otra pasan por lo menos 8 s
+            if (parte < Primera) return f; float a = (segundos - parte) / dura; if (a < 0f || a > 1f) return f;
+            // parte entre 20 y 52 grados y cae en diagonal; nunca se mete bajo el horizonte
+            float alto = 20f + 32f * Azar(k, semilla, 5), giro = (Azar(k, semilla, 6) * 2f - 1f) * 65f * Mate.PI / 180f, largo = (9f + 13f * Azar(k, semilla, 7)) * (grande ? 1.5f : 1f); largo = Math.Min(largo, (alto - 9f) / Math.Max(0.4f, Mate.Cos(giro)));
+            V3 desde = Hacia(Azar(k, semilla, 4) * 360f, alto), lado = new V3(desde.Z, 0f, -desde.X).Normal, sube = LoteQuads.Cruz(desde, lado), va = lado * Mate.Sen(giro) - sube * Mate.Cos(giro); float l = largo * Mate.PI / 180f;
+            f.Desde = desde; f.Hasta = (desde * Mate.Cos(l) + va * Mate.Sen(l)).Normal; f.Avance = a; f.Dura = dura; f.Grande = grande; f.Brillo = (grande ? 2.4f : 0.9f + 0.7f * Azar(k, semilla, 8)) * Mate.Suave((visible - 0.3f) / 0.3f); return f;
         }
     }
 

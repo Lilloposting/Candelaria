@@ -137,6 +137,7 @@ namespace Cande
                 case "ruido": if (quien != null) Ruido(quien.Pos.XZ, Numero(txt, 20f), quien); break;
                 case "susto": if (quien != null) Susto(quien.Pos.XZ, Numero(txt, 10f), 3.5f); break;
                 case "poder": { Monito m = quien as Monito; if (m == null) break; if (txt != "stealth_puke" && txt != "contacto") Ruido(m.Pos.XZ, 24f, m); for (int i = 0; i < gente.Count; i++) gente[i].AlPoder(m); break; }
+                case "cono_robado": { Monito m = quien as Monito; int id; if (m == null || !int.TryParse(txt, NumberStyles.Integer, CultureInfo.InvariantCulture, out id)) break; for (int i = 0; i < gente.Count; i++) if (gente[i].N.Id == id) { gente[i].AlCono(m); break; } break; }
                 case "prueba_lista": for (int i = 0; i < gente.Count; i++) { ConductaPaco p = gente[i] as ConductaPaco; if (p != null) p.Contestada(quien as Monito, txt); } break;
                 case "compro": { Monito m = quien as Monito; if (m != null) for (int i = 0; i < gente.Count; i++) if (V2.Dist(gente[i].N.Mov.Pos.XZ, m.Pos.XZ) < 5f) gente[i].AlComprar(m, txt); break; }
                 case "abriendo_reja": if (quien != null) Ruido(quien.Pos.XZ, 16f, quien); break;

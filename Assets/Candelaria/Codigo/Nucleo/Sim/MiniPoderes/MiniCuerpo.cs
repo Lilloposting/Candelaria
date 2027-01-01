@@ -44,7 +44,7 @@ namespace Cande
         {
             Monito m = e.M; if (m.Jugador >= 0) { e.Va = false; return; }
             V2 v = m.Mov.Vel.XZ; bool corre = m.Mov.Estado == Estado.DePie && m.Mov.EnSuelo && m.Ent.Tiene(Boton.Correr) && m.Ent.Mover.Largo2 > 0.2f && v.Largo > 4.2f;
-            if (e.Va) { e.T -= dt; if (e.T <= 0f || !corre || m.Mov.Pila < 12f || !Despejado(m, v.Normal, 4f)) { e.Va = false; e.Espera = 7f; } return; }
+            if (e.Va) { e.T -= dt; if (e.T <= 0f || !corre || m.Mov.Pila < 16f || !Despejado(m, v.Normal, 4f)) { e.Va = false; e.Espera = 7f; } return; }          // rodar gasta como correr: para antes de vaciarse, así le queda para arrancar de las que botó
             if (e.Espera > 0f || !corre || !Toca(e, 6) || m.Mov.Pila < Reglas.RodarPila || m.Cargando != 0 || V2.Punto(v.Normal, m.Ent.Mover.Normal) < 0.94f || !Despejado(m, v.Normal, 9f)) return;
             if (Baja(m, v.Normal) || S.NpcCerca(m.Pos, 8f, esMala) != null) { e.Va = true; e.T = 3f; }
         }

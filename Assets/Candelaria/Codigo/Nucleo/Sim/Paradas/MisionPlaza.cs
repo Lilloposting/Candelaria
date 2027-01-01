@@ -90,7 +90,8 @@ namespace Cande
         protected override void AlEmpezar(Monito m)
         {
             paso = Paso.Plata; puesto = sospecha = intentos = 0; distraido = 0f; tVisto = 3f; enMano = false; quieto = ""; congelado = 0f; preguntaron.Clear(); Monito t = BuscarTuto(); tutoVenia = t != null && t != Tuto && t.EnPie && Aqui(t); int base4 = tutoVenia ? 2 : 4; costo = Presentes - (Tuto != null ? 1 : 0) <= 1 ? 2 : base4;
-            if (tutoVenia) S.Toast(m, "Precio de amigo: viene el Tuto", 1); if (Vende != null) S.DecirUna(Vende, Vende.Ficha.Frases); Junten(); Monito q = Tuto ?? t; if (q != null && q.EnPie && PlataAqui < costo) S.Decir(q, "¿Andan cortos? En el pasto siempre hay monedas, mi perro");
+            bool primos = false; foreach (Monito o in S.Monitos) primos |= o.EnPie && Aqui(o) && o.Tiene("precio_amigo"); if (primos) costo = Math.Max(1, costo / 2);          // le hicieron el favor (quest de la Tulita): a mitad
+            if (primos) S.Toast(m, "Precio de amigo: a mitad", 1); else if (tutoVenia) S.Toast(m, "Precio de amigo: viene el Tuto", 1); if (Vende != null) S.DecirUna(Vende, Vende.Ficha.Frases); Junten(); Monito q = Tuto ?? t; if (q != null && q.EnPie && PlataAqui < costo) S.Decir(q, "¿Andan cortos? En el pasto siempre hay monedas, mi perro");
         }
         void Junten() { TocaPagar("Pásenle la plata al de la mano", "busquen en el pasto", puesto, costo); }
         /// <summary>Lo del pasto va derecho al pozo y nunca más de lo que falta: paga la mano, no el Uber.</summary>

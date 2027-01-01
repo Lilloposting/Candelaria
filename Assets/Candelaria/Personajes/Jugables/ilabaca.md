@@ -27,24 +27,24 @@ poder_duracion: 7
 poder_recarga: 35
 item_inicial: Chelas comunitarias
 item_efecto: "Trae 6. Cualquier amigo a menos de 3 metros puede sacar una: devuelve 20 de aguante y sube 8 la curadera. Al final nadie reconoce quién se las tomó."
-debilidad: "No sabe cerrar una idea. Cuando termina el poder se queda 1,5 segundos parado, rematando con el lore. Además, el uber siempre se le demora el doble."
-helado: "Se ríe de ti con jota doble, critica el sabor que elegiste y se va a comprar un Wendy's."
+debilidad: "No sabe cerrar una idea: siempre queda lore pendiente. Cuando termina el poder se queda 1,5 segundos parado, rematando con el lore. Además, el uber siempre se le demora el doble."
+helado: Se ríe de ti con jota doble, critica el sabor que elegiste, dictamina que según él se iba a caer igual y se va a comprar algo peor.
 frases:
   - Según yo no
   - Apañio
+  - apaño igual
+  - cant hoy :(
   - Siabe caquita
   - Igual se podía por ahí
   - Lore update check
   - Dame 15 minutos y te lo explico
-  - No compro chelas entonces?
   - Quién se tomó las chelas comunitarias??
-  - 2 fanta zero de 3L?
   - Más les vale no tocar Panorámica Sur
   - Pero loco cómo se va a cortar todo de una
-  - A50 mejor celular de Chile
   - Cuando pillai 3 hormigas en la cocina, sabes que hay más
   - Cosa que no haré
   - Ta perfect según yo
+  - "Fuente: yo"
   - Jajjajaja wea buena
 frases_poder:
   - Según yo...
@@ -72,9 +72,9 @@ socio: risv
 
 ## Quién es
 Según él, no se demora. Según él, el que iba pasando era el uber. Según él, esa jugada nicagando.
-Trap no opina, dictamina. Lo dice tan tranquilo que recién a los cinco minutos alguien pregunta de dónde lo sacó.
-Lleva la contabilidad del lore: quién iba curado, desde cuándo y con qué testigos. Se informa por la tele de la mañana y no le da ninguna vergüenza.
-Se ríe con la jota pegada, “Jajjajaja”, y así se sabe que es él aunque le tapen el nombre.
+Trap no opina, dictamina. Lo dice tan tranquilo que recién a los cinco minutos alguien pregunta de dónde lo sacó. Fuente: él.
+Lleva la contabilidad del lore: quién iba curado, desde cuándo y con qué testigos. Risv ya le dice "trap lore" a cualquier cosa que pase.
+Se ríe con la jota pegada, "Jajjajaja", y así se sabe que es él aunque le tapen el nombre.
 
 ## Cómo se ve el monito
 Gris nube, largo, con polerón color hueso y el gorro puesto hasta las cejas. Del gorro salen dos orejas dobladas.

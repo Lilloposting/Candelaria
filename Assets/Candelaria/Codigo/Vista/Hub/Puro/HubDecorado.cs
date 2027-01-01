@@ -161,9 +161,9 @@ namespace Cande.Previa
             MallaHub c = new MallaHub(); if (string.IsNullOrEmpty(codigo)) return c.Cerrar(); string t = "SALA " + codigo;
             c.En(0f, 3.02f, 8.62f); LetrasHub.Neon(c, t, 0f, 0f, 0f, 0.36f, 0.017f, Luz(Cian, 1f, EfectoHub.Neon + 0.35f), 5f); c.En(0f, 3.4f, -8.86f, Mate.PI); LetrasHub.Neon(c, t, 0f, 0f, 0f, 0.42f, 0.019f, Luz(Cian, 1f, EfectoHub.Neon + 0.7f), 5f); return c.Cerrar();
         }
-        public const int MuroColumnas = 9;
+        public const int MuroColumnas = 10;
         /// <summary>Dónde va la foto i del muro (centro, en metros locales).</summary>
-        public static V3 LugarFoto(int i) { int f = i < MuroColumnas ? 0 : 1 + (i - MuroColumnas) / (MuroColumnas - 1), c = i < MuroColumnas ? i : (i - MuroColumnas) % (MuroColumnas - 1); return new V3(Mx - 0.075f, 2.72f - f * 0.83f, 5.0f - c * 0.98f); }
+        public static V3 LugarFoto(int i) { int f = i / MuroColumnas, c = i % MuroColumnas; return new V3(Mx - 0.075f, 2.72f - f * 0.83f, 5.0f - c * 0.87f); }          // tres filas de diez, más juntas para caber en el tablero de siempre: 29 finales (caben 30)
         /// <summary>El muro de los finales: los que tiene, a color; los que faltan, en gris y con un signo de pregunta.</summary>
         public static MallaHub Fotos(Func<string, bool> tiene)
         {

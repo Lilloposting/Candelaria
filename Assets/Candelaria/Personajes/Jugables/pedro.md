@@ -4,7 +4,7 @@ nombre: Pedro
 apodos:
   - Pedrito
 tipo: jugable
-titulo: Muteado, pero con contactos
+titulo: Muteado, pero siempre tiene un contacto
 casa_calle: por confirmar
 color_pelaje: "#46536B"
 color_secundario: "#9BE7C4"
@@ -25,15 +25,16 @@ poder_duracion: 1
 poder_recarga: 60
 item_inicial: Dato anotado en una servilleta
 item_efecto: Un solo uso. El próximo local donde compre cualquiera del grupo cobra la mitad, y si no hay locales a menos de 40 m le marca el más cercano en el mapa.
-debilidad: Cuando le pegan se mutea. Pasa 8 s sin globos de texto ni marcador en el mapa, así que si se cae en ese rato nadie se entera.
-helado: Se mutea y se va. A los dos minutos te llega el dato de una heladería que atiende a esa hora y no aparece en ningún mapa.
+debilidad: Cuando le pegan se mutea, igual que en el disc. Pasa 8 s sin globos de texto ni marcador en el mapa, así que si se cae en ese rato nadie se entera.
+helado: Se mutea y se va. A los dos minutos te llega el dato de una heladería que atiende a esa hora, no aparece en ningún mapa y te va a decir zi.
 frases:
   - zi
   - nice
   - xd
   - indeed
-  - yio
-  - la zorra
+  - me muteé, ¿qué me perdí?
+  - muy bueno
+  - justamente
   - apaño temprano
   - toy en la última neurona
   - entré en autopilot como a las 2
@@ -42,7 +43,7 @@ frases:
   - necesito grasa
   - no pregunten, tengo un contacto
   - es buen dato, zi
-  - dame un segundo
+  - /kick tala
 frases_poder:
   - tengo un contacto
   - dile que vai de parte mía
@@ -67,12 +68,12 @@ rivalidad: tala
 socio: abdo
 ---
 
-# Pedro — Muteado, pero con contactos
+# Pedro — Muteado, pero siempre tiene un contacto
 
 ## Quién es
 Zi.
-Habla poco. Entra al disc, juega dos horas, dice "nice" y desaparece sin despedirse.
-Pero si se te quema el auto, el disco duro o la noche, el que tiene el dato es él. No explica de dónde lo sacó.
+Habla poco. Entra al disc, juega dos horas, dice "nice" y desaparece sin despedirse. Si lo buscas, está muteado.
+Pero si se te quema el auto, el disco duro o la noche, el que tiene el dato es él. No explica de dónde lo sacó, ni le vas a preguntar.
 Cuando sí escribe una frase entera, conviene leerla dos veces: suele ser la mejor del día.
 
 ## Cómo se ve el monito

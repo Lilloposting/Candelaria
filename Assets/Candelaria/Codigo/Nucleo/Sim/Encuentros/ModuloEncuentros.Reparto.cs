@@ -98,7 +98,7 @@ namespace Cande
         }
 
         // ---------- dónde ----------
-        float separacion = 60f; internal float Respeto = 70f;
+        float separacion = 110f; internal float Respeto = 70f;
         /// <summary>Respeta las distancias: 60 m entre encuentros, 70 m de las casas a las que van, nada en el río ni donde solo entran autos.</summary>
         internal bool Cabe(V2 p, Encuentro e)
         {
@@ -126,16 +126,16 @@ namespace Cande
         void RepartirNoche()
         {
             Noche.Clear(); unJugador = Jugadores() <= 1; Trazar(); control = (EncAlcotest)Hacer("alcotest"); control.Suelto();
-            int resto = Jugadores() <= 2 ? 2 : 3;
+            int resto = Jugadores() <= 2 ? 1 : 2;
             for (int vuelta = 0; vuelta < 3; vuelta++) { Apretar(vuelta); Sumar("cornetes_copec"); Sumar("vago_esquina"); if (primera) { Sumar("mods_mcdo"); Sumar("after"); } foreach (string id in debe) Sumar(id); }         // primero los que van sí o sí
             for (int vuelta = 0; vuelta < 3; vuelta++) { Apretar(vuelta); Sortear(resto); if (Noche.Count >= 5) break; }
             debe.Clear(); foreach (string id in DelDueno) if (Buscar(id) == null) debe.Add(id); salieron.Clear(); foreach (Encuentro e in Noche) if (Array.IndexOf(DelDueno, e.Id) < 0 && e.Num != 1 && e.Num != 6) salieron.Add(e.Id); primera = false;
             Lugar otra = null; EncCornetes una = Buscar("cornetes_copec") as EncCornetes; if (una != null) foreach (string id in EncCornetes.Copecs) { Lugar l = S.Mundo.BuscarLugar(id); if (l != null && id != una.LugarId && T.Dist(l.Entrada) < 60f && V2.Dist(l.Entrada, una.Pos) > 60f) otra = l; }
             if (otra != null && S.Azar.Prob(0.5f)) { separacion = 30f; Encuentro e = Hacer("cornetes_copec"); if (Cabe(otra.Entrada, e)) { e.LugarId = otra.Id; e.Rumbo = otra.RumboEntrada; e.Pos = S.Mundo.Caminable(otra.Entrada + Mate.Dir(otra.RumboEntrada) * 3.5f); Noche.Add(e); } }      // segunda ronda de cornetes: no cuenta como otro encuentro
-            separacion = 60f; Respeto = 70f;
+            separacion = 110f; Respeto = 70f;
         }
         /// <summary>Casa muy cerca de la disco: las distancias se aflojan de a poco antes de dejar una noche corta.</summary>
-        void Apretar(int vuelta) { separacion = vuelta == 0 ? 60f : vuelta == 1 ? 38f : 20f; Respeto = vuelta == 0 ? 70f : vuelta == 1 ? 45f : 30f; }
+        void Apretar(int vuelta) { separacion = vuelta == 0 ? 110f : vuelta == 1 ? 70f : 40f; Respeto = vuelta == 0 ? 70f : vuelta == 1 ? 45f : 30f; }
         bool Sumar(string id) { if (Buscar(id) != null) return true; Encuentro e = Hacer(id); if (e == null || !e.ElegirLugar()) return false; Noche.Add(e); return true; }
         void Sortear(int resto)
         {
@@ -148,7 +148,7 @@ namespace Cande
         }
 
         // ---------- que no se aburran ----------
-        /// <summary>Llevan 90 s sin que pase nada: el próximo que se pueda mover se instala 50 a 70 m más adelante.</summary>
+        /// <summary>Llevan 150 s sin que pase nada: el próximo que se pueda mover se instala 50 a 70 m más adelante.</summary>
         void Adelantar()
         {
             sinNada = 60f; Monito m = null; int n = 0; foreach (Monito x in S.Monitos) if (x.Jugador >= 0 && x.EnPie && x.Mov.Estado != Estado.EnAuto && S.Azar.Entre(0, ++n) == 0) m = x; if (m == null) return;

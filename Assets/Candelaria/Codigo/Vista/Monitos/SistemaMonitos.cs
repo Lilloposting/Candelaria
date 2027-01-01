@@ -12,6 +12,7 @@ namespace Cande.Vista
         public static SistemaMonitos Yo { get; private set; }
 
         TallerMonitos t; Transform raiz; LucesMonitos luces; int cuadro; float reloj; int calidad = -1;
+        readonly Dictionary<int, float> cascos = new Dictionary<int, float>();          // quién anda con un cono de casco y hasta cuándo (el evento se repite cada 2 s)
         readonly Dictionary<int, CuerpoVista> cuerpos = new Dictionary<int, CuerpoVista>(); readonly Dictionary<int, AutoVista> autos = new Dictionary<int, AutoVista>(); readonly Dictionary<int, ObjetoVista> objetos = new Dictionary<int, ObjetoVista>();
         readonly Stack<CuerpoVista> libresC = new Stack<CuerpoVista>(); readonly Stack<AutoVista> libresA = new Stack<AutoVista>(); readonly Stack<ObjetoVista> libresO = new Stack<ObjetoVista>(); readonly List<CuerpoVista> lista = new List<CuerpoVista>(64); readonly List<int> sobran = new List<int>(64); readonly List<Muestra> muestras = new List<Muestra>();
         int hechosC, hechosA, hechosO;
@@ -56,7 +57,7 @@ namespace Cande.Vista
         }
         void Limpiar()
         {
-            foreach (KeyValuePair<int, CuerpoVista> x in cuerpos) { x.Value.Soltar(); libresC.Push(x.Value); } cuerpos.Clear(); foreach (KeyValuePair<int, AutoVista> x in autos) { SoltarAuto(x.Value); } autos.Clear(); foreach (KeyValuePair<int, ObjetoVista> x in objetos) { x.Value.Soltar(); libresO.Push(x.Value); } objetos.Clear(); luces.Apagar();
+            cascos.Clear(); foreach (KeyValuePair<int, CuerpoVista> x in cuerpos) { x.Value.Soltar(); libresC.Push(x.Value); } cuerpos.Clear(); foreach (KeyValuePair<int, AutoVista> x in autos) { SoltarAuto(x.Value); } autos.Clear(); foreach (KeyValuePair<int, ObjetoVista> x in objetos) { x.Value.Soltar(); libresO.Push(x.Value); } objetos.Clear(); luces.Apagar();
         }
         CuerpoVista NuevoCuerpo() { return libresC.Count > 0 ? libresC.Pop() : new CuerpoVista(t, raiz, hechosC++); }
         void SoltarAuto(AutoVista a) { if (a.Chofer != null) { a.Chofer.Soltar(); libresC.Push(a.Chofer); a.Chofer = null; } a.Soltar(); libresA.Push(a); }
@@ -116,7 +117,7 @@ namespace Cande.Vista
 
             // lo que lleva en las manos: lo propio sale de EstadoPropio; lo de los demas, de los eventos Item
             if (c.TItem > 0f) { c.TItem -= dt; if (c.TItem <= 0f) c.ItemMano = ""; } string der = c.ItemMano, izq = c.ItemManoI; if (e.EsMia && p.Yo != null) { string[] it = p.Yo.Items; izq = it.Length > Reglas.ManoIzq ? it[Reglas.ManoIzq] ?? "" : ""; if (c.TItem <= 0f) der = it.Length > Reglas.ManoDer ? it[Reglas.ManoDer] ?? "" : ""; }
-            if (e.Es(Marca.Linterna) && der != "linterna_buena") der = "celular"; if (!monito || e.Es(Marca.Cargando) || e.Es(Marca.Fantasma) || x.Pose == Estado.Flop || x.Pose == Estado.Trepando || x.Pose == Estado.Durmiendo || x.Pose == Estado.Muerto || x.Pose == Estado.Caido || x.Pose == Estado.Cargado) { der = ""; izq = ""; } c.EnMano(0, der, d < 28f); c.EnMano(1, izq, d < 28f); c.Marcas(x, dt, e.Vida01, d < 48f, e.EsMia); c.Pisar(d < (calidad <= 0 ? 16f : 34f));
+            if (e.Es(Marca.Linterna) && der != "linterna_buena") der = "celular"; if (!monito || e.Es(Marca.Cargando) || e.Es(Marca.Fantasma) || x.Pose == Estado.Flop || x.Pose == Estado.Trepando || x.Pose == Estado.Durmiendo || x.Pose == Estado.Muerto || x.Pose == Estado.Caido || x.Pose == Estado.Cargado) { der = ""; izq = ""; } c.EnMano(0, der, d < 28f); c.EnMano(1, izq, d < 28f); float hasta; c.EnCabeza(monito && !e.Es(Marca.Fantasma) && x.Pose != Estado.Adentro && cascos.TryGetValue(c.Id, out hasta) && hasta > Time.time, d < 40f); c.Marcas(x, dt, e.Vida01, d < 48f, e.EsMia); c.Pisar(d < (calidad <= 0 ? 16f : 34f));
 
             // luces de cuerpo
             if (d < 55f && c.Anim != null)
@@ -222,6 +223,7 @@ namespace Cande.Vista
                 case TipoEvento.Revivido: c = De(e.A); if (c != null) c.Anim.Hacer(Gesto.Bostezar, 1.1f); break;
                 case TipoEvento.Jefa: c = De(e.A); if (c != null && e.N > 0f) c.Anim.Hacer(Gesto.Gritar); break;
                 case TipoEvento.Item: Item(e); break;
+                case TipoEvento.Efecto: if (e.Txt == "casco_cono") { if (e.N > 0f) cascos[e.A] = Time.time + 4.5f; else cascos.Remove(e.A); } break;
                 case TipoEvento.Dormido: c = De(e.A); if (c != null && e.N < 2f) c.Anim.Hacer(Gesto.Bostezar, 1.2f); break;
                 case TipoEvento.Peste: c = De(e.A); if (c != null && e.N > 0f) c.Anim.Hacer(Gesto.Asustar); break;
                 case TipoEvento.Mini: c = J.Partida.Mia != null ? De(J.Partida.Mia.Id) : null; if (c != null) c.Anim.Hacer(Gesto.Usar, 0.8f); break;

@@ -80,3 +80,4 @@ Un item gratis de vez en cuando y, si tienes mucha suerte, el portón de un cond
 
 ## Guiños
 En el chat "monje" sale de cómo le dicen a la gente de los colegios de curas del sector. Aquí el chiste es la plata y el viejo, no la religión.
+- **Quest** *Todo esto es de mi viejo* (`QuestMonje`, Docs/QUESTS.md): quiere vivir como gente normal y lo paga todo. Escucharlo, el descuento "a la cuenta de mi viejo", prestarle el celular para llamar al viejo (contesta la secretaria), juntarlo con sus dos hermanos iguales para la foto y acompañarlo donde lo pasa a buscar el chofer del viejo, que deja la plata del Uber. Si le pegas suelta plata, pero se acaba.

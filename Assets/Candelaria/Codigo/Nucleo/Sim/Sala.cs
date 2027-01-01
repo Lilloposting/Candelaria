@@ -63,6 +63,10 @@ namespace Cande
         public Func<Monito, string, bool> Cortesia;
         /// <summary>true = esta vez le sale gratis. Si era de un uso, ya se gastó: preguntar solo cuando se va a cobrar.</summary>
         public bool Gratis(Monito m, string que) { return Cortesia != null && m != null && Cortesia(m, que); }
+        /// <summary>Quién quedó con la escoba porque lo vio wajear a propósito: monito, personaje (o null) y id de lugar (o null). Lo pone ModuloWaja.</summary>
+        public Func<Monito, Npc, string, bool> Escoba;
+        /// <summary>true = ese personaje, o los del lugar con ese id, lo vio wajear y ya no le vende, no le pide favores ni lo pesca. Preguntar antes de atender.</summary>
+        public bool NoAtiende(Monito m, Npc quien, string lugar = null) { return Escoba != null && m != null && Escoba(m, quien, lugar); }
         public float DuracionIntro = 9f, DuracionFinal = 45f;
         /// <summary>Si se pone, la falla de un módulo o de un monito se avisa aquí y el resto del tick sigue; si no, la excepción sale normal. Avisa las 3 primeras de cada uno y después una cada 1000.</summary>
         public Action<Exception> AlFallar; readonly Dictionary<string, int> fallas = new Dictionary<string, int>();
@@ -372,12 +376,12 @@ namespace Cande
             Sonido("tomar", m.Pos); Visual("notas", m.Pos + new V3(0, 1.8f, 0), 1f, m.Id); Aviso("tomo", m, que);
             if (m.Curadera >= 99f) m.Waja += 0.45f; if (m.Curadera > Reglas.CuraderaWaja) Toast(m, "Te estás yendo de waja", 2);
         }
-        /// <summary>Se pasó de copete: wajea, se cae, deja el piso resbaloso y se le pasa un poco.</summary>
-        public void IrseDeWaja(Monito m)
+        /// <summary>Se pasó de copete: wajea, se cae, deja el piso resbaloso y se le pasa un poco. caer = false: la waja a propósito (ModuloWaja), de pie y sin anunciarla. Devuelve el charco, o null si no estaba en pie.</summary>
+        public Objeto IrseDeWaja(Monito m, bool caer = true)
         {
-            if (!m.EnPie) return; m.Waja = 0f; m.Wajas++; m.Curadera = Math.Max(Reglas.CuraderaPiso, m.Curadera - Reglas.WajaBaja); m.Sacar("copete"); m.Poner("lento", 9f, 0.72f);
+            if (!m.EnPie) return null; m.Waja = 0f; m.Wajas++; m.Curadera = Math.Max(Reglas.CuraderaPiso, m.Curadera - Reglas.WajaBaja); m.Sacar("copete"); m.Poner("lento", caer ? 9f : 3f, caer ? 0.72f : 0.85f);
             V3 p = m.Pos + (Mate.Dir(m.Rumbo) * 0.9f).Con(0.03f); Objeto o = CrearObjeto(TipoObjeto.Vomito, p, 45f, m.Id); o.Radio = 1.1f; Sonido("vomito", p); Visual("salpicon", p, 1f, m.Id);
-            Emitir(new Evento { Tipo = TipoEvento.Toast, Txt = m.Ficha.Nombre + " se fue de waja", N = 2, Para = -1 }); Flop(m, new V3(0, 1.2f, 0), 2.2f, Reglas.SueltaWaja, "waja"); Aviso("waja", m);
+            if (caer) { Emitir(new Evento { Tipo = TipoEvento.Toast, Txt = m.Ficha.Nombre + " se fue de waja", N = 2, Para = -1 }); Flop(m, new V3(0, 1.2f, 0), 2.2f, Reglas.SueltaWaja, "waja"); } Aviso("waja", m); return o;
         }
         /// <summary>Teletransporta con seguridad.</summary>
         public void Mandar(Cuerpo c, V2 p) { p = Mundo.Caminable(p); c.Poner(p.Con(Mundo.Suelo(p.X, p.Z, 2f))); c.Mov.EnSuelo = true; }

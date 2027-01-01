@@ -4,7 +4,8 @@ Pedido del dueño: "Dame el objetivo del juego y como se completa, dame el HUB, 
 
 ## Objetivo
 Pasar la noche en algún lado, ojalá en tu casa. Sales de Candelaria copeteado, haces varias paradas y te duermes: **donde te duermes es tu final**.
-- **Buenos**: tu casa, la casa de un amigo (todos donde Abdo, todos en Playa de Aro…), la casa de una mina que te invitó. Las casas lejos solo se alcanzan en Uber y valen más.
+- **Buenos**: tu casa, la casa de un amigo (todos donde Abdo, todos en Playa de Aro…), la casa de una mina que te invitó, el sillón de la Vieja del Pepo después de su quest. Las casas lejos solo se alcanzan en Uber y valen más.
+- **Regulares**: quedarse en el after, dormirse mirando el cielo después de la Tulita de Tala, o en el auto del Mods después de su quest.
 - **Malos**: quedarse dormido en la Copec, el McDo, una banca o el bandejón; noqueado; preso; donde la Tía Pocha.
 - Cada jugador tiene su propio final. La noche del grupo se puntúa sumando: final bueno +2 (lejos +3), regular +1, malo 0; más 1 si hay 3 o más durmiendo en la misma casa; más 1 si el grupo hizo 5 paradas o más. ★ desde 1 punto por persona en promedio, ★★ desde 1,7, ★★★ desde 2,3.
 - La run termina cuando no queda nadie en pie.
@@ -55,6 +56,9 @@ La primera vez que consigues un final te llevas su **recuerdo**, que queda guard
 | todos_juntos | No quedó nadie afuera | 4 o más en la misma casa, o todos los que son | bueno | Llave de repuesto | la reja pide un acierto menos |
 | donde_una_mina | ¿Dónde dormiste? | te invitó por el celular o en el after | bueno | Cepillo de dientes | inmune a la primera peste |
 | after | Nos quedamos en el after | dormir en el after | regular | Parlante | pone a bailar a todos 5 s, una vez |
+| mirando_el_cielo | Mirando el cielo | dormirse en el pasto después de fumarse la Tulita de Tala, sin que nadie los saque (QUESTS.md) | regular | Foto borrosa del ovni | se la muestras a las de al lado y se quedan mirando el cielo 5 s, una vez |
+| desayuno_con_reto | Desayuno con reto | quedarse donde la Vieja del Pepo al final de su quest, *Son las cuatro de la mañana* (QUESTS.md). Al Pepo, en cambio, se lo lleva a su casa | bueno | La chancla de la Vieja | 2 usos: la tiras y vuelve sola; la enemiga más cercana queda viendo estrellas 3 s |
+| auto_del_mods | Dormí en el auto del Mods | dormirse en el auto de Rive Mods al final de su quest, *Sí o sí fue el mods* (QUESTS.md) | regular | Pendrive sin etiqueta | un mod al azar, una vez: casi siempre bueno (corres, no te ven o el poder listo), a veces fake (te ven a ti) |
 | copec | Amanecí en la Copec | dormido en una bencinera | malo | Completo frío | partes con un completo en la mano |
 | mcdo | Cierren con él adentro | dormido en el McDo u otro local de comida | malo | Juguete de la cajita | distrae a quien te persigue, una vez |
 | banca | Skip cutscene | dormido en una banca | malo | Banquita plegable | una banca portátil, un uso |
@@ -70,8 +74,9 @@ La primera vez que consigues un final te llevas su **recuerdo**, que queda guard
 | jefa | La jefa se fue llorando | botar a la Hartmann o a la Rena y final bueno | especial | Taco de la jefa | tus tres primeros empujones pegan doble |
 | tour | Tour completo | 8 paradas o más y final bueno | especial | Tarjeta de cliente frecuente | un item gratis por tienda, una vez cada una |
 | completo | Los 24 | un final bueno con cada amigo | especial | Corona de Candelaria | solo se ve linda |
+| conos | Desvío por obras | acostarse en una casa con tres conos encima: uno de casco y uno en cada mano | especial | Chaleco reflectante | pareces de la obra: ni pacos ni seguritos te persiguen por un cono |
 
-Cada casa tiene su **amanecer**: una escena corta con el interior de esa pieza y las cosas de su dueño. La de Tala está llena de mayonesa: el refri, la cocina y tarros en la pieza. La de Pablo tiene aceite de oliva, ajo, pimienta, sal y orégano; la de Ian, quesos; la de Lillo, todo limpio y utensilios marcados; la de Abdo, gente durmiendo hasta en la tina; y así las demás según su ficha. Los finales malos también tienen la suya: la caja de la Copec, una mesa del McDo, el calabozo, el sofá de la Tía Pocha.
+Cada casa tiene su **amanecer**: una escena corta con el interior de esa pieza y las cosas de su dueño. La de Tala está llena de mayonesa: el refri, la cocina y tarros en la pieza. La de Pablo tiene aceite de oliva, ajo, pimienta, sal y orégano; la de Ian, quesos; la de Lillo, todo limpio y utensilios marcados; la de Abdo, gente durmiendo hasta en la tina; y así las demás según su ficha. Los finales malos también tienen la suya: la caja de la Copec, una mesa del McDo, el calabozo, el sofá de la Tía Pocha. Los especiales no tienen pieza propia, salvo *Desvío por obras*: la pieza con la obra adentro (un pedazo de calle, el lomo de toro, los conos y el chaleco colgado); sale en vez de la casa al acostarse.
 
 ## Técnica
 - `ModuloHub : Modulo` (Fase.Lobby jugable: un asiento sin `caer` no tiene cuerpo todavía; mensajes `caer`, `listo`, `votar`) y `MundoConHub : IMundo`: envuelve al mundo real y agrega el interior de la disco bajo tierra, en y ≈ −50, en el mismo x/z de Candelaria (la red solo manda ±655 m). `ModuloFinales : Modulo` decide finales y aplica recuerdos; tablas estáticas `Finales` y `Recuerdos`.

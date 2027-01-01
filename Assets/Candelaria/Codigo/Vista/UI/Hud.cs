@@ -45,7 +45,8 @@ namespace Cande.Vista
             // arriba al centro: brújula y destino
             brujula = new Lienzo(PintarBrujula, "brujula"); txtDestino = Ui.Texto("", "destino tt"); Raiz.Add(cajaArriba = Ui.Caja("arriba", brujula, txtDestino, txtGuia = Ui.Texto("", "guia"))); Ui.Ver(txtGuia, false);
             // arriba a la derecha: hora y modificadores
-            txtHora = Ui.Texto("4:07", "hora tt"); cajaMods = Ui.Caja("mods"); Raiz.Add(cajaHora = Ui.Caja("arriba-der", Ui.Caja("placa fila", Ui.Icono("luna", 22f, "", Tinta.Hex("#ffd98a")), txtHora), cajaParadas = Ui.Caja("placa fila mod", Ui.Icono("pin", 20f, "", Tinta.Hex("#ffd98a")), txtParadas = Ui.Texto("", "mod-t")), cajaMods, Derecha = Ui.Caja("lado")));
+            txtHora = Ui.Texto("4:07", "hora tt"); cajaMods = Ui.Caja("mods"); Raiz.Add(cajaHora = Ui.Caja("arriba-der", Ui.Caja("placa fila", Ui.Icono("luna", 22f, "", Tinta.Hex("#ffd98a")), txtHora), cajaParadas = Ui.Caja("placa fila mod", Ui.Icono("pin", 20f, "", Tinta.Hex("#ffd98a")), txtParadas = Ui.Texto("", "mod-t")), cajaConos = Ui.Caja("placa fila mod", Ui.Icono("cono", 20f, "", Tinta.Hex("#ffb066")), txtConos = Ui.Texto("", "mod-t")), cajaMods, Derecha = Ui.Caja("lado")));
+            Ui.Ver(cajaConos, false);
             // arriba a la izquierda: los amigos
             cajaAmigos = Ui.Caja("amigos"); Raiz.Add(cajaAmigos);
 
@@ -60,16 +61,22 @@ namespace Cande.Vista
             {
                 int k = i; iconos[k] = ""; dibItem[k] = new Lienzo((t, w, h) => { if (iconos[k] == "") return; float s = 1f + saltos[k] * 0.35f; Iconos.Dibujar(t, iconos[k], w * 0.5f, h * 0.5f, Mathf.Min(w, h) * 0.78f * s); FichaJugable d = J.Fichas.Jugable(Cosas.De(items[k])); if (d != null && d != U.MiFicha) { t.Circulo(13f, h - 14f, 13f, new Tinta(14, 12, 18)); Retrato.Dibujar(t, d, 13f, h - 13f, 10.5f, 0f, Retrato.Gesto.Normal, false, false); } }, "todo"); cant[k] = Ui.Texto("", "cas-c tt"); bool bol = k < Reglas.Bolsillos; if (k == Reglas.Bolsillos) fila.Add(Ui.Caja("cas-sep")); casillas[k] = Ui.Caja(bol ? "cas cas-bol" : "cas", new Lienzo((t, w, h) => { if (iconos[k] != "") return; if (k == Reglas.ManoIzq) { t.Guardar(); t.Mover(w * 0.5f, h * 0.5f); t.Escalar(-1f, 1f); Iconos.Dibujar(t, "mano", 0f, 0f, h * 0.55f, Crema.Con(0.16f)); t.Volver(); } else Iconos.Dibujar(t, bol ? "bolsillo" : "mano", w * 0.5f, h * 0.5f, h * 0.55f, Crema.Con(0.16f)); }, "todo"), dibItem[k], cant[k]); fila.Add(Ui.Caja("cas-col", casillas[k], Ui.Texto((k + 1).ToString(), "cas-n tt")));
             }
-            txtLucas = Ui.Texto("0", "lucas-t tt"); cajaLucas = Ui.Caja("cas lucas", Ui.Icono("lucas", 46f), txtLucas); fila.Add(Ui.Caja("cas-sep")); fila.Add(Ui.Caja("cas-col", cajaLucas, Ui.Texto("tu plata", "cas-n")));
+            txtLucas = Ui.Texto("0", "lucas-t tt"); cajaLucas = Ui.Caja("cas lucas", Ui.Icono("lucas", 46f), txtLucas); fila.Add(Ui.Caja("cas-sep")); fila.Add(Ui.Caja("cas-col", cajaLucas, txtPlata = Ui.Texto("tu plata", "cas-n")));
+            popPesos = Ui.Movil(Ui.Texto("", "lucas-t tt")); IStyle q = popPesos.style; q.position = Position.Absolute; q.left = -24f; q.width = 118f; q.top = -46f; q.fontSize = 25f; q.color = new Color(0.66f, 0.97f, 0.58f); q.unityTextAlign = TextAnchor.MiddleCenter; q.opacity = 0f;
+            q.backgroundColor = new Color(0.07f, 0.13f, 0.07f, 0.92f); q.borderTopLeftRadius = q.borderTopRightRadius = q.borderBottomLeftRadius = q.borderBottomRightRadius = 14f; q.paddingTop = q.paddingBottom = 2f; cajaLucas.Add(popPesos);       // "+$100" en una pildora, encima del nombre del item
             poder = new Lienzo(PintarPoder, "todo"); txtRecarga = Ui.Texto("", "poder-n tt"); txtPoder = Ui.Texto("", "cas-n poder-t"); fila.Add(Ui.Caja("cas-sep")); fila.Add(Ui.Caja("cas-col poder-col", Ui.Caja("poder", poder, txtRecarga), Ui.Caja("fila", Ui.Tecla(Textos.Tecla("poder"), "tecla-s"), txtPoder)));
             abajo.Add(cajaItem); abajo.Add(fila); Raiz.Add(abajo); Ui.Alfa(cajaItem, 0f);
 
             // aviso de E
             aro = new Lienzo((t, w, h) => { float c = w * 0.5f, r = w * 0.5f - 5f; t.Circulo(c, c, r, new Tinta(24, 22, 28, 235)); t.Anillo(c, c, r, 4f, new Tinta(255, 255, 255, 40)); if (progreso > 0.004f) t.Arco(c, c, r, 6f, -90f, -90f + 360f * Mathf.Clamp01(progreso), CPila); }, "todo");
             txtAviso = Ui.Texto("", "aviso-t tt"); cajaAviso = Ui.Caja("aviso", Ui.Caja("aviso-e", aro, Ui.Texto(Textos.Tecla("usar"), "aviso-k tt")), txtAviso); Raiz.Add(Ui.Caja("aviso-caja", cajaAviso)); Raiz.Add(Sobre = Ui.Caja("sobre-aviso")); Ui.Ver(cajaAviso, false);
+
+            // wajear a propósito (ModuloWaja): la tecla sobre el aviso de E, y los pacos bajo la hora
+            txtWaja = Ui.Texto("", "mod-t"); cajaWaja = Ui.Caja("placa fila mod", Ui.Tecla(Textos.Tecla("wajear"), "tecla-s"), txtWaja); Sobre.Add(cajaWaja); Ui.Ver(cajaWaja, false);
+            txtPacos = Ui.Texto("", "mod-t"); cajaPacos = Ui.Caja("placa fila mod", Ui.Icono("paco", 20f, "", Tinta.Hex("#ffd98a")), txtPacos); Derecha.Add(cajaPacos); Ui.Ver(cajaPacos, false);
         }
 
-        protected override void AlAbrir() { paradas = -1; guiando = false; Ui.Ver(txtGuia, false); Ui.Ver(cajaArriba, !Previa); Ui.Ver(cajaHora, !Previa); Ui.Ver(sueno.Raiz, !Previa); Ui.Ver(cajaAmigos, !Previa); lucas = -1; batVista = -1; minuto = -1; mods = (Modificador)0xFFFF; casilla = -1; aviso = ""; pestePuesta = ""; golpeVista = 0f; for (int i = 0; i < items.Length; i++) items[i] = null; foreach (Amigo a in amigos) a.Raiz.RemoveFromHierarchy(); amigos.Clear(); Ui.Ver(cajaAviso, false); Ui.Ver(cajaPeste, false); }
+        protected override void AlAbrir() { etapaPacos = -1; wajaPuesta = pacosPuesto = -9; tOjos = tPacos = -99f; conosRobados = conosLleva = -1; tConos = 0f; Ui.Ver(cajaConos, false); paradas = -1; guiando = false; Ui.Ver(txtGuia, false); Ui.Ver(cajaArriba, !Previa); Ui.Ver(cajaHora, !Previa); Ui.Ver(sueno.Raiz, !Previa); Ui.Ver(cajaAmigos, !Previa); lucas = -1; batVista = -1; minuto = -1; mods = (Modificador)0xFFFF; casilla = -1; aviso = ""; pestePuesta = ""; golpeVista = 0f; for (int i = 0; i < items.Length; i++) items[i] = null; foreach (Amigo a in amigos) a.Raiz.RemoveFromHierarchy(); amigos.Clear(); Ui.Ver(cajaAviso, false); Ui.Ver(cajaPeste, false); }
 
         // ---------- cada cuadro ----------
         public override void Cuadro(float dt)
@@ -77,7 +84,7 @@ namespace Cande.Vista
             EstadoPropio y = U.Mio; EstadoRun r = U.Run; if (y == null || r == null) return; float t = U.Tiempo;
             FichaJugable f = U.MiFicha; if (f != null) { Ui.Poner(txtNombre, f.Nombre); Ui.Poner(txtPoder, f.PoderNombre); }
             float v01 = y.Vida / Mathf.Max(1f, y.VidaMax); vida.Poner(v01, dt, Mathf.CeilToInt(y.Vida)); pila.Poner(y.Mov.Pila / Reglas.PilaMax, dt, Mathf.RoundToInt(y.Mov.Pila)); copete.Poner(y.Curadera / 100f, dt, Mathf.RoundToInt(y.Curadera)); sueno.Poner(y.Sueno / 100f, dt, Mathf.RoundToInt(y.Sueno)); Ui.Poner(txtCopete, Copete.Nombre(y.Curadera)); Ui.Clase(sueno.Raiz, "med-mal", y.Sueno > Reglas.SuenoAviso);
-            string ojo = Previa ? "" : y.Sueno > Reglas.SuenoAviso ? "Te estás quedando dormido: café o bajón" : y.Curadera > Reglas.CuraderaWaja ? "Te vas a ir de waja: toma agua" : ""; if (ojo != ojoPuesto) { ojoPuesto = ojo; Ui.Ver(txtOjo, ojo != ""); Ui.Poner(txtOjo, ojo); } Guiar(r, y);
+            string ojo = Previa ? "" : y.Sueno > Reglas.SuenoAviso ? "Te estás quedando dormido: café o bajón" : y.Curadera > Reglas.CuraderaWaja ? "Te vas a ir de waja: toma agua" : ""; if (ojo != ojoPuesto) { ojoPuesto = ojo; Ui.Ver(txtOjo, ojo != ""); Ui.Poner(txtOjo, ojo); } Guiar(r, y); Waja(y, t);
             Ui.Clase(vida.Raiz, "med-mal", v01 < 0.3f); Ui.Clase(copete.Raiz, "med-mal", y.Curadera > Reglas.CuraderaWaja); if (Time.frameCount % 3 == 0) cara.Repintar(); Mini(dt);
             int b = Mathf.CeilToInt(y.Bateria); if (b != batVista) { batVista = b; txtBat.text = b + "%"; bateria.Repintar(); Ui.Clase(txtBat, "mal", b <= 15); }
 
@@ -92,7 +99,8 @@ namespace Cande.Vista
 
             bool solo = U.Mini.Abierta, fant = U.P.Mia != null && U.P.Mia.Es(Marca.Fantasma); if (solo || fant) { tItem = 0f; Ui.Alfa(cajaItem, 0f); } Ui.Ver(abajo, !fant); Ui.Ver(mira, !solo && !U.Celular.Abierta); if (!Previa) Ui.Ver(cajaArriba, !U.Celular.EnMapa);
             // plata, hora, modificadores
-            if (y.Plata != lucas) { if (lucas >= 0) tLucas = 1f; lucas = y.Plata; Ui.Clase(cajaLucas, "lucas-cero", lucas <= 0); txtLucas.text = lucas.ToString(); } if (tLucas > 0f) { tLucas = Mathf.Max(0f, tLucas - dt * 2.5f); Ui.Escala(cajaLucas, 1f + 0.14f * tLucas); }
+            if (tConos > 0f) { tConos = Mathf.Max(0f, tConos - dt * 2.5f); Ui.Escala(cajaConos, 1f + 0.14f * tConos); }
+            Pesos(dt); if (y.Plata != lucas) { if (lucas >= 0) tLucas = 1f; lucas = y.Plata; Ui.Clase(cajaLucas, "lucas-cero", lucas <= 0); txtLucas.text = lucas.ToString(); } if (tLucas > 0f) { tLucas = Mathf.Max(0f, tLucas - dt * 2.5f); Ui.Escala(cajaLucas, 1f + 0.14f * tLucas); }
             int m = (int)(r.Hora * 60f); if (m != minuto) { minuto = m; txtHora.text = Textos.Hora(r.Hora); Ui.Clase(txtHora, "mal", r.Hora >= 6.5f); }
             if (r.Mods != mods) { mods = r.Mods; cajaMods.Clear(); foreach (Textos.Mod x in Textos.Mods) if ((mods & x.M) != 0) cajaMods.Add(Ui.Caja("placa fila mod", Ui.Icono(x.Icono, 20f, "", Tinta.Hex("#ffd98a")), Ui.Texto(x.Nombre, "mod-t"))); }
 
@@ -110,7 +118,29 @@ namespace Cande.Vista
             // la interfaz también anda curada
             float k = curado * curado; Ui.Mover(abajo, Mathf.Sin(t * 0.9f) * 7f * k, Mathf.Cos(t * 1.3f) * 5f * k); abajo.style.rotate = new Rotate(new Angle(Mathf.Sin(t * 0.7f) * 1.3f * k));
         }
+        VisualElement cajaConos; Label txtConos; int conosRobados = -1, conosLleva = -1; float tConos;
+        /// <summary>Contador de conos de la noche (evento "conos" de ModuloConos: N = robados, B = los que lleva encima; tres encima en una casa es un final).</summary>
+        void Conos(int robados, int lleva)
+        {
+            if (robados == conosRobados && lleva == conosLleva) return; if (conosRobados >= 0 && (robados > conosRobados || lleva > conosLleva)) tConos = 1f; conosRobados = robados; conosLleva = lleva;
+            bool hay = robados > 0 || lleva > 0; Ui.Ver(cajaConos, hay && !Previa); if (!hay) return; Ui.Clase(cajaConos, "mod-bien", lleva >= 3);
+            txtConos.text = lleva >= 3 ? "¡Tres conos encima! A una casa" : lleva > 0 ? "Llevas " + lleva + " de 3 conos" + (robados > lleva ? " · " + robados + " robados" : "") : robados == 1 ? "1 cono robado" : robados + " conos robados";
+        }
         string ojoPuesto = ""; bool guiando; internal bool Guiando { get { return Abierta && guiando; } }
+        VisualElement cajaWaja, cajaPacos; Label txtWaja, txtPacos; int ojosWaja = -1, wajaPuesta = -9, etapaPacos = -1, pacosPuesto = -9; float tOjos = -99f, tPacos = -99f, avancePacos;
+        /// <summary>Con más de 90 aparece la tecla de wajear, con cuántos te están mirando (evento "waja_ojos"). Si alguien te sapeó, cómo va la llamada y dónde andan los pacos ("waja_pacos").</summary>
+        void Waja(EstadoPropio y, float t)
+        {
+            EntidadVista mia = U.P != null ? U.P.Mia : null; bool puede = !Previa && y.Curadera > ModuloWaja.Desde && (y.Mov.Estado == Estado.DePie || y.Mov.Estado == Estado.Bailando) && y.Mini == "" && !y.Llego && mia != null && !mia.Es(Marca.Fantasma) && !U.Mini.Abierta;
+            int o = !puede ? -9 : t - tOjos < 2.5f ? Mathf.Min(ojosWaja, 9) : -1; if (o != wajaPuesta)
+            {
+                wajaPuesta = o; Ui.Ver(cajaWaja, puede); if (puede) Ui.Poner(txtWaja, o < 0 ? "Wajear a propósito" : o == 0 ? "Wajear a propósito · nadie te ve" : (o == 1 ? "Wajear · te ve 1" : "Wajear · te ven " + o) + ": no te atienden más");
+                Ui.Clase(cajaWaja, "mod-bien", o == 0); Ui.Clase(cajaWaja, "am-mal", o > 0);          // verde si nadie mira, rojo si te ven (el rojo es el del amigo caído)
+            }
+            int e = Previa || t - tPacos > 3f ? -1 : etapaPacos, k = e == ModuloWaja.Llamando ? (int)(avancePacos * 10f) : e * 100; if (k == pacosPuesto) return; pacosPuesto = k; Ui.Ver(cajaPacos, e >= 0);
+            if (e >= 0) Ui.Poner(txtPacos, e == ModuloWaja.Llamando ? "Te sapearon: llaman a los pacos " + Mathf.Clamp(k * 10, 0, 100) + "%" : e == ModuloWaja.Buscando ? "Los pacos te buscan: escóndete" : e == ModuloWaja.Viendo ? "¡Te vieron los pacos!" : e == ModuloWaja.Control ? "Control: camina derechito" : "Los pacos se van");
+            Ui.Clase(cajaPacos, "mod-bien", e == ModuloWaja.SeVan); Ui.Clase(cajaPacos, "am-mal", e == ModuloWaja.Viendo);
+        }
         /// <summary>El objetivo en una línea durante el primer minuto, hasta que se entienda solo (hizo las paradas o le dio sueño).</summary>
         void Guiar(EstadoRun r, EstadoPropio y)
         {
@@ -121,9 +151,20 @@ namespace Cande.Vista
         static string Numeros(int n) { return n < nums.Length ? nums[n] : "×" + n; }
         void MostrarItem() { string it = casilla >= 0 && casilla < items.Length ? items[casilla] : ""; if (string.IsNullOrEmpty(it)) { tItem = 0f; Ui.Alfa(cajaItem, 0f); return; } FichaItem f = U.Item(it); txtItem.text = f.Efecto != "" ? f.Nombre + " · " + f.Efecto : f.Nombre; tItem = 3.2f; }
 
+        // las monedas de robarle a la gente (evento Efecto "pesos": A = monito, N = pesos que lleva, B = cuanto sumo)
+        Label txtPlata, popPesos; int pesos, pesosDe, pesosVisto = -1, pesosNoche = -1; float tPesos;
+        void Pesos(float dt)
+        {
+            int noche = U.Run != null ? U.Run.Numero : 0; if (noche != pesosNoche) { pesosNoche = noche; pesos = 0; }        // cada noche parte sin monedas (y los ids se repiten)
+            int p = U.Mio != null && U.Mio.MonitoId == pesosDe ? pesos : 0; if (p != pesosVisto) { pesosVisto = p; Ui.Poner(txtPlata, p > 0 ? "tu plata · $" + (p >= 1000 ? p / 1000 + "." + (p % 1000).ToString("000") : p.ToString()) : "tu plata"); }
+            if (tPesos <= 0f) return; tPesos = Mathf.Max(0f, tPesos - dt); Ui.Alfa(popPesos, Mathf.Clamp01(tPesos * 1.6f)); Ui.Mover(popPesos, 0f, -22f * (1.6f - tPesos)); Ui.Escala(popPesos, 1f + 0.35f * Mathf.Clamp01((tPesos - 1.35f) * 4f));
+        }
         public override void AlEvento(in Evento e)
         {
+            if (e.Tipo == TipoEvento.Efecto && e.Txt == "conos" && U.P != null && e.Para == U.P.MiSlot) { Conos((int)e.N, e.B); return; }
+            if (e.Tipo == TipoEvento.Efecto && e.Txt == "pesos" && U.P != null && (e.Para < 0 || e.Para == U.P.MiSlot)) { pesosDe = e.A; pesos = Mathf.RoundToInt(e.N); if (e.B > 0 && popPesos != null) { popPesos.text = "+$" + e.B; tPesos = 1.6f; tLucas = 1f; } return; }
             if (e.Tipo == TipoEvento.Efecto && e.Txt == "mini_carga" && U.P != null && (e.Para < 0 || e.Para == U.P.MiSlot)) { if (e.N >= 1f && miniCarga < 1f) tMini = 1f; miniCarga = Mathf.Clamp01(e.N); aroMini.Repintar(); return; }
+            if (e.Tipo == TipoEvento.Efecto && U.P != null && e.Para == U.P.MiSlot && e.Txt != null && e.Txt.StartsWith("waja_", StringComparison.Ordinal)) { if (e.Txt == "waja_ojos") { ojosWaja = (int)e.N; tOjos = U.Tiempo; } else if (e.Txt == "waja_pacos") { etapaPacos = e.B; avancePacos = e.N; tPacos = U.Tiempo; } return; }
             if (!Abierta) return; int yo = U.Mio != null ? U.Mio.MonitoId : 0;
             if (e.Tipo == TipoEvento.Dano && e.A == yo) { golpeVista = Mathf.Min(1f, golpeVista + 0.35f + e.N / 40f); cara.Repintar(); }
         }

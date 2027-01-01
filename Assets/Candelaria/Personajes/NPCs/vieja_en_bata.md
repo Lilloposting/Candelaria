@@ -101,3 +101,4 @@ Nunca sale del antejardín. No le hace falta: tiene dos chanclas, brazo de olím
 - Lo de reportar viene de los avisos del barrio que cada cierto rato alguien manda al grupo. Ella escribe todos.
 - "Tala, córrete." "No." Si el que está parado en la luz es Tala, ella le pide que se corra dos veces y a la tercera se rinde.
 - Si Maluk está cerca, lo saluda de colega: entre sapos se respetan. A él demora 3 s más en reportarlo.
+- **Quest** *Son las cuatro de la mañana* (`QuestVieja`, Docs/QUESTS.md): esta noche el Pepo no contesta y ella sale en bata a buscarlo. Solo chanclazos, retos y desayuno: buscarle la chancla, el interrogatorio, el pan del panadero, que no despierte la cuadra y, al final, sillón y desayuno con reto (final *Desayuno con reto*). Al Pepo se lo lleva a su casa. Al que corre cerca le llega la chancla.

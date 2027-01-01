@@ -82,3 +82,4 @@ Ganarle da vendas y el respeto de la patota del COBS. Perder da un moretón y la
 
 ## Guiños
 Es un personaje inventado: no es nadie del club ni representa una funa real. En el CDA lo usan de ejemplo de lo que no hay que hacer.
+- En la quest *¿Y la hielera?* (`QuestCobs`) es el ocho que se llevó la hielera. Si le escuchas su versión la suelta y viene a pedir disculpas: la patota le hace un pasillo. Con la linterna arranca; a empujones contesta con un tackle.

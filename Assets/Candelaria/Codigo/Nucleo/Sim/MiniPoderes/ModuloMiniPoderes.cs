@@ -67,7 +67,7 @@ namespace Cande
                     case Mini.LlegoEn5: LlegoEn5(e, dt); break;
                     case Mini.Pez: if (e.T > 0f) e.T -= dt; if (Toca(e, 3)) Pez(e); break;
                     case Mini.Guantes: if (e.T > 0f) { e.T -= dt; if (e.T <= 0f) e.N = 0; } break;
-                    case Mini.Linea8: if (Toca(e, 3)) Linea(e); break;
+                    case Mini.Linea8: if (e.T > 0f) e.T -= dt; if (Toca(e, 3)) Linea(e); break;
                 }
                 if (m.Jugador >= 0 && Toca(e, 5)) Carga(e);
             }

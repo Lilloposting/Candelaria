@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Cande.Ciudad
 {
     /// <summary>
-    /// Lo que le falta a la vereda: basureros, grifos, maceteros, cajas de luz, bolsas y letreros de pie cada pocos metros, y autos junto a la solera en las avenidas.
+    /// Lo que le falta a la vereda: basureros, grifos, maceteros, cajas de luz, bolsas, cajas y letreros de pie cada pocos metros, y autos junto a la solera en las avenidas. Antes, Poblado pone lo grande (casas, tiendas, árboles).
     /// Se agrega a MapaDatos y no solo al dibujo, para que lo que se ve también choque: quien carga el mundo debe llamar Completar antes de crear MapaPueblo (lo hace SistemaCiudad.CargarMundo).
     /// Sale siempre igual para el mismo mapa: las máquinas de una sala no tienen que mandarse nada.
     /// </summary>
@@ -30,8 +30,8 @@ namespace Cande.Ciudad
 
         public static void Completar(MapaDatos d)
         {
-            if (d == null || Listo(d)) return; Plano pl = Plano.De(d, null); Campo c = new Campo(pl); Huellas k = new Huellas(pl.Obras); Azar az = new Azar(4107); Sitio chico = new Sitio(), auto = new Sitio(); int n = 0;
-            // lo que ya está puesto y las pasadas que tienen que quedar libres
+            if (d == null || Listo(d)) return; Poblado.Agregar(d); Plano pl = Plano.De(d, null); Campo c = new Campo(pl); Huellas k = new Huellas(pl.Obras); Azar az = new Azar(4107); Sitio chico = new Sitio(), auto = new Sitio(); int n = 0;
+            // lo que ya está puesto (con lo grande de Poblado) y las pasadas que tienen que quedar libres
             foreach (ObjetoMapa o in d.Objetos) { chico.Poner(o.Pos, o.Tipo == "paradero" ? 3.2f : o.Tipo == "contenedor" || o.Tipo == "quiosco" ? 1.6f : 0.9f); if (o.Tipo == "paradero") auto.Poner(o.Pos, 11f); else if (o.Tipo == "semaforo") auto.Poner(o.Pos, 7f); }
             foreach (BancaMapa b in d.Bancas) chico.Poner(b.Pos, 1.8f); foreach (AficheMapa a in d.Afiches) chico.Poner(a.Pos, 1.8f);
             foreach (Lugar l in d.Lugares) { chico.Poner(l.Entrada, 3.4f); chico.Poner(l.Acceso, 3.4f); auto.Poner(l.Acceso, l.Id == "candelaria" ? 15f : 7f); }
@@ -48,9 +48,9 @@ namespace Cande.Ciudad
                         V2 fuera = u.Derecha * lado; float rum = Mate.Rumbo(fuera * -1f);
                         for (float s = az.Entre(5f, 12f); s < l - 4f;)
                         {
-                            V2 e = a + u * s; string est = pl.EstiloEn(e); bool denso = est == "centro" || est == "pueblo"; s += denso ? az.Entre(6f, 12.5f) : est == "parcelas" ? az.Entre(34f, 60f) : az.Entre(17f, 34f); if (c.CercaPuente(e, 1f)) continue;
-                            float t = az.F(); string tipo = denso ? (t < 0.20f ? "basurero" : t < 0.32f ? "grifo" : t < 0.52f ? "macetero" : t < 0.64f ? "caja_luz" : t < 0.76f ? "bolsas" : t < 0.87f ? "letrero_pie" : "") : t < 0.18f ? "basurero" : t < 0.42f ? "grifo" : t < 0.56f ? "caja_luz" : t < 0.70f ? "bolsas" : "";
-                            if (tipo == "") continue; float an = tipo == "macetero" ? 0.75f : tipo == "caja_luz" ? 0.62f : 0.58f, r = tipo == "macetero" ? 1.0f : 0.6f; V2 p = e + fuera * (q.Ancho * 0.5f + an); float fa, fv; c.Calles(p, out fa, out fv); int cual; if (fa < 0.35f || fv > -1.4f || c.Otras(p, i) < 3.5f || c.Agua(p, out cual) < 1f || !chico.Libre(p, r) || k.Hay(p)) continue;
+                            V2 e = a + u * s; string est = pl.EstiloEn(e); bool denso = est == "centro" || est == "pueblo"; s += denso ? az.Entre(6f, 12.5f) : est == "parcelas" ? az.Entre(26f, 46f) : az.Entre(13f, 26f); if (c.CercaPuente(e, 1f)) continue;
+                            float t = az.F(); string tipo = denso ? (t < 0.20f ? "basurero" : t < 0.32f ? "grifo" : t < 0.52f ? "macetero" : t < 0.64f ? "caja_luz" : t < 0.76f ? "bolsas" : t < 0.87f ? "letrero_pie" : "") : t < 0.20f ? "basurero" : t < 0.40f ? "grifo" : t < 0.52f ? "caja_luz" : t < 0.70f ? "bolsas" : t < 0.82f ? "cajas" : "";
+                            if (tipo == "") continue; float an = tipo == "macetero" ? 0.75f : tipo == "caja_luz" ? 0.62f : tipo == "cajas" ? 0.7f : 0.58f, r = tipo == "macetero" || tipo == "cajas" ? 1.0f : 0.6f; V2 p = e + fuera * (q.Ancho * 0.5f + an); float fa, fv; c.Calles(p, out fa, out fv); int cual; if (fa < 0.35f || fv > -1.4f || c.Otras(p, i) < 3.5f || c.Agua(p, out cual) < 1f || !chico.Libre(p, r) || k.Hay(p)) continue;
                             chico.Poner(p, r); d.Objetos.Add(new ObjetoMapa { Id = Marca + tipo + "_" + n++, Tipo = tipo, Pos = p, Rot = rum, Calle = q.Nombre });
                         }
                         if (!q.Avenida) continue; // en las calles angostas ya vienen en el mapa

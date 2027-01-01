@@ -16,7 +16,7 @@ namespace Cande.Ciudad
         {
             En(o.Pos, o.Rot);
             if (o.EnObra) { CasaEnObra(o); Fin(); return; }
-            switch (o.Tipo) { case "local": Local(o); break; case "casa_continua": Continua(o); break; case "departamentos": Deptos(o); break; case "galpon": Galpon(o); break; default: Casa(o); break; }
+            switch (o.Tipo) { case "local": Local(o); break; case "casa_continua": Continua(o); break; case "departamentos": Deptos(o); break; case "galpon": Galpon(o); break; default: if (Poblado.EsTienda(o.Tipo)) Tienda(o); else Casa(o); break; }
             Fin();
         }
         static int CapaMuro(uint color, Azar a) { float l = Tinta.Luma(color), r = Tinta.R(color) - Tinta.B(color); return r > 0.22f && l < 0.68f && a.Prob(0.75f) ? Capas.Ladrillo : a.Prob(0.4f) ? Capas.Tabla : a.Prob(0.4f) ? Capas.Bloque : Capas.Estuco; }
@@ -116,7 +116,7 @@ namespace Cande.Ciudad
                 float l = Cara(k, w, d); Tira(C, 0, 0, l, 0.5f, 0.06f, zoc); int nv = Math.Max(1, (int)((l - 0.8f) / 3f));
                 if (k == 0)
                 {
-                    Puerta(xp, 1.1f, 2.2f, Pinta.De(Marcos[Az.Entre(0, Marcos.Length)], Capas.Madera), marco); Porche(xp, marco, teja); if (cochera != 0) { float xc = cochera * (l * 0.5f - 1.9f); C.Panel(xc, 0, 0.04f, 2.9f, 2.3f, Pinta.De(Tinta.Mezcla(Blanco, col, 0.2f), Capas.Tabla, 1.5f)); Borde(D, xc, 0, 2.9f, 2.3f, 0.12f, 0.07f, marco); }
+                    Puerta(xp, 1.1f, 2.2f, Pinta.De(Marcos[Az.Entre(0, Marcos.Length)], Capas.Madera), marco); Porche(xp, marco, teja, !o.Id.StartsWith(Poblado.Marca, StringComparison.Ordinal)); if (cochera != 0) { float xc = cochera * (l * 0.5f - 1.9f); C.Panel(xc, 0, 0.04f, 2.9f, 2.3f, Pinta.De(Tinta.Mezcla(Blanco, col, 0.2f), Capas.Tabla, 1.5f)); Borde(D, xc, 0, 2.9f, 2.3f, 0.12f, 0.07f, marco); }
                     for (int p = 0; p < pisos; p++) for (int i = 0; i < nv; i++) { float x = -l * 0.5f + (i + 0.5f) * l / nv; if (p == 0 && (Math.Abs(x - xp) < 1.7f || cochera != 0 && Math.Abs(x - cochera * (l * 0.5f - 1.9f)) < 2.3f)) continue; Ventana(x, p * piso + 0.9f, 1.5f, 1.25f, Luz(0.16f), marco, 2); if (madera && Az.Prob(0.7f)) Postigos(x, p * piso + 0.9f, 1.5f, 1.25f, Pinta.De(Marcos[0])); }
                 }
                 else for (int p = 0; p < pisos; p++) for (int i = 0; i < nv; i++) { if (Az.Prob(0.25f)) continue; float x = -l * 0.5f + (i + 0.5f) * l / nv; if (k == 2 && p == 0 && i == 0) { C.Panel(x, 0.1f, 0.03f, 2f, 2.1f, Luz(0.12f)); Borde(D, x, 0.1f, 2f, 2.1f, 0.08f, 0.055f, marco); D.Panel(x, 0.1f, 0.05f, 0.07f, 2.1f, marco); continue; } Ventana(x, p * piso + 0.95f, 1.2f, 1.15f, Luz(0.12f), marco, 1); }
@@ -125,9 +125,10 @@ namespace Cande.Ciudad
             if (o.ConLote) Jardin(o, xp, cochera);
         }
         void Postigos(float x, float y, float w, float h, Pinta q) { D.Panel(x - w * 0.5f - 0.36f, y - 0.05f, 0.05f, 0.42f, h + 0.1f, Pinta.De(q.C, Capas.Tabla, 2f)); D.Panel(x + w * 0.5f + 0.36f, y - 0.05f, 0.05f, 0.42f, h + 0.1f, Pinta.De(q.C, Capas.Tabla, 2f)); }
-        void Porche(float x, Pinta marco, Pinta teja)
+        /// <summary>Alero sobre la puerta. Sin pilares (las casas de Poblado) queda colgado con dos escuadras: los pilares no chocan y se atravesarían.</summary>
+        void Porche(float x, Pinta marco, Pinta teja, bool pilares = true)
         {
-            float w = 2.8f, s = 1.7f; Palo(C, new V3(x - w * 0.5f + 0.1f, 0.1f, s), 2.35f, 0.15f, marco); Palo(C, new V3(x + w * 0.5f - 0.1f, 0.1f, s), 2.35f, 0.15f, marco); C.Caja(x, 0, s * 0.5f + 0.1f, w, 0.12f, s + 0.2f, Pinta.De(Tinta.H(0xa39c90), Capas.Baldosa)); V3 a = new V3(x + w * 0.5f + 0.15f, 2.42f, s + 0.25f), b = new V3(x + w * 0.5f + 0.15f, 2.95f, 0), c = new V3(x - w * 0.5f - 0.15f, 2.95f, 0), d = new V3(x - w * 0.5f - 0.15f, 2.42f, s + 0.25f); V3 u = new V3(0, 0.10f, 0); C.Cara(a + u, b + u, c + u, d + u, teja); C.Cara(d, c, b, a, marco.Por(0.7f)); C.Cara(a, a + u, d + u, d, marco); C.Cara(b, b + u, a + u, a, marco); C.Cara(d, d + u, c + u, c, marco);
+            float w = 2.8f, s = 1.7f; if (pilares) { Palo(C, new V3(x - w * 0.5f + 0.1f, 0.1f, s), 2.35f, 0.15f, marco); Palo(C, new V3(x + w * 0.5f - 0.1f, 0.1f, s), 2.35f, 0.15f, marco); } else for (int i = -1; i <= 1; i += 2) D.Viga(new V3(x + i * (w * 0.5f - 0.15f), 1.95f, 0.05f), new V3(x + i * (w * 0.5f - 0.15f), 2.42f, s - 0.2f), 0.08f, 0.08f, marco); C.Caja(x, 0, s * 0.5f + 0.1f, w, 0.12f, s + 0.2f, Pinta.De(Tinta.H(0xa39c90), Capas.Baldosa)); V3 a = new V3(x + w * 0.5f + 0.15f, 2.42f, s + 0.25f), b = new V3(x + w * 0.5f + 0.15f, 2.95f, 0), c = new V3(x - w * 0.5f - 0.15f, 2.95f, 0), d = new V3(x - w * 0.5f - 0.15f, 2.42f, s + 0.25f); V3 u = new V3(0, 0.10f, 0); C.Cara(a + u, b + u, c + u, d + u, teja); C.Cara(d, c, b, a, marco.Por(0.7f)); C.Cara(a, a + u, d + u, d, marco); C.Cara(b, b + u, a + u, a, marco); C.Cara(d, d + u, c + u, c, marco);
             D.Caja(x, 2.55f, 0.6f, 0.2f, 0.24f, 0.2f, Pinta.De(Calida).Emite(0.95f, Zona, 0.1f), Lados.Todos); K.Focos.Add(new FocoC { Pos = C.M.P(new V3(x, 2.3f, 1.4f)), Color = Calida, Radio = 6.5f, Fuerza = 0.55f, Zona = Zona });
         }
         /// <summary>Camino de la puerta al portón, entrada de auto y un par de detalles.</summary>
@@ -136,7 +137,7 @@ namespace Cande.Ciudad
             Marco lote = new Marco(o.LotePos.Con(0), o.LoteRot); V2 frente = lote.P2(0, o.LoteTam.Z * 0.5f), dl = frente - Base.O.XZ; float zf = V2.Punto(dl, new V2(Base.S, Base.C)), xf = V2.Punto(dl, new V2(Base.C, -Base.S)); float z0 = o.Tam.Z * 0.5f; Pinta c = Pinta.De(Tinta.H(0xb3aca0), Capas.Baldosa); float y = Cotas.Tierra + 0.025f;
             if (zf - z0 < 1f) return; Malla m = Celda[Nivel.Suelo]; Marco g = m.M; m.M = Base; float zm = z0 + (zf - z0) * 0.55f; Losa(m, xp, z0, xp, zm, 1.3f, y, c); Losa(m, xp, zm, xf, zf, 1.3f, y, c); if (cochera != 0) { float xc = cochera * (o.Tam.X * 0.5f - 1.9f); Losa(m, xc, z0, xc, zm, 2.8f, y + 0.004f, c); Losa(m, xc, zm, xf, zf, 2.8f, y + 0.004f, c); } m.M = g;
             if (Az.Prob(0.3f)) { D.Cilindro(xp + 2.4f, 0.05f, zm, 0.45f, 0.38f, 0.5f, 8, Pinta.De(Tinta.H(0xb0603f)), false); D.Bola(new V3(xp + 2.4f, 0.85f, zm), 0.5f, 0.5f, 0.5f, 7, 4, Pinta.De(Tinta.H(0x5b8a45), Capas.Hoja), -1f, Az, 0.12f); }
-            if (Az.Prob(0.22f)) { float px = -xp * 0.6f, pz = -o.Tam.Z * 0.5f - 3.2f; D.Caja(px, 0.04f, pz, 2.2f, 0.5f, 0.9f, Pinta.De(MaderaP, Capas.Madera)); }
+            if (Az.Prob(0.22f) && !o.Id.StartsWith(Poblado.Marca, StringComparison.Ordinal)) { float px = -xp * 0.6f, pz = -o.Tam.Z * 0.5f - 3.2f; D.Caja(px, 0.04f, pz, 2.2f, 0.5f, 0.9f, Pinta.De(MaderaP, Capas.Madera)); }
         }
         static void Losa(Malla m, float x0, float z0, float x1, float z1, float an, float y, Pinta q) { if (an <= 0f || z1 <= z0) return; float a = an * 0.5f; m.Cara(new V3(x0 - a, y, z0), new V3(x1 - a, y, z1), new V3(x1 + a, y, z1), new V3(x0 + a, y, z0), q); }
     }

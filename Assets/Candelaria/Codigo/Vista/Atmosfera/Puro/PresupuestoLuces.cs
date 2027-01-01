@@ -80,5 +80,14 @@ namespace Cande.Vista
             m.Lente = -(0.16f + 0.10f * Mate.Sen(t * 0.71f)) * k - 0.14f * fuerte; m.CentroX = 0.5f + 0.06f * a * k; m.CentroY = 0.5f + 0.045f * b * k; m.Escala = 1f + 0.05f * k + 0.03f * fuerte; m.Croma = Mate.Uno(0.08f * k + 0.38f * k * k); m.Matiz = 7f * Mate.Sen(t * 0.29f) * fuerte; m.Vineta = 0.13f * k;
             float s = 0.5f + 0.5f * Mate.Sen(t * 0.83f + 0.4f); m.DobleX = (0.007f + 0.019f * s) * k; m.DobleY = 0.007f * b * k; m.DobleAlfa = Mate.Uno((k - 0.16f) * 0.95f) * (0.6f + 0.4f * s) * 0.85f; return m;
         }
+        /// <summary>
+        /// Los mismos números que URP le pasa a su posproceso para doblar la pantalla (_Distortion_Params1 y 2 de DistortUV), en p[0..7]. El cielo los usa para saber dónde cae cada color
+        /// con la aberración y correr sus estrellas al revés. Lente apagada: todo en cero menos la escala.
+        /// </summary>
+        public static void ParaUrp(bool prendida, float intensidad, float centroX, float centroY, float porX, float porY, float escala, float[] p)
+        {
+            float am = 1.6f * Math.Max(Math.Abs(intensidad * 100f), 1f), th = Math.Min(160f, am) * Mate.PI / 180f, sg = 2f * (float)Math.Tan(th * 0.5f);
+            p[0] = centroX * 2f - 1f; p[1] = centroY * 2f - 1f; p[2] = Math.Max(porX, 1e-4f); p[3] = Math.Max(porY, 1e-4f); p[4] = intensidad >= 0f ? th : 1f / th; p[5] = sg; p[6] = 1f / escala; p[7] = prendida && intensidad != 0f ? intensidad * 100f : 0f;
+        }
     }
 }

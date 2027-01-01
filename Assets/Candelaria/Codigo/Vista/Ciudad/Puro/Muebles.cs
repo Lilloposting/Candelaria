@@ -27,6 +27,8 @@ namespace Cande.Ciudad
                 case "caja_luz": CajaLuz(); break;
                 case "bolsas": Bolsas(); break;
                 case "letrero_pie": LetreroPie(); break;
+                case "cajas": Cajas(); break;
+                case "cartel": CartelGrande(o.Texto); break;
                 default: if (o.Tipo.StartsWith("evento_")) Evento(o); break;
             }
             Fin();
@@ -76,7 +78,7 @@ namespace Cande.Ciudad
             string t = o.Tipo.Substring(7);
             if (t == "lomo_de_toro") { V2 a, d; int c; K.Piso.Campos.Cerca(o.Pos, out a, out d, out c); float an = c >= 0 ? K.Pl.Calles[c].Ancho : 8f; int n = o.Texto.Contains("rodeo") ? 3 : 1; bool grande = o.Texto.Contains("trapenses"); for (int k = 0; k < n; k++) { En(o.Pos + d * ((k - (n - 1) * 0.5f) * 4.5f), Mate.Rumbo(d)); Lomo(an, grande ? 2.6f : 1.5f, grande ? 0.34f : 0.14f); } }
             else if (t == "camara") { Pinta f = Pinta.De(Metal); C.Cilindro(0, 0, 0, 0.10f, 0.08f, 3.6f, 6, f); C.Caja(0, 3.5f, 0.1f, 0.5f, 0.55f, 0.7f, Pinta.De(Tinta.H(0xe4e2da)), Lados.Todos); C.Panel(0, 3.62f, 0.46f, 0.28f, 0.28f, Pinta.De(Tinta.H(0xff5140)).Emite(1f, CanalTitila, 0.05f)); D.Caja(0, 2.2f, 0.12f, 0.75f, 0.75f, 0.05f, Pinta.De(Blanco), Lados.Todos); Letras.Texto(D, "50", 0, 2.4f, 0.15f, 0.34f, 0.2f, Pinta.De(Rojo)); }
-            else if (t == "pacos" || t == "corte") { for (int i = -1; i <= 1; i++) { En(o.Pos, o.Rot); ValaPaco(i * 2.3f, t == "corte" ? 0f : -0.4f); } Cono(3.6f, 0.4f); Cono(-3.6f, 0.4f); }
+            else if (t == "pacos" || t == "corte") { for (int i = -1; i <= 1; i++) { En(o.Pos, o.Rot); ValaPaco(i * 2.3f, t == "corte" ? 0f : -0.4f); } }      // los dos conos de las puntas los pone ModuloConos: se pueden robar
             else if (t == "uber") { En(o.Pos, o.Rot); }
         }
         void Lomo(float an, float l, float h) { int n = 6; Pinta am = Pinta.De(Tinta.H(0xd9a92f), Capas.Asfalto), as_ = Pinta.De(Suelo.ColAsfalto, Capas.Asfalto); for (int i = 0; i < n; i++) { float a = -0.5f + i / (float)n, b = -0.5f + (i + 1f) / n, ya = h * (1f - 4f * a * a), yb = h * (1f - 4f * b * b); int m = (int)(an / 1.1f); for (int k = 0; k < m; k++) { float x0 = -an * 0.5f + k * an / m, x1 = x0 + an / m; C.Cara(new V3(x0, ya + 0.01f, a * l), new V3(x0, yb + 0.01f, b * l), new V3(x1, yb + 0.01f, b * l), new V3(x1, ya + 0.01f, a * l), (k & 1) == 0 ? am : as_); } } }

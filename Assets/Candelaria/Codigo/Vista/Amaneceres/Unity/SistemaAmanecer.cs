@@ -84,7 +84,7 @@ namespace Cande.Vista
             IPartida p = J.Partida; if (!Automatico || p == null || p.Run == null) return; bool jugando = p.Run.Fase == Fase.Run;
             if (e.Tipo == TipoEvento.Final && e.Para == p.MiSlot && e.Para >= 0)
             {
-                string id = e.Txt ?? ""; int i = id.IndexOf('|'); if (i >= 0) id = id.Substring(0, i); FichaFinal f = Finales.Buscar(id); if (f == null || f.Tipo == TipoFinal.Especial || id == "todos_juntos") return; mioFinal = id; if (!jugando || e.N > 0.5f) return; JugadorRun y = Mio(p); if (y != null && y.Donde != "") mioDonde = y.Donde; if (tMio < 0f) tMio = Espera; Adelantar(p);
+                string id = e.Txt ?? ""; int i = id.IndexOf('|'); if (i >= 0) id = id.Substring(0, i); FichaFinal f = Finales.Buscar(id); if (f == null || f.Tipo == TipoFinal.Especial && (maquetas == null || !maquetas.ContainsKey(id)) || id == "todos_juntos") return; mioFinal = id;          // un especial con maqueta propia (los conos) tapa a la casa if (!jugando || e.N > 0.5f) return; JugadorRun y = Mio(p); if (y != null && y.Donde != "") mioDonde = y.Donde; if (tMio < 0f) tMio = Espera; Adelantar(p);
             }
             else if (!jugando) return;
             else if (e.Tipo == TipoEvento.Dormido && e.N > 1.5f && p.Yo != null && e.A == p.Yo.MonitoId) { mioDonde = e.Txt ?? ""; if (tMio < 0f) tMio = Espera; Adelantar(p); }

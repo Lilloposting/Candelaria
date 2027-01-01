@@ -23,7 +23,7 @@ namespace Cande
                 case "speedrun": n = Persigue(m, 12f); return n != null && Recta(m, 20f);
                 case "cachipun": n = Enemiga(m.Pos, r); return n != null && !n.Tiene("encantada");
                 case "falta_1": return HayMuerto() != null && Enemigas(m.Pos, 12f) == 0;
-                case "paquete_usa": return Amigos(m, 8f) >= 2 && Enemigas(m.Pos, 10f) == 0;
+                case "paquete_usa": return Amigos(m, 8f) >= 2 && Enemigas(m.Pos, 10f) == 0 && S.TFase > Reglas.SalidaQuieta;          // regalo para el camino, no para la puerta de la disco
                 case "animo_mi_perro": o = MasHerido(m, r); return o != null && o.Vida < 60f;
                 case "queso_senuelo": return Enemigas(m.Pos, 12f) >= 2;
                 case "impreza": n = Enemiga(m.Pos, 25f); return n != null && Ve(m, n) && (EsJefa(n) && V3.Dist(n.Pos, m.Pos) < 8f || EnLinea(m, (n.Pos.XZ - m.Pos.XZ).Normal, 30f, 2f) >= 2);

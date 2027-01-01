@@ -6,7 +6,7 @@ apodos:
   - Bot Peo
   - Tutite
 tipo: jugable
-titulo: El único con corazón
+titulo: El único que nombra a Prato pa bien
 casa_calle: Camino del Yunque
 color_pelaje: "#7A9E6B"
 color_secundario: "#F2E3C6"
@@ -27,25 +27,25 @@ poder_duracion: 0
 poder_recarga: 45
 item_inicial: Audífonos de hace 5 años
 item_efecto: "Durante 20 segundos marca en el borde de la pantalla de qué lado viene la enemiga más cercana, hasta 25 metros. Dos usos. No han perdido ni un 1% de calidad sonora."
-debilidad: "Ve un personaje raro y tiene que ir a hablarle. Si hay un NPC a menos de 6 metros se le va el control hacia allá por 2 segundos, una vez cada 40."
-helado: "Bota el suyo también, para quedar iguales. Después te dice Ánimo mi perro y los dos se quedan mirando el piso."
+debilidad: Ve un personaje raro y tiene que ir a hablarle, porque capaz que sea personaje nuevo. Si hay un NPC a menos de 6 metros se le va el control hacia allá por 2 segundos, una vez cada 40.
+helado: Bota el suyo también, para quedar iguales. Te dice ánimo mi perro y los dos se quedan mirando el piso, en silencio, como en un funeral.
 frases:
   - ¿Q se juega hoy?
   - Dame brev
   - Caigo
   - Definitivo
+  - lethal??
+  - hoy toca lethal?
+  - Banquete
   - Dde haya quórum yo caigo
   - Yo voy a llegar gateando
   - Oh pero perrooo
   - eeeeeEEEEEEYYYYY!!!
   - Desbloqueé personaje nuevo
-  - Apocalipsis qlao malo, cero zombies
   - Perro, cuál es el lore de esta calle
   - Cabros, me atrasé un pelo
-  - Calling all unemployed!
-  - Hay q tener cuidado, pero con tranquilidad, pa q no weveen los vecinos
-  - Banquete
-  - Grande mi perro!!
+  - Ánimo mi perro @Prato
+  - Bot Peo reportándose
 frases_poder:
   - ÁNIMO MI PERRO
   - Excelente mi perro, felicitaciones
@@ -67,14 +67,14 @@ npc_rareza: 0.3
 rivalidad: palacios
 socio: prato
 ---
-# Tuto — El único con corazón
+# Tuto — El único que nombra a Prato pa bien
 
 ## Quién es
-Ejemplar adulto de pibe de campo. Escribe por WhatsApp igual a como grita en el Discord y, según Pedro, habla como Tulio Triviño de 31 minutos. La ciencia no ha podido desmentirlo.
-Se le reconoce por el llamado: primero “Cabros”, después silencio, y recién al rato la noticia.
-Vive de día en “Dame brev” y de noche en “Caigo”. En el Warzone le dicen Bot Peo y él responde “Definitivo”, que en su idioma sirve para todo.
+Ejemplar adulto de pibe de campo. Escribe por WhatsApp igual a como grita en el Discord y, según Pedro, habla como Tulio Triviño. La ciencia no ha podido desmentirlo.
+Se le reconoce por el llamado: primero "Cabros", después silencio, y recién al rato la noticia.
+Vive de día en "Dame brev" y de noche en "Caigo". En los juegos de disparar le dicen Bot Peo y él responde "Definitivo", que en su idioma sirve para todo.
 Toca en una banda y ha invitado al grupo a verlo unas mil veces, siempre con el mismo plan: me ven tocar y después le caemos.
-Una vez alguien analizó el chat entero y salió que es el único que menciona a Prato para algo bueno. Estadísticamente único.
+El análisis del chat lo dejó por escrito: es el único que menciona a Prato para algo bueno. Estadísticamente único.
 
 ## Cómo se ve el monito
 Peluche verde campo, con guata crema y hombros anchos que no le sirven para apurarse. Los ojos curados miran a dos puntos distintos, los dos con cariño.
@@ -96,8 +96,8 @@ Si no hay nadie herido cerca, el grito sale igual pero no gasta la recarga.
 ## Historias
 - **Personaje nuevo.** Cada vez que sale vuelve diciendo que desbloqueó un personaje nuevo, y siempre es alguien con quien se quedó conversando media hora.
 - **El estudio de la Meta AI (abril 2025).** Prato le preguntó a la Meta AI si Tuto se llama Botpeo porque juega parecido a un bot. La máquina contestó, con todo respeto, que podía ser eso.
-- **El play de oro (noviembre 2026).** Salió el juego más esperado de la historia y esa misma semana él ya había vendido la consola, regalada, “desde el cariño po weoooon”. Palacios se enteró tarde y le hizo ver que él pagaba mucho más.
-- **RAM, key europea (mayo 2025).** Dijo que los computadores del grupo parecían tercer piso de Falabella, a pura tostadora, y acto seguido ofreció un link para descargar RAM. Era una página de minijuegos.
+- **El play de oro (noviembre 2026).** Salió el juego más esperado de la historia y esa misma semana él ya había vendido la consola, regalada, "desde el cariño po weoooon". Palacios se enteró tarde y le hizo ver que él pagaba mucho más.
+- **RAM, key europea (mayo 2025).** Dijo que los computadores del grupo parecían tercer piso de multitienda, a pura tostadora, y acto seguido ofreció un link para descargar RAM. Era una página de minijuegos.
 
 ## Combos
 - **Prato:** entra al tackle sin mirar y sale con media vida. Tuto está ahí para el ánimo. Es la única sociedad del grupo basada en el afecto.

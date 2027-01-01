@@ -6,7 +6,7 @@ apodos:
   - Kuster
   - La Gran Kuster
 tipo: jugable
-titulo: Presidente de la reu
+titulo: Presidente de la reu, PC a carbón
 casa_calle: por confirmar
 color_pelaje: "#D6459B"
 color_secundario: "#9BE564"
@@ -27,8 +27,8 @@ poder_duracion: 6
 poder_recarga: 20
 item_inicial: Link de la reu
 item_efecto: "Un uso. Todos los amigos vivos ven dónde está por 30 segundos y corren 15% más rápido mientras vayan hacia él."
-debilidad: "Su computador no corre ni chrome. Con 5 o más personajes a menos de 10 metros le baja el lag y se mueve 20% más lento."
-helado: "Te pega un tuf en la nuca para que se te pase la pena. El carrete sigue."
+debilidad: Su computador no corre ni chrome, y él tampoco con mucha gente. Con 5 o más personajes a menos de 10 metros le baja el lag y se mueve 20% más lento.
+helado: Te pega un tuf en la nuca para que se te pase la pena, declara la moción aprobada y el carrete sigue.
 frases:
   - Ei
   - Nel
@@ -38,13 +38,13 @@ frases:
   - Toy metudo papite
   - Callao vo
   - Untz untz
+  - tepanyaki?
+  - q opinan
   - Q vacío está el discord
   - Hay q exparcir democracia
   - Soy el único real q queda
-  - Algn con cordura
   - Yo banco si hay squad
-  - Me avisan a q hra se meten
-  - Prefiero pegarme un tunazo
+  - Moción aprobada, a jugar
   - Jamás
 frases_poder:
   - TUF
@@ -68,12 +68,12 @@ rivalidad: prato
 socio: tfer
 ---
 
-# Facuse — Presidente de la reu
+# Facuse — Presidente de la reu, PC a carbón
 
 ## Quién es
 Acta de la sesión. Asisten: Kusita, Tfer, Prato, Tuto. Pablo avisa que llega tarde. Tema único: jugar.
-Punto uno: Kusita pregunta si es crossplay. Se deja constancia de que lo viene preguntando desde 2022, con todos los juegos.
-Punto dos: Kusita interviene. “Nel”. Se retira la moción.
+Punto uno: Kusita pregunta si es crossplay. Se deja constancia de que lo viene preguntando desde 2022, con todos los juegos, y de que la respuesta, según Prato, es que no quieren jugar con él.
+Punto dos: Kusita interviene. "Nel". Se retira la moción.
 Punto tres: si va Tfer, él va. Si no va Tfer, se suspende la sesión.
 Varios: escribe con tres letras por palabra y las tres pueden venir cambiadas. Se entiende todo igual.
 

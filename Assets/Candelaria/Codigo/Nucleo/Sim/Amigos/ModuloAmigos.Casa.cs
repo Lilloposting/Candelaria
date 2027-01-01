@@ -43,7 +43,9 @@ namespace Cande
         }
         static float Caminata(Monito m, float metros) { return metros * 1.35f / 3.9f * Reglas.SuenoPorSeg * Copete.Sueno(m.Curadera); }
         /// <summary>Vive lejos y anda juntando para el Uber: no gasta, se fija más en el suelo y da más vueltas.</summary>
-        static bool Ahorra(Monito m, Mente b) { return b.ViveLejos && !b.SinUber && m.Plata < Reglas.UberLucas; }
+        /// <summary>Lo que sale el Uber esta noche (con Uber caro, más).</summary>
+        int Tarifa { get { return ModuloUber.Tarifa(S.Run.Mods); } }
+        bool Ahorra(Monito m, Mente b) { return b.ViveLejos && !b.SinUber && m.Plata < Tarifa; }
         void Pasear(Monito m, Mente b)
         {
             b.Pasar(Tarea.Guiar); V2 yo = m.Pos.XZ;
@@ -70,7 +72,7 @@ namespace Cande
             }
             return r;
         }
-        bool SirveDeParada(Monito m, Mente b, Interactuable x) { return !x.Borrar && !b.Ignora(x.Id, S.Tiempo) && !(x.LugarId != "" && m.Paradas.Contains(x.LugarId)) && (x.Tipo != "tienda" && x.Tipo != "apuesta" || m.Plata >= (b.ViveLejos && !b.SinUber ? Reglas.UberLucas + 2 : 2) || b.Ratero && m.Plata == 0 && x.Tipo == "tienda") && !S.Mundo.SoloAuto(x.Pos.X, x.Pos.Z); }
+        bool SirveDeParada(Monito m, Mente b, Interactuable x) { return !x.Borrar && !b.Ignora(x.Id, S.Tiempo) && !(x.LugarId != "" && m.Paradas.Contains(x.LugarId)) && (x.Tipo != "tienda" && x.Tipo != "apuesta" || m.Plata >= (b.ViveLejos && !b.SinUber ? Tarifa + 2 : 2) || b.Ratero && m.Plata == 0 && x.Tipo == "tienda") && !S.Mundo.SoloAuto(x.Pos.X, x.Pos.Z); }
 
         /// <summary>Le faltan lucas y hay un monje cerca que todavía no ha pagado: un empujón y salen las cinco del Uber.</summary>
         bool Cobrarle(Monito m, Mente b)
@@ -81,7 +83,7 @@ namespace Cande
         }
 
         // ---------- a dónde se va a dormir ----------
-        bool PuedeUber(Monito m, Mente b) { return !b.SinUber && m.TieneCelular && m.TieneBilletera && m.Bateria > 6f && m.Plata >= ((S.Run.Mods & Modificador.UberCaro) != 0 ? 8 : Reglas.UberLucas); }
+        bool PuedeUber(Monito m, Mente b) { return !b.SinUber && m.TieneCelular && m.TieneBilletera && m.Bateria > ModuloUber.Bateria + 1f && m.Plata >= ModuloUber.Tarifa(S.Run.Mods); }
         /// <summary>La suya si se puede; si queda lejos y no hay para el Uber, la de un amigo, ojalá uno que ya vaya para allá.</summary>
         void ElegirCasa(Monito m, Mente b)
         {

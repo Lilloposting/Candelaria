@@ -9,8 +9,8 @@ namespace Cande
     /// </summary>
     public sealed partial class ModuloExtras : Modulo
     {
-        public const float Primero = 45f, Entre1 = 50f, Entre2 = 80f, JefaCerca = 40f, ApuradoCerca = 11f, TrasEncuentro = 20f;
-        public const int LancesPorRun = 6;
+        public const float Primero = 110f, Entre1 = 100f, Entre2 = 160f, JefaCerca = 40f, ApuradoCerca = 11f, TrasEncuentro = 50f;
+        public const int LancesPorRun = 3;
 
         Lance actual; readonly List<Lance> mazo = new List<Lance>(); float tLance; int hechos, turno; Encuesta encuesta;
         /// <summary>El lance que está corriendo, o vacío.</summary>

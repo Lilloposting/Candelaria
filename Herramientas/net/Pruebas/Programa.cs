@@ -19,7 +19,9 @@ namespace Cande.Pruebas
         public static int Main(string[] args)
         {
 #if !SIN_NOCHES
+            if (args.Length > 0 && args[0] == "caos") { MedidorCaos.Mostrar(args.Length > 1 ? int.Parse(args[1]) : 24, args.Length > 2 ? int.Parse(args[2]) : 4, args.Length > 3 && args[3] == "d", args.Length > 4 ? int.Parse(args[4]) : 7000); return 0; }
             if (args.Length > 0 && args[0] == "simular") return Simulador.Consola(args);
+            if (args.Length > 0 && args[0] == "quests") { MedidorQuests.Mostrar(args.Length > 1 ? int.Parse(args[1]) : 12, args.Length > 2 ? int.Parse(args[2]) : 2); return 0; }
 #endif
             string filtro = args.Length > 0 ? args[0].ToLowerInvariant() : ""; int ok = 0, mal = 0;
             foreach (Type t in Assembly.GetExecutingAssembly().GetTypes()) foreach (MethodInfo m in t.GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic))

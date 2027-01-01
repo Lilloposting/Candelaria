@@ -57,7 +57,7 @@ NPC_FIJOS = set('''
     quiltro choma_hackeado don_comedia ninja_pudahuel meta_ai pacos segurito chofer_uber guardia_candelaria
     bartender cajera_mcdo cajero_pronto farmaceutica tia_completo heladero rive_mods velero acomodador micrero
     lomo_de_toro el_monje funado_cobs del_cobs choro_copec anfitrion_after vago_disco vende_mota
-    curao_bandejon la_que_jotea el_pegote dependiente_liquidos'''.split())
+    curao_bandejon la_que_jotea el_pegote dependiente_liquidos enfermera_turno'''.split())
 
 TEXTO, LISTA, NUMERO, ENTERO, COLOR = 'texto', 'lista', 'numero', 'entero', 'color'
 

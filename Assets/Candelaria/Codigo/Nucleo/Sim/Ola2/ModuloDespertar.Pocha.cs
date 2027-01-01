@@ -23,7 +23,7 @@ namespace Cande
         {
             Pocha p = new Pocha { N = n, TFrase = 3f }; n.Mente = p; n.Dueno = -1; n.Hostil = false; n.Marcar(Marca.Brillo, true); p.Luz = S.CrearObjeto(TipoObjeto.Vela, n.Mov.Pos + (Mate.Dir(n.Mov.Rumbo).Derecha * 0.9f).Con(0f), -1f, n.Id, "puerta_pocha"); p.Luz.Radio = 0.4f; pochas.Add(p);
             p.Beso = S.Interactua("beso", n.Pos, BesoRadio, BesoDura, m => Cargado(m) != null ? "Que la Tía Pocha lo despierte de un beso" : null, m => Besar(p, m)); p.Beso.Sigue = n.Id; p.Beso.Prioridad = 3;
-            p.Sofa = S.Interactua("sofa", n.Pos, 2.6f, SofaDura, m => m.Cargando == 0 && AyudaOla2.Libre(m) && QuiereSofa(m) ? "Aceptarle el sofá a la Tía Pocha" : null, m => Hospedar(p, m)); p.Sofa.Sigue = n.Id; p.Sofa.Prioridad = 1;
+            p.Sofa = S.Interactua("sofa", n.Pos, 2.6f, SofaDura, m => m.Cargando == 0 && AyudaOla2.Libre(m) && QuiereSofa(m) && !S.NoAtiende(m, n) ? "Aceptarle el sofá a la Tía Pocha" : null, m => Hospedar(p, m)); p.Sofa.Sigue = n.Id; p.Sofa.Prioridad = 1;
         }
         /// <summary>El dormido o noqueado que esa persona trae a caballito.</summary>
         Monito Cargado(Monito m) { Monito b = m.Cargando != 0 ? S.Buscar(m.Cargando) as Monito : null; return b != null && AyudaOla2.Raja(b) ? b : null; }

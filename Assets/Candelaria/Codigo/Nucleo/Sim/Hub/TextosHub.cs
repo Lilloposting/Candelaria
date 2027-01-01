@@ -15,7 +15,7 @@ namespace Cande
         public static readonly string[] Pierde = { "Perdiste. Los vasos están ahí", "A lavar, maestro", "Papel gana. Papel siempre gana. Menos cuando no" };
         public static readonly string[] Basta = { "A ti ya no te vendo. Agua", "Tú ya vas en la de mañana", "Compadre, le estás hablando al dispensador de servilletas" };
         public static readonly string[] Guardia = { "¿Seguros? Afuera está helado", "Vayan saliendo. Derechitos, si se puede", "Yo a ustedes no los vi entrar" };
-        public static readonly string[] Consejos = { "Si caminas, no te caes. Lo aprendí hoy", "Guarda las llaves en el bolsillo. En la mano se te van", "El agua también es un trago", "No te sientes. Yo me senté", "Lo del casino del celular es mentira. Los dólares no sirven para el Uber" };
+        public static readonly string[] Consejos = { "Si caminas, no te caes. Lo aprendí hoy", "Guarda las llaves en el bolsillo. En la mano se te van", "El agua también es un trago", "No te sientes. Yo me senté", "Lo del casino del celular es mentira. Los dólares no sirven para el Uber", "Si alguien dice llego en 5, pide otra", "Si hacen encuesta, la opción Pepo siempre gana" };
         public static readonly string[] Reta = { "¡NO TE ESCUCHO, ACÉRCATE!", "¡¿QUÉ?! ¡SÍ, OBVIO!", "¡ESO MISMO, PERRO!" };
         public static readonly string[] Ebrio = { "Ehh... eso. Lo otro", "Tú... tienes... dos caras", "¿Me repites la pregunta? No, no me la repitas" };
 

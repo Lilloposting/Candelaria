@@ -9,7 +9,7 @@ namespace Cande
     /// <summary>Cómo se escribe y se lee cada cosa que viaja. Escribir y Leer van siempre juntos aquí: si cambia el formato, sube Version.</summary>
     public static class Protocolo
     {
-        public const int Version = 3, Magia = 0x4E43;                       // "CN"; magia y versión van primero y no se mueven nunca
+        public const int Version = 4, Magia = 0x4E43;                       // "CN"; magia y versión van primero y no se mueven nunca
         public const int MaxDelCliente = 1024, MaxDeSala = 16000;           // bytes por paquete
         public const int MaxTexto = 160, Redundancia = 3;
 

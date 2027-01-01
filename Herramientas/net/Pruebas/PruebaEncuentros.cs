@@ -126,7 +126,7 @@ namespace Cande.Pruebas
         }
         [Prueba] static void SiNoPasaNadaSeLesAdelanta()
         {
-            ModuloEncuentros m; Sala s = Calle("abdo", out m); Encuentro e = m.Forzar("himno", new V2(-600, 700)); Monito a = s.MonitoDe(0); s.Mandar(a, new V2(0, 100)); a.Sueno = 0f; float antes = V2.Dist(e.Pos, a.Pos.XZ); Correr(s, 95f, () => a.Sueno = 0f); float d = V2.Dist(e.Pos, a.Pos.XZ); Ver.Si(antes > 300f && d < 75f && d > 20f, "a los 90 s sin nada le ponen uno adelante: " + d);
+            ModuloEncuentros m; Sala s = Calle("abdo", out m); Encuentro e = m.Forzar("himno", new V2(-600, 700)); Monito a = s.MonitoDe(0); s.Mandar(a, new V2(0, 100)); a.Sueno = 0f; float antes = V2.Dist(e.Pos, a.Pos.XZ); Correr(s, 155f, () => a.Sueno = 0f); float d = V2.Dist(e.Pos, a.Pos.XZ); Ver.Si(antes > 300f && d < 75f && d > 20f, "a los 150 s sin nada le ponen uno adelante: " + d);
         }
 
         // ---------- minijuegos en general ----------
@@ -262,7 +262,7 @@ namespace Cande.Pruebas
             ModuloEncuentros m; foreach (int p in new[] { 100, 60, 0 }) foreach (bool ayuda in new[] { false, true })
                 {
                     Sala s = Calle("abdo risv", out m); foreach (Monito k in s.Monitos) if (k.Jugador < 0) s.Matar(k, null, "x"); EncTimbre e = (EncTimbre)m.Forzar("timbre", new V2(0, 240)); Ver.Si(e.ElegirLugar() && e.Casa >= 0, "elige casa"); Monito a = s.MonitoDe(0), b = s.MonitoDe(1); s.Mandar(a, e.Pos); s.Mandar(b, e.Pos + new V2(1, 1)); a.Vida = b.Vida = 50f; Manos(a); a.Items[2] = "celular:abdo"; a.Cantidad[2] = 1; a.Bateria = 60f; Correr(s, 0.7f); V2 antes = a.Pos.XZ;
-                    Ver.Si(Usar(s, 0, "timbre").StartsWith("Llamar"), "llama"); if (ayuda) Ver.Si(Usar(s, 1, "timbre") == "Sujetarle el brazo", "lo sujetan"); Sesion x = Jugar(s, m, 0, p); Ver.Si(x.J.Dato.Split(';')[1] == (ayuda ? "1" : "0"), x.J.Dato); if (p == 100) { Ver.Si(a.Mov.Estado == Estado.Adentro && b.Mov.Estado == Estado.Adentro && a.TieneItem("agua"), "pasan los dos y le regalan algo: " + a.Mov.Estado + " " + b.Mov.Estado + " " + string.Join(",", a.Items)); Correr(s, 8.5f); Ver.Si(V2.Dist(a.Pos.XZ, antes) > 45f && a.Vida > 70f, "salen por atrás: " + V2.Dist(a.Pos.XZ, antes)); } if (p == 0) Ver.Si(s.Npcs.Exists(n => n.Ficha.Id == "vieja_en_bata" || n.Ficha.Id == "quiltro"), "sale alguien"); Correr(s, 0.5f); Ver.Si(e.Paso == Paso.Cerrado, "queda cerrada"); foreach (Npc n in s.Npcs) n.Borrar = true; Suelto(s, m, 0, "timbre " + p); Suelto(s, m, 1, "timbre " + p);
+                    Ver.Si(Usar(s, 0, "timbre").StartsWith("Llamar"), "llama"); if (ayuda) Ver.Si(Usar(s, 1, "timbre") == "Sujetarle el brazo", "lo sujetan"); Sesion x = Jugar(s, m, 0, p); Ver.Si(x.J.Dato.Split(';')[1] == (ayuda ? "1" : "0"), x.J.Dato); if (p == 100) { Ver.Si(a.Mov.Estado == Estado.Adentro && b.Mov.Estado == Estado.Adentro && a.TieneItem("agua"), "pasan los dos y le regalan algo: " + a.Mov.Estado + " " + b.Mov.Estado + " " + string.Join(",", a.Items)); Correr(s, 8.5f); Ver.Si(V2.Dist(a.Pos.XZ, antes) > 45f && a.Vida > 70f, "salen por atrás: " + V2.Dist(a.Pos.XZ, antes)); } if (p == 0) Ver.Si(s.Npcs.Exists(n => !n.Borrar && (n.Ficha.Id == "vieja_en_bata" || n.Ficha.Id == "quiltro" || n.Mente == e)), "sale alguien: la vieja, un quiltro o el vecino a reclamar"); Correr(s, 0.5f); Ver.Si(e.Paso == Paso.Cerrado, "queda cerrada"); foreach (Npc n in s.Npcs) n.Borrar = true; Suelto(s, m, 0, "timbre " + p); Suelto(s, m, 1, "timbre " + p);
                 }
             { Sala s = Calle("abdo", out m); Poner(s, m, "timbre", 0); Monito a = s.MonitoDe(0); a.Bateria = 0f; Ver.Si(Usar(s, 0, "timbre").StartsWith("Tocar"), "sin batería solo queda tocar"); Correr(s, 9f); Suelto(s, m, 0, "sin batería"); }
         }
@@ -400,8 +400,8 @@ namespace Cande.Pruebas
             HashSet<string> todos = new HashSet<string>(); int total = 0, noches = 12; for (int k = 0; k < noches; k++)
             {
                 ModuloEncuentros m; Sala s = Calle("abdo risv", out m, 80 + k, false); m.Noche.Clear(); HashSet<string> ids = new HashSet<string>(); int dueno = 0; List<string> cola = new List<string>(m.Cola); for (int i = 0; i < 3; i++) if (Array.IndexOf(ModuloEncuentros.IdsSucesos, cola[i]) < 5) dueno++; Ver.Si(dueno >= 2, "dos de los que pidió el dueño van primero: " + dueno); foreach (Monito x in s.Monitos) if (x.Jugador >= 0) s.Dar(x, "completo");
-                Correr(s, 480f, () => { foreach (Monito x in s.Monitos) { x.Sueno = 0f; x.Vida = x.VidaMax; } foreach (Suceso x in m.Sucesos) ids.Add(x.Id); }); total += ids.Count; todos.UnionWith(ids); Ver.Si(ids.Count >= 2 && ids.Count <= 6, "entre 3 y 6 por run: " + ids.Count);
-            } Ver.Si(todos.Count >= 10 && total >= noches * 3, "variados: " + todos.Count + ", promedio " + total / (float)noches);
+                Correr(s, 480f, () => { foreach (Monito x in s.Monitos) { x.Sueno = 0f; x.Vida = x.VidaMax; } foreach (Suceso x in m.Sucesos) ids.Add(x.Id); }); total += ids.Count; todos.UnionWith(ids); Ver.Si(ids.Count >= 2 && ids.Count <= 4, "entre 2 y 4 por run: " + ids.Count);
+            } Ver.Si(todos.Count >= 10 && total >= noches * 2.5f, "variados: " + todos.Count + ", promedio " + total / (float)noches);
         }
 
         // ---------- lo que salió en la revisión ----------
@@ -419,7 +419,7 @@ namespace Cande.Pruebas
         {
             foreach (string id in new[] { "after", "timbre" })
             {
-                ModuloEncuentros m; Sala s = Calle("abdo", out m, 11); Monito a = s.MonitoDe(0); Encuentro e = m.Forzar(id, new V2(0, 240)); Ver.Si(e.Movil && e.ElegirLugar() && !e.Movil, id + ": con casa ya no se mueve"); V2 p = e.Pos; Encuentro h = m.Forzar("himno", new V2(600, -700)); V2 lejos = p + (p.X > 0 ? new V2(-260, 0) : new V2(260, 0)); s.Mandar(a, lejos); Correr(s, 95f, () => a.Sueno = 0f);
+                ModuloEncuentros m; Sala s = Calle("abdo", out m, 11); Monito a = s.MonitoDe(0); Encuentro e = m.Forzar(id, new V2(0, 240)); Ver.Si(e.Movil && e.ElegirLugar() && !e.Movil, id + ": con casa ya no se mueve"); V2 p = e.Pos; Encuentro h = m.Forzar("himno", new V2(600, -700)); V2 lejos = p + (p.X > 0 ? new V2(-260, 0) : new V2(260, 0)); s.Mandar(a, lejos); Correr(s, 155f, () => a.Sueno = 0f);
                 Ver.Si(V2.Dist(e.Pos, p) < 0.1f && e.LugarId != "", id + " sigue en su casa: " + e.Pos + " de " + p); Ver.Si(V2.Dist(h.Pos, a.Pos.XZ) < 90f, "se adelantó otro: " + V2.Dist(h.Pos, a.Pos.XZ));
                 List<string> av = new List<string>(); s.Mandar(a, p + Mate.Dir(e.Rumbo) * 4f); Correr(s, 2f, () => { foreach (Evento v in s.Eventos) if (v.Tipo == TipoEvento.Toast) av.Add(v.Txt); }); Ver.Si(e.Paso == Paso.ALaVista && Tecla(s, id, a) != null && V2.Dist(Tecla(s, id, a).Pos.XZ, a.Pos.XZ) < 8f && av.Count > 0, id + ": donde lo anuncian está la entrada (" + string.Join(" / ", av) + ")");
             }

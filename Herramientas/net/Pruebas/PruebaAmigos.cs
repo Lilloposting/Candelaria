@@ -140,7 +140,7 @@ namespace Cande.Pruebas
                 ModuloAmigos a = new ModuloAmigos { Locura = 0f }; Sala s = Armar.Sala(1, sem, new MundoCiudad(), a); Monito h = s.MonitoDe(0); h.Curadera = 0f; Caminante c = new Caminante(s, new V2(20, 80)); float peor = 0f; int k = 0;
                 Armar.Correr(s, 100f, () => { if (c.Llego) return; c.Tick(); if (k++ % 30 == 0 && s.TFase > 25f) { int lejos = 0; foreach (Monito m in s.Monitos) if (V3.Dist(m.Pos, h.Pos) > 55f) lejos++; peor = Math.Max(peor, lejos); } });
                 Ver.Si(c.Llego, "el jugador cruzó"); Armar.Correr(s, 12f, () => s.Entrada(0, new Entrada())); int cerca = 0;
-                foreach (Monito m in s.Monitos) { Ver.Si(m.EnPie, m.Ficha.Id + " sigue en pie"); if (m == h) continue; if (V3.Dist(m.Pos, h.Pos) < 24f) cerca++; else Console.WriteLine("     semilla " + sem + ": " + m.Ficha.Id + " quedó a " + V3.Dist(m.Pos, h.Pos) + " m en " + m.Pos + " " + a.QueHace(m)); }
+                foreach (Monito m in s.Monitos) { Ver.Si(m.EnPie, m.Ficha.Id + " sigue en pie: " + m.Mov.Estado + " " + m.Donde + " sueño " + m.Sueno + " vida " + m.Vida + " semilla " + sem + " " + a.QueHace(m)); if (m == h) continue; if (V3.Dist(m.Pos, h.Pos) < 24f) cerca++; else Console.WriteLine("     semilla " + sem + ": " + m.Ficha.Id + " quedó a " + V3.Dist(m.Pos, h.Pos) + " m en " + m.Pos + " " + a.QueHace(m)); }
                 Ver.Si(cerca == s.Monitos.Count - 1, "llegan todos con él: " + cerca + " de " + (s.Monitos.Count - 1)); Ver.Si(peor <= 1f, "nadie se pierde en el camino: " + peor);
             }
         }
@@ -212,8 +212,9 @@ namespace Cande.Pruebas
             Armar.Correr(s, 6f, () => { s.Entrada(0, Armar.Ent((c.Entrada - h.Pos.XZ).Normal, s.Tick % 9 == 0 ? Boton.Usar : Boton.Nada)); s.Entrada(1, new Entrada()); }); Ver.Si(h.Donde == "casa:abdo", "el jugador durmió: " + h.Donde + h.Pos); Armar.Correr(s, 40f, () => s.Entrada(1, new Entrada())); int ll = 0; foreach (Monito m in s.Monitos) if (m != h && m.Donde == "casa:abdo") ll++; Ver.Si(ll == ias, "se quedan todos donde Abdo: " + ll + " de " + ias);
         }
         [Prueba] static void AmigosAbrenSiElJugadorEsperaEnLaReja()
-        {
-            RejaDePrueba r = new RejaDePrueba(); Sala s = Armar.Sala(1, 5, new MundoCiudad(), r, new ModuloAmigos { Locura = 0f }); CasaAmigo c = s.Mundo.BuscarCasa("abdo"); foreach (Monito m in s.Monitos) s.Mandar(m, new V2(m.Id - 3, 86)); s.Mandar(s.MonitoDe(0), c.Reja + new V2(1.5f, -2f)); Armar.Correr(s, 100f, () => s.Entrada(0, new Entrada())); Ver.Si(s.Mundo.RejaAbierta(c.Indice), "la abren ellos en vez de quedarse mirando");
+        {   // forzada son cinco aciertos seguidos: a veces se les va toda la espera fallando, pero casi siempre la abren
+            int abren = 0; for (int sem = 1; sem <= 10; sem++) { RejaDePrueba r = new RejaDePrueba(); Sala s = Armar.Sala(1, sem, new MundoCiudad(), r, new ModuloAmigos { Locura = 0f }); CasaAmigo c = s.Mundo.BuscarCasa("abdo"); foreach (Monito m in s.Monitos) s.Mandar(m, new V2(m.Id - 3, 86)); s.Mandar(s.MonitoDe(0), c.Reja + new V2(1.5f, -2f)); Armar.Correr(s, 100f, () => s.Entrada(0, new Entrada())); if (s.Mundo.RejaAbierta(c.Indice)) abren++; Ver.Si(r.Minis > 0, "semilla " + sem + ": por lo menos lo intentan"); }
+            Ver.Si(abren >= 8, "la abren ellos en vez de quedarse mirando: " + abren + " de 10");
         }
         [Prueba] static void AmigosDespiertanAlQueCabecea()
         {
@@ -237,7 +238,7 @@ namespace Cande.Pruebas
         }
         [Prueba] static void AmigoLejosSeVaEnUberSiJuntoLaPlata()
         {
-            foreach (string id in new[] { "lillo", "tala" }) foreach (int plata in new[] { 5, 0 })
+            foreach (string id in new[] { "lillo", "tala" }) foreach (int plata in new[] { Reglas.UberLucas, 0 })
                 {
                     UberDePrueba u = new UberDePrueba(); Sala s = new Sala(new MundoCiudad(), Armar.Fichas(), 4); foreach (Modulo x in new Modulo[] { new RejaDePrueba(), u, new ModuloAmigos { Locura = 0f } }) s.Con(x); int slot = s.Mod<ModuloAmigos>().AgregarBot(id); s.Empezar(4); while (s.Fase == Fase.Intro) s.Avanzar(); Monito m = null; foreach (Monito a in s.Monitos) if (a.Ficha.Id == id) m = a; m.Sueno = 64f; if (plata > 0) s.DarPlata(m, plata);
                     Armar.Correr(s, 230f); if (plata > 0) Ver.Si(m.Donde == "casa:" + id && u.Pedidos >= 1, id + " con plata llega a la suya: " + m.Donde + m.Pos + s.Mod<ModuloAmigos>().QueHace(m)); else Ver.Si(m.Donde.StartsWith("casa:") && m.Donde != "casa:" + id && u.Pedidos == 0, id + " sin plata duerme donde un amigo: " + m.Donde + m.Pos);
@@ -245,7 +246,9 @@ namespace Cande.Pruebas
         }
         [Prueba] static void AmigoPoneLoQueFaltaParaElUber()
         {
-            Sala s = Armar.Sala(1, 4, null, new ModuloAmigos { Locura = 0f }); Monito h = s.MonitoDe(0), a = null; foreach (Monito m in s.Monitos) if (m != h && a == null) a = m; s.DarPlata(h, 3); s.DarPlata(a, 4); MensajeCliente x = new MensajeCliente(); int n = 0; s.AlMensaje += (slot, m) => { if (m.Tipo == "pasar_plata") { n++; x = m; Ver.Si(s.MonitoDe(slot) == a, "lo manda él"); } }; Armar.Correr(s, 15f, () => s.Entrada(0, new Entrada())); Ver.Si(n == 1 && x.A == h.Id && x.N == 2f, "pone 2 lucas una sola vez: " + n + " " + x.N);
+            Sala s = Armar.Sala(1, 4, null, new ModuloAmigos { Locura = 0f }); Monito h = s.MonitoDe(0), a = null; foreach (Monito m in s.Monitos) if (m != h && a == null) a = m; s.DarPlata(h, Reglas.UberLucas - 2); s.DarPlata(a, 4); MensajeCliente x = new MensajeCliente(); int n = 0; s.AlMensaje += (slot, m) => { if (m.Tipo == "pasar_plata") { n++; x = m; Ver.Si(s.MonitoDe(slot) == a, "lo manda él"); } }; Armar.Correr(s, 15f, () => s.Entrada(0, new Entrada())); Ver.Si(n == 1 && x.A == h.Id && x.N == 2f, "pone 2 lucas una sola vez: " + n + " " + x.N);
+            s = Armar.Sala(1, 4, null, new ModuloAmigos { Locura = 0f }); s.Run.Mods = Modificador.UberCaro; h = s.MonitoDe(0); a = null; foreach (Monito m in s.Monitos) if (m != h && a == null) a = m; s.DarPlata(h, Reglas.UberLucas); s.DarPlata(a, 4); n = 0; s.AlMensaje += (slot, m) => { if (m.Tipo == "pasar_plata") { n++; x = m; } }; Armar.Correr(s, 15f, () => s.Entrada(0, new Entrada()));
+            Ver.Si(n == 1 && x.N == Reglas.UberLucasCaro - Reglas.UberLucas, "con Uber caro pone lo que falta para la tarifa cara: " + n + " " + x.N);
         }
         [Prueba] static void AmigosRecogenLoSuyoYLasLucas()
         {

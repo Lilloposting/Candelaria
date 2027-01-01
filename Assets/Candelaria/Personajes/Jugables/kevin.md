@@ -6,7 +6,7 @@ apodos:
   - Kevs
   - Kebin
 tipo: jugable
-titulo: Corresponsal en USA con mullet
+titulo: Desde USA, pidiendo citación
 casa_calle: por confirmar
 color_pelaje: "#4FA8F0"
 color_secundario: "#C8414E"
@@ -27,32 +27,32 @@ poder_duracion: 20
 poder_recarga: 50
 item_inicial: Snack gringo tamaño familiar
 item_efecto: Cura 15 a Kevin y 15 al amigo que tenga más cerca, hasta 4 m
-debilidad: Vive con lag. Cuando parte una persecución reacciona 1 segundo tarde y pide que le avisen.
-helado: Te consuela en dos idiomas y te ofrece traerte otro de USA. Llega dentro del próximo paquete.
+debilidad: Vive con lag de huso horario. Cuando parte una persecución reacciona 1 segundo tarde y pide que le avisen.
+helado: Te consuela en dos idiomas, dice womp womp con cariño y te ofrece traerte otro de USA. Llega dentro del próximo paquete.
 frases:
   - Citación?
-  - Avisar cuando partan
+  - Acá son las 6, allá ni idea
   - Oh shet
   - Womp womp
   - Cantski
   - Abdo we need an explanation
   - Sheeeesh
   - Nice nice
-  - Recién caché
-  - Creí que era por acá
+  - tyty
+  - my b
+  - Abdo, yo tb no es explicación
   - Asique... falta mucho o no?
   - Estoy en clases rn
   - Eso amerita citación
   - No son 2 lucas, son 2 mil años
   - Concuerdo con el joven
-  - Lmao
 frases_poder:
   - Llegó el paquete
   - Directo de USA, saquen rápido
   - Oh shet, venía con todo
 frases_botado:
   - RIP in the chat
-  - My b
+  - My b, me caí
   - Me caí rn
 frases_rescate:
   - I got you, arriba
@@ -68,14 +68,13 @@ rivalidad: abdo
 socio: lillo
 ---
 
-# Kevin — Corresponsal en USA con mullet
+# Kevin — Desde USA, pidiendo citación
 
 ## Quién es
-Está a miles de kilómetros y aun así es el primero en preguntar "¿citación?".
+Está a miles de kilómetros y aun así es el primero en preguntar "¿citación?". Después no llega, porque está a miles de kilómetros.
 Habla medio en chileno y medio en gringo dentro de la misma frase: "asique" y "caleta" conviven con "rn", "lowkey" y "oh shet".
 Promete que se mete cuando falte uno, pide que le avisen cuando partan y siempre necesita que alguien le stremee el partido.
-Opina poco, pero cuando suelta una frase el tema se acaba.
-Y si alguien llega tarde, él es el que pide la explicación formal.
+Opina poco, pero cuando suelta una frase el tema se acaba. Si alguien llega tarde, él pide la explicación formal. Si es Abdo, en inglés.
 
 ## Cómo se ve el monito
 Pelaje celeste con mangas y orejas rojas, y un mullet esponjoso que se mueve con un segundo de atraso respecto a la cabeza.

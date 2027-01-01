@@ -24,7 +24,7 @@ namespace Cande
         void PonerItems()
         {
             if (S.Monitos.Count == 0) return; List<string> l = new List<string>(); foreach (ItemInfo i in CatalogoItems.Todos) if (i.Botado && i.Id != "trombon") l.Add(i.Id); S.Azar.Barajar(l); l.Insert(0, "trombon"); V2 de = S.Monitos[0].Pos.XZ;
-            for (int i = 0; i < 5 && i < l.Count; i++) { V2 p = S.Mundo.PuntoCalle(S.Azar, de, 40f + i * 45f, 90f + i * 60f); Dejar(l[i], AyudaOla2.Suelo(S, p), -1f); }
+            for (int i = 0; i < 5 && i < l.Count; i++) { V2 p = S.Mundo.PuntoCalle(S.Azar, de, Reglas.SalidaCosas + i * 45f, Reglas.SalidaCosas + 50f + i * 60f); Dejar(l[i], AyudaOla2.Suelo(S, p), -1f); }          // el primero ya lejos de la puerta
         }
         internal Objeto Dejar(string item, V3 p, float dura, int cantidad = 0) { ItemInfo i = CatalogoItems.Buscar(item); Objeto o = S.CrearObjeto(TipoObjeto.Item, p + new V3(0, 0.1f, 0), dura, 0, item); o.Cantidad = cantidad > 0 ? cantidad : i != null ? i.Usos : 1; return o; }
         static bool EnMano(Monito m, string tipo) { return Cosas.Tipo(m.Items[Reglas.ManoDer]) == tipo && m.Cantidad[Reglas.ManoDer] > 0 || Cosas.Tipo(m.Items[Reglas.ManoIzq]) == tipo && m.Cantidad[Reglas.ManoIzq] > 0; }

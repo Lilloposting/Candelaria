@@ -27,23 +27,24 @@ poder_duracion: 10
 poder_recarga: 45
 item_inicial: Enciclopedia de excusas
 item_efecto: Un solo uso. Si una enemiga lo agarra, Pepo lee una excusa y ella lo suelta y se queda 4 s pensando si era verdad.
-debilidad: Cuando se le acaba el aguante, wajea. Son 3 s parado, sin poder usar el poder, y deja un charco que marca por dónde se fue.
-helado: Wajea y se pierde. Reaparece a dos cuadras, con la boca limpia, diciendo que alcanzó a probarlo y que estaba bueno.
+debilidad: "Dice que sí y wajea. Cuando se le acaba el aguante, wajea: son 3 s parado, sin poder usar el poder, y deja un charco que marca por dónde se fue."
+helado: Wajea y se pierde. Reaparece a dos cuadras, con la boca limpia, diciendo que alcanzó a probarlo, que estaba bueno y que llega en 5.
 frases:
   - fact
-  - banco
   - banco si somos 5
   - avisen cuando falte uno
   - mentira, me voy a acostar
   - llego en 5
+  - llego en un rato
   - pta wn me dio paja
-  - según yo sí fui
+  - chupalo
+  - que sabi vo
+  - ánimo bro
   - no entiendo el lore qlo
-  - no me paró de girar la wea de discord
   - he ido a dos de tres
-  - nos borramos, à la antigua
   - ¿torta?
   - no fui yo, fue Tala
+  - voto Pepo, pero voy
   - los quiero cabros
 frases_poder:
   - ¿pero querí torta vasca?
@@ -72,7 +73,7 @@ socio: vicho
 # Pepo — La opción NO de todas las encuestas
 
 ## Quién es
-En este grupo las encuestas no tienen "Sí" y "No". Tienen "Voy" y "Soy Pepo".
+En este grupo las encuestas no tienen "Sí" y "No". Tienen "Voy" y "Pepo".
 Lo injusto es que él siempre dice que sí. Ha escrito "banco" más de cuarenta veces, y "llego en 5" cuando todavía no sale de la casa.
 Se fue a Panamá, así que ahora la falta viene con timbre en el pasaporte. Cuando vuelve a Chile hay que ir a mirarlo para creerlo.
 Cuando aparece, eso sí, llega con chelas, dice "fact" a todo y es imposible enojarse con él. De ahí que siga en el grupo pese a las mociones de Abdo.
@@ -97,7 +98,7 @@ Si un amigo le pega o le cae alguien encima, se rompe el encanto y se enoja con 
 ## Historias
 - **Soy Pepo (desde 2023).** Partió como talla de Prato en una encuesta y ya van más de veinte. Mejor resultado: fines de mayo de 2024, "Selvati-k jueves?", con Sí, No y Pepo como opciones. Ganó Pepo con 12 votos. "No" sacó uno. En septiembre de 2025, para el asado de Lillo, empataron "Voy" y "Pepo" a siete.
 - **El juicio por asistencia (diciembre de 2026).** Faltó al supper estando en Chile. Oriol: "una enciclopedia de excusas eres ahora". Risv le calculó una de cada cinco. Pepo apeló con "2 de 3". Palacios revisó el registro y lo dejó en 2 de 4, "2/5 si contamos el pre del supper como instancia separada".
-- **PEPO DÓNDE ESTAY (diciembre de 2026).** Palacios lo buscaba en mayúsculas a las 20:58. A las 21:01 Pepo escribe "Abreeee". Abdo, el mismo minuto: "mató, ya nos fuimos".
+- **PEPO DÓNDE ANDAI (diciembre de 2026).** Palacios lo buscaba en mayúsculas a las 20:58. A las 21:01 Pepo escribe "Abreeee". Abdo, el mismo minuto: "mató, ya nos fuimos".
 - **La Copec (abril de 2023).** Le reclamó a Risv que lo había dejado botado y sin celular más encima. Defensa de Risv: "te dije que íbamos a la Copec, teníai que caminar noma". Este juego es básicamente esa noche.
 
 ## Combos

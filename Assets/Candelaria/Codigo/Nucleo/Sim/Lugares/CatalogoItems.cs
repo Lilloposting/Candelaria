@@ -57,7 +57,7 @@ namespace Cande
             I("petardo", "Petardo", "Se prende o se lanza: ruido y susto", "", 1, "petardo", "lanzable", 2),
             I("hielo", "Bolsa de hielo", "Lanzada, deja el piso resbaloso. Con piscola, despierta", "Todos piden. Nadie lleva", 2, "hielo", "lanzable"),
             I("pano", "Paño de cocina", "Limpia charcos y manchas, y despeja un poco", "", 1, "trapo", "util", 2),
-            I("cono", "Cono", "De casco: aguanta un golpe", "", 2, "cono", "util"),
+            I("cono", "Cono", "Casco que aguanta un golpe, o megáfono si hay alguien dormido. Con G lo plantas en la calle", "Propiedad municipal. Por ahora", 2, "cono", "util"),
             I("celular_robado", "Celular robado", "Déjalo sonando: todas van para allá", "", 2, "celular", "lanzable"),
             I("parlante", "Parlante", "Atrae a todas y las pone a bailar", "", 4, "parlante", "lanzable"),
             I("donuts", "Caja de donuts", "Los pacos no pueden con esto", "Esa caja ya estaba abierta", 3, "rosca", "lanzable"),
@@ -144,6 +144,11 @@ namespace Cande
             I("bandeja", "La bandeja", "Llévala a la mesa sin que se caiga", "", 0, "caja", "clave"),
             I("pisco", "El pisco de la promo", "A la caja antes de que baje la cortina", "", 0, "botella", "clave"),
             I("vasos", "Los vasos de la promo", "A la caja antes de que baje la cortina", "", 0, "vaso", "clave"),
+
+            // de las quests (ModuloQuests): van en el bolsillo de la quest; si alguien los recoge a mano, igual cuentan
+            I("tulita", "La Tulita de Tala", "Para la quest: se prende con fuego y la pipa de Pedro", "Mucho más poderosa. Según el de la mano", 0, "papel", "clave"),
+            I("encendedor", "Encendedor", "Para la quest de la Tulita: es el fuego", "Es del cuñado de alguien", 0, "petardo", "clave"),
+            I("pipa", "La pipa de Pedro", "Para la quest de la Tulita. No pregunten", "Tengo un contacto", 0, "cable", "clave"),
         };
 
         static readonly Dictionary<string, ItemInfo> porId = Indexar();

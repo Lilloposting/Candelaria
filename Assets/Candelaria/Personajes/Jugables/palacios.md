@@ -8,7 +8,7 @@ apodos:
   - Lapacios
   - Pala
 tipo: jugable
-titulo: Yapper oficial del grupo
+titulo: Yapper oficial, 15% del chat
 casa_calle: Plaza del Corral
 color_pelaje: "#F27CA6"
 color_secundario: "#FFE066"
@@ -29,51 +29,56 @@ poder_duracion: 4
 poder_recarga: 40
 item_inicial: Plumón negro
 item_efecto: "Un uso. Raya una flecha gigante en la calle: todos los amigos la ven a través de las casas por 60 segundos. Si llueve, se destiñe a los 20."
-debilidad: No sabe andar callado. Cada 25 segundos sin usar el poder se le escapa una risa que se oye a 14 metros.
-helado: Hace un tiktok de todo el evento, con zoom al cono en el suelo, y sube la parte dos antes que alguien traiga una servilleta.
+debilidad: "No sabe andar callado: un tercio de la risa escrita del grupo es suya. Cada 25 segundos sin usar el poder se le escapa una risa que se oye a 14 metros."
+helado: Te pide que repitas la caída porque no alcanzó a grabar, sube la parte dos con zoom al cono y jura que no se ríe más. Se ríe.
 frases:
   - no me rio más
   - JAJAJAJAJA ya ya ya sigamos
-  - demosle
-  - epa
-  - que hra es
   - esque wn escúchame esto
-  - cabros vengan venir
-  - puta el chiste largo ctm
   - ESTE PAIS QLAO INUTIIIL
-  - todo es una estafa hasta que pruebas que no lo es
-  - ño
-  - la zorra
-  - que paja caminar mtw
-  - efe
+  - based
+  - pesao
+  - que chucherson
+  - bankew
+  - efecita
+  - que hra es
+  - la patente es un documento legal, no la toquen
+  - hagamos un referéndum pa echar a Risv
   - voy a hablar mas despacio
+  - mensaje 21.400 y recién voy calentando
+  - cabros vengan al disc
+  - todo es una estafa hasta que pruebas que no lo es
 frases_poder:
   - JAJAJAJAJAJAJAJA
   - no puedo wn no puedo JAJAJAJA
   - esa era talla
+  - ya, ahora sí no me rio más
 frases_botado:
   - phuta me cagué solo de la risa
   - sigo hablando desde el piso si no les molesta
   - efecita
+  - anoten esta caída pal resumen del año
 frases_rescate:
   - upa
   - levántate que no he terminado de contar
   - llevo buena onda y cariño
 frases_reja:
   - abran que tengo un cuento
-  - "/vote kick risv (1/5)"
+  - /vote kick risv (1/5)
   - ayiu casi casi
+  - esta reja me cae peor que el país
 npc_prioridad: seguir
 npc_rareza: 0.1
 rivalidad: risv
 socio: tfer
 ---
-# Palacios — Yapper oficial del grupo
+# Palacios — Yapper oficial, 15% del chat
 
 ## Quién es
 Habla cuando llega, cuando se va y mientras los demás tratan de contar algo. Manda cinco mensajes seguidos, todos en minúscula, y el quinto es la risa del primero.
-Más o menos un tercio de toda la risa escrita del grupo es de él. Cada cierto tiempo anuncia "no me rio más". Dura poco.
-Tiene una guerra eterna con Risv y un país completo que no le funciona. Igual, si Palacios habla, uno escucha: no hay alternativa.
+Uno de cada siete mensajes del grupo es suyo, y además se ríe por todos: un tercio de toda la risa escrita del chat la pone él. Cuando se lo mostraron contestó "no me rio más". Duró un mensaje.
+Tiene una guerra eterna con Risv, un país completo que no le funciona y una patente pintada a mano que defiende como documento legal.
+Si Palacios habla, uno escucha. No hay alternativa.
 
 ## Cómo se ve el monito
 Peluche rosado chicle con corte bowl amarillo y cachetes inflados. La boca se le abre tanto que los ojos curados se le cierran cuando se ríe.
@@ -92,9 +97,9 @@ No atraviesa casas, porque la talla hay que escucharla. Sale un "JA" en letras g
 - Con lluvia corre al techo más cercano para proteger la patente, máximo 10 s.
 
 ## Historias
-- **La patente.** La repasó con plumón, llovió y quedó corrida. Alegó que era "un documento legal". No le resultó.
+- **La patente (agosto de 2026).** La repasó con plumón, le quisieron limpiar la obra con alcohol y alegó que no se podía tocar porque era "un documento legal". Llovió igual y quedó corrida.
 - **Reforma del servidor (agosto de 2024).** Presentó una lista de propuestas para ordenar el Discord. Las número 1, 3, 5 y 7 eran la misma: echar a Risv. Tala votó a favor de las cuatro.
-- **La votación (noviembre de 2026).** Armó un "/vote kick" y votó él solo hasta llegar a tres de cinco. Se aburrió de esperar los dos que faltaban.
+- **El resumen (noviembre de 2026).** Le publicaron las cifras: 21.399 mensajes, el 15% del chat. Contestó "no me rio más" y el grupo le respondió citándolo con fecha: "jajajaja", Palacios, 2024. "jajajaja", Palacios, 2025.
 - **El horario (mayo de 2025).** Kevin le publicó la agenda diaria. A las nueve tocaba gritar y a las diez venía el compromiso de hablar más despacio.
 
 ## Combos

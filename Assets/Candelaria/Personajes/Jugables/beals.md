@@ -26,25 +26,25 @@ poder_duracion: 6
 poder_recarga: 38
 item_inicial: Tropical Gin al tiempo
 item_efecto: Recupera 40 de aguante al tiro y le tambalea la cámara 3 segundos
-debilidad: Si pasa a menos de 8 m de una vitrina con empanadas o completos se queda pegado 2 segundos mirándola
-helado: Mira el helado en el suelo, dice game of throbes y se va. Nadie sabe qué significa, él tampoco.
+debilidad: Lo que no vomita se lo come. Si pasa a menos de 8 m de una vitrina con empanadas o completos se queda pegado 2 segundos mirándola
+helado: Mira el helado en el suelo, dice game of throbes y se va. Nadie sabe qué significa. Él tampoco, pero lo dice con respeto.
 frases:
   - Sigo ebrio
   - Toy frito
   - Uffff wn
   - Bagno
-  - Agradecido
+  - ayuda
   - Respect
   - Nein
+  - oh wn
+  - favor
   - Dejemne entrar al vip
-  - Cabros, ¿qué bandera??
   - ¿Queda empanada?
-  - Yo miro nomás
+  - asadito?
+  - banquen
   - Puedo ir caminando?
-  - Te convido la mitad
-  - Domingo no, mucha caña
-  - Estimados, me viro
   - Me guardé una pa después
+  - Palacios, el bajón te lo debo. Algún día
 frases_poder:
   - Shhh... vuelvo altiro
   - Aquí no ha pasado nada
@@ -53,6 +53,7 @@ frases_botado:
   - Rezen x mi
   - Me estoy mouriendo
   - Estoy en estado catastrófico
+  - ayuda (respect)
 frases_rescate:
   - Arriba perro, queda bajón
   - Puro respect, párate
@@ -70,11 +71,11 @@ socio: risv
 # Beals — El vómito más silencioso de La Dehesa
 
 ## Quién es
-El que desaparece diez minutos, vuelve impecable y pide otra piscola como si nada.
-Su idioma son diez palabras: "bagno", "nein", "respect", "agradecido" y "uffff wn" según el caso.
+El que desaparece diez minutos, vuelve impecable y pide otra piscola como si nada. Nadie lo vio. Nadie lo escuchó. La planta sí.
+Su idioma son diez palabras: "bagno", "nein", "respect", "ayuda" y "uffff wn" según el caso.
 Si hay un VIP, entra. Si hay una empanada, ya no está.
 En los juegos es el viejo que está ni ahí con el objetivo y a los diez minutos pregunta qué bandera había que tomar.
-A la una de la tarde del día siguiente todavía te escribe "sigo ebrio".
+A la una de la tarde del día siguiente todavía te escribe "sigo ebrio", y lo cuenta como logro.
 
 ## Cómo se ve el monito
 Pelaje verde menta medio desteñido, con la guata y las orejas color masa de empanada.

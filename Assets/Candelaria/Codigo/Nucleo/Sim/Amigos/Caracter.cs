@@ -40,26 +40,26 @@ namespace Cande
             switch (id)
             {
                 case "abdo": c.Rescate = 40f; c.Demora = 5f; c.Voy = "voy en 5"; c.Quieto = "falta 1"; c.Peligro = "no se peleen"; break;
-                case "beals": c.Comida = 12f; c.DemoraComer = 2f; c.Reaccion = 1.2f; c.CansadoBajo = 30f; c.Cansado = "toy frito"; c.Miedo = 10f; break;
+                case "beals": c.Comida = 12f; c.DemoraComer = 2f; c.Reaccion = 1.2f; c.CansadoBajo = 30f; c.Cansado = "toy frito, ayuda"; c.Miedo = 10f; break;
                 case "camilo": c.Rescate = 30f; c.Demora = 0.1f; c.Vueltas = true; c.Sigue = "ultimo"; c.Reja = "me abren plz"; break;
-                case "cleme": c.Adelanto = -6f; c.Miedo = 7f; c.Banca = 0.5f; c.Reaccion = 1f; c.Reja = "línea de 8"; break;
+                case "cleme": c.Adelanto = -6f; c.Miedo = 7f; c.Banca = 0.5f; c.Reaccion = 1f; c.Reja = "caballeros, ¿quién abre?"; break;
                 case "facuse": c.Sigue = "tfer"; c.Cerca = 3f; break;
                 case "ian": c.Miedo = 12f; c.Pajareo = 0.05f; c.Quieto = "Falta 1 pal lol"; break;
-                case "ilabaca": c.Comida = 20f; c.Demora = 1f; c.Voy = "JAJAJA ya voy"; c.Pasea = "según yo es por acá"; break;
+                case "ilabaca": c.Comida = 20f; c.Demora = 1f; c.Voy = "Apañio, ya voy"; c.Pasea = "según yo es por acá"; break;
                 case "jadre": c.Miedo = 12f; c.Adelanto = 8f; c.Demora = 1f; c.Pajareo = 0.05f; break;
                 case "kevin": c.Cerca = 6f; c.Adelanto = -4f; c.Reaccion = 1f; c.Quieto = "¿citación?"; break;
                 case "lillo": c.Sigue = "perdido"; c.EntraUltimo = true; c.Rescate = 45f; c.Quieto = "falta 1"; c.Lejos = "Espérenme que ando con crocs"; break;
                 case "maluk": c.Sigue = "primero"; c.Adelanto = -4f; break;
-                case "oriol": c.Adelanto = 11f; c.Paseo = 15f; c.Lejos = "¿Alguien para un face time?"; c.Pasea = "Chavales, yo miro qué hay"; break;
+                case "oriol": c.Adelanto = 11f; c.Paseo = 15f; c.Lejos = "¿Alguien para un face time?"; c.Pasea = "Chavales, voy dando updates"; break;
                 case "pablo": c.Comida = 32f; c.DemoraComer = 2f; c.Rescate = 12f; c.Voy = "esta cuenta como repetición"; break;
                 case "palacios": c.Cerca = 2f; c.HablaCada = 7.5f; c.Rescate = 18f; c.Demora = 1.5f; c.Voy = "JAJAJAJA ya, voy"; break;
                 case "pascal": c.Cerca = 4f; c.Lejos = "dobde tan"; c.Reja = "abrir xfa"; break;
                 case "pedro": c.Adelanto = -7f; c.Miedo = 12f; c.Directo = false; break;
-                case "pepo": c.SaleTarde = 9f; c.Comida = 15f; c.Paseo = 30f; c.Pajareo = 0.8f; c.Voy = "voy"; c.Pasea = "pta, vuelvo altiro"; break;
-                case "prato": c.Adelanto = 13f; c.Miedo = 15f; c.Valentia = 0.5f; c.Rescate = 12f; c.Voy = "voy altoke"; c.Reja = "Yo no logro alfinal"; break;
+                case "pepo": c.SaleTarde = 9f; c.Comida = 15f; c.Paseo = 30f; c.Pajareo = 0.8f; c.Voy = "llego en 5"; c.Pasea = "pta, vuelvo altiro"; break;
+                case "prato": c.Adelanto = 13f; c.Miedo = 15f; c.Valentia = 0.5f; c.Rescate = 12f; c.Voy = "voy altoke, asegurado"; c.Reja = "Yo no logro alfinal"; break;
                 case "risv": c.Paseo = 40f; c.Pasea = "cerro ahora?"; break;
                 case "tala": c.Cerca = 5f; c.Valentia = 0.9f; c.Quieto = "ei kbros"; break;
-                case "tfer": c.Comida = 20f; c.Miedo = 4f; c.Valentia = 0.75f; c.Demora = 1.5f; c.Voy = "mentira"; c.Pasea = "¿alguien quiere comprar?"; break;
+                case "tfer": c.Comida = 20f; c.Miedo = 4f; c.Valentia = 0.75f; c.Demora = 1.5f; c.Voy = "Mentira, ya voy"; c.Pasea = "¿Cuánto sale eso?"; break;
                 case "tuto": c.Sigue = "monton"; c.Reaccion = 1.5f; c.Lejos = "Dame brev"; c.Pajareo = 0.6f; break;
                 case "valde": c.Comida = 15f; c.Lejos = "se me fue la señal"; break;
                 case "vicho": c.Sigue = "ultimo"; c.Rescate = 40f; c.Demora = 0.1f; c.Voy = "Yo apaño"; break;

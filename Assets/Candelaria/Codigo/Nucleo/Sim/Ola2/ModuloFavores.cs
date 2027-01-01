@@ -10,8 +10,8 @@ namespace Cande
     /// </summary>
     public sealed partial class ModuloFavores : Modulo
     {
-        public const int CupoMin = 5, CupoMax = 7, ConLucasMax = 2, MiosMax = 4;
-        public const float Primero = 18f, EntreVer = 25f, EntreMin = 45f, EntreMax = 70f, Ve = 40f, Oye = 7f, Alcance = 2.6f, Lado = 4.5f, SeVe = 65f, Repite = 2.5f, Lejos = 110f, ChanceVer = 0.6f, BateriaPide = 12f, EscoltaDura = 60f, PaseDura = 180f, AtajoMetros = 110f;
+        public const int CupoMin = 3, CupoMax = 4, ConLucasMax = 1, MiosMax = 2;
+        public const float Primero = 60f, EntreVer = 70f, EntreMin = 100f, EntreMax = 150f, Ve = 40f, Oye = 7f, Alcance = 2.6f, Lado = 4.5f, SeVe = 65f, Repite = 2.5f, Lejos = 110f, ChanceVer = 0.4f, BateriaPide = 12f, EscoltaDura = 60f, PaseDura = 180f, AtajoMetros = 110f;
 
         internal sealed class Antojo
         {
@@ -35,7 +35,7 @@ namespace Cande
         protected override void AlConectar() { S.AlAviso += AlAviso; S.AlGolpear += AlGolpear; }
         public override void IniciarRun()
         {
-            Limpiar(); cupo = S.Azar.Entre(CupoMin, CupoMax + 1); tPoner = S.Tiempo + Primero + S.Azar.Entre(0f, 10f); tNuevo = S.Tiempo + 14f;
+            Limpiar(); cupo = S.Azar.Entre(CupoMin, CupoMax + 1); tPoner = S.Tiempo + Primero + S.Azar.Entre(0f, 10f); tNuevo = S.Tiempo + 50f;
             List<Favor[]> cs = new List<Favor[]>(); foreach (Favor[] c in Favores.Cadenas) if (Array.TrueForAll(c, f => S.Fichas.Npc(f.Npc) != null)) cs.Add(c);
             if (cs.Count > 0) { Antojo antes = null; foreach (Favor f in S.Azar.Uno(cs)) { Antojo a = new Antojo { F = f, EnCadena = true, Abierto = antes == null }; if (antes != null) antes.Sigue = a; noche.Add(a); antes = a; if (f.Da.Contains("lucas:")) conLucas = 1; } }
             foreach (Favor f in Favores.Todos) if (S.Fichas.Npc(f.Npc) != null && !EsDeEsta(f.Npc)) libres.Add(f); S.Azar.Barajar(libres);
@@ -90,7 +90,7 @@ namespace Cande
         {
             a.N = n; a.TEmite = 0f; a.Hace = null; string id = n.Ficha.Id;
             a.Dar = S.Interactua("favor", n.Pos, Alcance, a.F.Como == ComoFavor.Gesto ? a.F.Cuanto : a.F.Como == ComoFavor.Encargo ? 0.6f : 0f, m => Texto(a, m), m => Apretar(a, m)); a.Dar.Sigue = n.Id; a.Dar.Prioridad = 2;
-            a.Preguntar = S.Interactua("favor_que", n.Pos, Alcance, 0f, m => !a.Hecho && a.Hace == null && a.Lleva == null && AyudaOla2.Libre(m) ? "¿Qué necesita?" : null, m => Pedir(a, m)); a.Preguntar.Sigue = n.Id; a.Preguntar.Prioridad = -1;
+            a.Preguntar = S.Interactua("favor_que", n.Pos, Alcance, 0f, m => !a.Hecho && a.Hace == null && a.Lleva == null && AyudaOla2.Libre(m) && !S.NoAtiende(m, a.N) ? "¿Qué necesita?" : null, m => Pedir(a, m)); a.Preguntar.Sigue = n.Id; a.Preguntar.Prioridad = -1;
             if (id == "vieja_en_bata" && a.Prenda == null) { V2 p = S.Mundo.Caminable(S.Mundo.PuntoCalle(S.Azar, n.Mov.Pos.XZ, 14f, 32f)); a.Prenda = S.CrearObjeto(TipoObjeto.Item, AyudaOla2.Suelo(S, p) + new V3(0, 0.1f, 0), -1f, 0, "chancla"); a.Prenda.Marcar(Marca.Brillo, true); }
         }
         void Desatar(Antojo a) { if (a.Dar != null) a.Dar.Borrar = a.Preguntar.Borrar = true; a.Dar = a.Preguntar = null; a.N = null; a.Hace = null; }
@@ -101,7 +101,7 @@ namespace Cande
         }
         string Texto(Antojo a, Monito m)
         {
-            if (a.Hecho || a.Hace != null || a.Lleva != null || !AyudaOla2.Libre(m)) return null; string quien = AQuien(a.N.Ficha.Nombre);
+            if (a.Hecho || a.Hace != null || a.Lleva != null || !AyudaOla2.Libre(m)) return null; if (S.NoAtiende(m, a.N)) return m.Jugador >= 0 ? NoTePesca : null; string quien = AQuien(a.N.Ficha.Nombre);
             switch (a.F.Como)
             {
                 case ComoFavor.Cosa: { int k = Mano(a, m); if (k == -1) return null; string c = m.Items[k >= 0 ? k : -2 - k]; return (k >= 0 ? "Darle " + TextosFavores.Cosa(c) + " " + quien : "Sacar del bolsillo " + TextosFavores.Cosa(c)); }
@@ -111,10 +111,12 @@ namespace Cande
                 default: return a.F.Tecla;
             }
         }
+        /// <summary>Lo vio wajear (ModuloWaja): ya no le pide nada ni le recibe.</summary>
+        const string NoTePesca = "No te pesca: te vio wajear";
         static string AQuien(string n) { return n.StartsWith("El ", StringComparison.Ordinal) ? "al " + n.Substring(3) : n.StartsWith("La ", StringComparison.Ordinal) ? "a la " + n.Substring(3) : n.StartsWith("Los ", StringComparison.Ordinal) ? "a los " + n.Substring(4) : "a " + n; }
         void Apretar(Antojo a, Monito m)
         {
-            if (a.Hecho || a.Hace != null || a.Lleva != null) return; if (!a.Dicho) Pedir(a, m);
+            if (a.Hecho || a.Hace != null || a.Lleva != null) return; if (S.NoAtiende(m, a.N)) { S.Toast(m, NoTePesca, 2); return; } if (!a.Dicho) Pedir(a, m);
             switch (a.F.Como)
             {
                 case ComoFavor.Cosa:

@@ -58,7 +58,8 @@ namespace Cande.Pruebas
         public const float MaxMinutos = 22f;
         public static string Archivo(string cual) { DirectoryInfo d = new DirectoryInfo(Directory.GetCurrentDirectory()); while (d != null && !File.Exists(Path.Combine(d.FullName, cual))) d = d.Parent; Ver.Si(d != null, "no encuentro " + cual); return File.ReadAllText(Path.Combine(d.FullName, cual)); }
         const string Datos = "Assets/Candelaria/Resources/Datos/"; static string mapa; static Catalogo fichas;
-        public static MapaPueblo Pueblo() { if (mapa == null) mapa = Archivo(Datos + "mapa.json"); return MapaPueblo.Leer(mapa); }
+        /// <summary>Con CANDE_RELLENO=1 el pueblo trae el relleno que se ve en el juego (casas, árboles, muebles y autos de Relleno), como SistemaCiudad.LeerMundo.</summary>
+        public static MapaPueblo Pueblo() { if (mapa == null) mapa = Archivo(Datos + "mapa.json"); if (Environment.GetEnvironmentVariable("CANDE_RELLENO") == null) return MapaPueblo.Leer(mapa); MapaDatos d = MapaDatos.Leer(mapa); Cande.Ciudad.Relleno.Completar(d); return new MapaPueblo(d); }
         /// <summary>El pueblo con la disco y los locales por dentro, como en el juego.</summary>
         public static IMundo Mundo() { return FabricaSala.Envolver(Pueblo()); }
         public static Catalogo Fichas() { return fichas ?? (fichas = Catalogo.Leer(Archivo(Datos + "personajes.json"))); }

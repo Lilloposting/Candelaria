@@ -25,7 +25,7 @@ namespace Cande.Pruebas
 
         [Prueba] static void TablasCompletas()
         {
-            Ver.Si(Finales.Todos.Length == 25 && Recuerdos.Todos.Length == 25, "25 y 25"); HashSet<string> r = new HashSet<string>(); foreach (FichaFinal f in Finales.Todos) { Ver.Si(f.Titulo != "" && f.Pista != "" && Recuerdos.Buscar(f.Recuerdo) != null && r.Add(f.Recuerdo), "final " + f.Id); Ver.Si(Recuerdos.Buscar(f.Recuerdo).Final == f.Id, "de vuelta " + f.Id); }
+            Ver.Si(Finales.Todos.Length == 29 && Recuerdos.Todos.Length == 29, "29 y 29: " + Finales.Todos.Length + " y " + Recuerdos.Todos.Length); HashSet<string> r = new HashSet<string>(); foreach (FichaFinal f in Finales.Todos) { Ver.Si(f.Titulo != "" && f.Pista != "" && Recuerdos.Buscar(f.Recuerdo) != null && r.Add(f.Recuerdo), "final " + f.Id); Ver.Si(Recuerdos.Buscar(f.Recuerdo).Final == f.Id, "de vuelta " + f.Id); }
             Ver.Si(ModuloFinales.Validar("cono+sifilis") == "cono+sifilis" && ModuloFinales.Validar("") == "" && ModuloFinales.Validar("bazuca") == null && ModuloFinales.Validar("cono+corona") == null && ModuloFinales.Validar("sifilis+sifilis") == "sifilis", "valida lo que llega");
         }
         [Prueba] static void FinalesDeCasa()

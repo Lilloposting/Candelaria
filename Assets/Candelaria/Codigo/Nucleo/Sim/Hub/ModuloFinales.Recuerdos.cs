@@ -19,6 +19,7 @@ namespace Cande
                 case "completo_frio": S.Dar(m, "completo"); break;
                 case "llavero": S.DarPlata(m, 2); break;
                 case "zapatillas": m.Poner("rapido_zapatillas", Siempre, 1.06f); break;
+                case "chaleco": m.Poner(ModuloConos.DeLaObra, Siempre); break;
             }
             if (r != null) Quedan(c);
         }
@@ -109,6 +110,25 @@ namespace Cande
                     {
                         int n = 0; foreach (Npc x in S.Npcs) if (x.Hostil && V3.Dist(x.Pos, p) < 25f && (x.Objetivo == m.Id || x.Es(Marca.Persiguiendo) && V3.Dist(x.Pos, p) < Alcance)) { x.Objetivo = 0; x.Poner("encantada", 6f, 1f, m.Id); S.Visual("notas", x.Pos + new V3(0, 1.8f, 0), 3f, x.Id); n++; }
                         if (n == 0) { S.Toast(m, "No te sigue nadie", 2); return; } S.Sonido("risa", p, 0.8f, 25f); Gastar(c, c.R, n == 1 ? "Se quedó jugando con el juguete" : "Se pelean por el juguete"); return;
+                    }
+                case "foto_ovni":
+                    {
+                        int n = 0; foreach (Npc x in S.Npcs) if (x.Hostil && !x.Borrar && V3.Dist(x.Pos, p) < Alcance && x.Ficha.Clase != "jefa") { x.Objetivo = 0; x.Poner("encantada", 5f); x.Poner("quieto", 5f); S.Visual("estrellas", x.Pos + new V3(0, 1.9f, 0), 5f, x.Id); n++; }
+                        if (n == 0) { S.Toast(m, "No hay a quién mostrarle la foto", 2); return; } S.Visual("luz", p + new V3(0, 1.6f, 0), 2f, m.Id); S.Sonido("magia", p, 0.8f, 25f); Gastar(c, c.R, n == 1 ? "Se quedó mirando el cielo" : "Se quedaron todas mirando el cielo"); return;
+                    }
+                case "chancla_vieja":
+                    {
+                        Npc n = S.NpcCerca(p, Alcance, x => x.Hostil); if (n == null) { S.Toast(m, "No hay a quién tirarle la chancla", 2); return; } S.Sonido("chancleta", p, 1f, 30f); S.Sonido("golpe", n.Pos, 0.7f, 20f);
+                        S.Aturdir(n, n.Ficha.Clase == "jefa" ? 1f : 3f); n.Objetivo = 0; S.Visual("estrellas", n.Pos + new V3(0, 1.9f, 0), 3f, n.Id); S.Decir(m, "¡Chanclazo! Como enseñó la Vieja"); Gastar(c, c.R, "La chancla pegó y volvió sola"); return;
+                    }
+                case "pendrive":
+                    {
+                        S.Sonido("aguja", p, 0.7f, 18f); float z = S.Azar.F(); string t;
+                        if (z < 0.3f) { m.Poner("rapido_mods", 8f, 1.4f); S.Visual("vapor", p, 1f, m.Id); t = "Pata de fibra: corres más 8 segundos"; }
+                        else if (z < 0.55f) { m.Poner("invisible", 7f); S.Visual("teleport", p, 1f, m.Id); t = "Cachitos: 7 segundos sin que te reconozcan"; }
+                        else if (z < 0.8f) { m.Recarga = 0f; S.Visual("luz", p + new V3(0, 1f, 0), 1.5f, m.Id); t = "RAM europea: el poder, listo"; }
+                        else { m.Poner("marcada", 8f); t = "Obviamente era fake: las enemigas te ven a ti"; }
+                        Gastar(c, c.R, t); return;
                     }
                 case "banquita": c.TBanca = 9f; m.Mov.Estado = Estado.Sentado; m.Mov.T = 0f; m.Mov.Vel = new V3(0, 0, 0); S.Sonido("golpe", p, 0.4f, 10f); Gastar(c, c.R, "Abriste la banquita. Muévete para pararte"); return;
                 case "mayonesa":

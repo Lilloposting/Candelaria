@@ -40,8 +40,8 @@ cleme pelo=chascon c=E8D8A8
 
 [palacios]
 titulo: Habló hasta dormido
-bajada: Cinco mensajes seguidos en sueños. El quinto era la risa del primero.
-visita: Nadie pudo dormir | Se quedó donde Palacios. Le contaron la noche completa, dos veces, con risas.
+bajada: Cinco mensajes seguidos en sueños. El quinto era la risa del primero. No se ríe más.
+visita: Nadie pudo dormir | Se quedó donde Palacios. Le contaron la noche entera dos veces y le pidieron votar kick.
 hora: 9:00 AM
 placa: PLAZA DEL CORRAL
 piso: tablas c=C99A6A
@@ -98,7 +98,7 @@ lata 1.5 0.35 0 n=5 sep=0.12 caidas
 
 [risv]
 titulo: Propuso cerro hasta dormido
-bajada: Soñó que en Londres también cerraba a las cuatro. Compró dólares en el sueño.
+bajada: Propuso cerro a las 4, hora de Londres. Compró dólares a 1010 y se aseguró la cama.
 visita: Alojado en Londres | O algo así. Le dejaron la cama, un soldadito y tres planes para el cerro.
 placa: PASEO DE ALCALA
 piso: tablas c=A8703F
@@ -108,20 +108,20 @@ cama 1.1 3.3 0 c=4A2C1A
 velador 2.0 4.12 0 c=4A2C1A
 soldadito 2.0@0.52 4.05 20 e=0.95
 cabina 4.0 4.02 0
-reloj 2.55@1.98 4.4 0 r=0.15 hora=7.2 t=CANDE
+reloj 2.55@1.98 4.4 0 r=0.15 hora=7.2 t=CHILE
 reloj 3.2@1.98 4.4 0 r=0.15 hora=11.2 t=LONDRES
 pizarra 2.88@1.28 4.4 0 w=1.15 h=0.68 d=sube cd=2FA45A
 afiche 0@1.55 0.9 90 w=1.25 h=0.6 c=FFFDF4 t="PATENTE / EN TRAMITE" alto=0.17 ty=-0.13
 autito 2.35 0.55 90 n=4 esc=1.6
 globo 3.05 3.95 0 r=0.2
-maleta 3.3 2.75 -35 c=B3202C t="CANDE HD?"
+maleta 3.3 2.75 -35 c=B3202C t="CERRO HD?"
 alfombra 2.35 1.95 0 w=1.6 d=1.0 c=2F4F7A c2=F5F1E8
 billetes 3.55 1.35 20 n=3 t=US$
 
 [pablo]
 titulo: Amaneció aliñado
 bajada: Con oliva, ajo y orégano. La cuenta de la cama viene por separado, al peso.
-visita: Alojamiento aliñado | Cama, desayuno y planilla. Debe 4.312 por la almohada.
+visita: Alojamiento aliñado | Cama, desayuno y planilla. Debe 4.312 por la almohada y 37 por el orégano.
 placa: CAMINO EL PEUMO
 piso: baldosa c=E6D8B8
 muro: liso c=DDE0A8 c2=EDE6C4
@@ -147,7 +147,7 @@ charco 2.85 1.95 0 w=1.5 d=0.85 c=D8C83A
 [prato]
 titulo: Sí logró. Dormirse.
 bajada: Preguntó si había cama, si tenía estacionamiento y si no habría otra más cerca.
-visita: Prato sí tenía cama | Lo dejaron entrar. Quedaba al lado del metro y tenía estacionamiento.
+visita: Prato sí tenía cama | Al lado del metro y con estacionamiento. Igual preguntó si había otra más cerca.
 placa: AL LADO DEL PORTAL
 piso: alfombra c=5F9A55
 muro: liso c=C7DDE8 c2=E4EDF0
@@ -161,7 +161,7 @@ botella 3.1 3.75 0 n=2 c=E9F0E4 c2=C8352E ce=C8352E t=PISCO h=0.36
 postes_rugby 0.45 0.85 65 h=1.45
 lomo 2.7 1.75 0 w=1.7 d=0.5 h=0.12
 calendario 0@1.5 0.95 90 c=8C5A3C t="VOY A IR" n=26 pie="NO LOGRO ALFINAL"
-letrero 0@2.12 0.95 90 t="800 MENCIONES" alto=0.10 c=8C5A3C c2=FFF6E0
+letrero 0@2.12 0.95 90 t="5.360 MENCIONES" alto=0.10 c=8C5A3C c2=FFF6E0
 zapatillas 3.0 0.75 25 n=2 talla=1.5 c=2A2A33 tiradas
 cono 3.85 2.65 0 n=2 sep=0.42 h=0.42
 pelota 2.05 0.8 50 rugby r=0.12
@@ -169,7 +169,7 @@ banca 3.95 1.3 95 w=1.0
 
 [maluk]
 titulo: En mantención programada
-bajada: El servidor vuelve a las 12. Si algo falló, cree un ticket. Uno. Por una vez.
+bajada: El servidor vuelve a las 12. Si algo falló, cree un ticket. Uno. Por una vez. Damn.
 visita: Invitado con permisos de lectura | Durmió con el ventilador de los servidores. Ya lo sapearon en el grupo.
 placa: DEL CORRALERO
 piso: alfombra c=3E4654
@@ -218,7 +218,7 @@ pizza 3.0 0.62 20 caja falta=6
 
 [tala]
 titulo: Amaneció enmayonesado
-bajada: No abras el refri. Bueno, ya lo abriste. Tampoco abras la cocina.
+bajada: No abras el refri. Bueno, ya lo abriste. Mandó 44 mensajes avisando. Nadie contestó.
 visita: La casa de la mayonesa | No abras el refri. Bueno, ya lo abriste. Tampoco abras la cocina.
 hora: 2:44 PM
 placa: QUEBRADA HONDA
@@ -372,8 +372,8 @@ vela 0.45@0.52 1.2 0
 
 [ian]
 titulo: Falta uno. Durmió igual.
-bajada: Calculó la ruta más corta a la cama y se fue de waja a las 8:31.
-visita: Durmió en la quesería | Los ratones lo votaron huésped del mes. Falta uno para el lol.
+bajada: Ruta más corta a la cama, sin lomos de toro. Litro y medio de agua y wajeó igual.
+visita: Durmió en la quesería | Los ratones lo votaron huésped del mes. Al despertar preguntó: ¿su lol?
 placa: EL REY DEL QUESO
 piso: tablas c=B9783E
 muro: puntos c=F7DC8A c2=F9E6A8
@@ -425,7 +425,7 @@ cono 4.05 1.65 0 h=0.42
 [vicho]
 titulo: Apañó hasta la cama
 bajada: Dijo que sí antes de saber dónde quedaba. Queda en Chicureo. La cagó a tope.
-visita: Llegó hasta Chicureo | Y alguien apañó. Había sillón, pero eligió la cama. Clásico.
+visita: Llegó hasta Chicureo | Alguien apañó. Había sillón, eligió la cama. Juraba que dormía en su casa.
 placa: CHICUREO
 piso: tablas c=C2925E
 muro: liso c=F2D0C8 c2=F4E4D4
@@ -501,7 +501,7 @@ hamburguesa 3.75 1.0 20 n=2
 
 [pascal]
 titulo: El último. Como siempre.
-bajada: La cama estaba lista. Llegó al felpudo, grabó un audio de 14 minutos y ahí quedó.
+bajada: La cama estaba lista. Llegó al felpudo, grabó un audio "corto" de 14 minutos y quedó.
 visita: Más tarde que Pascal, imposible | Le abrieron a las nueve y media. La cama seguía sin usar.
 hora: 9:30 AM
 placa: ABRIR XFA
@@ -552,7 +552,7 @@ letrero 0@1.7 0.85 90 t="VUELO 2230 / CANCELADO / BUENO, PERO FIESTA" alto=0.10 
 [pepo]
 titulo: Llegó. Hay testigos.
 bajada: Su vieja lo esperó con desayuno servido y la chancla cargada. Fact.
-visita: Donde el Pepo | Dijo que no podía y pudo. La vieja lo retó igual, pero le sirvió huevos.
+visita: Donde el Pepo | En la encuesta votó Pepo y llegó igual. La vieja lo retó, pero le sirvió huevos.
 placa: LA CASA DEL PEPO
 piso: tablas c=C2925E
 muro: puntos c=BFE0D8 c2=CDE8DE
@@ -576,7 +576,7 @@ gato 3.3 0.8 -30 sentado c=8A8F98
 
 [pedro]
 titulo: Zi. Durmió.
-bajada: Los peces están vivos, el generador también. No explicó de dónde lo sacó.
+bajada: Los peces están vivos, el generador también. No explicó de dónde lo sacó. Zi.
 visita: Alguien le consiguió cama | No preguntó cómo. La cama está en la ventana. Dormir ahí, zi.
 placa: MUTEADO
 piso: tablas c=7A6A5A
@@ -600,7 +600,7 @@ letrero 3.45 1.05 30 pie t="UNA. MIA." alto=0.10 c=FFFDF4 c2=2A2A33
 
 [camilo]
 titulo: Buenos días, máquina
-bajada: En su cuerpo son las once y ya entrenó dormido. Muchas grasas.
+bajada: En su cuerpo son las once, hora de China, y ya entrenó dormido. Muchas grasas, máquina.
 visita: Despertó en el gimnasio | Le dijeron máquina, le pasaron una toalla y le prendieron la música.
 placa: MUCHAS GRASAS
 piso: alfombra c=5A5F6E
@@ -649,6 +649,28 @@ pelota 2.35 0.65 0 r=0.14
 suelo 2.5 2.2 0 w=2.3 d=2.6 h=0.012 tierra c=EED9A6
 
 # ---------------------------------------------------------------- finales sin casa
+
+[conos]
+titulo: Desvío por obras
+bajada: Llegó con tres conos y se trajo la obra completa. La muni todavía la anda buscando.
+hora: 8:15 AM
+placa: DESVÍO POR OBRAS
+piso: tablas c=B98A5C
+muro: liso c=F4E3C6 c2=F7D9A8
+sitio: cama 1.1@0.44 3.15 0 manta=F06A2A cama=1.15 zzz=PIIIP
+cama 1.1 3.3 0 c=FDFBF2
+cono 0.55@0.44 3.75 -15 h=0.42
+velador 2.05 4.1 0 c=FDFBF2
+cono 2.05@0.52 4.05 10 h=0.5
+suelo 2.6 1.55 0 w=3.6 d=0.9 h=0.006 asfalto c=4E5058 linea
+lomo 2.9 1.55 90 w=0.85 d=0.34 h=0.08
+cono 3.3 1.15 0 n=3 sep=0.42 h=0.44
+senal 3.85 2.6 -20 h=1.6 rombo t="OBRA EN / LA PIEZA" alto=0.07 ty=-0.06
+perchero 0.75 1.25 70 w=0.8
+prenda 0.75@1.5 1.25 70 q=chaleco c=FF8A1A t="OBRA" ct=E8F06A
+semaforo 3.95@0 3.85 -30 h=1.25 on=1
+letrero 0@1.75 2.5 90 t="DESVÍO / POR OBRAS" alto=0.13 c=F7C52E c2=22232A
+letrero 2.6@1.78 4.4 0 t="ENTREGA / INMEDIATA" alto=0.1 c=FDFBF2 c2=2F62A8
 
 [donde_una_mina]
 titulo: ¿Dónde dormiste?
@@ -945,3 +967,76 @@ taza 1.35@0.09 2.45 0 humo c=C8352E esc=1.4
 auto 1.35 0.7 90 e=0.42 c=C8352E
 arbol 3.95@0.1 3.95 0 h=2.0
 arbol 0.5@0.1 3.95 0 h=1.8 c=7FAE4A
+
+[mirando_el_cielo]
+titulo: Mirando el cielo
+bajada: Se tiraron al pasto a ver el ovni. El ovni se fue a las cinco. Ellos no.
+hora: 7:12 AM
+placa: LA PLAZA DE LA TULITA
+aire: si
+sol: alto=24 giro=112 fuerza=3.0 c=FFE8B0
+luz: k=0.8 cielo=BFF0C4
+fondo: cerca=4E7A5A medio=9CC8A0 lejos=FFE6B8
+piso: concreto c=5A5C62
+extras: x=3.0 z=1.6 y=0.10 paso=0.7
+sitio: estrella 1.55@0.1 2.45 75
+sitio: estrella 2.75@0.1 2.7 -35
+suelo 2.2 2.45 0 w=4.4 d=3.3 h=0.09 pasto c=6FA054
+suelo 2.2 0.4 0 w=4.4 d=0.8 h=0.02 c=C9B99A pastelones
+solera 2.2 0.82 0 h=0.1
+arbol 0.5@0.09 3.95 0 h=2.1
+arbol 3.95@0.09 3.9 0 h=1.8 c=7FAE4A
+banca 3.6@0.09 3.25 -20 w=1.4 t="LA BANCA DEL SEGURITO"
+pajaritos 2.15@1.05 2.55 0 n=6
+pato 0.95@0.09 1.55 35
+letrero 0.75@0.09 1.15 20 pie t="EL SAPO / ERA UN PATO" alto=0.08 c=FFFDF4 c2=3E8F4E
+letrero 3.75@0.09 1.45 8 pie t="AQUI ATERRIZO UN OVNI / CREO" alto=0.07 c=FFFDF4 c2=22232A
+quiltro 2.95@0.09 2.05 -60
+paloma 2.15@0.09 1.25 0 n=3 sep=0.36
+piedras 1.2 3.6 0 n=5 w=1.0 d=0.5
+
+[desayuno_con_reto]
+titulo: Desayuno con reto
+bajada: Tapado en el sillón, con pan, palta y café servidos. Después vino el reto: media hora.
+hora: 8:15 AM
+placa: DONDE LA VIEJA DEL PEPO
+piso: tablas c=8A5A3A
+muro: liso c=F4E2C8 c2=EFD2A8
+luz: k=0.6 cielo=FFE8C8
+sitio: sofa 1.25@0.43 3.6 0
+sillon 1.2 3.8 0 w=2.0 c=6EC5E9
+mesa 1.75 2.35 0 w=0.95 d=0.55 h=0.42 c=6A3A24
+desayuno 1.75@0.42 2.35 0 ct=6EC5E9 esc=1.25
+termo 2.12@0.42 2.5 0 t=CAFE h=0.4
+lampara 0.35 4.05 0 h=1.5 on c=FFE0A0
+prenda 0@2.05 0.95 90 q=bata c=6EC5E9 c2=F4A6B8
+neon 3.4@1.9 4.4 0 t="SON LAS 4" alto=0.165 c=FF8FB0
+reloj 2.4@1.98 4.4 0 r=0.15 hora=8.2 t="LLEGO EL PEPO?" alto=0.06
+cuadro 1.0@1.85 4.4 0 w=0.7 h=0.5 d=cara cd=2A9D8F
+revista 3.35 1.55 -20 t=RETO
+alfombra 2.0 2.0 0 redonda w=2.5 c=8A6A4A c2=E8C860
+crocs 1.05 1.35 40 c=6EC5E9
+gato 2.7 1.5 30 sentado c=F4A6B8 mira=-20
+
+[auto_del_mods]
+titulo: Dormí en el auto del Mods
+bajada: El ventilador del notebook sonó como avión. El parche quedó en 99%. Tú también.
+hora: 7:40 AM
+placa: EL SERVER DEL MODS
+aire: si
+sol: alto=18 giro=100 fuerza=2.6 c=FFE0B0
+luz: k=0.7 cielo=C8D8F0
+fondo: cerca=4E4A5A medio=8A8AA0 lejos=FFE0C0
+piso: concreto c=4A4850
+sitio: lado 2.95@0.62 2.55 90
+suelo 2.2 2.4 0 w=4.4 d=2.4 h=0.006 asfalto c=4E5058 linea
+solera 2.2 1.15 0 h=0.14
+suelo 2.2 0.55 0 w=4.4 d=1.1 h=0.1 c=8A8890 pastelones
+auto 2.2 2.55 90 e=0.62 c=2B2140 luces
+notebook 1.45@0.6 2.5 15 p=00E5A8 t="99%" ct=00E5A8 alto=0.05
+cables 1.6 2.0 10 w=1.2 d=0.6
+donuts 0.7@0.1 0.6 20
+ventilador 1.2@0.6 2.75 0
+farol 0.4@0.1 1.0 0 h=2.2 on
+quiltro 3.8@0.1 0.7 -40
+letrero 3.6@0.1 0.95 8 pie t="NO ES UN BUG / ES UNA FUNCION" alto=0.065 c=FFFDF4 c2=2B2140

@@ -38,14 +38,16 @@ namespace Cande
             for (int i = 0; i < S.Mundo.Bancas.Count; i++) PonerBanca(S.Mundo.Bancas[i], i == 0);
             TirarPlata();
         }
-        /// <summary>10 a 16 lucas botadas en montoncitos de 1 a 3, a los lados del camino de cada uno a su casa (así siempre hay alguna a mano).</summary>
+        /// <summary>10 a 16 lucas botadas en montoncitos de 1 a 3, a los lados del camino de cada uno a su casa (así siempre hay alguna a mano), nunca en la misma salida de la disco.</summary>
         void TirarPlata()
         {
             Lugar c = S.Mundo.BuscarLugar("candelaria"); V2 de = c != null ? c.Entrada : new V2(0, 0); int quedan = S.Azar.Entre(10, 17);
             while (quedan > 0)
             {
                 CasaAmigo a = S.Monitos.Count > 0 ? S.Mundo.BuscarCasa(S.Azar.Uno(S.Monitos).Ficha.Id) : null; if (a == null && S.Mundo.Casas.Count > 0) a = S.Azar.Uno(S.Mundo.Casas); ruta.Clear();
-                V2 p = a != null && S.Mundo.Ruta(de, a.Reja, ruta, ModoRuta.Calle) && ruta.Count > 0 ? DelCamino(de, S.Azar.Entre(0.05f, 0.95f)) : de; p = S.Mundo.Caminable(S.Mundo.PuntoCalle(S.Azar, p, 3f, 30f)); if (S.Mundo.SoloAuto(p.X, p.Z)) p = S.Mundo.Caminable(S.Mundo.PuntoCalle(S.Azar, de, 20f, 120f));
+                bool hay = a != null && S.Mundo.Ruta(de, a.Reja, ruta, ModoRuta.Calle) && ruta.Count > 0; V2 p = de;
+                for (int k = 0; k < 5 && (k == 0 || c != null && V2.Dist(p, de) < Reglas.SalidaCosas); k++) { p = hay ? DelCamino(de, S.Azar.Entre(0.05f, 0.95f)) : de; p = S.Mundo.Caminable(S.Mundo.PuntoCalle(S.Azar, p, 3f, 30f)); }
+                if (S.Mundo.SoloAuto(p.X, p.Z) || c != null && V2.Dist(p, de) < Reglas.SalidaCosas) p = S.Mundo.Caminable(S.Mundo.PuntoCalle(S.Azar, de, Reglas.SalidaCosas + 10f, Reglas.SalidaCosas + 80f));
                 int n = Math.Min(quedan, S.Azar.Entre(1, 4)); quedan -= n; S.CrearObjeto(TipoObjeto.Item, p.Con(S.Mundo.Suelo(p.X, p.Z, 2f) + 0.05f), -1f, 0, Cosas.Lucas).Cantidad = n;
             }
         }
@@ -75,8 +77,8 @@ namespace Cande
         /// <summary>Lo que no vende ni presta nada igual sirve para pasar el rato: una vez por persona. Donde es peligroso, a veces te sacan.</summary>
         void PonerVisita(Lugar l, V3 p)
         {
-            bool feo = Tiene(l, "peligro"); string txt = Tiene(l, "mirador") ? "Mirar el pueblo desde arriba" : Tiene(l, "inicio") ? "Tratar de entrar de nuevo" : feo ? "Colarse en " + l.Nombre : Tiene(l, "evento") ? "Ver qué pasa en " + l.Nombre : Tiene(l, "hito") ? "Sacarse una foto" : "Dar una vuelta por " + l.Nombre;
-            Interactuable i = null; i = S.Interactua("visita", p, 2.4f, 3f, m => m.Disponible() && m.Cargando == 0 && Libre(i, m) ? txt : null, m =>
+            bool feo = Tiene(l, "peligro"), inicio = Tiene(l, "inicio"); string txt = Tiene(l, "mirador") ? "Mirar el pueblo desde arriba" : inicio ? "Tratar de entrar de nuevo" : feo ? "Colarse en " + l.Nombre : Tiene(l, "evento") ? "Ver qué pasa en " + l.Nombre : Tiene(l, "hito") ? "Sacarse una foto" : "Dar una vuelta por " + l.Nombre;
+            Interactuable i = null; i = S.Interactua("visita", p, 2.4f, 3f, m => m.Disponible() && m.Cargando == 0 && Libre(i, m) && !(inicio && S.TFase < Reglas.SalidaQuieta) ? txt : null, m =>          // volver a la disco tiene gracia cuando uno ya se fue, no recién salido
             {
                 Ocupar(i, m, 9999f); S.Parada(m, l.Id); m.DarPila(40f); if (l.Gag != "") S.Toast(m, l.Gag, 0);
                 if (feo && S.Azar.Prob(0.3f)) { S.Sonido("grito", p, 0.8f); S.Danar(m, null, 12f, "lo sacaron de " + l.Nombre); S.Flop(m, (Mate.Dir(l.RumboEntrada) * 6f).Con(3f), 1.4f); S.Toast(m, "Te sacaron volando", 2); } else if (S.Azar.Prob(0.25f)) Pagar(m, 1, "Encontraste una luca tirada");
@@ -92,7 +94,7 @@ namespace Cande
         void PonerVenta(string id, string nombre, V3 p)
         {
             Venta v = new Venta { Id = id }; string txt = "Comprar en " + nombre;
-            v.I = S.Interactua("tienda", p, 2.2f, 0f, m => m.Disponible() && m.Cargando == 0 ? txt : null, m => Atender(m, v)); v.I.LugarId = id; ventas.Add(v);
+            v.I = S.Interactua("tienda", p, 2.2f, 0f, m => m.Disponible() && m.Cargando == 0 ? Vetado(m, v) ? m.Jugador >= 0 ? NoTeAtienden : null : txt : null, m => Atender(m, v)); v.I.LugarId = id; ventas.Add(v);
         }
         /// <summary>Los que venden caminando (la tía de los completos y el heladero) llevan su caja con ellos. Los que trae un encuentro no venden.</summary>
         void CajasAPie()
@@ -103,9 +105,13 @@ namespace Cande
                 PonerVenta(n.Ficha.Id, n.Ficha.Nombre, n.Pos); Interactuable c = ventas[ventas.Count - 1].I; c.Sigue = n.Id; c.Texto = Comprarle(n, c.Texto);
             }
         }
-        static Func<Monito, string> Comprarle(Npc n, Func<Monito, string> t) { string txt = "Comprarle a " + n.Ficha.Nombre; return m => n.Hostil || n.Es(Marca.Furiosa) || t(m) == null ? null : txt; }
+        static Func<Monito, string> Comprarle(Npc n, Func<Monito, string> t) { string txt = "Comprarle a " + n.Ficha.Nombre; return m => { string r = t(m); return n.Hostil || n.Es(Marca.Furiosa) || r == null ? null : r == NoTeAtienden ? r : txt; }; }
+        const string NoTeAtienden = "No te atienden: te vieron wajear";
+        /// <summary>Lo vieron wajear ahí, o lo vio el que vende caminando (ModuloWaja).</summary>
+        bool Vetado(Monito m, Venta v) { return S.NoAtiende(m, v.I.Sigue != 0 ? S.Buscar(v.I.Sigue) as Npc : null, v.Id); }
         void Atender(Monito m, Venta v)
         {
+            if (Vetado(m, v)) { S.Toast(m, NoTeAtienden, 2); S.Sonido("reja_falla", v.I.Pos, 0.4f, 10f); return; }
             if (m.Jugador < 0) { ComprarSolo(m, v); return; } if (Carta(v).Count == 0) { S.Toast(m, "Ya cerraron la caja", 0); return; }
             S.Emitir(new Evento { Tipo = TipoEvento.Tienda, Txt = v.Id, A = v.I.Id, Pos = v.I.Pos, Para = m.Jugador });
         }
@@ -125,6 +131,7 @@ namespace Cande
         void Comprar(Monito m, string item, int inter)
         {
             Venta v = null; foreach (Venta x in ventas) if (x.I.Id == inter && !x.I.Borrar) v = x; if (v == null || V3.Dist(v.I.Pos, m.Pos) > v.I.Radio + 2.5f) { S.Toast(m, "Acércate a la caja", 2); return; }
+            if (Vetado(m, v)) { S.Toast(m, NoTeAtienden, 2); return; }
             bool roba = item.StartsWith("robar:", StringComparison.Ordinal); item = CatalogoItems.Normal(roba ? item.Substring(6) : item);
             foreach (Oferta o in Carta(v)) if (o.Item.Id == item) { if (roba) Robar(m, v, o.Item); else Vender(m, v, item, o.Precio); return; }
             S.Toast(m, "De eso no queda", 2);
@@ -192,15 +199,17 @@ namespace Cande
             });
         }
         /// <summary>Trabajos cortos: mantener apretado un rato por una luca o dos. Además, un pedido para llevar a otro lugar.</summary>
+        /// <summary>Un local a pasos de la disco (Líquidos, la Petro): sus pegas esperan a que el grupo se haya ido un rato, para que la salida no sea un tablero de botones.</summary>
+        bool AlLadoDeLaDisco(Lugar l) { Lugar c = S.Mundo.BuscarLugar("candelaria"); return c != null && c != l && V2.Dist(c.Entrada, l.Entrada) < Reglas.SalidaRadio; }
         void PonerPega(Lugar l, string q, bool copec, V3 p)
         {
-            bool bar = l.Tipo == "bar" || l.Tipo == "disco", super = CatalogoItems.Algo(q, "jumbo", "lider", "super", "mall");
+            bool bar = l.Tipo == "bar" || l.Tipo == "disco", super = CatalogoItems.Algo(q, "jumbo", "lider", "super", "mall"), lado = AlLadoDeLaDisco(l);
             string txt = copec ? "Limpiar un parabrisas" : bar ? "Lavar unos vasos" : super ? "Juntar los carros" : "Barrer la entrada"; float dura = copec ? 5f : super ? 8f : 6f; int paga = super ? 2 : 1, quedan = 2;
             txt += " (" + paga + (paga == 1 ? " luca)" : " lucas)"); Interactuable i = null;
-            i = S.Interactua("pega", p, 1.8f, dura, m => quedan > 0 && m.Disponible() && m.Cargando == 0 && Libre(i, null) ? txt : null, m => { quedan--; Ocupar(i, null, 40f); S.Parada(m, l.Id); Pagar(m, paga, "Buena pega"); });
+            i = S.Interactua("pega", p, 1.8f, dura, m => quedan > 0 && m.Disponible() && m.Cargando == 0 && Libre(i, null) && !(lado && S.TFase < Reglas.SalidaQuieta) ? txt : null, m => { quedan--; Ocupar(i, null, 40f); S.Parada(m, l.Id); Pagar(m, paga, "Buena pega"); });
             if (copec || bar || super) return;
             Lugar a = Destino(l); if (a == null) return; bool tomado = false; int premio = 2 + (int)(V2.Dist(l.Entrada, a.Entrada) / 150f); string pide = "Llevar un pedido a " + a.Nombre + " (" + premio + " lucas)";
-            S.Interactua("reparto", p + (Mate.Dir(l.RumboEntrada) * 2.4f).Con(0f), 1.6f, 0.8f, m => !tomado && m.Jugador >= 0 && m.Disponible() && m.Cargando == 0 && !LlevaPedido(m) ? pide : null, m =>
+            S.Interactua("reparto", p + (Mate.Dir(l.RumboEntrada) * 2.4f).Con(0f), 1.6f, 0.8f, m => !tomado && m.Jugador >= 0 && m.Disponible() && m.Cargando == 0 && !LlevaPedido(m) && !(lado && S.TFase < Reglas.SalidaQuieta) ? pide : null, m =>
             { tomado = true; repartos.Add(new Reparto { M = m, A = a, Paga = premio, Queda = 150f }); S.Telefono(m, "Reparto", a.Nombre, "Está " + AyudaLugares.Hacia(m.Pos, a.Entrada.Con(0f)) + ". Tienes 2 minutos y medio"); });
         }
         bool LlevaPedido(Monito m) { for (int i = 0; i < repartos.Count; i++) if (repartos[i].M == m) return true; return false; }

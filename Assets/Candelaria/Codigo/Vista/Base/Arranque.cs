@@ -35,6 +35,7 @@ namespace Cande.Vista
             yield return new SistemaPlan();
             yield return new SistemaCelularExtra();
             yield return new SistemaFavores();
+            yield return new SistemaQuests();
             yield return new SistemaEfectosOla2();
             yield return new SistemaAmanecer();
             yield return new SistemaEntrada();

@@ -33,7 +33,7 @@ namespace Cande
         public override void TerminarRun() { Olvidar(); }
         void Olvidar()
         {
-            humanos.Clear(); amenazas.Clear(); tiendas.Clear(); bancas.Clear(); juguetes.Clear(); rejas.Clear(); paradas.Clear(); guia = null; tHabla = 4f; turnoRuta = 0;
+            humanos.Clear(); amenazas.Clear(); tiendas.Clear(); bancas.Clear(); juguetes.Clear(); rejas.Clear(); paradas.Clear(); guia = null; tHabla = 8f; turnoRuta = 0;          // recién salidos, unos segundos sin globos
         }
 
         /// <summary>true si a ese monito lo mueve la máquina: no tiene jugador, es un bot o el jugador se cayó de la red.</summary>

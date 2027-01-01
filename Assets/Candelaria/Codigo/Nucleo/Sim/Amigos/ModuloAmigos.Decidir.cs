@@ -239,7 +239,7 @@ namespace Cande
             b.TRegalo = 3f; if (b.ViveLejos && g == null) return; int tengo = m.Plata; if (tengo <= 0) return;
             for (int i = 0; i < S.Monitos.Count; i++)
             {
-                Monito a = S.Monitos[i]; if (a == m || g != null && a != g || !a.EnPie || V3.Dist(a.Pos, m.Pos) > 6f || !a.TieneBilletera) continue; int falta = Reglas.UberLucas - a.Plata; if (falta <= 0) continue;
+                Monito a = S.Monitos[i]; if (a == m || g != null && a != g || !a.EnPie || V3.Dist(a.Pos, m.Pos) > 6f || !a.TieneBilletera) continue; int falta = Tarifa - a.Plata; if (falta <= 0) continue;
                 if (g != null ? tengo < falta : !(a.Mente is Mente o && Ahorra(a, o))) continue;
                 b.TRegalo = 40f; Di(m, b, S.Azar.Uno(Toma), true); S.Mensaje(Sala.SlotDe(m), new MensajeCliente { Tipo = "pasar_plata", A = a.Id, N = Math.Min(falta, tengo), Txt = "" }); return;
             }

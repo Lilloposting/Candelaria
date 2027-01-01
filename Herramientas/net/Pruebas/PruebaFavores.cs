@@ -83,7 +83,7 @@ namespace Cande.Pruebas
             p = new Plaza("lillo"); m = p.T.M(0); p.Trae("quiltro"); m.Items[3] = "completo"; m.Cantidad[3] = 1; p.T.Aprieta(0, Boton.Usar); p.T.Pon(m, 60, -40); p.T.Correr(6f, () => p.T.Ent(0, new V2(0.5f, 0))); Npc q = p.S.Npcs.Find(n => n.Ficha.Id == "quiltro" && !n.Borrar); Ver.Si(q != null && V3.Dist(q.Pos, m.Pos) < 5f, "te sigue"); p.T.Suelta(); Npc e = p.S.CrearNpc("la_ex", new V2(m.Pos.X + 3f, m.Pos.Z)); e.Mente = "x"; e.Hostil = true; bool boto = false; p.T.Correr(2f, () => boto |= e.Mov.Estado == Estado.Flop); Ver.Si(boto, "y bota a la que se acerque"); p.T.Correr(75f); Ver.Si(!p.S.Npcs.Exists(n => n.Ficha.Id == "quiltro"), "al minuto se va");
             p = new Plaza("lillo"); m = p.T.M(0); p.Trae("micrero"); V2 reja = p.S.Mundo.BuscarCasa("lillo").Reja; p.T.Pon(m, 0, -160); Npc mi = p.S.Npcs.Find(n => n.Ficha.Id == "micrero"); p.S.Mandar(mi, new V2(0, -158.5f)); p.T.Correr(0.1f); m.Items[3] = "helado"; m.Cantidad[3] = 1; float antes = V2.Dist(m.Pos.XZ, reja); p.T.Aprieta(0, Boton.Usar); float d = antes - V2.Dist(m.Pos.XZ, reja); Ver.Si(d > 90f && d < 130f && m.Mov.Estado == Estado.DePie, "te adelanta: " + d);
         }
-        [Prueba] static void CadaNochePidenEntreCincoYSiete()
+        [Prueba] static void CadaNochePidenEntreTresYCuatro()
         {
             int[] cuantos = new int[9]; int hechos = 0; HashSet<string> salieron = new HashSet<string>(); for (int s = 1; s <= 30; s++)
             {
@@ -91,9 +91,10 @@ namespace Cande.Pruebas
                 {
                     if (p.S.Tick % 90 == 0) va = az.EnCirculo(1f).Normal; for (int j = 0; j < 2; j++) { Monito m = p.T.M(j); if (!m.EnPie) { p.S.Revivir(m, null, 60f); if (!m.EnPie) p.S.Despertar(m, null); } m.Vida = 80f; m.Curadera = 30f; Npc c = p.S.NpcCerca(m.Pos, 120f, n => p.F.Quiere(n) != null); V2 d = c != null && j == 0 ? c.Pos.XZ - m.Pos.XZ : va; p.T.Ent(j, d.Largo > 1.4f ? d.Normal : new V2(0, 0), p.S.Tick % 130 < 100 ? Boton.Usar : Boton.Nada); if (j == 0 && c != null && p.S.Tick % 60 == 0) { Favor f = p.F.Quiere(c); if (f.Como == ComoFavor.Cosa) { m.Items[3] = f.Clave; m.Cantidad[3] = 1; } else if (f.Como == ComoFavor.Lucas && m.Plata < 3) { m.Items[0] = "billetera:lillo"; m.Cantidad[0] = 5; } m.Bateria = 80f; } }
                     if (p.S.Tick % 30 == 0) max = Math.Max(max, p.F.Vistos);
-                }); Ver.Si(p.F.Cupo >= 5 && p.F.Cupo <= 7, "cupo " + p.F.Cupo); Ver.Si(max <= p.F.Cupo, "no se pasa: " + max + " de " + p.F.Cupo); cuantos[Math.Min(8, max)]++; hechos += p.F.Hechos; foreach (string a in p.T.Avisos) if (a.StartsWith("favor:")) salieron.Add(a);
+                }); Ver.Si(p.F.Cupo >= ModuloFavores.CupoMin && p.F.Cupo <= ModuloFavores.CupoMax, "cupo " + p.F.Cupo); Ver.Si(max <= p.F.Cupo, "no se pasa: " + max + " de " + p.F.Cupo); cuantos[Math.Min(8, max)]++; hechos += p.F.Hechos; foreach (string a in p.T.Avisos) if (a.StartsWith("favor:")) salieron.Add(a);
             }
-            Ver.Si(cuantos[5] + cuantos[6] + cuantos[7] >= 26, "noches con 5 a 7: " + string.Join(" ", cuantos)); Ver.Si(hechos >= 100, "se cumplen: " + hechos); Ver.Si(salieron.Count >= 12, "variedad: " + salieron.Count);
+            int pedidos = 0, enRango = 0; for (int i = 0; i < cuantos.Length; i++) { pedidos += i * cuantos[i]; if (i >= ModuloFavores.CupoMin && i <= ModuloFavores.CupoMax) enRango += cuantos[i]; }
+            Ver.Si(enRango >= 26, "noches con " + ModuloFavores.CupoMin + " a " + ModuloFavores.CupoMax + ": " + string.Join(" ", cuantos)); Ver.Si(hechos >= pedidos * 0.85f, "se cumplen: " + hechos + " de " + pedidos); Ver.Si(salieron.Count >= 12, "variedad: " + salieron.Count);
         }
         [Prueba] static void SiLosIgnorasNoPasaNada()
         {

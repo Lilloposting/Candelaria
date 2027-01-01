@@ -5,7 +5,7 @@ apodos:
   - Yadre
   - Jadrecito
 tipo: jugable
-titulo: Any percent sin frenos
+titulo: Speedrunner y dueño del ícono del grupo
 casa_calle: por confirmar
 color_pelaje: "#2B5FC4"
 color_secundario: "#D93A3F"
@@ -26,23 +26,24 @@ poder_duracion: 6
 poder_recarga: 35
 item_inicial: Boleta del supermercado
 item_efecto: Se la pasa a un guardia, paco o segurito como si fuera la entrada y lo deja pasar. Funciona una vez.
-debilidad: Sin quórum no rinde. Si no hay ningún amigo a menos de 25 m corre 15% más lento.
-helado: Le saca una foto al helado en el suelo y la deja de icono del grupo
+debilidad: "Sin quórum no rinde: es el que pregunta si hay. Si no hay ningún amigo a menos de 25 m corre 15% más lento."
+helado: Le saca una foto al helado en el suelo y la deja de ícono del grupo, sin explicación, hasta que se le ocurra otra.
 frases:
   - Juega el bullita
   - Hay quorum?
   - Traigan hielo
+  - No veo el problema
   - Me voy un dia y se desesperan
   - Termino la lasagna y voy
-  - No veo el problema
   - Son cmo 50 mts
   - Despues del partido
-  - Mañna a q hora
-  - Lo arreglo yo nomas
   - Te ofresco 89
   - A no ser q sea gratis
   - Tamos viejos wn
-  - Casadre y listo
+  - Wz? Golfit? Zombis? Tengo un mapa choro
+  - preguntale al chat
+  - cambié el ícono, no opinen
+  - sorpresa
   - Ya, me viro
 frases_poder:
   - Any percent
@@ -67,14 +68,13 @@ rivalidad: tfer
 socio: vicho
 ---
 
-# Jadre — Any percent sin frenos
+# Jadre — Speedrunner y dueño del ícono del grupo
 
 ## Quién es
 Habla poco, escribe "tambn" y "mañna", y casi todo lo que manda es una foto que no debería existir.
-Un día abres el grupo y tiene otro icono: fue él y no va a dar explicaciones.
+Un día abres el grupo y tiene otro ícono: fue él, van ocho, y no va a dar explicaciones.
 No va a ninguna parte sin preguntar si hay quórum, y si juega el Bulla no hay quórum que valga.
-Pone la casa, pone el proyector y a ti te pide hielo.
-Defiende su teléfono barato con el orgullo de quien arregla sus propios controles.
+Pone la casa, pone el proyector y a ti te pide hielo. Si preguntas a qué hora, te manda la receta.
 
 ## Cómo se ve el monito
 Pelaje azul con las patas y la punta de las orejas rojas, bufanda de la Bulla amarrada como capa. Flaco, inclinado hacia adelante, con las orejas pegadas al cráneo aunque esté parado.

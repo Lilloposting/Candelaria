@@ -36,11 +36,12 @@ namespace Cande
         { e.Va = false; for (int i = 0; i < todos.Count; i++) { Est o = todos[i]; if (o == e || o.Tren <= 0f) continue; o.Tren = 0f; if (o.Vagon == 0) S.Flop(o.M, (o.M.Mov.Vel.XZ * 0.4f).Con(2f), Reglas.FlopMin, Reglas.SueltaTropiezo, "tropiezo"); } }
 
         // ---------- cleme: Línea de 8 ----------
+        const float LineaGrita = 20f;
         void Linea(Est e)
         {
             Monito m = e.M; e.Va = false; if (!EnLinea(m)) return; int n = 0;
             for (int i = 0; i < todos.Count; i++) if (todos[i] != e && EnLinea(todos[i].M) && V3.Dist(todos[i].M.Pos, m.Pos) < MiniPoderes.LineaRadio) n++;
-            if (n < 2) return; e.Va = true; if (e.Linea <= 0f) S.Decir(m, "¡Línea de 8!"); e.Linea = 0.3f;
+            if (n < 2) return; e.Va = true; if (e.Linea <= 0f && e.T <= 0f) { S.Decir(m, "¡Línea de 8!"); e.T = LineaGrita; } e.Linea = 0.3f;          // la grita al armarla, no cada vez que se desarma un paso
             for (int i = 0; i < todos.Count; i++) if (todos[i] != e && EnLinea(todos[i].M) && V3.Dist(todos[i].M.Pos, m.Pos) < MiniPoderes.LineaRadio) todos[i].Linea = 0.3f;
             Repite(e, "mini_linea");
         }

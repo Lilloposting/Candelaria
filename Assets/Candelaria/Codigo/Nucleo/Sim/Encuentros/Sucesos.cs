@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Cande
 {
-    /// <summary>Cosas chicas entremedio de los encuentros: sin pantalla ni aviso, cada 40 a 90 s, 3 a 6 por run, cerca de alguien y nunca con la jefa encima.</summary>
+    /// <summary>Cosas chicas entremedio de los encuentros: sin pantalla ni aviso, cada 80 a 140 s, 2 a 4 por run, cerca de alguien y nunca con la jefa encima.</summary>
     public sealed partial class ModuloEncuentros
     {
         public static readonly string[] IdsSucesos = { "choque_bandejon", "jotea", "pegote", "el_monje", "funado_cobs", "confundido", "quiltro_ladron", "foto", "regadores", "alarma", "scooter", "cumpleanera", "karaoke", "lata", "carrera", "prestame", "soy_pepo" };
@@ -25,7 +25,7 @@ namespace Cande
         void PartirSucesos()
         {
             cola.Clear(); List<string> a = new List<string>(), b = new List<string>(); for (int i = 0; i < IdsSucesos.Length; i++) (i < Pedidos ? a : b).Add(IdsSucesos[i]); S.Azar.Barajar(a); S.Azar.Barajar(b);
-            quedanSucesos = S.Azar.Entre(3, 7); cola.Add(a[0]); cola.Add(a[1]); a.RemoveRange(0, 2); b.AddRange(a); S.Azar.Barajar(b); int k = S.Azar.Entre(0, 2); cola.InsertRange(S.Azar.Entre(0, 2), b.GetRange(0, k)); cola.AddRange(b.GetRange(k, b.Count - k)); tSuceso = S.Azar.Entre(35f, 60f);
+            quedanSucesos = S.Azar.Entre(2, 5); cola.Add(a[0]); cola.Add(a[1]); a.RemoveRange(0, 2); b.AddRange(a); S.Azar.Barajar(b); int k = S.Azar.Entre(0, 2); cola.InsertRange(S.Azar.Entre(0, 2), b.GetRange(0, k)); cola.AddRange(b.GetRange(k, b.Count - k)); tSuceso = S.Azar.Entre(90f, 130f);
         }
         void LimpiarSucesos() { foreach (Suceso s in sucesos) if (s.Paso == Paso.ALaVista) s.Desarmar(); sucesos.Clear(); cola.Clear(); }
         void TickSucesos(float dt)
@@ -33,7 +33,7 @@ namespace Cande
             for (int i = sucesos.Count - 1; i >= 0; i--) { Suceso s = sucesos[i]; s.Vivir(dt); if (s.Paso == Paso.Guardado || s.Paso == Paso.Cerrado && s.Gente.Count == 0) sucesos.RemoveAt(i); }
             if (quedanSucesos <= 0 || cola.Count == 0) return; tSuceso -= dt; if (tSuceso > 0f || S.Tick % 30 != 0) return; if (Sesiones.Count > 0 || GenteViva > MaxGente - 3) { tSuceso = 5f; return; } foreach (Encuentro e in Noche) if (e.Paso == Paso.ALaVista && e.Ocupado) { tSuceso = 5f; return; } foreach (Suceso s in sucesos) if (s.Paso == Paso.ALaVista) { tSuceso = 5f; return; }
             Monito m = null; int n = 0; foreach (Monito x in S.Monitos) if (Libre(x) && S.Azar.Entre(0, ++n) == 0) m = x; if (m == null) return; foreach (Npc x in S.Npcs) if (x.Ficha.Clase == "jefa" && !x.Borrar && V3.Dist(x.Pos, m.Pos) < 40f) { tSuceso = 8f; return; }
-            for (int i = 0; i < cola.Count; i++) { string id = cola[i]; if (Soltar(id, m) == null) continue; cola.Remove(id); quedanSucesos--; tSuceso = S.Azar.Entre(40f, 90f); Actividad(); return; } tSuceso = 10f;
+            for (int i = 0; i < cola.Count; i++) { string id = cola[i]; if (Soltar(id, m) == null) continue; cola.Remove(id); quedanSucesos--; tSuceso = S.Azar.Entre(80f, 140f); Actividad(); return; } tSuceso = 10f;
         }
         /// <summary>Hace que pase ahora, cerca de m. Null si no se puede (no lleva comida, no hay amigo que rete…).</summary>
         public Suceso Soltar(string id, Monito m)

@@ -48,6 +48,8 @@ namespace Cande
         public virtual void AlOir(V2 p, float fuerza, Entidad quien) { }
         /// <summary>Un monito uso su poder.</summary>
         public virtual void AlPoder(Monito m) { }
+        /// <summary>Lo vio robarse un cono o pasar con uno (aviso cono_robado de ModuloConos). Los pacos y los seguritos lo persiguen; el resto no se mete.</summary>
+        public virtual void AlCono(Monito m) { }
         /// <summary>Alguien compro algo a menos de 5 m.</summary>
         public virtual void AlComprar(Monito m, string item) { }
         /// <summary>Cuanto dano le entra de verdad.</summary>
@@ -126,8 +128,8 @@ namespace Cande
         protected Monito ObjM { get { return N.Objetivo != 0 ? S.Buscar(N.Objetivo) as Monito : null; } }
         protected void Frase(IList<string> l, float cada) { if (N.TFrase > 0f) return; N.TFrase = cada * S.Azar.Entre(0.8f, 1.3f); S.DecirUna(N, l); }
         protected void Di(string t) { S.Decir(N, t); N.TFrase = 4f; }
-        /// <summary>Charla suelta cuando hay alguien cerca.</summary>
-        protected void Charla(float cada = 14f) { if (N.TFrase <= 0f && Toca(15)) { if (G.MasCerca(Yo, 14f) != null) Frase(N.Ficha.Frases, cada); else N.TFrase = 3f; } }
+        /// <summary>Charla suelta cuando hay alguien cerca. Recién salidos de la disco (Reglas.SalidaCalma) habla a un tercio y deja pasar unos segundos antes de la primera.</summary>
+        protected void Charla(float cada = 14f) { bool salida = S.TFase < Reglas.SalidaCalma; if (N.TFrase <= 0f && Toca(15) && !(salida && S.TFase < 4f)) { if (G.MasCerca(Yo, 14f) != null) Frase(N.Ficha.Frases, salida ? cada * 3f : cada); else N.TFrase = 3f; } }
         /// <summary>Se despide y desaparece cuando nadie la mira (o a los 12 s).</summary>
         protected void Irse() { N.Objetivo = 0; N.Hostil = false; N.Ruta.Clear(); Pasar(Ia.SeVa); }
         void Yendose(float vel)
@@ -211,9 +213,12 @@ namespace Cande
             return true;
         }
         protected Interactuable Ofrecer(string tipo, float radio, float segundos, Func<Monito, string> texto, Action<Monito> hacer, int prioridad = 1)
-        { Interactuable i = S.Interactua(tipo, N.Pos, radio, segundos, texto, hacer); i.Sigue = N.Id; i.Prioridad = prioridad; return i; }
+        { Interactuable i = S.Interactua(tipo, N.Pos, radio, segundos, Vetado(texto), Vetado(hacer)); i.Sigue = N.Id; i.Prioridad = prioridad; return i; }
         /// <summary>Lo mismo pero en un punto fijo a su lado, para no tapar lo que venda el modulo de los lugares.</summary>
-        protected Interactuable OfrecerEn(V3 p, string tipo, float radio, float segundos, Func<Monito, string> texto, Action<Monito> hacer) { Interactuable i = S.Interactua(tipo, p, radio, segundos, texto, hacer); propios.Add(i); return i; }
+        protected Interactuable OfrecerEn(V3 p, string tipo, float radio, float segundos, Func<Monito, string> texto, Action<Monito> hacer) { Interactuable i = S.Interactua(tipo, p, radio, segundos, Vetado(texto), Vetado(hacer)); propios.Add(i); return i; }
+        /// <summary>Al que lo vio wajear (Sala.NoAtiende) no le ofrece nada: la persona lo lee, la maquina ni se acerca.</summary>
+        Func<Monito, string> Vetado(Func<Monito, string> texto) { string no = N.Ficha.Nombre + " no te pesca: te vio wajear"; return m => { string t = texto(m); return t == null || !S.NoAtiende(m, N) ? t : m.Jugador >= 0 ? no : null; }; }
+        Action<Monito> Vetado(Action<Monito> hacer) { return m => { if (S.NoAtiende(m, N)) { if (N.TFrase <= 0f) Di("No. Después de lo que vi, no."); return; } hacer(m); }; }
         readonly List<Interactuable> propios = new List<Interactuable>();
     }
 }

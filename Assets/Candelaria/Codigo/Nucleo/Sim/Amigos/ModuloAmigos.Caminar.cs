@@ -155,9 +155,9 @@ namespace Cande
                 dir = (Siguiente(b, yo) - yo).Normal; if (falta < 2.5f) mag = Mate.Limitar((falta - b.Radio) * 0.9f + 0.35f, 0.4f, 1f);
             }
             dir = Orilla(m, yo, Esquivar(m, b, yo, dir)); if (dir.Largo2 < 0.01f) { Esperar(m, b, ref e, yo); return; }
-            // bajo PilaMinCorrer el botón solo impide recuperarse: hay que soltarlo y caminar un rato
-            if (b.Corriendo) { if (m.Mov.Pila < Reglas.PilaMinCorrer + 1f) b.Corriendo = false; } else if (m.Mov.Pila > (b.Tarea == Tarea.Huir ? 28f : b.Urgente ? 40f : 55f)) b.Corriendo = true;
-            bool corre = (b.Corre || b.TCoraje > 0f) && b.Corriendo && mag > 0.8f && !b.Agacha && (b.Urgente || m.Curadera < Reglas.CuraderaTropieza) && (b.Tarea == Tarea.Huir || m.Vida > b.C.CansadoBajo && !(m.Curadera > 35f && S.Mundo.EnRio(yo.X, yo.Z)));     // curado, el puente se cruza caminando derechito
+            // corre hasta que le queda un poco (para arrancar si aparece una) y suelta el botón: para volver a correr hay que juntar PilaMinCorrer caminando
+            if (b.Corriendo) { if (m.Mov.Pila < 15f) b.Corriendo = false; } else if (m.Mov.Pila > (b.Tarea == Tarea.Huir ? 28f : b.Urgente ? 40f : 55f)) b.Corriendo = true;
+            bool corre = (b.Corre || b.TCoraje > 0f) && b.Corriendo && mag > 0.8f && !b.Agacha && (b.Urgente || m.Curadera < Reglas.CuraderaTropieza) && (b.Tarea == Tarea.Huir || m.Vida > b.C.CansadoBajo && !(m.Curadera > 35f && (S.Mundo.EnRio(yo.X, yo.Z) || S.Mundo.EnRio(yo.X + dir.X * 4f, yo.Z + dir.Z * 4f))));     // curado, el puente se cruza caminando derechito (y se llega a él caminando)
             // curado se va para un lado: se da cuenta a medias y corrige
             V2 v = m.Mov.Vel.XZ; if (v.Largo2 > 4f && b.Ultima.Mover.Largo2 > 0.1f && m.Mov.EnSuelo) b.Chueco = Mate.Mezcla(b.Chueco, Mate.Limitar(Mate.DifAngulo(Mate.Rumbo(b.Ultima.Mover), Mate.Rumbo(v)), -1.1f, 1.1f), 0.18f);
             if (Math.Abs(b.Chueco) > 0.05f) dir = Mate.Dir(Mate.Rumbo(dir) - b.Chueco * (S.Mundo.EnRio(yo.X, yo.Z) ? 0.95f : 0.7f));
@@ -221,7 +221,8 @@ namespace Cande
         void Atascos(Monito m, Mente b, ref Entrada e, V2 yo, V2 dir, float falta, float esperada, float dt)
         {
             bool frenado = V2.Punto(m.Mov.Vel.XZ, dir) < esperada * 0.3f && !m.Tiene("quieto") && !m.Tiene("resbala"); b.TFrenado = frenado ? b.TFrenado + dt : Math.Max(0f, b.TFrenado - dt * 2f);
-            if (b.TFrenado > 0.3f && b.TPausaSalto <= 0f && m.Mov.Pila > Reglas.PilaSalto && !SeCae(m, yo + dir * 2.6f)) { b.TSaltar = b.Atasco > 0 || b.Trepa ? 0.9f : 0.1f; b.TPausaSalto = b.TSaltar + 0.5f; }
+            bool trepa = b.Atasco > 0 || b.Trepa;          // trepar gasta harto: con poca pila no lo intenta (cada salto frena la recarga); se corre de lado y junta
+            if (b.TFrenado > 0.3f && b.TPausaSalto <= 0f && m.Mov.Pila > (trepa ? Reglas.PilaMinCorrer : Reglas.PilaSalto) && !SeCae(m, yo + dir * 2.6f)) { b.TSaltar = trepa ? 0.9f : 0.1f; b.TPausaSalto = b.TSaltar + 0.5f; }
             if (b.TSaltar > 0f && m.Mov.Estado != Estado.Trepando) e.Botones |= Boton.Saltar;
 
             b.TMuestra += dt; if (b.TMuestra < 1.2f) return;

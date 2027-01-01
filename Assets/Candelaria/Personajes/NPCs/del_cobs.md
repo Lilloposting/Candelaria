@@ -89,3 +89,4 @@ La mejor escolta del pueblo, o el peor abrazo de tu vida. Depende de seis segund
 - El CDA es la cancha del grupo, y todo CDA necesita un rival al frente.
 - Con Prato en el equipo parten desafiando: le ven los hombros y se emocionan. El scrum sale más difícil, pero la escolta dura 60 s.
 - Son todos inventados y no representan a nadie del club.
+- **Quest** *¿Y la hielera?* (`QuestCobs`, Docs/QUESTS.md): perdieron la hielera, la capitana; se la llevó el ocho. Scrum o fondo blanco de entrada, recuperarla del Funado, cargarla entre dos hasta el asado, aprenderse el grito (nadie se lo sabe) y la escolta.

@@ -4,7 +4,7 @@ nombre: Camilo
 apodos:
   - Camo
 tipo: jugable
-titulo: Muchas grasas
+titulo: Muchas grasas, desde China
 casa_calle: por confirmar
 color_pelaje: "#F2C14E"
 color_secundario: "#B3261E"
@@ -25,8 +25,8 @@ poder_duracion: 8
 poder_recarga: 45
 item_inicial: Cabezal usado
 item_efecto: El primer golpe que recibe no lo bota ni le quita vida. Después el cabezal se rompe y queda tirado en la calle.
-debilidad: Vive con otro huso horario. Los avisos de enemiga cerca le llegan 2 s después que al resto.
-helado: Mira el helado en el piso, dice "pero cara la entrada" y parte trotando a buscar uno más barato. Puede que sea en otro continente.
+debilidad: Vive con otro huso horario, y en el chat contesta mañana. Los avisos de enemiga cerca le llegan 2 s después que al resto.
+helado: Mira el helado en el piso, dice "pero cara la entrada" y parte trotando a buscar uno más barato. Puede que sea en otro continente, y de ahí te dice máquina.
 frases:
   - grasas
   - máquina
@@ -34,16 +34,16 @@ frases:
   - quiero piscolas baratas
   - pero cara la entrada
   - me pica la mano
+  - ahh yayaa
   - ¿siguen??
   - ¿quién se motiva?
   - ¿qué llevo? ¿picoteo?
   - somos estos nomás o no?
-  - neuronas extra no tenemos
+  - Jesús solo tenía 12
   - a puño limpio
   - broma, con guantes y a lo mejor cabezal
   - xiexie
-  - ahh ya caché
-  - kbros, ¿dónde queda eso?
+  - acá ya es mañana, ¿siguen?
 frases_poder:
   - MODO MÁQUINA
   - súbete, caco
@@ -66,12 +66,12 @@ rivalidad: pascal
 socio: palacios
 ---
 
-# Camilo — Muchas grasas
+# Camilo — Muchas grasas, desde China
 
 ## Quién es
 Postal desde donde ande: "grasas". No es un error de tipeo, es una forma de vida.
-Primero fue Inglaterra, después China, y cada tanto cae en Santiago por dos semanas con asado de despedida incluido.
-Contesta el chat a la hora que en Chile duerme hasta el Tala. A ti te dice máquina, al que mete un gol le dice máquina y al señor del Uber también.
+Primero fue Inglaterra, después China, y cada tanto cae en Santiago por dos semanas con asado de despedida incluido. Su celular hizo el mismo viaje, por su cuenta.
+Contesta el chat a la hora que en Chile duerme hasta Tala. A ti te dice máquina, al que mete un gol le dice máquina y al chofer también.
 Quiere dos cosas en la vida: piscolas baratas y que le abran, porfa.
 
 ## Cómo se ve el monito

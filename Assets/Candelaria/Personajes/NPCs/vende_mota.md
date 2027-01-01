@@ -67,7 +67,8 @@ Monito verde con el gorro puesto y lentes oscuros a las cuatro de la mañana, as
 2. **Te cacha (22 m)**: levanta las cejas. Si te acercas corriendo, se pone árbol 5 s; si llegas caminando, estira la mano.
 3. **La mano**: hay que darla justo cuando el segurito mira para otro lado. Perfecta: 3 lucas. Más o menos: 5 lucas y un apretón eterno. Mala: se le cae todo y hay que recogerlo haciéndose el tonto.
 4. **Precio de amigo**: si alguien maneja a Tuto, 1 luca menos y el saludo es más corto. Si Tuto no viene en el grupo, está ahí webeando y después de la mano se suma como amigo de la máquina. Tuto no vende ni compra: solo conversa.
-5. **Lo pillan**: si un paco o un segurito se acerca a 10 m, abandona la mano y arranca a 6 m/s. Reaparece en otro punto de la lista a los 60 s.
+5. **La Tulita de Tala** (quest, `Docs/QUESTS.md`): si le haces un favor (algo pa la garganta), te hace precio de amigo y te ofrece *otra* mano: la Tulita, "mucho más poderosa, según él". Nunca explica por qué se llama así.
+6. **Lo pillan**: si un paco o un segurito se acerca a 10 m, abandona la mano y arranca a 6 m/s. Reaparece en otro punto de la lista a los 60 s.
 6. **Se aburre**: después de tres ventas dice que era la última y se va caminando para atrás, por si acaso.
 
 **Volado, los números** (valen también para la mota del vago)

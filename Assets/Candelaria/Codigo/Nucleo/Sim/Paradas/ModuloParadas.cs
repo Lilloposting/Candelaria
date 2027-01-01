@@ -176,7 +176,7 @@ namespace Cande
             for (int i = 0; i < S.Monitos.Count; i++)
             {
                 Monito m = S.Monitos[i];
-                if (m.Fantasma) { LocalInterior f = mundo != null ? mundo.En(m.Mov.Pos) : null; if (f != null) m.Poner(f.Afuera.Con(S.Mundo.Suelo(f.Afuera.X, f.Afuera.Z, 2f) + 1.4f)); continue; }      // el fantasma sale a dar vueltas por el pueblo
+                if (m.Fantasma) continue;      // el fantasma entra y sale de los locales a su pinta (ModuloReja.Fantasmas)
                 Persona p = De(m); p.Botadas = m.Botadas; if (p.UsoGolpe) { p.UsoGolpe = p.GolpeGratis = false; S.Toast(m, "La guata llena aguantó: no soltaste nada", 1); }
                 if (mundo == null || m.Mov.Estado == Estado.Adentro) continue; LocalInterior l = mundo.En(m.Mov.Pos);
                 if (l != p.En)

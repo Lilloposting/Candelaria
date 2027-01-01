@@ -12,7 +12,7 @@
     "Pala"
    ],
    "tipo": "jugable",
-   "titulo": "Yapper oficial del grupo",
+   "titulo": "Yapper oficial, 15% del chat",
    "casa_calle": "Plaza del Corral",
    "color_pelaje": "#F27CA6",
    "color_secundario": "#FFE066",
@@ -33,34 +33,37 @@
    "poder_recarga": 40,
    "item_inicial": "Plumón negro",
    "item_efecto": "Un uso. Raya una flecha gigante en la calle: todos los amigos la ven a través de las casas por 60 segundos. Si llueve, se destiñe a los 20.",
-   "debilidad": "No sabe andar callado. Cada 25 segundos sin usar el poder se le escapa una risa que se oye a 14 metros.",
-   "helado": "Hace un tiktok de todo el evento, con zoom al cono en el suelo, y sube la parte dos antes que alguien traiga una servilleta.",
+   "debilidad": "No sabe andar callado: un tercio de la risa escrita del grupo es suya. Cada 25 segundos sin usar el poder se le escapa una risa que se oye a 14 metros.",
+   "helado": "Te pide que repitas la caída porque no alcanzó a grabar, sube la parte dos con zoom al cono y jura que no se ríe más. Se ríe.",
    "frases": [
     "no me rio más",
     "JAJAJAJAJA ya ya ya sigamos",
-    "demosle",
-    "epa",
-    "que hra es",
     "esque wn escúchame esto",
-    "cabros vengan venir",
-    "puta el chiste largo ctm",
     "ESTE PAIS QLAO INUTIIIL",
-    "todo es una estafa hasta que pruebas que no lo es",
-    "ño",
-    "la zorra",
-    "que paja caminar mtw",
-    "efe",
-    "voy a hablar mas despacio"
+    "based",
+    "pesao",
+    "que chucherson",
+    "bankew",
+    "efecita",
+    "que hra es",
+    "la patente es un documento legal, no la toquen",
+    "hagamos un referéndum pa echar a Risv",
+    "voy a hablar mas despacio",
+    "mensaje 21.400 y recién voy calentando",
+    "cabros vengan al disc",
+    "todo es una estafa hasta que pruebas que no lo es"
    ],
    "frases_poder": [
     "JAJAJAJAJAJAJAJA",
     "no puedo wn no puedo JAJAJAJA",
-    "esa era talla"
+    "esa era talla",
+    "ya, ahora sí no me rio más"
    ],
    "frases_botado": [
     "phuta me cagué solo de la risa",
     "sigo hablando desde el piso si no les molesta",
-    "efecita"
+    "efecita",
+    "anoten esta caída pal resumen del año"
    ],
    "frases_rescate": [
     "upa",
@@ -70,13 +73,14 @@
    "frases_reja": [
     "abran que tengo un cuento",
     "/vote kick risv (1/5)",
-    "ayiu casi casi"
+    "ayiu casi casi",
+    "esta reja me cae peor que el país"
    ],
    "npc_prioridad": "seguir",
    "npc_rareza": 0.1,
    "rivalidad": "risv",
    "socio": "tfer",
-   "descripcion": "Habla cuando llega, cuando se va y mientras los demás tratan de contar algo. Manda cinco mensajes seguidos, todos en minúscula, y el quinto es la risa del primero. Más o menos un tercio de toda la risa escrita del grupo es de él. Cada cierto tiempo anuncia \"no me rio más\". Dura poco. Tiene una guerra eterna con Risv y un país completo que no le funciona. Igual, si Palacios habla, uno escucha: no hay alternativa."
+   "descripcion": "Habla cuando llega, cuando se va y mientras los demás tratan de contar algo. Manda cinco mensajes seguidos, todos en minúscula, y el quinto es la risa del primero. Uno de cada siete mensajes del grupo es suyo, y además se ríe por todos: un tercio de toda la risa escrita del chat la pone él. Cuando se lo mostraron contestó \"no me rio más\". Duró un mensaje. Tiene una guerra eterna con Risv, un país completo que no le funciona y una patente pintada a mano que defiende como documento legal. Si Palacios habla, uno escucha. No hay alternativa."
   },
   {
    "id": "abdo",
@@ -88,7 +92,7 @@
     "Abdoposting"
    ],
    "tipo": "jugable",
-   "titulo": "El que apretó skip cutscene",
+   "titulo": "Apretó skip cutscene y no se acuerda",
    "casa_calle": "Av. Pedro Lira",
    "color_pelaje": "#6A4C9C",
    "color_secundario": "#F4D58D",
@@ -109,25 +113,25 @@
    "poder_recarga": 55,
    "item_inicial": "Tarrito de aire comprimido",
    "item_efecto": "Empuja 4 metros hacia atrás a una enemiga. Debería tener 3 usos pero trae 2, porque Risv ya le gastó uno.",
-   "debilidad": "Siempre le pasa algo. Después de cada Skip queda 3 segundos sin minimapa preguntando dónde está.",
-   "helado": "Revisa el bitcoin. Si está alto te compra otro, si está bajo te vende el suyo.",
+   "debilidad": "Si algo raro puede pasar, le pasa a él, y al otro día lo cuenta sin sorpresa. Después de cada Skip queda 3 segundos sin minimapa preguntando cmo llegó aca.",
+   "helado": "Revisa el bitcoin con cara de inversionista. Si está alto te compra otro; si está bajo te vende el suyo, a precio de mercado.",
    "frases": [
     "q paja wn",
-    "banco",
     "He de bancar",
+    "gooood",
     "-.-",
     "voy en 5",
-    "¿y ahora dónde estoy?",
-    "falta 1",
     "lacago",
     "no se peleen",
     "cmo llegamos aca",
     "Jóvenes: es de mi agrado informarles q estamos perdidos",
-    "si somos mas de dos no es date",
     "golfit?",
-    "bruh",
-    "nadie llega tarde si nadie sabe la hra",
-    "te ofrezco 10 y un vitara"
+    "para pensar señores",
+    "casa abdo hoy?",
+    "si somos mas de dos no es date",
+    "te ofrezco 10 y un vitara",
+    "Abdoposting vive en las almas que inspiró",
+    "Pablo dijo puedo. Ya sabemos cómo termina"
    ],
    "frases_poder": [
     "skip cutscene",
@@ -138,7 +142,8 @@
    "frases_botado": [
     "rip",
     "vdd q esto era obvio",
-    "Casabdo queda cerrada por duelo"
+    "Casabdo queda cerrada por duelo",
+    "obvio que me pasó a mí"
    ],
    "frases_rescate": [
     "te paso a buscar?",
@@ -148,13 +153,14 @@
    "frases_reja": [
     "Quedan todos cordialmente invitados a mi reja",
     "gooood",
-    "no los voy a echar a ninguna hora"
+    "no los voy a echar a ninguna hora",
+    "favor confirmar asistencia"
    ],
    "npc_prioridad": "rescatar",
    "npc_rareza": 0.3,
    "rivalidad": "pablo",
    "socio": "lillo",
-   "descripcion": "Cronista, anfitrión y víctima. Redacta invitaciones como si fueran de matrimonio, con \"jóvenes\", \"favor confirmar\" y todo, para terminar viendo carreras a las dos de la mañana. Banca casi todo por escrito. Si algo raro puede pasar en una noche, le pasa a él, y al otro día lo cuenta sin sorpresa. El texto del helado, ese que nos describe a todos en una línea, lo escribió él. Pone paz cuando se pelean y después tira la frase que los hace pelear de nuevo."
+   "descripcion": "Cronista, anfitrión y víctima. Redacta las invitaciones como si fueran de matrimonio, con \"jóvenes\", \"favor confirmar\" y todo, para terminar viendo carreras a las dos de la mañana. Le pasan cosas: amanece en bancas que no conoce, se le pitea el Vitara a medianoche y al otro día lo cuenta como quien da el clima. Escribió el texto del helado, ese que nos describe a todos en una línea, así que se ganó el derecho a que le devuelvan la mano. Pone paz cuando se pelean (\"no se peleen\") y en el mensaje siguiente tira la frase que los hace pelear de nuevo."
   },
   {
    "id": "risv",
@@ -166,7 +172,7 @@
     "Risvito"
    ],
    "tipo": "jugable",
-   "titulo": "Embajador de Cande en el extranjero",
+   "titulo": "El asegurado máximo, ahora desde Londres",
    "casa_calle": "Paseo de Alcalá",
    "color_pelaje": "#B3202C",
    "color_secundario": "#F5F1E8",
@@ -187,24 +193,24 @@
    "poder_recarga": 60,
    "item_inicial": "Live location",
    "item_efecto": "Un uso. Muestra a todos los amigos en el mapa durante 12 segundos, incluso a los que dijeron que ya iban en camino.",
-   "debilidad": "Cambia de plan. Si pasa 30 segundos caminando hacia el mismo lado le baja el aguante 20% hasta que doble en una esquina.",
-   "helado": "Se compra otro y te dice que Mbappé se va al Madrid.",
+   "debilidad": "Cambia de plan a mitad de camino. Si pasa 30 segundos caminando hacia el mismo lado le baja el aguante 20% hasta que doble en una esquina.",
+   "helado": "Se compra otro para él, se lo asegura bien y te informa que Mbappé se va al Madrid.",
    "frases": [
     "Que se hace hd?",
-    "Cande hd?",
     "cerro ahora?",
     "urs",
     "Señores",
+    "No tú",
+    "El sano",
+    "Semana dura",
+    "¿me llevai?",
+    "En breve",
     "Te falta calle",
     "El que puede puede y el que no aplaude",
-    "Semana dura",
-    "Voy o que",
-    "maina",
-    "tengo tu live location vo relax",
-    "Esta la zorra",
+    "el dólar a 1010, paguen las tarjetas",
     "Vender a la brevedad",
+    "tengo tu live location vo relax",
     "camina con el mar a tu izquierda",
-    "brah toi al lado",
     "dimelo a mi po wn"
    ],
    "frases_poder": [
@@ -215,23 +221,24 @@
    "frases_botado": [
     "me dejó plantado wn",
     "Toy en estado vegetal",
-    "Factos"
+    "No tú, tú estás en el suelo"
    ],
    "frases_rescate": [
     "sigue qlo dobla a la izquierda",
     "papa risv llegó",
-    "arriba que cierran"
+    "te levanto si me llevai después"
    ],
    "frases_reja": [
     "Ya y ahora que se hace?",
     "after hd?",
-    "la reja esta presio"
+    "la reja esta presio",
+    "yo me aseguro el sillón"
    ],
    "npc_prioridad": "explorar",
    "npc_rareza": 0.4,
    "rivalidad": "palacios",
    "socio": "beals",
-   "descripcion": "Pregunta \"que se hace hd\" todos los días hábiles, y los otros con más ganas. Desde que se fue a Londres pregunta igual, solo que ahora propone cerro a la hora en que acá estamos durmiendo. Tira la cotización del dólar sin que nadie la pida, recomienda cuándo vender y tiene una seguridad enorme en las dos cosas. Reparte calle a los que les falta. Cuando nadie apaña, él quiere disco. Cuando apañan todos, hay que ver."
+   "descripcion": "Pregunta \"que se hace hd\" todos los días hábiles, y los otros con más ganas. Desde que se fue a Londres pregunta igual, solo que ahora propone cerro a la hora en que acá estamos durmiendo. Es el asegurado máximo: se asegura el auto de vuelta (\"¿me llevai?\"), la pizza entera y la entrada hasta las 11:30, y después culpa a Pablo. Tira el dólar sin que nadie lo pida y recomienda cuándo vender con una seguridad que no le ha servido nunca. Si lo acusan de algo, contesta \"no tú\". Cuando nadie apaña, él quiere salir. Cuando apañan todos, hay que ver."
   },
   {
    "id": "pablo",
@@ -243,7 +250,7 @@
     "Pavlo"
    ],
    "tipo": "jugable",
-   "titulo": "Magnate del aceite de oliva",
+   "titulo": "Magnate del aceite: buy high, sell low",
    "casa_calle": "Camino El Peumo",
    "color_pelaje": "#A9B44A",
    "color_secundario": "#5B3A29",
@@ -264,25 +271,25 @@
    "poder_recarga": 30,
    "item_inicial": "Mayo casera con aceite de oliva",
    "item_efecto": "Cura 20 al que se la coma. Él mismo dice que con ese aceite no se hace, así que una de cada cuatro veces queda media cagada y deja 4 segundos con hipo.",
-   "debilidad": "Llega tarde. Parte la partida 6 segundos después que el resto, porque le quedaban 15 minutos de un capítulo.",
-   "helado": "Se ríe mientras condimenta el suyo con aceite de oliva, ajo, pimienta, sal y orégano.",
+   "debilidad": "Llega tarde con planilla en mano. Parte la partida 6 segundos después que el resto, porque le quedaban 15 minutos de un capítulo.",
+   "helado": "Se ríe de ti mientras condimenta el suyo con aceite de oliva, ajo, pimienta, sal y orégano. Después te pasa la cuenta del orégano.",
    "frases": [
     "siabe",
     "Buy high sell low po wn",
     "RUEGO ESCUCHAR ASAP",
     "la media cagada",
-    "que locura wn",
+    "que perra",
     "o pero wn",
+    "niceee",
+    "ey cabros",
+    "eco wn",
+    "jóvenes",
     "Toy en el gym",
     "Me quedan 15",
-    "wea buena",
-    "suboptimal",
+    "goddd",
     "si o si",
-    "ruego anotarse en la lista",
-    "ey cabros quien puso hielo",
-    "no yapo",
-    "mishh",
-    "Fact"
+    "Puedo. Mentira no puedo",
+    "ruego anotarse en la planilla"
    ],
    "frases_poder": [
     "extra virgen csm",
@@ -293,7 +300,7 @@
    "frases_botado": [
     "que perra la caída",
     "media caída wn",
-    "Mentira no puedo"
+    "esta caída va en la planilla"
    ],
    "frases_rescate": [
     "arriba, una repetición más",
@@ -303,13 +310,14 @@
    "frases_reja": [
     "son 4 lucas con 37 por cabeza",
     "nice, quien falta por pagar",
-    "llegué tarde pero llegué"
+    "llegué tarde pero llegué",
+    "la reja se paga aparte"
    ],
    "npc_prioridad": "comer",
    "npc_rareza": 0.35,
    "rivalidad": "abdo",
    "socio": "prato",
-   "descripcion": "Si hubo asado, hay planilla. Pablo cobra al peso exacto, separa lo que comió cada uno y todavía queda tiempo para que te explique por qué estás comiendo mal. Dice que apaña a las nueve y media, y a las nueve y media le quedan quince minutos de una serie. Es que siabe. Te molesta por no estudiar y después te molesta porque no puedes salir por estudiar. Las dos veces tiene razón y eso es lo peor."
+   "descripcion": "Si hubo asado, hay planilla. Pablo cobra al peso exacto, separa lo que comió cada uno y todavía le queda tiempo para explicarte por qué estás comiendo mal. Dice que apaña a las nueve y media, y a las nueve y media le quedan quince minutos de una serie. Es que siabe. Lleva dos años en el negocio de comprar aceite caro y venderlo barato. Lo llama estrategia. Te molesta por no estudiar y después te molesta porque no puedes salir por estudiar. Las dos veces tiene razón y eso es lo peor."
   },
   {
    "id": "prato",
@@ -322,7 +330,7 @@
     "Kuchungus"
    ],
    "tipo": "jugable",
-   "titulo": "Confirmado que no logra",
+   "titulo": "El más nombrado y el que más falta",
    "casa_calle": "Av. La Dehesa, al lado del Portal",
    "color_pelaje": "#EDE8DC",
    "color_secundario": "#8C5A3C",
@@ -343,25 +351,25 @@
    "poder_recarga": 22,
    "item_inicial": "Pelota de rugby",
    "item_efecto": "La tira hasta 15 metros y las enemigas cercanas al bote miran para allá 4 segundos. Se puede recoger y volver a usar.",
-   "debilidad": "Le cuesta llegar. A menos de 40 metros de la reja le baja el aguante un 25%, porque algo le salió.",
-   "helado": "Hace el péndulo con su helado y te dice que apuesta a que a él no se le cae.",
+   "debilidad": "Asegurado que no logra. A menos de 40 metros de la reja le baja el aguante un 25%, porque algo le salió.",
+   "helado": "Hace el péndulo con su helado, te apuesta un pisco a que a él no se le cae y mira para otro lado cuando se le cae.",
    "frases": [
     "dd?",
     "csmm",
-    "a q hra?",
-    "altoke",
+    "solid",
+    "no malo",
+    "prendiendo",
+    "se hace algo hd?",
+    "urf?",
     "Aramsito?",
-    "te apuesto q a mi no se me cae",
+    "callao larva",
     "somos 3",
-    "No llego ni a palos",
-    "vemoss",
-    "oe llegai?",
-    "la dura?",
+    "almuerzo y apaño",
     "Tengo traino",
-    "Callao larva",
     "hay otro mas cerca?",
-    "el q pasa mas rapido gana un pisco",
-    "solidd"
+    "te apuesto q a mi no se me cae",
+    "dejen de taggearme ctm",
+    "el q pasa mas rapido gana un pisco"
    ],
    "frases_poder": [
     "me lo bailo",
@@ -382,13 +390,14 @@
    "frases_reja": [
     "llegue primero, me deben un pisco",
     "agradecido",
-    "Yo no logro alfinal"
+    "Yo no logro alfinal",
+    "confirmado, no logro"
    ],
    "npc_prioridad": "huir",
    "npc_rareza": 0.7,
    "rivalidad": "lillo",
    "socio": "tuto",
-   "descripcion": "Pregunta dónde, a qué hora, quiénes van, si hay estacionamiento y si no habrá otro más cerca. Con toda esa información en la mano, avisa que no logra. Es el más etiquetado en la historia del grupo: 800 veces. De esas, 240 son un solo mensaje de Tala, pero el récord vale igual. Eso sí: el día que aparece, aparece corriendo, apuesta un pisco antes de saludar y lo más probable es que lo gane."
+   "descripcion": "Pregunta dónde, a qué hora, quiénes van, si hay estacionamiento y si no habrá otro más cerca. Con toda esa información en la mano, avisa que no logra. Es la persona más mencionada en la historia del grupo: 5.360 veces. Jadre aclaró que 3.700 fueron de una sentada, cortesía de Tala, pero el récord vale igual. El resumen del chat lo dejó claro: el único que lo nombra para algo bueno es Tuto. El resto lo nombra para preguntar si viene. Eso sí: el día que aparece, aparece corriendo, apuesta un pisco antes de saludar y lo más probable es que lo gane."
   },
   {
    "id": "maluk",
@@ -421,31 +430,31 @@
    "poder_recarga": 35,
    "item_inicial": "Tres barritas de proteína",
    "item_efecto": "Cada una cura 10 y devuelve un cuarto del aguante. Si se la das a un amigo cura 15, porque la necesita.",
-   "debilidad": "Está leyendo la documentación. Al abrir el mapa camina a la mitad de la velocidad y le llegan notificaciones que suenan a 8 metros.",
-   "helado": "Te dice que te lo comas igual, porque necesitas las proteínas que tiene.",
+   "debilidad": "Está leyendo la documentación, y no sabe sapear en silencio. Al abrir el mapa camina a la mitad de la velocidad y le llegan notificaciones que suenan a 8 metros.",
+   "helado": "Te dice que te lo comas igual, del suelo si es necesario, porque necesitas las proteínas que tiene.",
    "frases": [
     "setup setup setup",
     "Damn",
-    "Gah damn",
+    "Heavy",
     "Bruvvvv",
     "No hay chance",
-    "¿A qué hora?",
     "Poggerssss",
-    "Heavy",
+    "ya yes",
+    "gonna cry?",
     "Ahora dilo sin llorar",
-    "Con eso no se juega",
-    "Se vienen cositas",
     "¿Discord vacío?",
     "Hay dos ahí, tremendo bot Bdo",
+    "Léanse la doc",
     "40 chats sin leer, criminal",
     "yaaa apáñame, si es la última",
-    "Léanse la doc"
+    "A Risv no lo llevo, por asegurado",
+    "Cree un ticket. Uno. Por una vez."
    ],
    "frases_poder": [
     "Está allá, yo no dije nada",
     "Es de mi agrado comunicarles que viene por ti",
-    "¿Quién me crea el ticket?",
-    "No sabía que tenía mi propio verbo"
+    "No sabía que tenía mi propio verbo",
+    "malukeo, con cariño"
    ],
    "frases_botado": [
     "No fue culpa del server",
@@ -466,7 +475,7 @@
    "npc_rareza": 0.2,
    "rivalidad": "risv",
    "socio": "abdo",
-   "descripcion": "El soporte técnico del grupo. Administra un servidor de películas, avisa las mantenciones con comunicado oficial y espera que alguien, alguna vez, le cree un ticket. Escribe con tildes y signos de pregunta completos, y a la línea siguiente pone \"Bruvvvv\". A lo demás responde con un sticker. Malukear es sapear, y viene de él. No lo hace de malo: tenía el dato, alguien lo iba a preguntar y era más eficiente mandarlo altiro."
+   "descripcion": "El soporte técnico del grupo. Administra un servidor de películas, avisa las mantenciones con comunicado oficial y espera que alguien, alguna vez, le cree un ticket. Escribe con tildes y signos de pregunta completos, y a la línea siguiente pone \"Bruvvvv\". A lo demás responde \"damn\" o con un sticker. Malukear es sapear, y viene de él. No lo hace de malo: tenía el dato, alguien lo iba a preguntar y era más eficiente mandarlo altiro. Tiene auto y una lista de gente que no puede subir. Risv está primero, por asegurado."
   },
   {
    "id": "beals",
@@ -497,25 +506,25 @@
    "poder_recarga": 38,
    "item_inicial": "Tropical Gin al tiempo",
    "item_efecto": "Recupera 40 de aguante al tiro y le tambalea la cámara 3 segundos",
-   "debilidad": "Si pasa a menos de 8 m de una vitrina con empanadas o completos se queda pegado 2 segundos mirándola",
-   "helado": "Mira el helado en el suelo, dice game of throbes y se va. Nadie sabe qué significa, él tampoco.",
+   "debilidad": "Lo que no vomita se lo come. Si pasa a menos de 8 m de una vitrina con empanadas o completos se queda pegado 2 segundos mirándola",
+   "helado": "Mira el helado en el suelo, dice game of throbes y se va. Nadie sabe qué significa. Él tampoco, pero lo dice con respeto.",
    "frases": [
     "Sigo ebrio",
     "Toy frito",
     "Uffff wn",
     "Bagno",
-    "Agradecido",
+    "ayuda",
     "Respect",
     "Nein",
+    "oh wn",
+    "favor",
     "Dejemne entrar al vip",
-    "Cabros, ¿qué bandera??",
     "¿Queda empanada?",
-    "Yo miro nomás",
+    "asadito?",
+    "banquen",
     "Puedo ir caminando?",
-    "Te convido la mitad",
-    "Domingo no, mucha caña",
-    "Estimados, me viro",
-    "Me guardé una pa después"
+    "Me guardé una pa después",
+    "Palacios, el bajón te lo debo. Algún día"
    ],
    "frases_poder": [
     "Shhh... vuelvo altiro",
@@ -525,7 +534,8 @@
    "frases_botado": [
     "Rezen x mi",
     "Me estoy mouriendo",
-    "Estoy en estado catastrófico"
+    "Estoy en estado catastrófico",
+    "ayuda (respect)"
    ],
    "frases_rescate": [
     "Arriba perro, queda bajón",
@@ -541,7 +551,7 @@
    "npc_rareza": 0.8,
    "rivalidad": "palacios",
    "socio": "risv",
-   "descripcion": "El que desaparece diez minutos, vuelve impecable y pide otra piscola como si nada. Su idioma son diez palabras: \"bagno\", \"nein\", \"respect\", \"agradecido\" y \"uffff wn\" según el caso. Si hay un VIP, entra. Si hay una empanada, ya no está. En los juegos es el viejo que está ni ahí con el objetivo y a los diez minutos pregunta qué bandera había que tomar. A la una de la tarde del día siguiente todavía te escribe \"sigo ebrio\"."
+   "descripcion": "El que desaparece diez minutos, vuelve impecable y pide otra piscola como si nada. Nadie lo vio. Nadie lo escuchó. La planta sí. Su idioma son diez palabras: \"bagno\", \"nein\", \"respect\", \"ayuda\" y \"uffff wn\" según el caso. Si hay un VIP, entra. Si hay una empanada, ya no está. En los juegos es el viejo que está ni ahí con el objetivo y a los diez minutos pregunta qué bandera había que tomar. A la una de la tarde del día siguiente todavía te escribe \"sigo ebrio\", y lo cuenta como logro."
   },
   {
    "id": "tala",
@@ -552,7 +562,7 @@
     "Jita"
    ],
    "tipo": "jugable",
-   "titulo": "El que no se corre",
+   "titulo": "44 mensajes seguidos sin respuesta",
    "casa_calle": "Quebrada Honda",
    "color_pelaje": "#C08A1C",
    "color_secundario": "#2B211B",
@@ -573,24 +583,24 @@
    "poder_recarga": 40,
    "item_inicial": "Guion completo de la película de las abejas",
    "item_efecto": "Lo lee en voz alta y la enemiga más cercana, hasta 6 m, se queda dormida 4 segundos. Un solo uso.",
-   "debilidad": "Nadie le responde nunca. Lo que marca en el mapa se borra en la mitad del tiempo.",
-   "helado": "Dice una wea que nadie entiende y, cuando nadie está mirando, se come el del piso",
+   "debilidad": "Nadie le responde nunca, ni en el juego. Lo que marca en el mapa se borra en la mitad del tiempo.",
+   "helado": "Dice una wea que nadie entiende, espera a que nadie esté mirando y se come el del piso. Después pregunta si alguien se lo iba a comer.",
    "frases": [
     "Ei kbros",
     "Ei cabros les tengo increibles noticias",
     "Deja preguntar",
     "Yo ya compre",
     "Algn apaña?",
-    "Qns bancan?",
     "Toy llegan2",
     "Ubers qls",
     "Toy tirado en los dominicos",
-    "Son 10.000, no 110. 10.000!!",
-    "Yo nunca nunca",
     "44 mensajes sin q me respondan",
-    "Algn vio mi poleron rojo?",
+    "por si algn se suma",
+    "banco en 15",
+    "Son 10.000, no 110. 10.000!!",
     "Barry",
-    "Csm cm nos demoramos tanto",
+    "According to all known laws of aviation...",
+    "@Prato @Prato @Prato @Prato @Prato",
     "Dnd tan todos?"
    ],
    "frases_poder": [
@@ -601,7 +611,8 @@
    "frases_botado": [
     "Vivi... casi",
     "Algn me puede venir a buscar pls",
-    "Llevo cm 1 hora en el piso"
+    "Llevo cm 1 hora en el piso",
+    "mensaje 45 sin respuesta"
    ],
    "frases_rescate": [
     "Ei parate, ya compre las entradas",
@@ -617,7 +628,7 @@
    "npc_rareza": 0.7,
    "rivalidad": "risv",
    "socio": "prato",
-   "descripcion": "Todo parte con un \"ei kbros\": una entrada que le sobra, un padel que le falta uno, una encuesta, una noticia increíble. Escribe sin vocales y habla como audio en x2, así que la mitad del grupo asiente sin haber entendido. Es el que saca casa, el que guarda las reglas de todos los juegos de tomar y el que \"ya compró\" cuando el resto recién pregunta el precio. Carreó Cálculo 3 y no hay que olvidarlo. Una vez llegó tarde porque estaba en un bosque. No se ha aclarado cuál."
+   "descripcion": "Todo parte con un \"ei kbros\": una entrada que le sobra, un padel que le falta uno, una encuesta, una noticia increíble. Nadie contesta. Tiene el récord del grupo: 44 mensajes seguidos sin respuesta. Lo celebró como medalla y después mencionó a Prato cientos de veces en un solo mensaje, por si acaso. Escribe sin vocales y habla como audio en x2, así que la mitad del grupo asiente sin haber entendido. Es el que saca casa, el que guarda las reglas de todos los juegos de tomar y el que \"ya compró\" cuando el resto recién pregunta el precio. Carreó Cálculo 3 y no hay que olvidarlo. Él no te va a dejar."
   },
   {
    "id": "jadre",
@@ -627,7 +638,7 @@
     "Jadrecito"
    ],
    "tipo": "jugable",
-   "titulo": "Any percent sin frenos",
+   "titulo": "Speedrunner y dueño del ícono del grupo",
    "casa_calle": "por confirmar",
    "color_pelaje": "#2B5FC4",
    "color_secundario": "#D93A3F",
@@ -648,23 +659,24 @@
    "poder_recarga": 35,
    "item_inicial": "Boleta del supermercado",
    "item_efecto": "Se la pasa a un guardia, paco o segurito como si fuera la entrada y lo deja pasar. Funciona una vez.",
-   "debilidad": "Sin quórum no rinde. Si no hay ningún amigo a menos de 25 m corre 15% más lento.",
-   "helado": "Le saca una foto al helado en el suelo y la deja de icono del grupo",
+   "debilidad": "Sin quórum no rinde: es el que pregunta si hay. Si no hay ningún amigo a menos de 25 m corre 15% más lento.",
+   "helado": "Le saca una foto al helado en el suelo y la deja de ícono del grupo, sin explicación, hasta que se le ocurra otra.",
    "frases": [
     "Juega el bullita",
     "Hay quorum?",
     "Traigan hielo",
+    "No veo el problema",
     "Me voy un dia y se desesperan",
     "Termino la lasagna y voy",
-    "No veo el problema",
     "Son cmo 50 mts",
     "Despues del partido",
-    "Mañna a q hora",
-    "Lo arreglo yo nomas",
     "Te ofresco 89",
     "A no ser q sea gratis",
     "Tamos viejos wn",
-    "Casadre y listo",
+    "Wz? Golfit? Zombis? Tengo un mapa choro",
+    "preguntale al chat",
+    "cambié el ícono, no opinen",
+    "sorpresa",
     "Ya, me viro"
    ],
    "frases_poder": [
@@ -692,7 +704,7 @@
    "npc_rareza": 0.4,
    "rivalidad": "tfer",
    "socio": "vicho",
-   "descripcion": "Habla poco, escribe \"tambn\" y \"mañna\", y casi todo lo que manda es una foto que no debería existir. Un día abres el grupo y tiene otro icono: fue él y no va a dar explicaciones. No va a ninguna parte sin preguntar si hay quórum, y si juega el Bulla no hay quórum que valga. Pone la casa, pone el proyector y a ti te pide hielo. Defiende su teléfono barato con el orgullo de quien arregla sus propios controles."
+   "descripcion": "Habla poco, escribe \"tambn\" y \"mañna\", y casi todo lo que manda es una foto que no debería existir. Un día abres el grupo y tiene otro ícono: fue él, van ocho, y no va a dar explicaciones. No va a ninguna parte sin preguntar si hay quórum, y si juega el Bulla no hay quórum que valga. Pone la casa, pone el proyector y a ti te pide hielo. Si preguntas a qué hora, te manda la receta."
   },
   {
    "id": "tfer",
@@ -702,7 +714,7 @@
     "Penae"
    ],
    "tipo": "jugable",
-   "titulo": "Campeón invicto de cachipún de barra",
+   "titulo": "Invicto en cachipún, vende hasta el auto",
    "casa_calle": "por confirmar",
    "color_pelaje": "#E9CFA3",
    "color_secundario": "#8A4B2A",
@@ -723,24 +735,24 @@
    "poder_recarga": 30,
    "item_inicial": "Calamar frito, cupo para uno",
    "item_efecto": "Cura 35 a un solo amigo. El resto mira.",
-   "debilidad": "No le cree a nadie. Los avisos y marcas de sus amigos le aparecen 3 segundos tarde.",
-   "helado": "Te da el suyo sin decir nada y sigue caminando como si no hubiera hecho algo bonito",
+   "debilidad": "No le cree a nadie: todo es mentira hasta que lo ve en el mapa. Los avisos y marcas de sus amigos le aparecen 3 segundos tarde.",
+   "helado": "Te da el suyo sin decir nada, se hace un puchito con las manos y sigue caminando como si no hubiera hecho algo bonito.",
    "frases": [
     "Mentira",
-    "Voy o qué",
-    "Demosle",
-    "Hmm",
-    "Genio",
     "Silencio",
-    "Ofi-Fact",
+    "Un abrazo",
+    "¿Cuánto sale?",
+    "Voy o qué",
     "Hmm, conversable",
     "¿Resumen ejecutivo?",
+    "Ofi-Fact",
+    "brígido wn",
     "No más aceite hasta el miércoles",
-    "Ya hmno",
     "¿Bajoneaste solo?",
     "Para la sorpresa de nadie",
-    "Conversable",
     "Vendo linterna, poco uso",
+    "Te vendo el auto en 43. Conversable",
+    "Esa es la mentira de la década",
     "Yo te cobro por separado"
    ],
    "frases_poder": [
@@ -768,7 +780,7 @@
    "npc_rareza": 0.6,
    "rivalidad": "ian",
    "socio": "palacios",
-   "descripcion": "Pone tildes y signos de pregunta completos, y los usa para decirte que lo que acabas de contar es mentira. Pregunta \"voy o qué\" y espera instrucciones que nunca llegan. Contesta \"genio\", \"silencio\" u \"ofi-fact\" y con eso cierra el tema. Vende de todo: el auto, la entrada que le sobró, el dato de los pipeños. El precio siempre es conversable. Fríe calamares por temporada, con calendario de aceite."
+   "descripcion": "Pone tildes y signos de pregunta completos, y los usa para decirte que lo que acabas de contar es mentira. Pregunta \"voy o qué\" y espera instrucciones que nunca llegan. Contesta \"silencio\", \"un abrazo\" u \"ofi-fact\" y con eso cierra el tema. Vende de todo: el auto en 43, la entrada que le sobró, la linterna, el dato de los pipeños. El precio siempre es conversable. Fríe calamares por temporada, con calendario de aceite y cupo para uno."
   },
   {
    "id": "lillo",
@@ -779,7 +791,7 @@
     "Lillou"
    ],
    "tipo": "jugable",
-   "titulo": "Al que siempre le falta uno",
+   "titulo": "Falta 1 pal lol (desde 2022)",
    "casa_calle": "Playa de Aro",
    "color_pelaje": "#E58A3C",
    "color_secundario": "#3E7F63",
@@ -800,24 +812,24 @@
    "poder_recarga": 120,
    "item_inicial": "Paño de cocina",
    "item_efecto": "Limpia charcos, aceite y manchas en 5 m, y le quita el mareo a todos los que estén ahí",
-   "debilidad": "Si llueve no lo dejan salir de la casa. Con lluvia se mueve 20% más lento y reclama.",
-   "helado": "Trae sus cosas de cocina y se pone a limpiar. El piso queda más limpio que nunca y ya nadie se resbala ahí.",
+   "debilidad": "Si llueve no lo dejan salir de la casa, y lo dice con orgullo. Con lluvia se mueve 20% más lento y reclama.",
+   "helado": "Trae sus cosas de cocina, pide que nadie se mueva y se pone a limpiar. El piso queda más limpio que su casa y ya nadie se resbala ahí.",
    "frases": [
     "Falta 1 pal lol",
+    "lol?",
+    "league?",
+    "Lolcito?",
+    "nos faltan 2 pal league",
     "Chelitas hoy?",
     "Con amigos como estos...",
-    "League?",
-    "Lolcito?",
-    "Y nos copeteamos?",
     "Tengo flora intestinal",
     "Si llueve no me dejan salir de la casa",
     "Me ducho y voy",
+    "puede ser en mi casa",
     "Manito de carrete o lol por favor",
-    "Nada de cagonear por caña",
     "Tráiganme un completo",
     "Somos 5?",
-    "Banco igual",
-    "Algo así me dijeron",
+    "hice un juego entero pa que no me falte 1",
     "JAHAHAHAHA"
    ],
    "frases_poder": [
@@ -844,7 +856,7 @@
    "npc_rareza": 0.3,
    "rivalidad": "pepo",
    "socio": "pascal",
-   "descripcion": "El dueño del juego, de la reja y de la pregunta más repetida del chat: \"falta 1 pal lol\". Lleva años contando gente. Si son cuatro, falta uno. Si son cinco, chelitas. Se ríe con hache, y Risv dice que la risa se escucha desde su casa. Te invita, te pide un completo de pasada, te hace dejar los zapatos en la entrada y te avisa a qué hora cierra. Cuando nadie le contesta suspira \"con amigos como estos...\" y a los diez minutos vuelve a preguntar."
+   "descripcion": "El dueño del juego, de la reja y de la pregunta más repetida del chat: \"lol?\", \"league?\", \"falta 1 pal lol\". Hizo un juego entero para que nunca más le falte uno. Lleva años contando gente. Si son cuatro, falta uno. Si son cinco, chelitas. Si son seis, sobra uno y igual falta. Se ríe con hache, y Risv dice que la risa se escucha desde su casa. Te invita, te pide un completo de pasada, te hace dejar los zapatos en la entrada y te avisa a qué hora cierra. Cuando nadie le contesta suspira \"con amigos como estos...\" y a los diez minutos vuelve a preguntar."
   },
   {
    "id": "kevin",
@@ -855,7 +867,7 @@
     "Kebin"
    ],
    "tipo": "jugable",
-   "titulo": "Corresponsal en USA con mullet",
+   "titulo": "Desde USA, pidiendo citación",
    "casa_calle": "por confirmar",
    "color_pelaje": "#4FA8F0",
    "color_secundario": "#C8414E",
@@ -876,25 +888,25 @@
    "poder_recarga": 50,
    "item_inicial": "Snack gringo tamaño familiar",
    "item_efecto": "Cura 15 a Kevin y 15 al amigo que tenga más cerca, hasta 4 m",
-   "debilidad": "Vive con lag. Cuando parte una persecución reacciona 1 segundo tarde y pide que le avisen.",
-   "helado": "Te consuela en dos idiomas y te ofrece traerte otro de USA. Llega dentro del próximo paquete.",
+   "debilidad": "Vive con lag de huso horario. Cuando parte una persecución reacciona 1 segundo tarde y pide que le avisen.",
+   "helado": "Te consuela en dos idiomas, dice womp womp con cariño y te ofrece traerte otro de USA. Llega dentro del próximo paquete.",
    "frases": [
     "Citación?",
-    "Avisar cuando partan",
+    "Acá son las 6, allá ni idea",
     "Oh shet",
     "Womp womp",
     "Cantski",
     "Abdo we need an explanation",
     "Sheeeesh",
     "Nice nice",
-    "Recién caché",
-    "Creí que era por acá",
+    "tyty",
+    "my b",
+    "Abdo, yo tb no es explicación",
     "Asique... falta mucho o no?",
     "Estoy en clases rn",
     "Eso amerita citación",
     "No son 2 lucas, son 2 mil años",
-    "Concuerdo con el joven",
-    "Lmao"
+    "Concuerdo con el joven"
    ],
    "frases_poder": [
     "Llegó el paquete",
@@ -903,7 +915,7 @@
    ],
    "frases_botado": [
     "RIP in the chat",
-    "My b",
+    "My b, me caí",
     "Me caí rn"
    ],
    "frases_rescate": [
@@ -920,7 +932,7 @@
    "npc_rareza": 0.5,
    "rivalidad": "abdo",
    "socio": "lillo",
-   "descripcion": "Está a miles de kilómetros y aun así es el primero en preguntar \"¿citación?\". Habla medio en chileno y medio en gringo dentro de la misma frase: \"asique\" y \"caleta\" conviven con \"rn\", \"lowkey\" y \"oh shet\". Promete que se mete cuando falte uno, pide que le avisen cuando partan y siempre necesita que alguien le stremee el partido. Opina poco, pero cuando suelta una frase el tema se acaba. Y si alguien llega tarde, él es el que pide la explicación formal."
+   "descripcion": "Está a miles de kilómetros y aun así es el primero en preguntar \"¿citación?\". Después no llega, porque está a miles de kilómetros. Habla medio en chileno y medio en gringo dentro de la misma frase: \"asique\" y \"caleta\" conviven con \"rn\", \"lowkey\" y \"oh shet\". Promete que se mete cuando falte uno, pide que le avisen cuando partan y siempre necesita que alguien le stremee el partido. Opina poco, pero cuando suelta una frase el tema se acaba. Si alguien llega tarde, él pide la explicación formal. Si es Abdo, en inglés."
   },
   {
    "id": "tuto",
@@ -931,7 +943,7 @@
     "Tutite"
    ],
    "tipo": "jugable",
-   "titulo": "El único con corazón",
+   "titulo": "El único que nombra a Prato pa bien",
    "casa_calle": "Camino del Yunque",
    "color_pelaje": "#7A9E6B",
    "color_secundario": "#F2E3C6",
@@ -952,25 +964,25 @@
    "poder_recarga": 45,
    "item_inicial": "Audífonos de hace 5 años",
    "item_efecto": "Durante 20 segundos marca en el borde de la pantalla de qué lado viene la enemiga más cercana, hasta 25 metros. Dos usos. No han perdido ni un 1% de calidad sonora.",
-   "debilidad": "Ve un personaje raro y tiene que ir a hablarle. Si hay un NPC a menos de 6 metros se le va el control hacia allá por 2 segundos, una vez cada 40.",
-   "helado": "Bota el suyo también, para quedar iguales. Después te dice Ánimo mi perro y los dos se quedan mirando el piso.",
+   "debilidad": "Ve un personaje raro y tiene que ir a hablarle, porque capaz que sea personaje nuevo. Si hay un NPC a menos de 6 metros se le va el control hacia allá por 2 segundos, una vez cada 40.",
+   "helado": "Bota el suyo también, para quedar iguales. Te dice ánimo mi perro y los dos se quedan mirando el piso, en silencio, como en un funeral.",
    "frases": [
     "¿Q se juega hoy?",
     "Dame brev",
     "Caigo",
     "Definitivo",
+    "lethal??",
+    "hoy toca lethal?",
+    "Banquete",
     "Dde haya quórum yo caigo",
     "Yo voy a llegar gateando",
     "Oh pero perrooo",
     "eeeeeEEEEEEYYYYY!!!",
     "Desbloqueé personaje nuevo",
-    "Apocalipsis qlao malo, cero zombies",
     "Perro, cuál es el lore de esta calle",
     "Cabros, me atrasé un pelo",
-    "Calling all unemployed!",
-    "Hay q tener cuidado, pero con tranquilidad, pa q no weveen los vecinos",
-    "Banquete",
-    "Grande mi perro!!"
+    "Ánimo mi perro @Prato",
+    "Bot Peo reportándose"
    ],
    "frases_poder": [
     "ÁNIMO MI PERRO",
@@ -996,7 +1008,7 @@
    "npc_rareza": 0.3,
    "rivalidad": "palacios",
    "socio": "prato",
-   "descripcion": "Ejemplar adulto de pibe de campo. Escribe por WhatsApp igual a como grita en el Discord y, según Pedro, habla como Tulio Triviño de 31 minutos. La ciencia no ha podido desmentirlo. Se le reconoce por el llamado: primero “Cabros”, después silencio, y recién al rato la noticia. Vive de día en “Dame brev” y de noche en “Caigo”. En el Warzone le dicen Bot Peo y él responde “Definitivo”, que en su idioma sirve para todo. Toca en una banda y ha invitado al grupo a verlo unas mil veces, siempre con el mismo plan: me ven tocar y después le caemos. Una vez alguien analizó el chat entero y salió que es el único que menciona a Prato para algo bueno. Estadísticamente único."
+   "descripcion": "Ejemplar adulto de pibe de campo. Escribe por WhatsApp igual a como grita en el Discord y, según Pedro, habla como Tulio Triviño. La ciencia no ha podido desmentirlo. Se le reconoce por el llamado: primero \"Cabros\", después silencio, y recién al rato la noticia. Vive de día en \"Dame brev\" y de noche en \"Caigo\". En los juegos de disparar le dicen Bot Peo y él responde \"Definitivo\", que en su idioma sirve para todo. Toca en una banda y ha invitado al grupo a verlo unas mil veces, siempre con el mismo plan: me ven tocar y después le caemos. El análisis del chat lo dejó por escrito: es el único que menciona a Prato para algo bueno. Estadísticamente único."
   },
   {
    "id": "ian",
@@ -1007,7 +1019,7 @@
     "Iown"
    ],
    "tipo": "jugable",
-   "titulo": "El Rey del Queso",
+   "titulo": "Rey del Queso; toma agua y wajea igual",
    "casa_calle": "Camino de la Brisa",
    "color_pelaje": "#F5A623",
    "color_secundario": "#1E2A5A",
@@ -1028,25 +1040,25 @@
    "poder_recarga": 30,
    "item_inicial": "Botella de agua de litro y medio",
    "item_efecto": "Tres tragos. Cada uno baja 25 de curadera al que toma. Nadie en la historia ha tomado más agua que Ian en un carrete.",
-   "debilidad": "La noche es para dormir. Desde la mitad de la partida bosteza y recupera el aguante a la mitad de velocidad.",
-   "helado": "El heladero mira lo que pasó, decide no devolverte la plata y le regala a Ian un año de helados gratis y la eximición de todos sus ramos.",
+   "debilidad": "La noche es para dormir, y lo anuncia. Desde la mitad de la partida bosteza y recupera el aguante a la mitad de velocidad.",
+   "helado": "El heladero mira lo que pasó, decide no devolverte la plata y le regala a Ian un año de helados gratis y la eximición de todos sus ramos. Ian lo acepta sin culpa.",
    "frases": [
     "¿Su lol?",
     "Somos 4, ¿su lol?",
-    "Factos",
+    "no cap",
+    "fuente?",
     "Fuente: me la inventé",
     "Se viene “la noche es para dormir”",
-    "Tendría que salir tipo 12 al final",
-    "Está lloviendo caleta",
     "Dijkstra que no pase por lomos de toro",
     "Aplanemos los lomos de toro, me da lo mismo si es 1 millón de pasadas",
     "Ya reservé! Y no puedo",
     "About that...",
     "Una rotatoria y a mimir",
     "Tengo el grupo muteado en general jajaja",
-    "Hizo cambio de personaje como en el GTA",
     "Literal la probabilidad es 0",
-    "Banco más tarde"
+    "ayiuh",
+    "el asado dura hasta que yo wajee",
+    "Tomé agua toda la noche, no entiendo"
    ],
    "frases_poder": [
     "Cheddar, suizo o camembert",
@@ -1072,7 +1084,7 @@
    "npc_rareza": 0.4,
    "rivalidad": "tala",
    "socio": "valde",
-   "descripcion": "Modelo de lenguaje entrenado con Discord, Fórmula 1 y lácteos. Versión actual: IA-n. Lillo sostiene que cuando habla está calculando con las manos cuál palabra viene después. Comando principal: “¿Su lol?”. Se ejecuta solo, casi todos los días desde 2022, y manda la misma lista de siempre. Falta uno. Si le preguntas cualquier cosa técnica responde completo, bien y gratis. Si no sabe, cita la fuente: se la inventó. Limitación conocida: se va de waja temprano. El Valde convocó un asado con horario oficial de 8:30 pm hasta que Ian wajee, y todos entendieron la hora de término."
+   "descripcion": "Modelo de lenguaje entrenado con Discord, Fórmula 1 y lácteos. Versión actual: IA-n. Lillo sostiene que cuando habla está calculando con las manos cuál palabra viene después. Comando principal: \"¿Su lol?\". Se ejecuta solo, casi todos los días desde 2022, y manda la misma lista de siempre. Falta uno. Si le preguntas cualquier cosa técnica responde completo, bien y gratis. Si no sabe, cita la fuente: se la inventó. Tiene un récord y una contradicción: nadie toma más agua que él en un carrete, y aun así el asado donde Valde se convoca con hora de término oficial: hasta que Ian wajee."
   },
   {
    "id": "valde",
@@ -1082,7 +1094,7 @@
     "Avalde"
    ],
    "tipo": "jugable",
-   "titulo": "El dueño de la parrilla",
+   "titulo": "Asado gratis hoy, internet caído siempre",
    "casa_calle": "Camino del Corral",
    "color_pelaje": "#1B3F8B",
    "color_secundario": "#D9A441",
@@ -1103,25 +1115,25 @@
    "poder_recarga": 50,
    "item_inicial": "Cables para hacer puente",
    "item_efecto": "Un uso. Se los conecta a un amigo a menos de 3 metros y le descuenta 20 segundos a la recarga de su poder.",
-   "debilidad": "Internet satelital. Cada 60 segundos se queda 6 sin mapa ni marcadores, y con lluvia son 12.",
-   "helado": "Pregunta en voz alta si algn tiene un helado que le preste. Mientras espera respuesta te invita a un asado y se le olvida el tema.",
+   "debilidad": "Internet satelital: se le va con cualquier cosa que caiga del cielo. Cada 60 segundos se queda 6 sin mapa ni marcadores, y con lluvia son 12.",
+   "helado": "Pregunta en voz alta si algn tiene un helado que le preste, promete devolverlo y, mientras espera respuesta, te invita a un asado y se le olvida el tema.",
    "frases": [
     "¿Algn tiene una escalera?",
     "Asadito hoy señores?",
     "Algn quiere un asado gratis? Hoy",
     "Yo puedo poner casa",
     "No estoy en mi casa",
-    "Cagué, se cayó starlink",
+    "siapbe",
+    "nadie mas banca?",
     "Manden fuerzas",
-    "Siapbe",
-    "Genio",
-    "Disc?",
     "Bank",
     "Nuevo lomotoro, y lo hicieron triple",
     "Vaquita pa comprar una retro",
     "Se me cayó el internet de nuevo",
     "Una más y les digo el final",
-    "Algn va pa los trapos y le quepo en el uber?"
+    "Algn va pa los trapos y le quepo en el uber?",
+    "Asado a las 8:30, hasta que Ian wajee",
+    "Les devuelvo la hielera, lo juro"
    ],
    "frases_poder": [
     "Ese impreza no se muere nunca",
@@ -1147,7 +1159,7 @@
    "npc_rareza": 0.45,
    "rivalidad": "vicho",
    "socio": "ian",
-   "descripcion": "SE BUSCA: escalera, horno eléctrico, impresora, hieleras, pasta térmica, palos de golf, maleta mediana y toperoles talla 10. Contactar a Valde. Los devuelve. SE OFRECE: casa, parrilla, leña y un asado gratis para hoy mismo. También contactar a Valde. Si el grupo está muerto un martes, él pregunta qué se hace. Si nadie contesta, pone la casa. Si la casa está ocupada, avisa cortito: “No estoy en mi casa”. Internet le llega del espacio y se le va con cualquier cosa que caiga del cielo."
+   "descripcion": "SE BUSCA: escalera, horno eléctrico, impresora, hieleras, pasta térmica, palos de golf, maleta mediana y toperoles talla 10. Contactar a Valde. Los devuelve. Algún día. SE OFRECE: casa, parrilla, leña y un asado gratis para hoy mismo. También contactar a Valde. Si el grupo está muerto un martes, él pregunta qué se hace. Si nadie contesta, pone la casa. Si la casa está ocupada, avisa cortito: \"No estoy en mi casa\". Internet le llega del espacio y se le va con cualquier cosa que caiga del cielo: lluvia, nieve, una hoja."
   },
   {
    "id": "vicho",
@@ -1158,7 +1170,7 @@
     "Bichente"
    ],
    "tipo": "jugable",
-   "titulo": "El que apaña con todo",
+   "titulo": "Apaña con todo, no cacha a qué hora",
    "casa_calle": "Chicureo",
    "color_pelaje": "#C8324B",
    "color_secundario": "#F5F0E6",
@@ -1179,8 +1191,8 @@
    "poder_recarga": 35,
    "item_inicial": "Notebook a punto de despegar",
    "item_efecto": "Un uso. Abre un juego, el ventilador se vuelve loco y lo empuja 12 metros hacia adelante, por encima de autos y panderetas. Suena tan fuerte que lo escuchan todas a 20 metros. No pasa la reja de la casa: rebota y cae afuera.",
-   "debilidad": "Nunca cacha a qué hora es la cosa: el reloj de su pantalla está corrido hasta 2 minutos. Y cualquier guardia lo detiene 3 segundos, porque anda informal.",
-   "helado": "Va a la caja y devuelve el suyo, para que no se le caiga también. Le piden la boleta.",
+   "debilidad": "Nunca cacha a qué hora es la cosa ni si había que ir formal: el reloj de su pantalla está corrido hasta 2 minutos. Y cualquier guardia lo detiene 3 segundos, porque anda informal.",
+   "helado": "Va a la caja y devuelve el suyo, para que no se le caiga también. Le piden la boleta. No la tiene. Apaña igual.",
    "frases": [
     "Ya, voy",
     "¿Quién apaña?",
@@ -1188,16 +1200,16 @@
     "Avisen y me conecto",
     "¿A qué hora era esta wea?",
     "La cagué a tope",
-    "Yo toy más listo que me avishread",
     "Toy en la formación",
-    "Manda foto",
     "Cállate",
+    "no toy",
+    "toy en la pega",
+    "alguien wz?",
     "Si está Valde no voy nicagando",
     "Alguien necesita ida?",
     "No puedo tener tanta mala cuea",
-    "Qué manera de reírme wn",
     "Hoy llego a dormir a mi casa",
-    "Eco"
+    "¿era formal?"
    ],
    "frases_poder": [
     "YO APAÑO",
@@ -1223,7 +1235,7 @@
    "npc_rareza": 0.25,
    "rivalidad": "valde",
    "socio": "palacios",
-   "descripcion": "¿Asado? Yo apaño. ¿Clubes? Yo apaño. ¿Un juego que salió hace diez minutos? Avisen y me conecto. Vicho dice que sí antes de que termine la pregunta. Los detalles, como la hora, el lugar o si había que ir formal, los averigua en el camino. Vive lejos, así que cada salida es una negociación: ofrece llevar gente desde La Dehesa y a cambio pide un sillón. Cuando promete “voy a llegar a dormir a mi casa”, el grupo lo anota como chiste."
+   "descripcion": "¿Asado? Yo apaño. ¿Clubes? Yo apaño. ¿Un juego que salió hace diez minutos? Avisen y me conecto. Vicho dice que sí antes de que termine la pregunta. Los detalles, como la hora, el lugar o si había que ir formal, los averigua en el camino, y normalmente mal. Vive lejos, así que cada salida es una negociación: ofrece llevar gente desde La Dehesa y a cambio pide un sillón. Cuando promete \"hoy llego a dormir a mi casa\", el grupo lo anota como chiste. Nunca ha fallado el chiste."
   },
   {
    "id": "facuse",
@@ -1234,7 +1246,7 @@
     "La Gran Kuster"
    ],
    "tipo": "jugable",
-   "titulo": "Presidente de la reu",
+   "titulo": "Presidente de la reu, PC a carbón",
    "casa_calle": "por confirmar",
    "color_pelaje": "#D6459B",
    "color_secundario": "#9BE564",
@@ -1255,8 +1267,8 @@
    "poder_recarga": 20,
    "item_inicial": "Link de la reu",
    "item_efecto": "Un uso. Todos los amigos vivos ven dónde está por 30 segundos y corren 15% más rápido mientras vayan hacia él.",
-   "debilidad": "Su computador no corre ni chrome. Con 5 o más personajes a menos de 10 metros le baja el lag y se mueve 20% más lento.",
-   "helado": "Te pega un tuf en la nuca para que se te pase la pena. El carrete sigue.",
+   "debilidad": "Su computador no corre ni chrome, y él tampoco con mucha gente. Con 5 o más personajes a menos de 10 metros le baja el lag y se mueve 20% más lento.",
+   "helado": "Te pega un tuf en la nuca para que se te pase la pena, declara la moción aprobada y el carrete sigue.",
    "frases": [
     "Ei",
     "Nel",
@@ -1266,13 +1278,13 @@
     "Toy metudo papite",
     "Callao vo",
     "Untz untz",
+    "tepanyaki?",
+    "q opinan",
     "Q vacío está el discord",
     "Hay q exparcir democracia",
     "Soy el único real q queda",
-    "Algn con cordura",
     "Yo banco si hay squad",
-    "Me avisan a q hra se meten",
-    "Prefiero pegarme un tunazo",
+    "Moción aprobada, a jugar",
     "Jamás"
    ],
    "frases_poder": [
@@ -1299,7 +1311,7 @@
    "npc_rareza": 0.5,
    "rivalidad": "prato",
    "socio": "tfer",
-   "descripcion": "Acta de la sesión. Asisten: Kusita, Tfer, Prato, Tuto. Pablo avisa que llega tarde. Tema único: jugar. Punto uno: Kusita pregunta si es crossplay. Se deja constancia de que lo viene preguntando desde 2022, con todos los juegos. Punto dos: Kusita interviene. “Nel”. Se retira la moción. Punto tres: si va Tfer, él va. Si no va Tfer, se suspende la sesión. Varios: escribe con tres letras por palabra y las tres pueden venir cambiadas. Se entiende todo igual."
+   "descripcion": "Acta de la sesión. Asisten: Kusita, Tfer, Prato, Tuto. Pablo avisa que llega tarde. Tema único: jugar. Punto uno: Kusita pregunta si es crossplay. Se deja constancia de que lo viene preguntando desde 2022, con todos los juegos, y de que la respuesta, según Prato, es que no quieren jugar con él. Punto dos: Kusita interviene. \"Nel\". Se retira la moción. Punto tres: si va Tfer, él va. Si no va Tfer, se suspende la sesión. Varios: escribe con tres letras por palabra y las tres pueden venir cambiadas. Se entiende todo igual."
   },
   {
    "id": "ilabaca",
@@ -1331,24 +1343,24 @@
    "poder_recarga": 35,
    "item_inicial": "Chelas comunitarias",
    "item_efecto": "Trae 6. Cualquier amigo a menos de 3 metros puede sacar una: devuelve 20 de aguante y sube 8 la curadera. Al final nadie reconoce quién se las tomó.",
-   "debilidad": "No sabe cerrar una idea. Cuando termina el poder se queda 1,5 segundos parado, rematando con el lore. Además, el uber siempre se le demora el doble.",
-   "helado": "Se ríe de ti con jota doble, critica el sabor que elegiste y se va a comprar un Wendy's.",
+   "debilidad": "No sabe cerrar una idea: siempre queda lore pendiente. Cuando termina el poder se queda 1,5 segundos parado, rematando con el lore. Además, el uber siempre se le demora el doble.",
+   "helado": "Se ríe de ti con jota doble, critica el sabor que elegiste, dictamina que según él se iba a caer igual y se va a comprar algo peor.",
    "frases": [
     "Según yo no",
     "Apañio",
+    "apaño igual",
+    "cant hoy :(",
     "Siabe caquita",
     "Igual se podía por ahí",
     "Lore update check",
     "Dame 15 minutos y te lo explico",
-    "No compro chelas entonces?",
     "Quién se tomó las chelas comunitarias??",
-    "2 fanta zero de 3L?",
     "Más les vale no tocar Panorámica Sur",
     "Pero loco cómo se va a cortar todo de una",
-    "A50 mejor celular de Chile",
     "Cuando pillai 3 hormigas en la cocina, sabes que hay más",
     "Cosa que no haré",
     "Ta perfect según yo",
+    "Fuente: yo",
     "Jajjajaja wea buena"
    ],
    "frases_poder": [
@@ -1375,7 +1387,7 @@
    "npc_rareza": 0.55,
    "rivalidad": "beals",
    "socio": "risv",
-   "descripcion": "Según él, no se demora. Según él, el que iba pasando era el uber. Según él, esa jugada nicagando. Trap no opina, dictamina. Lo dice tan tranquilo que recién a los cinco minutos alguien pregunta de dónde lo sacó. Lleva la contabilidad del lore: quién iba curado, desde cuándo y con qué testigos. Se informa por la tele de la mañana y no le da ninguna vergüenza. Se ríe con la jota pegada, “Jajjajaja”, y así se sabe que es él aunque le tapen el nombre."
+   "descripcion": "Según él, no se demora. Según él, el que iba pasando era el uber. Según él, esa jugada nicagando. Trap no opina, dictamina. Lo dice tan tranquilo que recién a los cinco minutos alguien pregunta de dónde lo sacó. Fuente: él. Lleva la contabilidad del lore: quién iba curado, desde cuándo y con qué testigos. Risv ya le dice \"trap lore\" a cualquier cosa que pase. Se ríe con la jota pegada, \"Jajjajaja\", y así se sabe que es él aunque le tapen el nombre."
   },
   {
    "id": "pascal",
@@ -1386,7 +1398,7 @@
     "Paska"
    ],
    "tipo": "jugable",
-   "titulo": "El último en irse",
+   "titulo": "Llega último, con audio de 14 minutos",
    "casa_calle": "por confirmar",
    "color_pelaje": "#6B3F2A",
    "color_secundario": "#E9C46A",
@@ -1407,7 +1419,7 @@
    "poder_recarga": 18,
    "item_inicial": "Piscola de hora y media",
    "item_efecto": "Devuelve 40 de aguante al tiro, pero marea la cámara 5 s. Si se la pasa a un amigo, los dos ganan 20 y nadie se marea.",
-   "debilidad": "Se queda solo. A más de 25 m del grupo camina 20% más lento y manda un audio que se escucha a 12 m, enemigas incluidas.",
+   "debilidad": "Se queda solo, y lo cuenta en audio. A más de 25 m del grupo camina 20% más lento y manda un audio que se escucha a 12 m, enemigas incluidas.",
    "helado": "Se le cae el suyo también, al mismo tiempo y para el mismo lado. Después manda un audio larguísimo que parte con \"ya, escuchen\" y termina pidiendo otro de dos sabores.",
    "frases": [
     "nyet",
@@ -1416,16 +1428,16 @@
     "toy... echo... pen",
     "¡¡ESCUCHEN!!",
     "es corto el audio, te lo juro",
-    "¿a qué hora se le llega?",
-    "¿se puede llegar antes? es que taba cerca",
+    "un crack",
+    "fair enough",
+    "¿dónde el pre entonces?",
     "llego en 3 con las chelas",
     "hora y media pa una piscola, disco qla",
     "uno curado toma decisiones irracionales, es un factor",
     "éramos siete, no mientan. DESCARADOS",
-    "cant :(",
+    "el asegurisv",
     "chiguals",
-    "apaño ida pero no vuelta",
-    "vamo wn VAMOO"
+    "apaño ida pero no vuelta"
    ],
    "frases_poder": [
     "vuela alto, crack",
@@ -1453,7 +1465,7 @@
    "npc_rareza": 0.55,
    "rivalidad": "risv",
    "socio": "lillo",
-   "descripcion": "Pregunta cinco veces a qué hora se llega y después llega cuarenta minutos antes \"porque taba cerca\". Contesta con una palabra: \"facts\" si es sí, \"nyet\" si es no. Todo lo demás lo dice en audios, y ninguno es corto. Es el que se queda. Se acaba la disco, se acaba el after, prenden la luz, y Pascal sigue ahí esperando una piscola. Al otro día alguien lo tiene que ir a buscar, y siempre hay alguien que va."
+   "descripcion": "Pregunta cinco veces a qué hora se llega y después llega cuarenta minutos antes \"porque taba cerca\". O tres horas tarde. No hay término medio. Contesta con una palabra: \"facts\" si es sí, \"nyet\" si es no. Todo lo demás lo dice en audios, y ninguno es corto, aunque jure que sí. Es el que se queda. Se acaba la disco, se acaba el after, prenden la luz, y Pascal sigue ahí esperando una piscola que pidió hace hora y media. Al otro día alguien lo tiene que ir a buscar, y siempre hay alguien que va. Normalmente Lillo."
   },
   {
    "id": "oriol",
@@ -1464,7 +1476,7 @@
     "Orial"
    ],
    "tipo": "jugable",
-   "titulo": "Corresponsal de última hora",
+   "titulo": "El corresponsal al que siempre vacilan",
    "casa_calle": "Las Hualtatas",
    "color_pelaje": "#E4572E",
    "color_secundario": "#FFD166",
@@ -1485,8 +1497,8 @@
    "poder_recarga": 25,
    "item_inicial": "Pinganillo",
    "item_efecto": "Un uso. Abre conexión en vivo: por 12 s todos los amigos ven en el mapa a las enemigas que Oriol tiene a la vista. Una de cada cinco marcas es falsa, porque lo están vacilando.",
-   "debilidad": "Se cree todo. Los engaños (indicaciones falsas, phishing, promesas de la Promotora) le duran 50% más, y su grito también le avisa a las enemigas que estaban a menos de 25 m.",
-   "helado": "Narra la caída en directo como gol del rival en el 90, pide un minuto de silencio y pregunta si aquí el heladero cierra a las 21.",
+   "debilidad": "Se cree todo, y lo transmite en vivo. Los engaños (indicaciones falsas, phishing, promesas de la Promotora) le duran 50% más, y su grito también le avisa a las enemigas que estaban a menos de 25 m.",
+   "helado": "Narra la caída en directo como gol del rival en el 90, pide un minuto de silencio, monta una encuesta y pregunta si aquí el heladero cierra a las 21.",
    "frases": [
     "chavales, ¿qué hacemos hoy?",
     "qué cojones",
@@ -1495,14 +1507,14 @@
     "ÚLTIMA HORA: se ha caído Risv",
     "me lo dicen por el pinganillo",
     "monto una encuesta para ver quórum",
+    "¡uala!",
     "me han jodido vivo",
     "no os echaba de menos, quería ponerme moreno",
-    "¿hasta qué hora se compra alcohol aquí?",
     "ostia que heavy",
     "yo sumo, me la suda dónde",
     "noche histórica, no sé ni cómo me llamo",
-    "quick maths",
-    "hagamos algo, joder, llevo todo el día encerrado",
+    "ostia, aquí venden copete a toda hora",
+    "bueno, pero salgamos de fiesta",
     "Pascal, no mandes audios"
    ],
    "frases_poder": [
@@ -1531,7 +1543,7 @@
    "npc_rareza": 0.6,
    "rivalidad": "palacios",
    "socio": "risv",
-   "descripcion": "El español del grupo. Se fue, volvió en 2024, prometió volver otra vez y cumplió en 2026, aunque le cancelaran el vuelo. No sabe estar en una fiesta sin transmitirla: relata, titula, pronostica y pide conexión en vivo. Dice que no nos echa de menos, que solo viene a ponerse moreno. En la despedida mandó el mensaje más tierno del chat. Si le dices que la fiesta es en un lugar que no existe, él monta la encuesta para ir."
+   "descripcion": "El español del grupo. Se fue, volvió en 2024, prometió volver otra vez y cumplió en 2026, aunque le cancelaran el vuelo. No sabe estar en una fiesta sin transmitirla: relata, titula, pronostica y pide conexión en vivo. Tala tiene el diagnóstico: \"está uriundo\". Si le dices que la fiesta es en un lugar que no existe, él monta la encuesta para ir. Cuando cacha que lo vacilaron, propone salir igual. Dice que no nos echa de menos, que solo viene a ponerse moreno. En la despedida mandó el mensaje más tierno del chat."
   },
   {
    "id": "pepo",
@@ -1563,23 +1575,24 @@
    "poder_recarga": 45,
    "item_inicial": "Enciclopedia de excusas",
    "item_efecto": "Un solo uso. Si una enemiga lo agarra, Pepo lee una excusa y ella lo suelta y se queda 4 s pensando si era verdad.",
-   "debilidad": "Cuando se le acaba el aguante, wajea. Son 3 s parado, sin poder usar el poder, y deja un charco que marca por dónde se fue.",
-   "helado": "Wajea y se pierde. Reaparece a dos cuadras, con la boca limpia, diciendo que alcanzó a probarlo y que estaba bueno.",
+   "debilidad": "Dice que sí y wajea. Cuando se le acaba el aguante, wajea: son 3 s parado, sin poder usar el poder, y deja un charco que marca por dónde se fue.",
+   "helado": "Wajea y se pierde. Reaparece a dos cuadras, con la boca limpia, diciendo que alcanzó a probarlo, que estaba bueno y que llega en 5.",
    "frases": [
     "fact",
-    "banco",
     "banco si somos 5",
     "avisen cuando falte uno",
     "mentira, me voy a acostar",
     "llego en 5",
+    "llego en un rato",
     "pta wn me dio paja",
-    "según yo sí fui",
+    "chupalo",
+    "que sabi vo",
+    "ánimo bro",
     "no entiendo el lore qlo",
-    "no me paró de girar la wea de discord",
     "he ido a dos de tres",
-    "nos borramos, à la antigua",
     "¿torta?",
     "no fui yo, fue Tala",
+    "voto Pepo, pero voy",
     "los quiero cabros"
    ],
    "frases_poder": [
@@ -1608,7 +1621,7 @@
    "npc_rareza": 0.8,
    "rivalidad": "abdo",
    "socio": "vicho",
-   "descripcion": "En este grupo las encuestas no tienen \"Sí\" y \"No\". Tienen \"Voy\" y \"Soy Pepo\". Lo injusto es que él siempre dice que sí. Ha escrito \"banco\" más de cuarenta veces, y \"llego en 5\" cuando todavía no sale de la casa. Se fue a Panamá, así que ahora la falta viene con timbre en el pasaporte. Cuando vuelve a Chile hay que ir a mirarlo para creerlo. Cuando aparece, eso sí, llega con chelas, dice \"fact\" a todo y es imposible enojarse con él. De ahí que siga en el grupo pese a las mociones de Abdo."
+   "descripcion": "En este grupo las encuestas no tienen \"Sí\" y \"No\". Tienen \"Voy\" y \"Pepo\". Lo injusto es que él siempre dice que sí. Ha escrito \"banco\" más de cuarenta veces, y \"llego en 5\" cuando todavía no sale de la casa. Se fue a Panamá, así que ahora la falta viene con timbre en el pasaporte. Cuando vuelve a Chile hay que ir a mirarlo para creerlo. Cuando aparece, eso sí, llega con chelas, dice \"fact\" a todo y es imposible enojarse con él. De ahí que siga en el grupo pese a las mociones de Abdo."
   },
   {
    "id": "pedro",
@@ -1617,7 +1630,7 @@
     "Pedrito"
    ],
    "tipo": "jugable",
-   "titulo": "Muteado, pero con contactos",
+   "titulo": "Muteado, pero siempre tiene un contacto",
    "casa_calle": "por confirmar",
    "color_pelaje": "#46536B",
    "color_secundario": "#9BE7C4",
@@ -1638,15 +1651,16 @@
    "poder_recarga": 60,
    "item_inicial": "Dato anotado en una servilleta",
    "item_efecto": "Un solo uso. El próximo local donde compre cualquiera del grupo cobra la mitad, y si no hay locales a menos de 40 m le marca el más cercano en el mapa.",
-   "debilidad": "Cuando le pegan se mutea. Pasa 8 s sin globos de texto ni marcador en el mapa, así que si se cae en ese rato nadie se entera.",
-   "helado": "Se mutea y se va. A los dos minutos te llega el dato de una heladería que atiende a esa hora y no aparece en ningún mapa.",
+   "debilidad": "Cuando le pegan se mutea, igual que en el disc. Pasa 8 s sin globos de texto ni marcador en el mapa, así que si se cae en ese rato nadie se entera.",
+   "helado": "Se mutea y se va. A los dos minutos te llega el dato de una heladería que atiende a esa hora, no aparece en ningún mapa y te va a decir zi.",
    "frases": [
     "zi",
     "nice",
     "xd",
     "indeed",
-    "yio",
-    "la zorra",
+    "me muteé, ¿qué me perdí?",
+    "muy bueno",
+    "justamente",
     "apaño temprano",
     "toy en la última neurona",
     "entré en autopilot como a las 2",
@@ -1655,7 +1669,7 @@
     "necesito grasa",
     "no pregunten, tengo un contacto",
     "es buen dato, zi",
-    "dame un segundo"
+    "/kick tala"
    ],
    "frases_poder": [
     "tengo un contacto",
@@ -1683,7 +1697,7 @@
    "npc_rareza": 0.4,
    "rivalidad": "tala",
    "socio": "abdo",
-   "descripcion": "Zi. Habla poco. Entra al disc, juega dos horas, dice \"nice\" y desaparece sin despedirse. Pero si se te quema el auto, el disco duro o la noche, el que tiene el dato es él. No explica de dónde lo sacó. Cuando sí escribe una frase entera, conviene leerla dos veces: suele ser la mejor del día."
+   "descripcion": "Zi. Habla poco. Entra al disc, juega dos horas, dice \"nice\" y desaparece sin despedirse. Si lo buscas, está muteado. Pero si se te quema el auto, el disco duro o la noche, el que tiene el dato es él. No explica de dónde lo sacó, ni le vas a preguntar. Cuando sí escribe una frase entera, conviene leerla dos veces: suele ser la mejor del día."
   },
   {
    "id": "camilo",
@@ -1692,7 +1706,7 @@
     "Camo"
    ],
    "tipo": "jugable",
-   "titulo": "Muchas grasas",
+   "titulo": "Muchas grasas, desde China",
    "casa_calle": "por confirmar",
    "color_pelaje": "#F2C14E",
    "color_secundario": "#B3261E",
@@ -1713,8 +1727,8 @@
    "poder_recarga": 45,
    "item_inicial": "Cabezal usado",
    "item_efecto": "El primer golpe que recibe no lo bota ni le quita vida. Después el cabezal se rompe y queda tirado en la calle.",
-   "debilidad": "Vive con otro huso horario. Los avisos de enemiga cerca le llegan 2 s después que al resto.",
-   "helado": "Mira el helado en el piso, dice \"pero cara la entrada\" y parte trotando a buscar uno más barato. Puede que sea en otro continente.",
+   "debilidad": "Vive con otro huso horario, y en el chat contesta mañana. Los avisos de enemiga cerca le llegan 2 s después que al resto.",
+   "helado": "Mira el helado en el piso, dice \"pero cara la entrada\" y parte trotando a buscar uno más barato. Puede que sea en otro continente, y de ahí te dice máquina.",
    "frases": [
     "grasas",
     "máquina",
@@ -1722,16 +1736,16 @@
     "quiero piscolas baratas",
     "pero cara la entrada",
     "me pica la mano",
+    "ahh yayaa",
     "¿siguen??",
     "¿quién se motiva?",
     "¿qué llevo? ¿picoteo?",
     "somos estos nomás o no?",
-    "neuronas extra no tenemos",
+    "Jesús solo tenía 12",
     "a puño limpio",
     "broma, con guantes y a lo mejor cabezal",
     "xiexie",
-    "ahh ya caché",
-    "kbros, ¿dónde queda eso?"
+    "acá ya es mañana, ¿siguen?"
    ],
    "frases_poder": [
     "MODO MÁQUINA",
@@ -1757,7 +1771,7 @@
    "npc_rareza": 0.3,
    "rivalidad": "pascal",
    "socio": "palacios",
-   "descripcion": "Postal desde donde ande: \"grasas\". No es un error de tipeo, es una forma de vida. Primero fue Inglaterra, después China, y cada tanto cae en Santiago por dos semanas con asado de despedida incluido. Contesta el chat a la hora que en Chile duerme hasta el Tala. A ti te dice máquina, al que mete un gol le dice máquina y al señor del Uber también. Quiere dos cosas en la vida: piscolas baratas y que le abran, porfa."
+   "descripcion": "Postal desde donde ande: \"grasas\". No es un error de tipeo, es una forma de vida. Primero fue Inglaterra, después China, y cada tanto cae en Santiago por dos semanas con asado de despedida incluido. Su celular hizo el mismo viaje, por su cuenta. Contesta el chat a la hora que en Chile duerme hasta Tala. A ti te dice máquina, al que mete un gol le dice máquina y al chofer también. Quiere dos cosas en la vida: piscolas baratas y que le abran, porfa."
   },
   {
    "id": "cleme",
@@ -1787,8 +1801,8 @@
    "poder_recarga": 45,
    "item_inicial": "Papas mayo",
    "item_efecto": "Devuelve 35 de vida comiéndolas 3 s sin moverse. Si las come en la reposera alcanzan para él y un amigo más.",
-   "debilidad": "Se queda raja. Si pasa 15 s quieto fuera de peligro se duerme, y alguien tiene que despertarlo o esperar a que lo despierte una enemiga.",
-   "helado": "Suelta un ohhhh ctm, se ríe diez segundos seguidos y te cede la reposera para que pases la pena sentado.",
+   "debilidad": "Se queda raja donde caiga, y después dice que estaba descansando. Si pasa 15 s quieto fuera de peligro se duerme, y alguien tiene que despertarlo o esperar a que lo despierte una enemiga.",
+   "helado": "Suelta un ohhhh ctm, se ríe diez segundos seguidos como tetera y te cede la reposera para que pases la pena sentado.",
    "frases": [
     "Jajsjsjsj",
     "Ohhhh ctm",
@@ -1796,14 +1810,15 @@
     "sisi, con la media caña noma",
     "que metan línea de 8",
     "hazte unas papas mayo crospe",
-    "coincido",
+    "la reposera es mía, caballeros",
     "hace la pega",
     "calmate risb!!!",
     "piola",
     "igual termina temprano",
     "a mí una vez nos dejaron botados a las 4 am",
     "caballeros, ¿hay pre?",
-    "ta rico",
+    "por último un baño",
+    "Grande Liu",
     "felicitaciones wn"
    ],
    "frases_poder": [
@@ -1832,7 +1847,7 @@
    "npc_rareza": 0.25,
    "rivalidad": "risv",
    "socio": "ilabaca",
-   "descripcion": "Lo agregaron al grupo a la 1:13 de la mañana. Esa misma noche alguien lo encontró tirado en una reposera. No hace falta otra presentación. Es el más educado del chat: saluda con \"caballeros\", felicita al que se titula y da las gracias por el tiempo. Después le mandan un video y se ríe \"jajsjsjsj\" como tetera. Nunca anda apurado. Si el mundo se cae a pedazos, él opina que igual termina temprano."
+   "descripcion": "Lo agregaron al grupo a la 1:13 de la mañana. Esa misma noche alguien lo encontró tirado en una reposera. No hace falta otra presentación. Es el más educado del chat: saluda con \"caballeros\", felicita al que se titula y da las gracias por el tiempo. Después le mandan un video y se ríe \"jajsjsjsj\" como tetera. Nunca anda apurado. Si el mundo se cae a pedazos, él opina que igual termina temprano. Si Chile hace un gol, pide línea de 8."
   }
  ],
  "npcs": [
@@ -2984,6 +2999,64 @@
    "descripcion": "Nadie sabe con quién vino. Está tirado en el suelo de Candelaria, todo wajeado y en paz, desde antes de que llegara el grupo. El guardia ya le puso el letrero de piso mojado y lo considera parte de la decoración. Es inventado."
   },
   {
+   "id": "enfermera_turno",
+   "nombre": "La Enfermera de Turno",
+   "apodos": [
+    "La del Negatoscopio",
+    "Señorita Radiografía"
+   ],
+   "tipo": "npc",
+   "clase": "ambiente",
+   "titulo": "nunca había visto algo así en el turno",
+   "donde": [
+    "Clínica"
+   ],
+   "hora": "cuando alguien se acerca a la clínica",
+   "color_pelaje": "#F7E3EC",
+   "color_secundario": "#5FB3C9",
+   "accesorio": "cofia, bata blanca, lentes en la punta de la nariz y una pantalla de radiografías con ruedas",
+   "voz_tono": 1.2,
+   "vida": 100,
+   "velocidad": 0,
+   "vision": 10,
+   "dano": 0,
+   "efecto": "si Abdo pasa, le saca una radiografía de turno: vida llena y el apodo Medios Cocos el resto de la noche",
+   "efecto_duracion": 9,
+   "probabilidad": 1,
+   "da": [
+    "vida: llena, a Abdo, una vez por noche",
+    "apodo: Medios Cocos sobre la cabeza hasta que amanezca",
+    "parada: la radiografía cuenta como pasar por la clínica"
+   ],
+   "quita": [
+    "dignidad: la radiografía queda prendida en la pantalla para que la vea todo el que pase",
+    "nueve segundos: quietito, que si se mueve sale movida"
+   ],
+   "como_se_vence": "no se vence: se saluda. Si te tira un beso, devuélveselo con la mano y sigue caminando",
+   "frases": [
+    "Turno de noche, mijito. Si se siente mal, pase",
+    "¿Viene de la disco? Se le nota en la radiografía",
+    "Respire hondo. No tanto, que huele a piscola",
+    "La pantalla no miente. Las personas sí",
+    "Aquí se ve todo. Todo, todo",
+    "¿Le duele? Entonces está vivo",
+    "Tómese el agüita, que el suero se acabó a las tres",
+    "Llevo nueve horas de turno y nadie me trae un cafecito",
+    "Siguiente. No, usted no. El otro",
+    "Se ve sanito. Medio curado, pero sanito"
+   ],
+   "frases_ataque": [
+    "¡Quietito! Que sale movida",
+    "¡No se mueva, que es radiografía, no foto!",
+    "Mire al frente, mijito"
+   ],
+   "frases_derrota": [
+    "Ay, me pilló mirando la pantalla",
+    "Ya, siga no más. Cuídese"
+   ],
+   "descripcion": "Hace el turno de noche en la puerta de la clínica, con una pantalla de radiografías con ruedas que saca a la vereda \"para que corra el aire\". Es inventada: no es nadie del grupo ni conocida de nadie. Le saca radiografía gratis a cualquiera que se deje. Con casi todos sale lo mismo: costillas, un poco de piscola y sueño. Con Abdo no."
+  },
+  {
    "id": "farmaceutica",
    "nombre": "La Farmacéutica",
    "apodos": [
@@ -3449,7 +3522,7 @@
    "velocidad": 3.6,
    "vision": 16,
    "dano": 0,
-   "efecto": "Si aceptas el after hay fundido a negro y despiertas afuera de la farmacia con la vida llena, sin curadera, el poder cargado y 65% de probabilidad de venir con una peste",
+   "efecto": "Te invita a su after, pero es una quest (La última y nos vamos): papas y hielo, acompañarla a su casa sin que la ex le arruine la noche, lucirse con sus amigas en el baile o el beerpong y recién ahí quedarse a dormir donde ella",
    "efecto_duracion": 720,
    "probabilidad": 0.35,
    "da": [
@@ -3924,6 +3997,454 @@
     "Se nos fue por el pasaje"
    ],
    "descripcion": "Una pareja de monitos con conos, furgón y mucha paciencia. No son malos ni buenos: son un trámite. El problema es hacer un trámite curado y con una jefa a media cuadra. Lo que da miedo es la baliza al fondo de la calle cuando ya vienes corriendo."
+  },
+  {
+   "id": "panadero",
+   "nombre": "El Panadero de las Cinco",
+   "apodos": [
+    "El de las Marraquetas",
+    "Don Miga"
+   ],
+   "tipo": "npc",
+   "clase": "tienda",
+   "titulo": "la primera marraqueta es mía, la segunda también",
+   "donde": [
+    "cualquier calle"
+   ],
+   "hora": "solo en la quest de la Vieja del Pepo",
+   "color_pelaje": "#E8C79A",
+   "color_secundario": "#F6F1E7",
+   "accesorio": "delantal blanco con harina hasta las cejas, gorro de papel y un saco de marraquetas al hombro",
+   "voz_tono": 0.84,
+   "vida": 110,
+   "velocidad": 2.4,
+   "vision": 10,
+   "dano": 0,
+   "efecto": "marraquetas calientitas: duran tibias 75 s",
+   "efecto_duracion": 75,
+   "probabilidad": 0,
+   "da": [
+    "marraquetas: por 1 luca, o gratis si le ayudas con el saco",
+    "harina: te quedas blanco hasta el codo, gratis"
+   ],
+   "quita": [
+    "lucas: 1 por las marraquetas",
+    "tiempo: 3 s cargando el saco"
+   ],
+   "como_se_vence": "no se vence: se le compra o se le ayuda con el saco",
+   "frases": [
+    "¡Marraquetas calientes! La primera es mía",
+    "Yo me levanto a la hora que ustedes se acuestan",
+    "Esta salió con cachito. Es de las buenas",
+    "Sin harina no hay pan. Sin pan no hay desayuno. Sin desayuno, reto",
+    "¿De molde? Aquí no se dice esa palabra",
+    "Cuatro marraquetas son ocho pancitos. Matemática de panadero",
+    "Huele, huele. Gratis. Lo que se cobra es comer",
+    "Llévelas tapaditas, que el frío las mata",
+    "Yo no duermo. Fermento",
+    "Usted tiene cara de hallulla"
+   ],
+   "frases_ataque": [
+    "¡Oiga! ¡El pan no tiene la culpa!",
+    "¡Con la harina no se juega!",
+    "¡Me va a desinflar la masa!"
+   ],
+   "frases_derrota": [
+    "Ya, llévese una. Pero tapadita.",
+    "Me voy a hornear. Hornear calma."
+   ],
+   "descripcion": "Un panadero inventado que se levanta a la hora en que el grupo se va a acostar. Anda con el saco de marraquetas al hombro repartiendo a las casas antes de que amanezca. No le importa de dónde vienen ni cómo vienen: le importa que el pan llegue tibio. Solo aparece en la quest de la Vieja del Pepo (Son las cuatro de la mañana), cuando ella pide pan para el desayuno."
+  },
+  {
+   "id": "peaton_celular",
+   "nombre": "El del Celular",
+   "apodos": [
+    "El del Aló",
+    "El del Altavoz"
+   ],
+   "tipo": "npc",
+   "clase": "ambiente",
+   "titulo": "¿aló? ¿me escuchai?",
+   "donde": [
+    "cualquier calle del mapa"
+   ],
+   "hora": "pasado el primer minuto, lejos de la disco",
+   "color_pelaje": "#8F7BA8",
+   "color_secundario": "#E2D2B4",
+   "accesorio": "celular pegado a la oreja y abrigo largo",
+   "voz_tono": 1.05,
+   "vida": 60,
+   "velocidad": 1.15,
+   "vision": 10,
+   "dano": 6,
+   "efecto": "nada: habla por teléfono caminando lento, sin mirar a nadie",
+   "efecto_duracion": 6,
+   "probabilidad": 1,
+   "da": [
+    "100 pesos si le achuntas al verde (diez robos son una luca)"
+   ],
+   "quita": [
+    "si fallas: grita, te corretea 6 s y quedas fichado con los pacos 3 minutos",
+    "si te alcanza: empujón y 6 de vida"
+   ],
+   "como_se_vence": "no hay que vencerlo: está en otra. Por la espalda ni se entera",
+   "frases": [
+    "¿Aló? ¿Me escuchai?",
+    "No, si yo te dije que el martes",
+    "Ya, pero escúchame, escúchame",
+    "Se está cortando. ¿Aló?",
+    "No te creo. ¿Y ella qué dijo?",
+    "Estoy llegando, estoy a dos cuadras",
+    "Te llamo cuando llegue. No, te llamo antes",
+    "Ya, chao, chao, chao... ¿y te conté lo otro?",
+    "Mándame un audio mejor",
+    "¡No! ¿En serio? Cuéntame todo",
+    "Te tengo en altavoz, sí"
+   ],
+   "frases_ataque": [
+    "¡Oye! ¡Te estoy grabando!",
+    "¡Espérate, que me robaron! ¡Sí, ahora!",
+    "¡Ladrón! ¡Lo tengo en llamada!",
+    "¡Para ahí!"
+   ],
+   "frases_derrota": [
+    "Oye, como que me sacaron algo. No, nada, sigue",
+    "Juraría que tenía monedas. ¿Qué me decías?"
+   ],
+   "descripcion": "Lleva cuarenta minutos en la misma llamada y todavía no llega a lo importante. Camina lento porque la conversación está buena. No te ve. No ve a nadie. Está en otra."
+  },
+  {
+   "id": "peaton_curado",
+   "nombre": "El de Otro Carrete",
+   "apodos": [
+    "El Otro Curado",
+    "El Perdido"
+   ],
+   "tipo": "npc",
+   "clase": "ambiente",
+   "titulo": "salió de otra disco y no sabe de cuál",
+   "donde": [
+    "cualquier calle del mapa"
+   ],
+   "hora": "pasado el primer minuto, lejos de la disco",
+   "color_pelaje": "#C9705A",
+   "color_secundario": "#F0D9A8",
+   "accesorio": "camisa abierta, un vaso vacío y una pulsera de otra fiesta",
+   "voz_tono": 0.95,
+   "vida": 60,
+   "velocidad": 1.05,
+   "vision": 10,
+   "dano": 6,
+   "efecto": "nada: camina en zigzag, se para a pensar y sigue",
+   "efecto_duracion": 6,
+   "probabilidad": 1,
+   "da": [
+    "100 pesos si le achuntas al verde (diez robos son una luca)"
+   ],
+   "quita": [
+    "si fallas: grita, te corretea 6 s y quedas fichado con los pacos 3 minutos",
+    "si te alcanza: empujón y 6 de vida"
+   ],
+   "como_se_vence": "no hay que vencerlo: va peor que ustedes. Curado cuesta más robarle, porque tú también vas curado",
+   "frases": [
+    "¿Esta es la Candelaria? ¿No? Igual",
+    "Yo los conozco a ustedes de algún lado",
+    "¡Uuuuh!",
+    "Mañana no tomo más. Mañana",
+    "¿Para dónde queda mi casa? Para allá, creo",
+    "La noche es joven. Yo no",
+    "Perdí a mi grupo hace tres horas",
+    "Estoy bien, estoy bien, estoy... bien",
+    "Aquí vivía un amigo. O allá"
+   ],
+   "frases_ataque": [
+    "¡Oye, oye, oye! ¡Ven!",
+    "¡Ladrón! Creo. ¡LADRÓN!",
+    "¡Te vi! ¡Te vi doble, pero te vi!",
+    "¡Espérate que me mareo!"
+   ],
+   "frases_derrota": [
+    "¿Tenía plata yo? No me acuerdo",
+    "Me falta algo. ¿El grupo? También"
+   ],
+   "descripcion": "Viene de otra fiesta, de otra disco, de otra noche. Perdió a su grupo y no se preocupa mucho. Camina como ustedes: para todos lados a la vez."
+  },
+  {
+   "id": "peaton_micro",
+   "nombre": "La de la Micro",
+   "apodos": [
+    "La del Paradero",
+    "La Madrugadora"
+   ],
+   "tipo": "npc",
+   "clase": "ambiente",
+   "titulo": "¿pasará a esta hora?",
+   "donde": [
+    "cualquier calle del mapa"
+   ],
+   "hora": "pasado el primer minuto, lejos de la disco",
+   "color_pelaje": "#B98A6A",
+   "color_secundario": "#6F8FB0",
+   "accesorio": "gorro de lana, bufanda y una cartera apretada contra el pecho",
+   "voz_tono": 1.1,
+   "vida": 60,
+   "velocidad": 1.3,
+   "vision": 10,
+   "dano": 6,
+   "efecto": "nada: espera la micro en el paradero mirando la calle",
+   "efecto_duracion": 6,
+   "probabilidad": 1,
+   "da": [
+    "100 pesos si le achuntas al verde (diez robos son una luca)"
+   ],
+   "quita": [
+    "si fallas: grita, te corretea 6 s y quedas fichado con los pacos 3 minutos",
+    "si te alcanza: empujón y 6 de vida"
+   ],
+   "como_se_vence": "no hay que vencerla: espera la micro. Por la espalda se le roba más fácil",
+   "frases": [
+    "¿Pasará a esta hora?",
+    "Dijo la app que en cuatro minutos. Hace veinte",
+    "Si no pasa en cinco, me voy caminando",
+    "Estos cabros curados a esta hora...",
+    "Mi abuela decía que la micro llega cuando te prendes un pucho",
+    "Ahí viene. No, era un camión",
+    "Me duelen los pies de tanto esperar",
+    "Tanto frío y yo con zapatillas de lona",
+    "Pasa una cada media hora, dicen"
+   ],
+   "frases_ataque": [
+    "¡LADRÓN!",
+    "¡Mis cien pesos!",
+    "¡Ven para acá, sinvergüenza!",
+    "¡Te vi la cara!"
+   ],
+   "frases_derrota": [
+    "Juraría que tenía monedas para la micro",
+    "¿Y mis cien pesos? Bueno, ya"
+   ],
+   "descripcion": "Sale temprano o vuelve tarde, nunca se sabe. Lo único seguro es que está esperando una micro que no pasa. Mira la calle, mira el celular, mira la calle otra vez. No le pide nada a nadie."
+  },
+  {
+   "id": "peaton_pan",
+   "nombre": "El del Pan",
+   "apodos": [
+    "El Madrugador",
+    "Don Pan"
+   ],
+   "tipo": "npc",
+   "clase": "ambiente",
+   "titulo": "las primeras marraquetas del día",
+   "donde": [
+    "cualquier calle del mapa"
+   ],
+   "hora": "pasado el primer minuto, lejos de la disco",
+   "color_pelaje": "#A8907A",
+   "color_secundario": "#EADCC2",
+   "accesorio": "boina, chaleco tejido y una bolsa de pan calentito",
+   "voz_tono": 0.8,
+   "vida": 60,
+   "velocidad": 1.15,
+   "vision": 10,
+   "dano": 6,
+   "efecto": "nada: vuelve de la panadería con la bolsa, sin apuro",
+   "efecto_duracion": 6,
+   "probabilidad": 1,
+   "da": [
+    "100 pesos si le achuntas al verde (diez robos son una luca)"
+   ],
+   "quita": [
+    "si fallas: grita, te corretea 6 s y quedas fichado con los pacos 3 minutos",
+    "si te alcanza: empujón y 6 de vida"
+   ],
+   "como_se_vence": "no hay que vencerlo: va con el pan. Camina lento, se le roba fácil (y da vergüenza)",
+   "frases": [
+    "Las primeras marraquetas son las mejores",
+    "A esta hora el pan sale crujiente",
+    "En mis tiempos se volvía a pie y cantando",
+    "Buenos días, jóvenes. O buenas noches",
+    "La señora me manda a comprar y yo feliz",
+    "Hallullas para el desayuno, marraquetas para la once",
+    "Calentito el pan, como me gusta",
+    "Si caminan derechito llegan más rápido"
+   ],
+   "frases_ataque": [
+    "¡Sinvergüenza! ¡Ven para acá!",
+    "¡Ladrón! ¡A un caballero!",
+    "¡Te pillo y te doy con la bolsa!",
+    "¡En mis tiempos esto no pasaba!"
+   ],
+   "frases_derrota": [
+    "¿Me dieron mal el vuelto? Juraría",
+    "Tenía cien para el diario. Bueno"
+   ],
+   "descripcion": "Madruga desde siempre. A esta hora ya fue a la panadería y vuelve feliz con la bolsa. Mira a los curados con cariño y un poquito de pena."
+  },
+  {
+   "id": "peaton_pucho",
+   "nombre": "El del Pucho",
+   "apodos": [
+    "El de la Esquina",
+    "El del Encendedor"
+   ],
+   "tipo": "npc",
+   "clase": "ambiente",
+   "titulo": "el último y me voy",
+   "donde": [
+    "cualquier calle del mapa"
+   ],
+   "hora": "pasado el primer minuto, lejos de la disco",
+   "color_pelaje": "#7E8A6A",
+   "color_secundario": "#C9B48A",
+   "accesorio": "chaqueta, jockey gastado y un cigarro que nunca se le acaba",
+   "voz_tono": 0.85,
+   "vida": 60,
+   "velocidad": 1.3,
+   "vision": 10,
+   "dano": 6,
+   "efecto": "nada: fuma parado en una esquina y echa humito",
+   "efecto_duracion": 6,
+   "probabilidad": 1,
+   "da": [
+    "100 pesos si le achuntas al verde (diez robos son una luca)"
+   ],
+   "quita": [
+    "si fallas: grita, te corretea 6 s y quedas fichado con los pacos 3 minutos",
+    "si te alcanza: empujón y 6 de vida"
+   ],
+   "como_se_vence": "no hay que vencerlo: está fumando. Mientras mira el humo, cuesta menos robarle",
+   "frases": [
+    "El último y me voy",
+    "Uno más y me acuesto, de verdad",
+    "La señora cree que bajé a botar la basura",
+    "A esta hora el humo sube derechito",
+    "¿Ustedes vienen de la disco? Se nota",
+    "Hace frío, pero el pucho abriga",
+    "Dejé de fumar en enero. Este enero no",
+    "Esta es la última cajetilla. La cuarta última"
+   ],
+   "frases_ataque": [
+    "¡Oye! ¡Devuelve eso!",
+    "¡Ladrón! ¡Y yo que te iba a convidar!",
+    "¡Te voy a pillar!",
+    "¡Para, para!"
+   ],
+   "frases_derrota": [
+    "Tenía cien pesos para el encendedor. Tenía",
+    "Este bolsillo está más liviano"
+   ],
+   "descripcion": "Bajó \"un ratito\" hace una hora. Fuma en la esquina como si fuera su oficina y comenta todo lo que pasa, pero bajito. No es pelador: es observador."
+  },
+  {
+   "id": "peaton_trote",
+   "nombre": "La que Sale a Trotar",
+   "apodos": [
+    "La Madrugadora Fit",
+    "La del Reloj"
+   ],
+   "tipo": "npc",
+   "clase": "ambiente",
+   "titulo": "día de piernas a las cinco de la mañana",
+   "donde": [
+    "cualquier calle del mapa"
+   ],
+   "hora": "pasado el primer minuto, lejos de la disco",
+   "color_pelaje": "#E08A9A",
+   "color_secundario": "#7FD1C2",
+   "accesorio": "audífonos, visera y zapatillas fosforescentes",
+   "voz_tono": 1.2,
+   "vida": 60,
+   "velocidad": 3.4,
+   "vision": 10,
+   "dano": 6,
+   "efecto": "nada: trota sin parar de un lado a otro",
+   "efecto_duracion": 6,
+   "probabilidad": 1,
+   "da": [
+    "100 pesos si le achuntas al verde (diez robos son una luca)"
+   ],
+   "quita": [
+    "si fallas: grita, te corretea 6 s y quedas fichado con los pacos 3 minutos",
+    "si te alcanza: empujón y 6 de vida"
+   ],
+   "como_se_vence": "no hay que vencerla. Ojo: si le fallas el robo, te alcanza corriendo",
+   "frases": [
+    "Cinco kilómetros antes del café",
+    "¡Buenos días! Bueno, buenas noches para ustedes",
+    "Uf, uf, uf",
+    "Mi reloj dice que voy lento. Mi reloj miente",
+    "El que madruga, trota",
+    "Hoy toca cerro. Mentira, hoy toca plano",
+    "Hidratarse, cabros, hidratarse",
+    "Voy en el kilómetro tres. O dos",
+    "Respira por la nariz, bota por la boca"
+   ],
+   "frases_ataque": [
+    "¡A mí no me ganan corriendo!",
+    "¡Te alcanzo, te alcanzo!",
+    "¡Ladrón! ¡Y además lento!",
+    "¡Para esto entreno!"
+   ],
+   "frases_derrota": [
+    "Me faltan monedas para el agua. Qué raro",
+    "Mi reloj marcó algo raro en el bolsillo"
+   ],
+   "descripcion": "Trota a las cinco de la mañana por gusto. Para ustedes es un misterio y una ofensa. Pasa rápido y no se detiene por nadie."
+  },
+  {
+   "id": "peaton_turno",
+   "nombre": "El del Turno de Noche",
+   "apodos": [
+    "El Trabajador",
+    "El del Chaleco"
+   ],
+   "tipo": "npc",
+   "clase": "ambiente",
+   "titulo": "me quedan dos micros",
+   "donde": [
+    "cualquier calle del mapa"
+   ],
+   "hora": "pasado el primer minuto, lejos de la disco",
+   "color_pelaje": "#6A7E96",
+   "color_secundario": "#F2C14E",
+   "accesorio": "mochila y chaleco reflectante de la pega",
+   "voz_tono": 0.9,
+   "vida": 60,
+   "velocidad": 1.6,
+   "vision": 10,
+   "dano": 6,
+   "efecto": "nada: camina rápido a su casa, a veces espera en una esquina",
+   "efecto_duracion": 6,
+   "probabilidad": 1,
+   "da": [
+    "100 pesos si le achuntas al verde (diez robos son una luca)"
+   ],
+   "quita": [
+    "si fallas: grita, te corretea 6 s y quedas fichado con los pacos 3 minutos",
+    "si te alcanza: empujón y 6 de vida"
+   ],
+   "como_se_vence": "no hay que vencerlo: va apurado. Camina rápido, así que hay que alcanzarlo",
+   "frases": [
+    "Me quedan dos micros y una caminata",
+    "Doce horas parado y estos van de fiesta",
+    "Si llego antes de las seis, duermo dos horas",
+    "El jefe dice que el turno de noche es más tranquilo",
+    "Llevo el almuerzo de ayer en la mochila",
+    "Ustedes vuelven, yo recién salgo",
+    "Ojalá esté abierta la panadería",
+    "Mañana libre. Mentira, mañana igual"
+   ],
+   "frases_ataque": [
+    "¡Oye! ¡Eso es de la micro!",
+    "¡Ladrón! ¡Con lo que me costó!",
+    "¡Para ahí, cabro!",
+    "¡Te alcanzo, tengo piernas de turno!"
+   ],
+   "frases_derrota": [
+    "Me faltan cien para la micro. Camino nomás",
+    "Este bolsillo tenía algo. Tenía"
+   ],
+   "descripcion": "Sale de trabajar cuando ustedes salen de carretear. Va derecho, rápido y sin ganas de nada. No es mala onda: está cansado."
   },
   {
    "id": "promotora",

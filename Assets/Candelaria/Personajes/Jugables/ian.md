@@ -6,7 +6,7 @@ apodos:
   - Rey del Queso
   - Iown
 tipo: jugable
-titulo: El Rey del Queso
+titulo: Rey del Queso; toma agua y wajea igual
 casa_calle: Camino de la Brisa
 color_pelaje: "#F5A623"
 color_secundario: "#1E2A5A"
@@ -27,25 +27,25 @@ poder_duracion: 8
 poder_recarga: 30
 item_inicial: Botella de agua de litro y medio
 item_efecto: "Tres tragos. Cada uno baja 25 de curadera al que toma. Nadie en la historia ha tomado más agua que Ian en un carrete."
-debilidad: "La noche es para dormir. Desde la mitad de la partida bosteza y recupera el aguante a la mitad de velocidad."
-helado: "El heladero mira lo que pasó, decide no devolverte la plata y le regala a Ian un año de helados gratis y la eximición de todos sus ramos."
+debilidad: La noche es para dormir, y lo anuncia. Desde la mitad de la partida bosteza y recupera el aguante a la mitad de velocidad.
+helado: El heladero mira lo que pasó, decide no devolverte la plata y le regala a Ian un año de helados gratis y la eximición de todos sus ramos. Ian lo acepta sin culpa.
 frases:
   - ¿Su lol?
   - Somos 4, ¿su lol?
-  - Factos
+  - no cap
+  - fuente?
   - "Fuente: me la inventé"
   - Se viene “la noche es para dormir”
-  - Tendría que salir tipo 12 al final
-  - Está lloviendo caleta
   - Dijkstra que no pase por lomos de toro
   - Aplanemos los lomos de toro, me da lo mismo si es 1 millón de pasadas
-  - "Ya reservé! Y no puedo"
+  - Ya reservé! Y no puedo
   - About that...
   - Una rotatoria y a mimir
   - Tengo el grupo muteado en general jajaja
-  - Hizo cambio de personaje como en el GTA
   - Literal la probabilidad es 0
-  - Banco más tarde
+  - ayiuh
+  - el asado dura hasta que yo wajee
+  - Tomé agua toda la noche, no entiendo
 frases_poder:
   - Cheddar, suizo o camembert
   - Con Ian al mando la fiesta se va a armar
@@ -67,13 +67,13 @@ npc_rareza: 0.4
 rivalidad: tala
 socio: valde
 ---
-# Ian — El Rey del Queso
+# Ian — Rey del Queso; toma agua y wajea igual
 
 ## Quién es
 Modelo de lenguaje entrenado con Discord, Fórmula 1 y lácteos. Versión actual: IA-n. Lillo sostiene que cuando habla está calculando con las manos cuál palabra viene después.
-Comando principal: “¿Su lol?”. Se ejecuta solo, casi todos los días desde 2022, y manda la misma lista de siempre. Falta uno.
+Comando principal: "¿Su lol?". Se ejecuta solo, casi todos los días desde 2022, y manda la misma lista de siempre. Falta uno.
 Si le preguntas cualquier cosa técnica responde completo, bien y gratis. Si no sabe, cita la fuente: se la inventó.
-Limitación conocida: se va de waja temprano. El Valde convocó un asado con horario oficial de 8:30 pm hasta que Ian wajee, y todos entendieron la hora de término.
+Tiene un récord y una contradicción: nadie toma más agua que él en un carrete, y aun así el asado donde Valde se convoca con hora de término oficial: hasta que Ian wajee.
 
 ## Cómo se ve el monito
 Amarillo cheddar, con tres hoyitos en la guata y orejas redondas de ratón. Buzo de piloto azul abrochado hasta arriba.

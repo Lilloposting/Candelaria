@@ -72,7 +72,9 @@ namespace Cande
 
             bool bolita = m.Estado == Estado.DePie && !p.SinFrenos && (p.Modo & ModoMov.Rueda) != 0 && e.Tiene(Boton.Correr) && e.Tiene(Boton.Agachar);      // aprieta las dos: rueda, y si se le acabó la pila camina hasta juntar; no se queda gateando
             bool agachado = e.Tiene(Boton.Agachar) && m.Estado == Estado.DePie && !p.SinFrenos && !bolita;
-            bool corre = (p.SinFrenos || e.Tiene(Boton.Correr) && !agachado && !bolita && quiere.Largo2 > 0.1f) && m.Estado != Estado.Caido && (p.PilaInfinita || m.Pila > (m.EsperaPila > 0f ? Reglas.PilaMinCorrer : 0f));
+            // corriendo de seguido (gastó pila el tick anterior) aguanta hasta vaciarla; para arrancar de nuevo hay que juntar PilaMinCorrer. Con el botón apretado sin poder correr, la pila igual se recupera
+            bool seguido = m.EsperaPila >= Reglas.PilaEspera;
+            bool corre = (p.SinFrenos || e.Tiene(Boton.Correr) && !agachado && !bolita && quiere.Largo2 > 0.1f) && m.Estado != Estado.Caido && (p.PilaInfinita || (seguido ? m.Pila > 0f : m.Pila >= Reglas.PilaMinCorrer));
             float tope = m.Estado == Estado.Caido ? 0.7f : agachado ? Reglas.Agachado : corre ? Reglas.Correr : Reglas.Caminar;
             tope *= p.Velocidad <= 0f ? 1f : p.Velocidad;
             bool rueda = false, sube = false, campo = false; float cuesta = 0f;

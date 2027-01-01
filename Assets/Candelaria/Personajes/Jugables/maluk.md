@@ -28,30 +28,30 @@ poder_duracion: 8
 poder_recarga: 35
 item_inicial: Tres barritas de proteína
 item_efecto: Cada una cura 10 y devuelve un cuarto del aguante. Si se la das a un amigo cura 15, porque la necesita.
-debilidad: Está leyendo la documentación. Al abrir el mapa camina a la mitad de la velocidad y le llegan notificaciones que suenan a 8 metros.
-helado: Te dice que te lo comas igual, porque necesitas las proteínas que tiene.
+debilidad: Está leyendo la documentación, y no sabe sapear en silencio. Al abrir el mapa camina a la mitad de la velocidad y le llegan notificaciones que suenan a 8 metros.
+helado: Te dice que te lo comas igual, del suelo si es necesario, porque necesitas las proteínas que tiene.
 frases:
   - setup setup setup
   - Damn
-  - Gah damn
+  - Heavy
   - Bruvvvv
   - No hay chance
-  - ¿A qué hora?
   - Poggerssss
-  - Heavy
+  - ya yes
+  - gonna cry?
   - Ahora dilo sin llorar
-  - Con eso no se juega
-  - Se vienen cositas
   - ¿Discord vacío?
   - Hay dos ahí, tremendo bot Bdo
+  - Léanse la doc
   - 40 chats sin leer, criminal
   - yaaa apáñame, si es la última
-  - Léanse la doc
+  - A Risv no lo llevo, por asegurado
+  - Cree un ticket. Uno. Por una vez.
 frases_poder:
   - Está allá, yo no dije nada
   - Es de mi agrado comunicarles que viene por ti
-  - ¿Quién me crea el ticket?
   - No sabía que tenía mi propio verbo
+  - malukeo, con cariño
 frases_botado:
   - No fue culpa del server
   - Trató y cagó
@@ -73,8 +73,9 @@ socio: abdo
 
 ## Quién es
 El soporte técnico del grupo. Administra un servidor de películas, avisa las mantenciones con comunicado oficial y espera que alguien, alguna vez, le cree un ticket.
-Escribe con tildes y signos de pregunta completos, y a la línea siguiente pone "Bruvvvv". A lo demás responde con un sticker.
+Escribe con tildes y signos de pregunta completos, y a la línea siguiente pone "Bruvvvv". A lo demás responde "damn" o con un sticker.
 Malukear es sapear, y viene de él. No lo hace de malo: tenía el dato, alguien lo iba a preguntar y era más eficiente mandarlo altiro.
+Tiene auto y una lista de gente que no puede subir. Risv está primero, por asegurado.
 
 ## Cómo se ve el monito
 Gris grafito con ribetes turquesa que se prenden cuando le llega un mensaje. Jockey con antenita que gira y apunta a la enemiga más cercana.

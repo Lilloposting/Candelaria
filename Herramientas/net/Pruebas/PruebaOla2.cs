@@ -319,8 +319,8 @@ namespace Cande.Pruebas
         }
         [Prueba] static void LosLancesSalenSolosYNoAplastanLaNoche()
         {
-            int min = 99, max = 0; HashSet<string> vistos = new HashSet<string>(); for (int s = 1; s <= 10; s++) { Mesa t = new Mesa("lillo,pablo,risv", s, true); Azar az = new Azar(s); t.Correr(500f, () => { if (t.S.Tick % 45 == 0) for (int i = 0; i < 3; i++) { t.Ent(i, az.EnCirculo(1f)); if (t.M(i) != null && t.M(i).Pos.XZ.Largo > 150f) t.Pon(t.M(i), 0, 30); } foreach (Monito m in t.S.Monitos) if (m.EnPie) { m.Vida = m.VidaMax; m.Sueno = 10f; } }); min = Math.Min(min, t.Ex.LancesHechos); max = Math.Max(max, t.Ex.LancesHechos); foreach (string a in t.Avisos) if (a.StartsWith("lance:")) vistos.Add(a); foreach (Monito m in t.S.Monitos) Ver.Si(m.Plata <= 14, "sin plata infinita: " + m.Plata); }
-            Ver.Si(min >= 3 && max <= 6, "entre " + min + " y " + max + " por noche"); Ver.Si(vistos.Count >= 11, "variados: " + vistos.Count);
+            int min = 99, max = 0; HashSet<string> vistos = new HashSet<string>(); for (int s = 1; s <= 10; s++) { Mesa t = new Mesa("lillo,pablo,risv", s, true); Azar az = new Azar(s); t.Correr(620f, () => { if (t.S.Tick % 45 == 0) for (int i = 0; i < 3; i++) { t.Ent(i, az.EnCirculo(1f)); if (t.M(i) != null && t.M(i).Pos.XZ.Largo > 150f) t.Pon(t.M(i), 0, 30); } foreach (Monito m in t.S.Monitos) if (m.EnPie) { m.Vida = m.VidaMax; m.Sueno = 10f; } }); min = Math.Min(min, t.Ex.LancesHechos); max = Math.Max(max, t.Ex.LancesHechos); foreach (string a in t.Avisos) if (a.StartsWith("lance:")) vistos.Add(a); foreach (Monito m in t.S.Monitos) Ver.Si(m.Plata <= 14, "sin plata infinita: " + m.Plata); }
+            Ver.Si(min >= ModuloExtras.LancesPorRun && max <= ModuloExtras.LancesPorRun, "en una noche de 10 minutos salen los " + ModuloExtras.LancesPorRun + ": entre " + min + " y " + max); Ver.Si(vistos.Count >= 11, "variados: " + vistos.Count);
         }
 
         // ---------- items ----------

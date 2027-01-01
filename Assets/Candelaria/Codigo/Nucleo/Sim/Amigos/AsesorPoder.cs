@@ -28,7 +28,7 @@ namespace Cande
                 case "speedrun": return MePersiguen(m, 12f);
                 case "cachipun": return cerca < 4f;
                 case "falta_1": return en12 == 0 && HayMuerto();
-                case "paquete_usa": return en12 == 0 && Amigos(m, 8f, 2f) >= 2;
+                case "paquete_usa": return en12 == 0 && Amigos(m, 8f, 2f) >= 2 && S.TFase > Reglas.SalidaQuieta;
                 case "animo_mi_perro": return Amigos(m, 10f, 0.6f) >= 1 || m.Vida < m.VidaMax * 0.4f;
                 case "queso_senuelo": return en12 >= 2 || MePersiguen(m, 7f);
                 case "impreza": return Enemigas(m.Pos, 30f) >= 2 && cerca < 14f || Jefa(m.Pos, 8f);

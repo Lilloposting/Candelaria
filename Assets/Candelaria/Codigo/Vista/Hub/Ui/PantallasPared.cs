@@ -31,7 +31,7 @@ namespace Cande.Vista
         }
     }
 
-    /// <summary>El muro de fotos: los 25 finales. A color los que tienes; en gris los que faltan, con una pista.</summary>
+    /// <summary>El muro de fotos: todos los finales. A color los que tienes; en gris los que faltan, con una pista.</summary>
     internal sealed class PantallaMuro : PantallaHub
     {
         sealed class Foto { public FichaFinal F; public BotonHub B; public FotoHub I; public Label N; }

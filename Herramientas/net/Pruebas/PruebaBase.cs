@@ -15,7 +15,15 @@ namespace Cande.Pruebas
         {
             Sala s = Armar.Sala(1); Monito m = s.MonitoDe(0); m.Curadera = 0; V3 p = m.Pos;
             Armar.Correr(s, 2f, () => s.Entrada(0, Armar.Ent(new V2(1, 0)))); float d = m.Pos.X - p.X; Ver.Si(d > 5f && d < 7f, "camina 2 s ~6.2 m, salió " + d);
-            Armar.Correr(s, 12f, () => s.Entrada(0, Armar.Ent(new V2(0, 1), Boton.Correr))); Ver.Si(m.Mov.Pila < 30f, "se cansa: " + m.Mov.Pila); Armar.Correr(s, 8f, () => s.Entrada(0, Armar.Ent(new V2(0, 0)))); Ver.Cerca(m.Mov.Pila, 100f, 1f, "recupera");
+            Armar.Correr(s, 12f, () => s.Entrada(0, Armar.Ent(new V2(0, 1), Boton.Correr))); Ver.Si(m.Mov.Pila < 30f, "se cansa: " + m.Mov.Pila); Armar.Correr(s, Reglas.PilaEspera + Reglas.PilaMax / Reglas.PilaSube + 0.3f, () => s.Entrada(0, Armar.Ent(new V2(0, 0)))); Ver.Cerca(m.Mov.Pila, 100f, 1f, "recupera");
+        }
+        [Prueba] static void LaPilaDeCorrer()
+        {   // de un tirón aguanta hasta vaciarla; con el botón apretado igual se recupera y vuelve a correr al juntar PilaMinCorrer
+            Sala s = Armar.Sala(1); Monito m = s.MonitoDe(0); m.Curadera = 0; float corrio = 0f, t = 0f, vuelve = -1f; bool paro = false;
+            Armar.Correr(s, 14f, () => { s.Entrada(0, Armar.Ent(new V2(0, 1), Boton.Correr)); t += Reglas.Dt; bool corre = m.Vel.XZ.Largo > Reglas.Caminar + 0.5f; if (!paro) { if (corre) corrio += Reglas.Dt; else if (t > 1f) paro = true; } else if (corre && vuelve < 0f) vuelve = t; });
+            float dura = Reglas.PilaMax / Reglas.PilaCorrer, espera = Reglas.PilaEspera + Reglas.PilaMinCorrer / Reglas.PilaSube; Ver.Cerca(corrio, dura, 0.4f, "corre de un tirón lo que dura la pila");
+            Ver.Si(vuelve > 0f && System.Math.Abs(vuelve - corrio - espera) < 0.6f, "con el botón apretado se recupera y vuelve a correr: a los " + (vuelve - corrio) + " s, esperaba " + espera);
+            s = Armar.Sala(1); m = s.MonitoDe(0); m.Curadera = 0; m.Mov.Pila = Reglas.PilaMinCorrer - 8f; Armar.Correr(s, 0.6f, () => s.Entrada(0, Armar.Ent(new V2(0, 1), Boton.Correr))); Ver.Si(m.Vel.XZ.Largo < Reglas.Caminar + 0.3f, "con menos de " + Reglas.PilaMinCorrer + " de pila no arranca: " + m.Vel.XZ.Largo);
         }
         [Prueba] static void Salta()
         {

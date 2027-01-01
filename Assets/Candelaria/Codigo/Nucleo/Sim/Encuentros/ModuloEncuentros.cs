@@ -10,7 +10,7 @@ namespace Cande
     /// </summary>
     public sealed partial class ModuloEncuentros : Modulo
     {
-        public const int MaxGente = 12;
+        public const int MaxGente = 8;
         /// <summary>Multiplica las lucas que se ganan en los encuentros (redondea para abajo, mínimo 1). 1 = los números de ENCUENTROS.md.</summary>
         public static float FactorLucas = 1f;
 
@@ -42,7 +42,7 @@ namespace Cande
             if (S.Tick % 30 == 1) unJugador = Jugadores() <= 1;
             if (contarAfter) ContarAfter(); AtajarEmpujones(); TickMinis(dt); TickEncargos(dt);
             for (int i = 0; i < Noche.Count; i++) Noche[i].Vivir(dt);
-            sinNada += dt; if (Sesiones.Count > 0) sinNada = 0f; TickSucesos(dt); if (sinNada > 90f) Adelantar();
+            sinNada += dt; if (Sesiones.Count > 0) sinNada = 0f; TickSucesos(dt); if (sinNada > 150f) Adelantar();
             TickItems(dt); if (S.Tick % 30 == 7) TickRejas();
             for (int i = restos.Count - 1; i >= 0; i--) if (restos[i].Borrar || (S.Tick + i) % 30 == 0 && JugadorCerca(restos[i].Pos.XZ, 60f) == null) { restos[i].Borrar = true; restos.RemoveAt(i); }
         }

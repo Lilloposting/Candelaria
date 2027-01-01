@@ -10,7 +10,7 @@ namespace Cande
     /// </summary>
     public sealed class ModuloDirector : Modulo
     {
-        public const int MaxNpcs = 26; const float Cerca = 95f, Lejos = 125f, MinAparece = 24f, MaxAparece = 60f;
+        public const int MaxNpcs = 14; const float Cerca = 95f, Lejos = 125f, MinAparece = 24f, MaxAparece = 60f;
         /// <summary>0 tranquilos, 1 en plena pelea.</summary>
         public float Tension { get; private set; }
         public float Presupuesto { get; private set; }
@@ -36,7 +36,7 @@ namespace Cande
         struct Vivo { public int Id; public float SinNadie; }
 
         readonly List<Puesto> puestos = new List<Puesto>(); readonly List<Suelto> sueltos = new List<Suelto>(); readonly List<Vivo> vivos = new List<Vivo>(); readonly List<V2> camino = new List<V2>(); readonly List<float> pesos = new List<float>();
-        float calma, persecucion, trueno, reintento; bool pico, sol, vinoSola; int perseguidores, jefa, humanos; V2 meta;
+        float calma, persecucion, trueno, reintento; bool pico, sol, vinoSola, hayDisco; int perseguidores, jefa, humanos; V2 meta, disco; string puerta = "";
 
         protected override void AlConectar()
         {
@@ -54,11 +54,11 @@ namespace Cande
             int pide = (int)S.Run.Opcion("mods", -1f); if (Fijos.HasValue) S.Run.Mods = Fijos.Value; else if (pide >= 0) S.Run.Mods = (Modificador)pide; else ElegirMods(); if (Mod(Modificador.PuenteCortado)) CortarUno(ini);
             if (!S.Mundo.Ruta(ini, meta, camino, ModoRuta.Calle)) { camino.Clear(); camino.Add(meta); } camino.Insert(0, ini);
             Suelta("quiltro", 0.5f, 2, 0f, 55f); Suelta("choma_hackeado", 0.7f, 1, 45f, 90f); Suelta("la_cobra", 0.9f, 1, 50f, 80f); Suelta("la_ex", 0.9f, 1, 80f, 90f); Suelta("la_del_after", 0.8f, 1, 180f, 150f); Suelta("viejo_120", 1.1f, 1, 60f, 75f); Suelta("ninja_pudahuel", 1.5f, 1, 40f, 55f); Suelta("el_monje", 0.6f, 1, 25f, 75f);
-            float pr = 0f, ph = 0f; foreach (FichaNpc f in S.Fichas.Npcs)
+            disco = ini; hayDisco = c != null; puerta = ElegirPuerta(); float pr = 0f, ph = 0f; foreach (FichaNpc f in S.Fichas.Npcs)
             {
                 if (!Mios.Contains(f.Id)) continue; if (f.Id == "rena") pr = Math.Max(0.05f, f.Probabilidad); else if (f.Id == "hartmann") ph = Math.Max(0.05f, f.Probabilidad);
                 if (f.Clase == "jefa") continue; bool suelta = Anda(f.Id);
-                if (!suelta && f.Clase == "enemiga" && f.Id != "vieja_en_bata" && f.Id != "choro_copec") { Suelta(f.Id, 1.1f, 3, 20f, 20f); suelta = true; }
+                if (!suelta && f.Clase == "enemiga" && f.Id != "vieja_en_bata" && f.Id != "choro_copec") { Suelta(f.Id, 1.3f, 2, 60f, 45f); suelta = true; }
                 if (!suelta) Colocar(f);
             }
             JefaId = pr + ph <= 0f ? "" : S.Azar.Prob(pr / (pr + ph)) ? "rena" : "hartmann";
@@ -66,13 +66,21 @@ namespace Cande
             trueno = S.Azar.Entre(8f, 25f); Revisar();
         }
         public override void TerminarRun() { Olvidar(); }
-        void Olvidar() { puestos.Clear(); sueltos.Clear(); vivos.Clear(); camino.Clear(); Tension = Presupuesto = Respiro = Avance = calma = persecucion = reintento = 0f; pico = sol = vinoSola = false; jefa = perseguidores = 0; }
+        void Olvidar() { puerta = ""; puestos.Clear(); sueltos.Clear(); vivos.Clear(); camino.Clear(); Tension = Presupuesto = Respiro = Avance = calma = persecucion = reintento = 0f; pico = sol = vinoSola = false; jefa = perseguidores = 0; }
         void Suelta(string id, float costo, int max, float desde, float cada)
         {
             FichaNpc f = S.Fichas.Npc(id); if (f == null || !Mios.Contains(id)) return; if (f.Clase == "mina" && Mod(Modificador.NocheDeMinas)) { costo *= 0.5f; max *= 2; desde *= 0.4f; cada *= 0.4f; } if (id == "quiltro" && Mod(Modificador.Quiltros)) { costo *= 0.4f; max += 3; cada = 8f; }
             sueltos.Add(new Suelto { F = f, Costo = costo, Max = max, Desde = desde, Cada = cada });
         }
         bool Anda(string id) { for (int i = 0; i < sueltos.Count; i++) if (sueltos[i].F.Id == id) return true; return false; }
+        /// <summary>De los que se ponen en la puerta de la disco (bartender, tía del completo, promotora...), el único que acompaña al guardia esta noche. El resto se va a sus otros lugares.</summary>
+        string ElegirPuerta()
+        {
+            List<string> l = new List<string>(); foreach (FichaNpc f in S.Fichas.Npcs) { if (!Mios.Contains(f.Id) || f.Clase == "jefa" || Fijo(f) || Anda(f.Id)) continue; foreach (string d in f.Donde) if (Palabras(d).Contains("candelaria")) { l.Add(f.Id); break; } }
+            return l.Count > 0 ? S.Azar.Uno(l) : "";
+        }
+        /// <summary>Id del que acompaña al guardia en la puerta esta noche ("" = nadie).</summary>
+        public string Puerta { get { return puerta; } }
 
         /// <summary>Cada uno va a su casa: se toma la que quede mas al medio de las del grupo a las que se llega a pata.</summary>
         V2 Rumbo(V2 ini)
@@ -109,15 +117,17 @@ namespace Cande
         void Poner(FichaNpc f, V2 p, float rumbo) { if (f != null) puestos.Add(new Puesto { F = f, P = p, Rumbo = rumbo }); }
         void Colocar(FichaNpc f)
         {
-            bool pacos = f.Id == "pacos", mina = f.Clase == "mina" && Mod(Modificador.NocheDeMinas), seguro = f.Clase == "tienda" || mina || pacos && Mod(Modificador.ControlPacos) || f.Id == "velero" && Mod(Modificador.Velaton);
-            if (!seguro && !S.Azar.Prob(pacos ? f.Probabilidad * 0.6f : f.Probabilidad)) return;
-            bool local = f.Id == "cajera_mcdo" || f.Id == "cajero_pronto" || f.Id == "farmaceutica" || f.Id == "dependiente_liquidos"; List<V2> ps = new List<V2>(); List<float> rs = new List<float>(); pesos.Clear();
-            foreach (string d in f.Donde)
+            bool local = f.Id == "cajera_mcdo" || f.Id == "cajero_pronto" || f.Id == "farmaceutica" || f.Id == "dependiente_liquidos";          // el que atiende un local está siempre: sin él no hay a quién comprarle
+            bool pacos = f.Id == "pacos", mina = f.Clase == "mina" && Mod(Modificador.NocheDeMinas), seguro = f.Clase == "tienda" || Fijo(f) || mina || pacos && Mod(Modificador.ControlPacos) || f.Id == "velero" && Mod(Modificador.Velaton);
+            if (!seguro && !S.Azar.Prob((pacos ? f.Probabilidad * 0.6f : f.Probabilidad) * 0.5f)) return;          // la mitad de gente por noche: que cada uno se luzca
+            List<V2> ps = new List<V2>(); List<float> rs = new List<float>(); pesos.Clear();
+            int sacados = 0; foreach (string d in f.Donde)
             {
-                V2 p; float r; if (!Ubicar(d, local, out p, out r)) continue; if (local) { bool ya = false; foreach (V2 o in ps) ya |= V2.Dist(o, p) < 6f; if (!ya) { Poner(f, p, r); ps.Add(p); } continue; }
+                V2 p; float r; if (!Ubicar(d, local, out p, out r)) continue; if (hayDisco && !Fijo(f) && V2.Dist(p, disco) < (f.Id == puerta ? 0f : Reglas.SalidaRadio)) { sacados++; continue; }          // la salida de la disco: el guardia y el de la puerta, nadie más
+                if (local) { bool ya = false; foreach (V2 o in ps) ya |= V2.Dist(o, p) < 6f; if (!ya) { Poner(f, p, r); ps.Add(p); } continue; }
                 ps.Add(p); rs.Add(r); pesos.Add(1f / (30f + AlCamino(p))); if (pacos && Mod(Modificador.ControlPacos)) break;       // el primero de la lista es Alcalde Delano
             }
-            if (local) return; if (ps.Count == 0) { ps.Add(S.Mundo.PuntoCalle(S.Azar, DelCamino(S.Azar.Entre(0.1f, 0.85f)), 2f, 30f)); rs.Add(S.Azar.Entre(-3f, 3f)); pesos.Add(1f); }
+            if (local || ps.Count == 0 && sacados > 0) return; if (ps.Count == 0) { ps.Add(S.Mundo.PuntoCalle(S.Azar, DelCamino(S.Azar.Entre(0.1f, 0.85f)), 2f, 30f)); rs.Add(S.Azar.Entre(-3f, 3f)); pesos.Add(1f); }
             for (int k = mina ? 2 : 1; k > 0; k--)
             {
                 int i = S.Azar.Peso(pesos); V2 p = ps[i]; if (k == 2) p = S.Mundo.PuntoCalle(S.Azar, DelCamino(S.Azar.Entre(0.2f, 0.9f)), 2f, 30f); Poner(f, p, rs[i]); if (pacos) Poner(f, p + Mate.Dir(rs[i]).Derecha * 3f, rs[i]);
@@ -150,12 +160,12 @@ namespace Cande
             Medir(dt); if (S.Tick % 15 == 0) { Revisar(); Limpiar(0.5f); } Clima(dt);
             if (Respiro > 0f) { Respiro -= dt; Presupuesto += Ritmo() * 0.3f * dt; return; }
             Presupuesto = Math.Min(5f, Presupuesto + Ritmo() * dt); reintento -= dt; if (S.Tick % 30 == 0) SinApuros();
-            if (reintento <= 0f && !sol && !(pico && perseguidores == 0) && S.TFase > 18f && !(jefa != 0 && humanos < 5)) { reintento = 0.5f; Invocar(); }
+            if (reintento <= 0f && !sol && !(pico && perseguidores == 0) && S.TFase > 45f && !(jefa != 0 && humanos < 5)) { reintento = 0.5f; Invocar(); }
         }
         /// <summary>Presupuesto por segundo.</summary>
-        float Ritmo() { return (0.6f + 0.4f * S.Run.Opcion("bravura", 1f)) * 0.085f * (1f + S.TFase / 60f * 0.16f + Avance * 0.9f + Mate.Uno(calma / 45f)) * (0.6f + 0.13f * Math.Min(7, humanos)); }
+        float Ritmo() { return (0.6f + 0.4f * S.Run.Opcion("bravura", 1f)) * 0.045f * (1f + S.TFase / 60f * 0.16f + Avance * 0.9f + Mate.Uno(calma / 45f)) * (0.6f + 0.13f * Math.Min(7, humanos)); }
         /// <summary>Cuantos sueltos a la vez.</summary>
-        int Tope() { return Math.Min(10, 2 + (humanos + 1) / 2 + (int)(S.TFase / 150f)); }
+        int Tope() { return Math.Min(5, 1 + (humanos + 1) / 3 + (int)(S.TFase / 240f)); }
 
         void Medir(float dt)
         {
@@ -175,12 +185,16 @@ namespace Cande
         /// <summary>Gasta presupuesto en alguien que no este puesto ya, y lo hace aparecer donde nadie mira.</summary>
         void Invocar()
         {
-            if (vivos.Count >= Tope() || S.Npcs.Count >= MaxNpcs - 3) return; pesos.Clear(); float tot = 0f;
+            if (vivos.Count >= Tope() || Gente() >= MaxNpcs - 3) return; pesos.Clear(); float tot = 0f;
             for (int i = 0; i < sueltos.Count; i++) { Suelto s = sueltos[i]; float w = s.Costo <= Presupuesto && S.TFase >= s.Desde && S.TFase >= s.Listo && Hay(s.F) < s.Max ? (0.15f + s.F.Probabilidad) * (s.F.Hostil ? 1.6f : 1f) : 0f; pesos.Add(w); tot += w; }
             if (tot <= 0f) return; int cual = S.Azar.Peso(pesos); Suelto e = sueltos[cual]; V2 p; if (!Escondite(out p)) return;
             Npc n = S.CrearNpc(e.F.Id, p, S.Azar.Entre(-3f, 3f)); if (n == null) return; Presupuesto -= e.Costo; e.Listo = S.TFase + e.Cada; sueltos[cual] = e; vivos.Add(new Vivo { Id = n.Id }); reintento = 3f;
         }
         int Hay(FichaNpc f) { int n = 0; for (int i = 0; i < S.Npcs.Count; i++) if (S.Npcs[i].Ficha == f) n++; return n; }
+        /// <summary>La gente que cuenta para el tope (MaxNpcs): la que camina de relleno (ModuloPeatones) lleva su propia cuenta. vivos = sin los que ya se están borrando.
+        /// Todo módulo que compare con MaxNpcs cuenta con esto, no con S.Npcs.Count.</summary>
+        public static int Gente(Sala s, bool vivos = false) { int n = 0; for (int i = 0; i < s.Npcs.Count; i++) if (!s.Npcs[i].Ficha.Relleno && !(vivos && s.Npcs[i].Borrar)) n++; return n; }
+        int Gente(bool vivos = false) { return Gente(S, vivos); }
         /// <summary>Un punto mas alla hacia donde va; si esta parado, por el camino del grupo.</summary>
         V2 Adelante(Monito m, float metros)
         {
@@ -204,15 +218,22 @@ namespace Cande
             return true;
         }
         float MasCerca(V2 p) { float r = 1e9f; for (int i = 0; i < S.Monitos.Count; i++) { Monito m = S.Monitos[i]; if (m.Vivo && !m.Llego) r = Math.Min(r, V2.Dist2(m.Pos.XZ, p)); } return (float)Math.Sqrt(r); }
-        /// <summary>Prende los puestos que tienen a alguien cerca y apaga los que quedaron solos.</summary>
+        /// <summary>Los que atienden un local y el guardia de la disco: se prenden primero y no cuentan para el tope blando de puestos.</summary>
+        static bool Fijo(FichaNpc f) { return f.Id == "cajera_mcdo" || f.Id == "cajero_pronto" || f.Id == "farmaceutica" || f.Id == "dependiente_liquidos" || f.Id == "guardia_candelaria"; }
+        /// <summary>Prende los puestos que tienen a alguien cerca y apaga los que quedaron solos. Primero los fijos, después el resto.</summary>
         void Revisar()
         {
-            for (int i = 0; i < puestos.Count; i++)
+            int hay = Gente(); for (int i = 0; i < puestos.Count; i++)
             {
                 Puesto p = puestos[i]; if (p.Espera > 0f) p.Espera -= 0.5f;
-                if (p.NpcId != 0) { Npc n = S.Buscar(p.NpcId) as Npc; if (n == null || n.Ficha != p.F) { p.NpcId = 0; p.Espera = p.F.Clase == "tienda" ? 30f : 1e9f; } else if (!n.Es(Marca.Persiguiendo) && MasCerca(n.Mov.Pos.XZ) > Lejos) { p.P = n.Casa; n.Borrar = true; p.NpcId = 0; } continue; }
-                if (p.Espera > 0f || S.Npcs.Count >= MaxNpcs - 6 || MasCerca(p.P) > Cerca) continue; Npc c = S.CrearNpc(p.F.Id, p.P, p.Rumbo); if (c != null) p.NpcId = c.Id;
+                if (p.NpcId != 0) { Npc n = S.Buscar(p.NpcId) as Npc; if (n == null || n.Ficha != p.F) { p.NpcId = 0; p.Espera = p.F.Clase == "tienda" ? 30f : 1e9f; } else if (!n.Es(Marca.Persiguiendo) && MasCerca(n.Mov.Pos.XZ) > Lejos) { p.P = n.Casa; n.Borrar = true; p.NpcId = 0; } }
             }
+            for (int vuelta = 0; vuelta < 2; vuelta++)
+                for (int i = 0; i < puestos.Count; i++)
+                {
+                    Puesto p = puestos[i]; bool fijo = Fijo(p.F); if (p.NpcId != 0 || fijo != (vuelta == 0) || p.Espera > 0f || hay >= MaxNpcs - (fijo ? 2 : 6) || MasCerca(p.P) > Cerca) continue;
+                    Npc c = S.CrearNpc(p.F.Id, p.P, p.Rumbo); if (c != null) { p.NpcId = c.Id; hay++; }
+                }
         }
         /// <summary>Se va el que quedo lejos; y si otros modulos trajeron mas gente, sobra el mas lejano.</summary>
         void Limpiar(float dt)
@@ -223,9 +244,9 @@ namespace Cande
                 float d = MasCerca(n.Mov.Pos.XZ); v.SinNadie = d > MaxAparece + 25f ? v.SinNadie + dt : 0f; vivos[i] = v; if (v.SinNadie > 5f || d > Lejos || sol && d > 40f) { n.Borrar = true; vivos.RemoveAt(i); }
             }
             if (jefa != 0 && S.Buscar(jefa) == null) { S.Emitir(new Evento { Tipo = TipoEvento.Jefa, A = jefa, N = 0f, Para = -1 }); jefa = 0; }
-            int hay = 0; for (int i = 0; i < S.Npcs.Count; i++) if (!S.Npcs[i].Borrar) hay++; for (; hay > MaxNpcs; hay--) if (!SacarLejano()) break;
+            for (int hay = Gente(true); hay > MaxNpcs; hay--) if (!SacarLejano()) break;
         }
-        bool SacarLejano() { Npc r = null; float md = -1f; for (int i = 0; i < S.Npcs.Count; i++) { Npc n = S.Npcs[i]; if (n.Borrar || n.Dueno != 0 || n.Ficha.Clase == "jefa") continue; float d = MasCerca(n.Mov.Pos.XZ); if (d > md) { md = d; r = n; } } if (r == null) return false; r.Borrar = true; for (int i = 0; i < puestos.Count; i++) if (puestos[i].NpcId == r.Id) { puestos[i].NpcId = 0; puestos[i].Espera = 10f; } return true; }
+        bool SacarLejano() { Npc r = null; float md = -1f; for (int i = 0; i < S.Npcs.Count; i++) { Npc n = S.Npcs[i]; if (n.Borrar || n.Dueno != 0 || n.Ficha.Clase == "jefa" || n.Ficha.Relleno) continue; float d = MasCerca(n.Mov.Pos.XZ); if (d > md) { md = d; r = n; } } if (r == null) return false; r.Borrar = true; for (int i = 0; i < puestos.Count; i++) if (puestos[i].NpcId == r.Id) { puestos[i].NpcId = 0; puestos[i].Espera = 10f; } return true; }
 
         void Clima(float dt)
         {
@@ -262,7 +283,7 @@ namespace Cande
         {
             Npc ya = S.Buscar(jefa) as Npc; if (ya != null) { if (V2.Dist(ya.Casa, donde) < 5f) return; ya.Casa = donde; if (V2.Dist(ya.Mov.Pos.XZ, donde) > 70f) S.Mandar(ya, S.Mundo.PuntoCalle(S.Azar, donde, min, max)); return; }
             if (JefaId == "") return; V2 p = donde; for (int i = 0; i < 12; i++) { p = S.Mundo.PuntoCalle(S.Azar, donde, min, max); if (MasCerca(p) > 11f && (i > 7 || !AlguienVe(p, 0f))) break; }
-            if (S.Npcs.Count >= MaxNpcs) SacarLejano(); Npc n = S.CrearNpc(JefaId, p, Mate.Rumbo(donde - p)); if (n == null) return; n.Casa = donde; jefa = n.Id;
+            if (Gente() >= MaxNpcs) SacarLejano(); Npc n = S.CrearNpc(JefaId, p, Mate.Rumbo(donde - p)); if (n == null) return; n.Casa = donde; jefa = n.Id;
             S.Emitir(new Evento { Tipo = TipoEvento.Jefa, A = n.Id, N = 1f, Txt = JefaId, Pos = n.Pos, Para = -1 }); S.Toast(-1, JefaId == "rena" ? "Tac. Tac. Tac. Viene la Rena" : "Chin chin chin. Viene la Hartmann", 2);
         }
         bool AlguienVe(V2 p, float y) { for (int i = 0; i < S.Monitos.Count; i++) { Monito m = S.Monitos[i]; if (m.EnPie && Math.Abs(Mate.DifAngulo(m.Jugador >= 0 ? m.Ent.Rumbo : m.Mov.Rumbo, Mate.Rumbo(p - m.Pos.XZ))) < 0.8f && S.Mundo.Ve(m.Pos + new V3(0, 1.5f, 0), p.Con(m.Pos.Y + 1.2f))) return true; } return false; }

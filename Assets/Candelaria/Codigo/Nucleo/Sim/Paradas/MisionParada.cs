@@ -63,9 +63,11 @@ namespace Cande
         /// <summary>Cuántos amigos de m están a menos de r del punto.</summary>
         protected int Barra(Monito m, V3 p, float r) { int n = 0; for (int i = 0; i < S.Monitos.Count; i++) { Monito o = S.Monitos[i]; if (o != m && o.EnPie && Aqui(o) && V3.Dist(o.Mov.Pos, p) < r) n++; } return n; }
         /// <summary>Se puede partir: no está en eso, no está cerrada y a alguien de los que están le falta el premio.</summary>
+        /// <summary>Lo vio wajear el que atiende aquí (ModuloWaja): esta parada no lo atiende.</summary>
+        protected bool Vetado(Monito m) { return LugarId != "" && S.NoAtiende(m, null, LugarId); }
         public bool Disponible(Monito m)
         {
-            if (Jugando || Cerrada || Enfria > 0f || !m.EnPie || m.Cargando != 0) return false; if (P.LeFalta(m, Id)) return true;
+            if (Jugando || Cerrada || Enfria > 0f || !m.EnPie || m.Cargando != 0 || Vetado(m)) return false; if (P.LeFalta(m, Id)) return true;
             for (int i = 0; i < S.Monitos.Count; i++) if (S.Monitos[i].EnPie && Aqui(S.Monitos[i]) && P.LeFalta(S.Monitos[i], Id)) return true; return false;
         }
 
@@ -172,7 +174,7 @@ namespace Cande
         /// <summary>Donde se parte la misión. Queda marcado para el que llega y, después de perder, dice cuánto falta para intentarlo de nuevo.</summary>
         protected Interactuable Partida(V3 pos, float radio, float segundos, Func<Monito, string> texto, Action<Monito> partir)
         {
-            EnPunto(pos, radio, 0f, m => !Jugando && !Cerrada && Enfria > 0f && P.LeFalta(m, Id) ? "En " + (int)Math.Ceiling(Enfria) + " s se puede de nuevo" : null, m => { }, tarea: false, prioridad: 0);
+            EnPunto(pos, radio, 0f, m => !Jugando && !Cerrada && P.LeFalta(m, Id) ? Vetado(m) ? m.Jugador >= 0 ? "No te atienden: te vieron wajear" : null : Enfria > 0f ? "En " + (int)Math.Ceiling(Enfria) + " s se puede de nuevo" : null : null, m => { }, tarea: false, prioridad: 0);
             return Marcar(EnPunto(pos, radio, segundos, m => Disponible(m) ? texto(m) : null, m => { if (Disponible(m)) partir(m); }));
         }
         protected Interactuable Partida(string punto, Func<Monito, string> texto, Action<Monito> partir) { PuntoInterior p; L.Plano.Punto(punto, out p); return Partida(L.AMundo(p.Pos), p.Radio, 0f, texto, partir); }

@@ -11,13 +11,15 @@ namespace Cande.Vista
         sealed class Globo { public VisualElement Raiz, Cuerpo; public Label T; public Lienzo Cola; public int Id; public float Queda, Edad, Dura; public Vector3 Pos; public bool Vivo, Grita; public float Dist, X, Y, Esc, Ancho, Alto, Sube, Ve; public bool EnVista; }
         const int MaxNombres = 14, MaxGlobos = 10; const float RangoNombre = 34f, RangoGlobo = 45f;
         readonly List<Nombre> nombres = new List<Nombre>(); readonly List<Globo> globos = new List<Globo>(); int uso;
+        /// <summary>Apodos que la sala le puso a alguien por esta noche (Efecto "apodo:texto", A = entidad, se repite cada 5 s): van en vez del nombre, también sobre la cabeza propia.</summary>
+        readonly Dictionary<int, string> apodos = new Dictionary<int, string>(); readonly Dictionary<int, float> apodosHasta = new Dictionary<int, float>();
 
         protected override void Armar()
         {
             for (int i = 0; i < MaxNombres; i++) { Nombre n = new Nombre(); n.T = Ui.Texto("", "et-t tt"); n.V = new Lienzo((t, w, h) => { t.RectRedondo(0f, 0f, w, h, h * 0.5f, new Tinta(14, 12, 18, 190)); if (n.Vida > 0.01f) t.RectRedondo(1f, 1f, Mathf.Max(h - 2f, (w - 2f) * n.Vida), h - 2f, h * 0.5f, n.Vida < 0.35f ? new Tinta(242, 97, 76) : new Tinta(126, 208, 127)); }, "et-v"); n.Raiz = Ui.Movil(Ui.Caja("et", Ui.Caja("et-c", n.T, n.V))); Ui.Ver(n.Raiz, false); Raiz.Add(n.Raiz); nombres.Add(n); }
             for (int i = 0; i < MaxGlobos; i++) { Globo g = new Globo(); g.T = Ui.Texto("", "gl-t"); g.Cola = new Lienzo((t, w, h) => t.Convexo(new Tinta(253, 246, 226), w * 0.5f - 9f, -1f, w * 0.5f + 9f, -1f, w * 0.5f - 2f, h - 1f), "gl-cola"); g.Cuerpo = Ui.Caja("gl", g.T); g.Raiz = Ui.Movil(Ui.Caja("gl-c", Ui.Caja("gl-in", g.Cuerpo, g.Cola))); Ui.Ver(g.Raiz, false); Raiz.Add(g.Raiz); globos.Add(g); }
         }
-        protected override void AlCerrar() { foreach (Globo g in globos) { g.Vivo = false; Ui.Ver(g.Raiz, false); } foreach (Nombre n in nombres) { n.Id = 0; Ui.Ver(n.Raiz, false); } }
+        protected override void AlCerrar() { apodos.Clear(); apodosHasta.Clear(); foreach (Globo g in globos) { g.Vivo = false; Ui.Ver(g.Raiz, false); } foreach (Nombre n in nombres) { n.Id = 0; Ui.Ver(n.Raiz, false); } }
 
         /// <summary>Pone una frase sobre una entidad. La usa el evento Decir; también se puede llamar desde afuera.</summary>
         public void Decir(int id, string frase, V3 pos)
@@ -25,7 +27,13 @@ namespace Cande.Vista
             if (string.IsNullOrEmpty(frase)) return; Globo g = null; foreach (Globo x in globos) if (x.Vivo && x.Id == id) g = x; if (g == null) foreach (Globo x in globos) if (!x.Vivo) { g = x; break; } if (g == null) { g = globos[0]; foreach (Globo x in globos) if (x.Queda < g.Queda) g = x; }
             g.Vivo = true; g.Id = id; g.Edad = 0f; g.Pos = pos.U(); g.Dura = g.Queda = 2.1f + Mathf.Min(4f, frase.Length * 0.055f); g.Grita = frase.Length < 40 && (frase.IndexOf('!') >= 0 || frase == frase.ToUpperInvariant() && frase.Length > 3); g.T.text = frase; Ui.Clase(g.Cuerpo, "gl-grito", g.Grita); Ui.Clase(g.Cuerpo, "gl-corto", frase.Length < 16); g.Raiz.BringToFront();
         }
-        public override void AlEvento(in Evento e) { if (!Abierta) return; if (e.Tipo == TipoEvento.Decir) Decir(e.A, e.Txt, e.Pos); else if (e.Tipo == TipoEvento.Chat) { JugadorRun j = U.Jugador(e.A); if (j != null && j.MonitoId != 0) { EntidadVista v = U.P.Buscar(j.MonitoId); if (v != null) Decir(j.MonitoId, e.Txt, v.Pos); } } }
+        public override void AlEvento(in Evento e)
+        {
+            if (e.Tipo == TipoEvento.Efecto && e.Txt != null && e.Txt.StartsWith("apodo:", System.StringComparison.Ordinal)) { if (e.N > 0f && e.Txt.Length > 6) { apodos[e.A] = e.Txt.Substring(6); apodosHasta[e.A] = Time.time + 12f; } else { apodos.Remove(e.A); apodosHasta.Remove(e.A); } return; }
+            if (e.Tipo == TipoEvento.Fase && (Fase)(int)e.N != Fase.Run) { apodos.Clear(); apodosHasta.Clear(); }
+            Hablar(e);
+        }
+        void Hablar(in Evento e) { if (!Abierta) return; if (e.Tipo == TipoEvento.Decir) Decir(e.A, e.Txt, e.Pos); else if (e.Tipo == TipoEvento.Chat) { JugadorRun j = U.Jugador(e.A); if (j != null && j.MonitoId != 0) { EntidadVista v = U.P.Buscar(j.MonitoId); if (v != null) Decir(j.MonitoId, e.Txt, v.Pos); } } }
 
         /// <summary>Se llama después de mover cámara y cuerpos.</summary>
         internal void Ubicar(float dt)
@@ -33,7 +41,7 @@ namespace Cande.Vista
             if (U.P == null) return; uso++; EntidadVista mia = U.P.Mia; V3 yo = mia != null ? mia.Pos : new V3(0, 0, 0); IList<EntidadVista> l = U.P.Entidades; int n = 0;
             if (l != null) for (int i = 0; i < l.Count && n < MaxNombres; i++)
             {
-                EntidadVista e = l[i]; if (e == null || e.EsMia || e.Es(Marca.Invisible)) continue; bool amigo = e.Clase == Clase.Monito; if (!amigo && (e.Clase != Clase.Npc || !e.Es(Marca.Marcada) && !e.Es(Marca.Persiguiendo))) continue; if (e.Pose == Estado.Adentro || e.Pose == Estado.Muerto && !e.Es(Marca.Fantasma)) continue;
+                EntidadVista e = l[i]; if (e == null || e.EsMia && !Apodado(e.Id) || e.Es(Marca.Invisible)) continue; bool amigo = e.Clase == Clase.Monito; if (!amigo && (e.Clase != Clase.Npc || !e.Es(Marca.Marcada) && !e.Es(Marca.Persiguiendo))) continue; if (e.Pose == Estado.Adentro || e.Pose == Estado.Muerto && !e.Es(Marca.Fantasma)) continue;
                 float d = V3.Dist(e.Pos, yo); if (d > (amigo ? RangoNombre : 20f)) continue; Vector2 p; if (!U.APantalla(U.Cabeza(e.Id, e.Pos), out p) || p.x < -60f || p.x > U.Ancho + 60f || p.y < -40f || p.y > U.Alto + 20f) continue;
                 Nombre q = null; for (int k = 0; k < nombres.Count; k++) if (nombres[k].Id == e.Id) { q = nombres[k]; break; } if (q == null) for (int k = 0; k < nombres.Count; k++) if (nombres[k].Uso < uso - 1 || nombres[k].Id == 0) { q = nombres[k]; q.Id = e.Id; q.Txt = ""; q.Vida = -1f; break; } if (q == null) continue;
                 q.Uso = uso; n++; string s = Titulo(e, amigo); if (!ReferenceEquals(q.Txt, s)) { q.Txt = s; Ui.Poner(q.T, s); Ui.Clase(q.T, "et-mala", !amigo); Ui.Clase(q.T, "et-solo", amigo && e.Slot < 0); } bool vida = e.Vida01 < 0.985f; Ui.Ver(q.V, vida); if (vida && Mathf.Abs(q.Vida - e.Vida01) > 0.01f) { q.Vida = e.Vida01; q.V.Repintar(); }
@@ -71,8 +79,10 @@ namespace Cande.Vista
         /// <summary>Borde de arriba de lo más alto que tapa ese rectángulo; 1e9 si está libre.</summary>
         float Techo(float x0, float y0, float x1, float y1) { float r = 1e9f; for (int i = 0; i < nr; i++) { int k = i * 4; if (x0 < rect[k + 2] && x1 > rect[k] && y0 < rect[k + 3] && y1 > rect[k + 1] && rect[k + 1] < r) r = rect[k + 1]; } return r; }
         static float Rebote(float t) { if (t > 0.35f) return 1f; float k = t / 0.35f; return 1f + Mathf.Sin(k * Mathf.PI * 1.5f - Mathf.PI * 0.5f) * (1f - k) * 0.9f + (k - 1f) * 0.05f; }
+        bool Apodado(int id) { float h; if (!apodosHasta.TryGetValue(id, out h)) return false; if (h > Time.time) return true; apodos.Remove(id); apodosHasta.Remove(id); return false; }
         string Titulo(EntidadVista e, bool amigo)
         {
+            string apodo; if (amigo && Apodado(e.Id) && apodos.TryGetValue(e.Id, out apodo)) return apodo;
             if (!amigo) { FichaNpc f = U.NpcDe(e.Modelo); return f != null ? f.Nombre : ""; } FichaJugable a = U.FichaDe(e.Modelo); string n = a != null ? a.Nombre : ""; if (e.Slot < 0) return n; JugadorRun j = U.Jugador(e.Slot); return j != null && j.Nombre != "" ? j.Nombre : n;
         }
     }

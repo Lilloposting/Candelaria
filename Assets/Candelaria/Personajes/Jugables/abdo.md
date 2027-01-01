@@ -7,7 +7,7 @@ apodos:
   - Abdula
   - Abdoposting
 tipo: jugable
-titulo: El que apretó skip cutscene
+titulo: Apretó skip cutscene y no se acuerda
 casa_calle: Av. Pedro Lira
 color_pelaje: "#6A4C9C"
 color_secundario: "#F4D58D"
@@ -28,25 +28,25 @@ poder_duracion: 1.2
 poder_recarga: 55
 item_inicial: Tarrito de aire comprimido
 item_efecto: Empuja 4 metros hacia atrás a una enemiga. Debería tener 3 usos pero trae 2, porque Risv ya le gastó uno.
-debilidad: Siempre le pasa algo. Después de cada Skip queda 3 segundos sin minimapa preguntando dónde está.
-helado: Revisa el bitcoin. Si está alto te compra otro, si está bajo te vende el suyo.
+debilidad: Si algo raro puede pasar, le pasa a él, y al otro día lo cuenta sin sorpresa. Después de cada Skip queda 3 segundos sin minimapa preguntando cmo llegó aca.
+helado: Revisa el bitcoin con cara de inversionista. Si está alto te compra otro; si está bajo te vende el suyo, a precio de mercado.
 frases:
   - q paja wn
-  - banco
   - He de bancar
-  - "-.-"
+  - gooood
+  - -.-
   - voy en 5
-  - ¿y ahora dónde estoy?
-  - falta 1
   - lacago
   - no se peleen
   - cmo llegamos aca
   - "Jóvenes: es de mi agrado informarles q estamos perdidos"
-  - si somos mas de dos no es date
   - golfit?
-  - bruh
-  - nadie llega tarde si nadie sabe la hra
+  - para pensar señores
+  - casa abdo hoy?
+  - si somos mas de dos no es date
   - te ofrezco 10 y un vitara
+  - Abdoposting vive en las almas que inspiró
+  - Pablo dijo puedo. Ya sabemos cómo termina
 frases_poder:
   - skip cutscene
   - Poof
@@ -56,6 +56,7 @@ frases_botado:
   - rip
   - vdd q esto era obvio
   - Casabdo queda cerrada por duelo
+  - obvio que me pasó a mí
 frases_rescate:
   - te paso a buscar?
   - ty por esperar, ahora arriba
@@ -64,17 +65,19 @@ frases_reja:
   - Quedan todos cordialmente invitados a mi reja
   - gooood
   - no los voy a echar a ninguna hora
+  - favor confirmar asistencia
 npc_prioridad: rescatar
 npc_rareza: 0.3
 rivalidad: pablo
 socio: lillo
 ---
-# Abdo — El que apretó skip cutscene
+# Abdo — Apretó skip cutscene y no se acuerda
 
 ## Quién es
-Cronista, anfitrión y víctima. Redacta invitaciones como si fueran de matrimonio, con "jóvenes", "favor confirmar" y todo, para terminar viendo carreras a las dos de la mañana.
-Banca casi todo por escrito. Si algo raro puede pasar en una noche, le pasa a él, y al otro día lo cuenta sin sorpresa.
-El texto del helado, ese que nos describe a todos en una línea, lo escribió él. Pone paz cuando se pelean y después tira la frase que los hace pelear de nuevo.
+Cronista, anfitrión y víctima. Redacta las invitaciones como si fueran de matrimonio, con "jóvenes", "favor confirmar" y todo, para terminar viendo carreras a las dos de la mañana.
+Le pasan cosas: amanece en bancas que no conoce, se le pitea el Vitara a medianoche y al otro día lo cuenta como quien da el clima.
+Escribió el texto del helado, ese que nos describe a todos en una línea, así que se ganó el derecho a que le devuelvan la mano.
+Pone paz cuando se pelean ("no se peleen") y en el mensaje siguiente tira la frase que los hace pelear de nuevo.
 
 ## Cómo se ve el monito
 Morado noche con las orejas color crema. Tiene un lado del pelo aplastado y la marca de las tablas de una banca en la espalda.
@@ -96,7 +99,7 @@ Quieto en un lugar, pone cara de "-.-".
 
 ## Historias
 - **El Huinganal.** Una mañana apareció en una banca del Huinganal, sin explicación. Kevin dictaminó que "apretó skip cutscene" y quedó.
-- **La carrera (septiembre de 2023).** Invitó a todos a "tirar la talla" a su casa, con aviso de que a las 2 de la mañana ponía la carrera en la tele y promesa de no echar a nadie a ninguna hora.
+- **El Vitara (noviembre de 2023).** Mandó la foto con su mejor pie de página: "pov se te pitea el vitara a las 12 de la noche". Desde entonces lo ofrece en todas las negociaciones, siempre con 10 lucas encima.
 - **El campeonato (mayo de 2025).** Publicó la hoja de ruta de su propio minigolf, con canchas como Puchuncagolfit, La Cordillera Mendoza y Quebrada Golfit. La quinta sigue por definirse.
 - **La mesa (mayo de 2024).** Convocó a cuatro forzudos para entrar una mesa de comedor. Pablo contestó "Puedo". Catorce minutos después, "Mentira no puedo".
 

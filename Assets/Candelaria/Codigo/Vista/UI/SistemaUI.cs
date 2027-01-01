@@ -80,6 +80,7 @@ namespace Cande.Vista
         internal bool Hay3D { get { return SistemaPortada.Yo != null && SistemaPortada.Yo.Activa; } }
         internal readonly Dictionary<int, Recuerdo> Gente = new Dictionary<int, Recuerdo>(); internal readonly List<Recuerdo> Orden = new List<Recuerdo>();
         internal Hud Hud; internal Etiquetas Etiquetas; internal Chat Chat; internal Celular Celular; internal Tienda Tienda; internal Rueda Rueda; internal Mini Mini; internal Menu Menu; internal Pausa Pausa; internal Cine Cine; internal Caido Caido; internal Toasts Toasts; internal Fotos Fotos; internal Papelito Papelito;
+        internal MiniRobo Robo;                                                     // robarle a la gente que camina
         readonly List<Pantalla> pantallas = new List<Pantalla>(); PanelSettings ajustes; UIDocument doc; VisualElement raiz; int pantallaAlto; Fase fase = (Fase)255; int focoEn = -1; float suelta; VisualElement focoA;
 
         protected override void Crear()
@@ -90,6 +91,7 @@ namespace Cande.Vista
             raiz = Ui.Caja("raiz"); r.Add(raiz); StyleSheet uss = Resources.Load<StyleSheet>("UI/Estilos"); if (uss != null) raiz.styleSheets.Add(uss); else Debug.LogWarning("Falta Resources/UI/Estilos.uss");
             Font f = Resources.Load<Font>("UI/CandeTexto"); if (f != null) raiz.style.unityFontDefinition = FontDefinition.FromFont(f); titulo = Resources.Load<Font>("UI/CandeTitulo");
             Hud = Poner(new Hud()); Etiquetas = Poner(new Etiquetas()); raiz.Insert(0, Etiquetas.Raiz); Caido = Poner(new Caido()); Papelito = Poner(new Papelito()); CapaAjena = Ui.Caja("capa"); raiz.Add(CapaAjena); Mini = Poner(new Mini()); Chat = Poner(new Chat()); Tienda = Poner(new Tienda()); Celular = Poner(new Celular()); Rueda = Poner(new Rueda());
+            Robo = Poner(new MiniRobo());
             Menu = Poner(new Menu()); Cine = Poner(new Cine()); Pausa = Poner(new Pausa()); Toasts = Poner(new Toasts());
             Titulos(raiz); Toasts.Abrir(); Cine.Abrir(); Papelito.Abrir(); Menu.Abrir(); Opcion();
         }
@@ -181,6 +183,7 @@ namespace Cande.Vista
             else if (Bajo(Key.H) && !Celular.Abierta && !Tienda.Abierta && !mini && Mio != null) Mandar("guardar", Mio.Casilla >= Reglas.Bolsillos ? Mio.Casilla : Reglas.ManoDer);
             else if (Bajo(Key.P) && !Celular.Abierta && !Tienda.Abierta && !mini) PasarPlata();
             else if (Bajo(Key.B) && !mini && !Tienda.Abierta && !Celular.Abierta) Rueda.Tecla(true);
+            else if (Bajo(Key.X) && fase == Fase.Run && !mini && !Tienda.Abierta && !Celular.Abierta && Mio != null) Mandar("wajear");          // la sala dice si se puede (ModuloWaja)
         }
         void AlCelular() { Rueda.Cerrar(); if (Celular.Abierta) Celular.Cerrar(); else Celular.Abrir(); }
         /// <summary>Lo que piden los botones del mando: "pausa" es Esc y "celular" es Tab.</summary>
@@ -192,6 +195,7 @@ namespace Cande.Vista
         void Escapar()
         {
             if (Pausa.Abierta) { Pausa.Atras(); return; } if (P == null) { Menu.Atras(); return; }
+            if (Robo.Abierta) { Robo.SoltarSolo(); return; }
             if (Mini.Abierta) { Mini.SoltarSolo(); return; } if (Chat.Escribiendo) { Chat.Dejar(); return; } if (Rueda.Abierta) { Rueda.Cerrar(); return; } if (Tienda.Abierta) { Tienda.Cerrar(); return; } if (Celular.Abierta) { Celular.Atras(); return; }
             if (Campo.Escribiendo) { SoltarFoco(); return; } if (OtroOcupa) return; Pausa.Abrir();
         }
@@ -269,7 +273,7 @@ namespace Cande.Vista
             string t = Cosas.Tipo(donde), x = Cosas.De(donde); calidad = 0; icono = "luna"; switch (t)
             {
                 case "casa": { calidad = 2; icono = "casa"; CasaAmigo c = P != null && P.Mundo != null ? P.Mundo.BuscarCasa(x) : null; FichaJugable d = Dueno(c) ?? J.Fichas.Jugable(x); return d != null && d == de ? "amaneció en su casa" : "amaneció donde " + (d != null ? d.Nombre : Textos.Primera(x)); }
-                case "mina": calidad = 2; icono = "corazon"; return "amaneció donde una mina"; case "after": calidad = 1; icono = "nota"; return "amaneció en el after"; case "mapocho": icono = "agua"; return "se lo llevó el Mapocho"; case "vieja": icono = "bicho"; return "amaneció en el sofá de la Tía Pocha"; case "preso": icono = "reja"; return "amaneció en cana"; case "noqueado": icono = "calavera"; return "noqueado en la calle"; case "banca": icono = "banca"; return "amaneció en una banca";
+                case "mina": calidad = 2; icono = "corazon"; return "amaneció donde una mina"; case "after": calidad = 1; icono = "nota"; return "amaneció en el after"; case "mapocho": icono = "agua"; return "se lo llevó el Mapocho"; case "vieja": icono = "bicho"; return "amaneció en el sofá de la Tía Pocha"; case "preso": icono = "reja"; return "amaneció en cana"; case "noqueado": icono = "calavera"; return "noqueado en la calle"; case "banca": icono = "banca"; return "amaneció en una banca"; case "cielo": calidad = 1; icono = "luna"; return "amaneció mirando el cielo"; case "desayuno": calidad = 2; icono = "casa"; return "amaneció donde la Vieja del Pepo"; case "auto_mods": calidad = 1; icono = "luna"; return "amaneció en el auto del Mods";
                 case "lugar": { Lugar l = P != null && P.Mundo != null ? P.Mundo.BuscarLugar(x) : null; icono = Iconos.DeLugar(l); return "amaneció en " + (l != null ? l.Nombre : Textos.Primera(x.Replace('_', ' '))); }
                 case "": case "calle": icono = "arbol"; return "amaneció en la calle"; default: return "amaneció en " + Textos.Primera((x != "" ? x : t).Replace('_', ' '));
             }

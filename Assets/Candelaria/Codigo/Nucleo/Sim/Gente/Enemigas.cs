@@ -9,7 +9,8 @@ namespace Cande
     /// </summary>
     public class ConductaEnemiga : Conducta
     {
-        protected float Aire = 6.5f, Alcance = 1.55f, TAviso = 0.6f, TGolpe = 0.28f, TCansada = 1.7f, Empuje = 5f, TFlop = 1f, aire; V2 dirGolpe; bool pego;
+        protected float Aire = 4.5f, Alcance = 1.55f, TAviso = 0.6f, TGolpe = 0.28f, TCansada = 1.7f, Empuje = 5f, TFlop = 1f, aire; V2 dirGolpe; bool pego;
+        // Aire = segundos que persigue de un tirón: apenas más que lo que dura la pila de correr (~4 s), así el que arranca a tiempo se escapa
         protected virtual float Rapidez { get { return Math.Min(5.7f, N.Ficha.Velocidad); } }
         protected virtual string Causa { get { return "lo pilló " + N.Ficha.Nombre; } }
         protected override void Iniciar() { aire = Aire; Pasar(Ia.Patrulla); }
@@ -19,7 +20,7 @@ namespace Cande
 
         protected override void Pensar()
         {
-            if (!En(Ia.Persigue)) aire = Math.Min(Aire, aire + dt * 1.6f);
+            if (!En(Ia.Persigue) && !(En(Ia.Cansada) && aire <= 0f)) aire = Math.Min(Aire, aire + dt * 1.6f);          // la que se quedó sin aire descansa entera antes de juntar de nuevo
             switch (N.EstadoIA)
             {
                 case Ia.Patrulla: Pasear(N.Ficha.Velocidad * 0.35f + 0.6f, 14f); Charla(); Notar(N.Ficha.Vision, 0.95f); break;

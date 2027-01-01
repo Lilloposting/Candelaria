@@ -6,7 +6,7 @@ apodos:
   - Paski
   - Paska
 tipo: jugable
-titulo: El último en irse
+titulo: Llega último, con audio de 14 minutos
 casa_calle: por confirmar
 color_pelaje: "#6B3F2A"
 color_secundario: "#E9C46A"
@@ -27,25 +27,25 @@ poder_duracion: 3
 poder_recarga: 18
 item_inicial: Piscola de hora y media
 item_efecto: Devuelve 40 de aguante al tiro, pero marea la cámara 5 s. Si se la pasa a un amigo, los dos ganan 20 y nadie se marea.
-debilidad: Se queda solo. A más de 25 m del grupo camina 20% más lento y manda un audio que se escucha a 12 m, enemigas incluidas.
+debilidad: Se queda solo, y lo cuenta en audio. A más de 25 m del grupo camina 20% más lento y manda un audio que se escucha a 12 m, enemigas incluidas.
 helado: Se le cae el suyo también, al mismo tiempo y para el mismo lado. Después manda un audio larguísimo que parte con "ya, escuchen" y termina pidiendo otro de dos sabores.
 frases:
   - nyet
   - facts
   - dobde tan
-  - "toy... echo... pen"
+  - toy... echo... pen
   - ¡¡ESCUCHEN!!
   - es corto el audio, te lo juro
-  - ¿a qué hora se le llega?
-  - ¿se puede llegar antes? es que taba cerca
+  - un crack
+  - fair enough
+  - ¿dónde el pre entonces?
   - llego en 3 con las chelas
   - hora y media pa una piscola, disco qla
   - uno curado toma decisiones irracionales, es un factor
   - éramos siete, no mientan. DESCARADOS
-  - "cant :("
+  - el asegurisv
   - chiguals
   - apaño ida pero no vuelta
-  - vamo wn VAMOO
 frases_poder:
   - vuela alto, crack
   - tú confía en el pilar
@@ -57,7 +57,7 @@ frases_botado:
   - pta, se me cayó todo
 frases_rescate:
   - me vino a buscar como un padre a su hijo
-  - "llegué :)"
+  - llegué :)
   - grande crack, te mando audio
 frases_reja:
   - Brir
@@ -70,13 +70,13 @@ rivalidad: risv
 socio: lillo
 ---
 
-# Pascal — El último en irse
+# Pascal — Llega último, con audio de 14 minutos
 
 ## Quién es
-Pregunta cinco veces a qué hora se llega y después llega cuarenta minutos antes "porque taba cerca".
-Contesta con una palabra: "facts" si es sí, "nyet" si es no. Todo lo demás lo dice en audios, y ninguno es corto.
-Es el que se queda. Se acaba la disco, se acaba el after, prenden la luz, y Pascal sigue ahí esperando una piscola.
-Al otro día alguien lo tiene que ir a buscar, y siempre hay alguien que va.
+Pregunta cinco veces a qué hora se llega y después llega cuarenta minutos antes "porque taba cerca". O tres horas tarde. No hay término medio.
+Contesta con una palabra: "facts" si es sí, "nyet" si es no. Todo lo demás lo dice en audios, y ninguno es corto, aunque jure que sí.
+Es el que se queda. Se acaba la disco, se acaba el after, prenden la luz, y Pascal sigue ahí esperando una piscola que pidió hace hora y media.
+Al otro día alguien lo tiene que ir a buscar, y siempre hay alguien que va. Normalmente Lillo.
 
 ## Cómo se ve el monito
 Bola de pelo café piscola, ancha arriba y con patas cortas y firmes, como si fuera a entrar a un scrum.

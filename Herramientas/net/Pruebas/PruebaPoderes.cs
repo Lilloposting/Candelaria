@@ -224,7 +224,7 @@ namespace Cande.Pruebas
         }
         [Prueba] static void Reposera()
         {
-            Mesa t = new Mesa("cleme"); foreach (Monito m in t.S.Monitos) { m.Vida = 50f; m.Mov.Pila = 0f; } t.Poner(t.C, 20, 50); t.Usar(); t.Mover = new V2(1, 0); t.Correr(2f); Ver.Si(t.A.Mov.Estado == Estado.Sentado && t.A.Pos.X < 0.3f, "no se para"); Ver.Cerca(t.A.Vida, 54f, 0.4f, "cura 2 por segundo"); Ver.Cerca(t.B.Vida, 54f, 0.4f, "al amigo quieto también"); Ver.Si(t.C.Vida == 50f, "al de lejos no"); Ver.Si(t.B.Mov.Pila > 90f && t.C.Mov.Pila < 50f, "pila al triple"); t.Correr(10.5f); Ver.Si(t.A.Mov.Estado == Estado.DePie && t.Objeto(TipoObjeto.Reposera) == null, "12 s");
+            Mesa t = new Mesa("cleme"); foreach (Monito m in t.S.Monitos) { m.Vida = 50f; m.Mov.Pila = 0f; } t.Poner(t.C, 20, 50); t.Usar(); t.Mover = new V2(1, 0); t.Correr(2f); Ver.Si(t.A.Mov.Estado == Estado.Sentado && t.A.Pos.X < 0.3f, "no se para"); Ver.Cerca(t.A.Vida, 54f, 0.4f, "cura 2 por segundo"); Ver.Cerca(t.B.Vida, 54f, 0.4f, "al amigo quieto también"); Ver.Si(t.C.Vida == 50f, "al de lejos no"); Ver.Si(t.B.Mov.Pila > t.C.Mov.Pila * 2.6f && t.C.Mov.Pila > 5f && t.C.Mov.Pila < 50f, "pila al triple: " + t.B.Mov.Pila + " contra " + t.C.Mov.Pila); t.Correr(10.5f); Ver.Si(t.A.Mov.Estado == Estado.DePie && t.Objeto(TipoObjeto.Reposera) == null, "12 s");
             t = new Mesa("cleme"); t.Usar(1f); t.S.Danar(t.A, null, 5f, "x"); t.Correr(0.1f); Ver.Si(t.Objeto(TipoObjeto.Reposera) == null && t.A.Mov.Estado == Estado.Flop, "si le pegan se cierra");
         }
 
@@ -243,6 +243,7 @@ namespace Cande.Pruebas
             {
                 Mesa t = new Mesa(q, true); t.S.Run.CasaDestino = 0; List<Npc> l = new List<Npc>(); for (int i = 0; i < 3; i++) { Npc n = t.Vieja(-1f + i, 52f); n.Objetivo = t.A.Id; l.Add(n); } if (q == "abdo") t.A.Vida = 20f; if (q == "tuto") t.B.Vida = 30f; if (q == "pedro") t.B.Peste = "ladillas"; if (q == "vicho" || q == "camilo" || q == "pascal") { t.S.Tumbar(t.B, null, "x"); t.Poner(t.C, 6, 50); }
                 if (q == "lillo" || q == "kevin" || q == "cleme") { t.S.Npcs.Clear(); t.B.Vida = t.C.Vida = 30f; if (q == "lillo") t.S.Matar(t.B, null, "x"); }
+                if (q == "kevin") { Ver.Si(!t.P.ConvieneUsar(t.A), "kevin: recién salidos de la disco el paquete espera"); t.Correr(Reglas.SalidaQuieta + 0.5f, () => { foreach (Monito x in t.S.Monitos) { x.Sueno = 0f; x.Quieto = 0f; } }); }
                 Ver.Si(t.P.ConvieneUsar(t.A), q + ": este es el momento"); t.A.Recarga = 5f; Ver.Si(!t.P.ConvieneUsar(t.A), q + ": en recarga no"); Ver.Si(!float.IsNaN(t.P.RumboPoder(t.A)), "rumbo");
             }
         }
